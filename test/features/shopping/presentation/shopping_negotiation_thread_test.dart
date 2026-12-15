@@ -173,10 +173,10 @@ void main() {
           },
         ),
         GoRoute(
-          path: '/home/recherche',
+          path: '/shopping',
           builder: (_, s) {
             searches.add(s.extra);
-            return const Scaffold(body: Text('recherche'));
+            return const Scaffold(body: Text('vitrine'));
           },
         ),
       ],
@@ -342,7 +342,7 @@ void main() {
     });
 
     testWidgets('discussion fermée : rien payé ni commandé, « Trouver un '
-        'autre voyageur » ouvre la recherche', (tester) async {
+        'autre voyageur » ouvre la vitrine Shopping', (tester) async {
       await pump(
         tester,
         BidNegotiationLoaded(
@@ -366,8 +366,8 @@ void main() {
 
       await tester.tap(find.text('Trouver un autre voyageur'));
       await tester.pumpAndSettle();
-      expect(find.text('recherche'), findsOneWidget);
-      expect(searches, hasLength(1));
+      expect(find.text('vitrine'), findsOneWidget);
+      expect(searches, [null]);
     });
 
     for (final status in ['CANCELLED', 'DISPUTED', 'PARCEL_REFUSED']) {

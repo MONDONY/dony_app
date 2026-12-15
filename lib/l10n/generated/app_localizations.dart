@@ -47364,96 +47364,6 @@ abstract class AppLocalizations {
   /// **'Pour refuser un colis achat en ligne, signalez d\'abord le problème constaté à la réception.'**
   String get errorShoppingRefusalRequiresProblemMessage;
 
-  /// Écran 2 de la demande : question au-dessus du choix colis déjà prêt / achat en ligne (shopping_buy_online_choice.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Où en est votre colis ?'**
-  String get shoppingChoiceQuestion;
-
-  /// Choix de l'écran 2 : le colis existe, remise en main propre.
-  ///
-  /// In fr, this message translates to:
-  /// **'J\'ai déjà le colis'**
-  String get shoppingChoiceHaveTitle;
-
-  /// Sous-titre du choix « J'ai déjà le colis ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous le remettez au voyageur en main propre, avant son départ.'**
-  String get shoppingChoiceHaveBody;
-
-  /// Choix de l'écran 2 : achat en ligne livré chez le voyageur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Je l\'achète en ligne'**
-  String get shoppingChoiceOnlineTitle;
-
-  /// Sous-titre du choix « Je l'achète en ligne ». {city} = ville de départ du trajet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le voyageur reçoit votre commande à son adresse, à {city}, puis l\'emporte pour vous.'**
-  String shoppingChoiceOnlineBody(String city);
-
-  /// Achat en ligne choisi : première ligne d'explication.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le voyageur voit votre panier et accepte avant que vous payiez vos articles.'**
-  String get shoppingChoiceBulletCart;
-
-  /// Achat en ligne choisi : deuxième ligne d'explication.
-  ///
-  /// In fr, this message translates to:
-  /// **'Son adresse s\'affiche dès son accord.'**
-  String get shoppingChoiceBulletAddress;
-
-  /// Achat en ligne choisi : troisième ligne d'explication.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous payez ensuite le marchand vous-même, avec votre carte.'**
-  String get shoppingChoiceBulletMerchant;
-
-  /// Option achat en ligne grisée : le trajet n'est pas en avion.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un achat en ligne ne voyage qu\'en avion, et ce trajet n\'est pas un vol.'**
-  String get shoppingIneligibleNotPlane;
-
-  /// Option achat en ligne grisée : le trajet ne propose ni carte (hors zone CFA) ni mobile money (zone CFA).
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce trajet ne propose pas de paiement en ligne compatible avec un achat en ligne.'**
-  String get shoppingIneligibleNoOnlinePayment;
-
-  /// Option achat en ligne grisée : départ trop proche. {days} = délai minimal entre la livraison et le départ.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce trajet part trop tôt pour un achat en ligne : le marchand doit livrer {days, plural, =0{avant le départ} =1{au moins 1 jour avant le départ} other{au moins {days} jours avant le départ}}.'**
-  String shoppingIneligibleTooLate(int days);
-
-  /// Écran 2 en achat en ligne : titre (shopping_purchase_step.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Qu\'est-ce que vous achetez ?'**
-  String get shoppingPurchaseTitle;
-
-  /// Écran 2 en achat en ligne : libellé du choix de la boutique.
-  ///
-  /// In fr, this message translates to:
-  /// **'Boutique'**
-  String get shoppingMerchantLabel;
-
-  /// Boutique « Autre » : libellé du champ du nom.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nom de la boutique'**
-  String get shoppingMerchantOtherLabel;
-
-  /// Boutique « Autre » : exemple dans le champ du nom.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ex. Decathlon'**
-  String get shoppingMerchantOtherHint;
-
   /// Vitrine achat en ligne : catégorie de boutique « fashion » (shopping_merchant_labels.dart).
   ///
   /// In fr, this message translates to:
@@ -48306,149 +48216,11 @@ abstract class AppLocalizations {
   /// **'Compris'**
   String get shoppingCardRefusedOk;
 
-  /// Cadre orange : aucune boutique choisie.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez la boutique'**
-  String get shoppingMissingMerchant;
-
-  /// Cadre orange : « Autre » choisi sans nom.
-  ///
-  /// In fr, this message translates to:
-  /// **'Écrivez le nom de la boutique'**
-  String get shoppingMissingMerchantName;
-
-  /// Cadre orange : valeur de la commande manquante.
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez la valeur de votre commande'**
-  String get shoppingMissingValue;
-
-  /// Écran 2 en achat en ligne : libellé de la date de livraison prévue par le marchand.
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison prévue chez le voyageur'**
-  String get shoppingDeliveryLabel;
-
   /// Date de livraison pas encore choisie.
   ///
   /// In fr, this message translates to:
   /// **'Choisir une date'**
   String get shoppingDeliveryPlaceholder;
-
-  /// Aide sous la date de livraison. {date} = dernière date possible, {days} = délai minimal avant le départ.
-  ///
-  /// In fr, this message translates to:
-  /// **'Au plus tard le {date}, {days, plural, =0{le jour du départ} =1{1 jour avant le départ} other{{days} jours avant le départ}}.'**
-  String shoppingDeliveryHelp(String date, int days);
-
-  /// Titre du calendrier de la date de livraison.
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison prévue par le marchand'**
-  String get shoppingDeliveryPickerHelp;
-
-  /// Cadre orange : date de livraison manquante.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisissez la date de livraison prévue'**
-  String get shoppingMissingDeliveryDate;
-
-  /// Écran 2 en achat en ligne : libellé de la capture du panier, obligatoire quand aucun article de la sélection ne part avec la demande.
-  ///
-  /// In fr, this message translates to:
-  /// **'Capture de votre panier'**
-  String get shoppingCartLabel;
-
-  /// Petite mention à côté du libellé de la capture du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'obligatoire'**
-  String get shoppingCartRequired;
-
-  /// Bouton qui ouvre la galerie pour joindre la capture du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Joindre une capture'**
-  String get shoppingCartAttach;
-
-  /// Achat en ligne, écran « Votre achat » : phrase d'aide au-dessus du bouton « Joindre une capture », tant qu'aucune capture n'est jointe. L'app ne capture rien : l'expéditeur fait lui-même la capture d'écran de son panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prenez une capture de votre panier, puis joignez-la ici.'**
-  String get shoppingCartCaptureHint;
-
-  /// Capture du panier téléversée.
-  ///
-  /// In fr, this message translates to:
-  /// **'Capture jointe'**
-  String get shoppingCartAttached;
-
-  /// Capture du panier en cours d'envoi.
-  ///
-  /// In fr, this message translates to:
-  /// **'La capture s\'envoie'**
-  String get shoppingCartUploading;
-
-  /// Capture du panier : échec de l'envoi.
-  ///
-  /// In fr, this message translates to:
-  /// **'La capture n\'est pas partie. Joignez-la de nouveau.'**
-  String get shoppingCartUploadFailed;
-
-  /// Lecteur d'écran : retirer la capture du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Retirer la capture'**
-  String get shoppingCartRemove;
-
-  /// Écran 2 en achat en ligne : libellé de la capture du panier quand au moins un article de la sélection part avec la demande (la capture devient facultative).
-  ///
-  /// In fr, this message translates to:
-  /// **'Capture du panier (facultatif)'**
-  String get shoppingCartLabelOptional;
-
-  /// Écran 2 en achat en ligne : titre du bloc des articles de la sélection Yadony qui partent avec la demande (vignette, nom, prix, « Retirer »), au-dessus de la capture du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Articles de votre sélection'**
-  String get shoppingRequestItemsTitle;
-
-  /// Écran 2 en achat en ligne : les images des articles de la sélection sont en cours d'envoi ; ligne sous les articles et cadre orange quand « Suivant » est touché avant la fin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les photos des articles s\'envoient'**
-  String get shoppingItemsUploading;
-
-  /// Cadre orange de l'écran 2 en achat en ligne, et message d'un refus 422 shopping-cart-proof-required : ni article de la sélection ni capture du panier.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajoutez au moins un article ou une capture du panier'**
-  String get shoppingCartProofMissing;
-
-  /// Cadre orange de l'écran 2 en achat en ligne quand aucun article de la sélection ne part avec la demande, et message d'un refus 422 shopping-cart-proof-required dans ce cas : la capture est la seule preuve possible depuis cet écran.
-  ///
-  /// In fr, this message translates to:
-  /// **'Joignez une capture de votre panier'**
-  String get shoppingMissingCapture;
-
-  /// Snack et cadre orange de l'écran 2 en achat en ligne : un back qui ignore les articles a refusé la demande faute de preuve (422 shopping-cart-proof-required) ; les articles restent, la capture devient obligatoire.
-  ///
-  /// In fr, this message translates to:
-  /// **'Joignez aussi une capture de votre panier'**
-  String get shoppingCartCaptureAlsoRequired;
-
-  /// Snack : la demande d'achat en ligne est refusée par le back à cause d'un article (422 shopping-invalid-item, shopping-invalid-item-url, shopping-too-many-items ou champ d'un article vide ou trop long) ; l'écran 2 revient. Jamais le texte technique du serveur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Certains articles de votre sélection ne peuvent pas partir. Retirez-les, puis réessayez.'**
-  String get shoppingItemsRefused;
-
-  /// Aide sous le panier : le voyageur voit les articles et la capture avant d'accepter.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le voyageur le verra avant d\'accepter.'**
-  String get shoppingCartHelp;
 
   /// Snack : la galerie n'a pas pu rendre la capture.
   ///
@@ -48468,24 +48240,6 @@ abstract class AppLocalizations {
   /// **'Livraison prévue chez le voyageur le {date}'**
   String shoppingSummaryDelivery(String date);
 
-  /// Récapitulatif : capture du panier jointe, sans article de la sélection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Capture du panier jointe'**
-  String get shoppingSummaryCartCapture;
-
-  /// Récapitulatif d'un achat en ligne : articles de la sélection joints, sans capture. {count} = articles.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 article de votre sélection} other{{count} articles de votre sélection}}'**
-  String shoppingSummaryItems(int count);
-
-  /// Récapitulatif d'un achat en ligne : articles de la sélection et capture du panier joints. {count} = articles.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 article et la capture du panier} other{{count} articles et la capture du panier}}'**
-  String shoppingSummaryItemsAndCapture(int count);
-
   /// Prix d'un article de la sélection converti dans la devise du lecteur avec les taux indicatifs du serveur, prix du marchand entre parenthèses. {converted} et {original} déjà formatés.
   ///
   /// In fr, this message translates to:
@@ -48503,54 +48257,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quantité {count} · {options}'**
   String shoppingItemExtras(int count, String options);
-
-  /// Récapitulatif d'un achat en ligne : nombre total de pièces (somme des quantités), après le nombre d'articles. {count} = pièces.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 pièce} other{{count} pièces}}'**
-  String shoppingSummaryPieces(int count);
-
-  /// Récapitulatif d'un achat en ligne : articles de la sélection, pièces juste après les articles, puis capture du panier jointe (plus de pièces que d'articles). {count} = articles, {pieces} = « 5 pièces » (shoppingSummaryPieces).
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 article · {pieces} et la capture du panier} other{{count} articles · {pieces} et la capture du panier}}'**
-  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces);
-
-  /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre achat'**
-  String get shoppingSummaryTilePurchase;
-
-  /// Récapitulatif en achat en ligne : question du moyen de paiement (le transport seul).
-  ///
-  /// In fr, this message translates to:
-  /// **'Comment réglez-vous le transport ?'**
-  String get shoppingSummaryPayQuestion;
-
-  /// Récapitulatif en achat en ligne : libellé du total, carte bancaire.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transport par carte, frais inclus'**
-  String get shoppingSummaryTotalCard;
-
-  /// Récapitulatif en achat en ligne : libellé du total, mobile money.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transport par mobile money'**
-  String get shoppingSummaryTotalMobileMoney;
-
-  /// Récapitulatif en achat en ligne : rien n'est payé chez le marchand avant l'accord.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous ne payez pas vos articles tant qu\'un voyageur n\'a pas accepté.'**
-  String get shoppingSummaryNoItemPayment;
-
-  /// Snack : envoi d'un achat en ligne dont la boutique, la date, la valeur ou la capture manque (l'écran 2 revient).
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre achat est incomplet. Vérifiez la boutique, la date et la capture du panier.'**
-  String get shoppingIncompleteError;
 
   /// Feuille d'accord de réception du voyageur (achat en ligne) : titre.
   ///

@@ -10,18 +10,11 @@ enum CreateBidField {
   weight,
   gridItems,
   proposalPrice,
-  // Écran 2 : colis (achat en ligne : boutique, contenu, valeur, date de
-  // livraison et preuve du panier, sans photo du colis)
+  // Écran 2 : colis
   photo,
   photoUploading,
-  merchant,
   content,
   otherContent,
-  deliveryDate,
-  // Ni article de la sélection ni capture du panier prête (D2, lot 2b).
-  cartProof,
-  // Photos des articles de la sélection encore en cours d'envoi.
-  itemImagesUploading,
   gridSuggestion,
   // Écran 3 : destinataire et valeur
   recipientAccount,
@@ -62,14 +55,6 @@ class CreateBidSnapshot {
     required this.parcelValue,
     required this.customsAccepted,
     this.otherRefused = false,
-    this.isShopping = false,
-    this.merchantName = '',
-    this.deliveryDate,
-    this.cartCapturePath,
-    this.cartCaptureReady = false,
-    this.itemCount = 0,
-    this.itemImagesUploading = false,
-    this.captureRequired = false,
   });
 
   /// Formulaire vide : au kilo, rien saisi.
@@ -94,15 +79,7 @@ class CreateBidSnapshot {
       recipientPhoneValid = false,
       parcelValue = null,
       customsAccepted = false,
-      otherRefused = false,
-      isShopping = false,
-      merchantName = '',
-      deliveryDate = null,
-      cartCapturePath = null,
-      cartCaptureReady = false,
-      itemCount = 0,
-      itemImagesUploading = false,
-      captureRequired = false;
+      otherRefused = false;
 
   /// Formulaire entièrement rempli, au kilo, 5 kg. Sert de point de départ aux
   /// tests, qui dégradent un champ à la fois.
@@ -128,15 +105,7 @@ class CreateBidSnapshot {
       recipientPhoneValid = true,
       parcelValue = 50,
       customsAccepted = true,
-      otherRefused = false,
-      isShopping = false,
-      merchantName = '',
-      deliveryDate = null,
-      cartCapturePath = null,
-      cartCaptureReady = false,
-      itemCount = 0,
-      itemImagesUploading = false,
-      captureRequired = false;
+      otherRefused = false;
 
   final bool kgPricing;
   final bool gridOnly;
@@ -163,39 +132,8 @@ class CreateBidSnapshot {
   /// refuserait la demande au moment de payer (règle FLUTTER-8C).
   final bool otherRefused;
 
-  // ── Achat en ligne (écran 2) ────────────────────────────────────────────────
-  /// « Je l'achète en ligne » choisi : la photo du colis n'est plus demandée,
-  /// la boutique, la valeur, la date de livraison et le panier le sont à
-  /// l'écran 2 (la valeur quitte l'écran 3).
-  final bool isShopping;
-
-  /// Nom de la boutique (liste fixe ou « Autre »), vide si rien n'est choisi.
-  final String merchantName;
-
-  /// Date de livraison prévue chez le voyageur.
-  final DateTime? deliveryDate;
-
-  /// Capture du panier jointe (chemin local). Obligatoire sans article de
-  /// la sélection, facultative avec.
-  final String? cartCapturePath;
-
-  /// La capture est téléversée : sa clé partira dans `cartCaptureKey`.
-  final bool cartCaptureReady;
-
-  /// Articles de la sélection Yadony qui partent avec la demande.
-  final int itemCount;
-
-  /// Des photos d'articles s'envoient encore (`POST /bids/photos`).
-  final bool itemImagesUploading;
-
-  /// Le back a refusé la demande faute de preuve alors que des articles
-  /// partaient (back antérieur à #846, qui ignore `items`) : la capture
-  /// redevient la seule preuve recevable.
-  final bool captureRequired;
-
   /// Les champs nullables ([proposalPrice], [recipientUsername],
-  /// [parcelValue], [deliveryDate], [cartCapturePath]) acceptent un `null`
-  /// explicite pour effacer la valeur.
+  /// [parcelValue]) acceptent un `null` explicite pour effacer la valeur.
   CreateBidSnapshot copyWith({
     bool? kgPricing,
     bool? gridOnly,
@@ -218,14 +156,6 @@ class CreateBidSnapshot {
     Object? parcelValue = _keep,
     bool? customsAccepted,
     bool? otherRefused,
-    bool? isShopping,
-    String? merchantName,
-    Object? deliveryDate = _keep,
-    Object? cartCapturePath = _keep,
-    bool? cartCaptureReady,
-    int? itemCount,
-    bool? itemImagesUploading,
-    bool? captureRequired,
   }) {
     return CreateBidSnapshot(
       kgPricing: kgPricing ?? this.kgPricing,
@@ -257,30 +187,9 @@ class CreateBidSnapshot {
           : (parcelValue as num?)?.toDouble(),
       customsAccepted: customsAccepted ?? this.customsAccepted,
       otherRefused: otherRefused ?? this.otherRefused,
-      isShopping: isShopping ?? this.isShopping,
-      merchantName: merchantName ?? this.merchantName,
-      deliveryDate: identical(deliveryDate, _keep)
-          ? this.deliveryDate
-          : deliveryDate as DateTime?,
-      cartCapturePath: identical(cartCapturePath, _keep)
-          ? this.cartCapturePath
-          : cartCapturePath as String?,
-      cartCaptureReady: cartCaptureReady ?? this.cartCaptureReady,
-      itemCount: itemCount ?? this.itemCount,
-      itemImagesUploading: itemImagesUploading ?? this.itemImagesUploading,
-      captureRequired: captureRequired ?? this.captureRequired,
     );
   }
 }
-
-/// Le panier d'un achat en ligne est prouvé (D2, lot 2b) : au moins un
-/// article de la sélection, ou une capture téléversée. Un lien de panier
-/// n'est plus une preuve (il menait à l'accueil du site). Après un refus
-/// d'un back qui ignore les articles ([CreateBidSnapshot.captureRequired]),
-/// seule la capture prête compte.
-bool _cartProofComplete(CreateBidSnapshot s) =>
-    (!s.captureRequired && s.itemCount > 0) ||
-    (s.cartCapturePath != null && s.cartCaptureReady);
 
 bool _missingValue(CreateBidSnapshot s) =>
     s.parcelValue == null || s.parcelValue! <= 0;
@@ -308,14 +217,9 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
       ];
     case CreateBidStep.parcel:
       return [
-        if (!s.isShopping) ...[
-          if (s.readyPhotos == 0 && s.uploadingPhotos == 0)
-            CreateBidField.photo,
-          if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
-            CreateBidField.photoUploading,
-        ],
-        if (s.isShopping && s.merchantName.trim().isEmpty)
-          CreateBidField.merchant,
+        if (s.readyPhotos == 0 && s.uploadingPhotos == 0) CreateBidField.photo,
+        if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
+          CreateBidField.photoUploading,
         // Des articles de grille, ou hors grille en proposition de prix,
         // disent déjà ce que contient le colis.
         if (s.contents.isEmpty &&
@@ -328,12 +232,6 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
                 s.otherText.trim().isEmpty) ||
             (s.otherSelected && s.otherRefused))
           CreateBidField.otherContent,
-        if (s.isShopping) ...[
-          if (_missingValue(s)) CreateBidField.parcelValue,
-          if (s.deliveryDate == null) CreateBidField.deliveryDate,
-          if (!_cartProofComplete(s)) CreateBidField.cartProof,
-          if (s.itemImagesUploading) CreateBidField.itemImagesUploading,
-        ],
         if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
       ];
     case CreateBidStep.recipient:
@@ -348,8 +246,7 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
           else if (!s.recipientPhoneValid)
             CreateBidField.recipientPhoneInvalid,
         ],
-        // Achat en ligne : la valeur est demandée à l'écran 2.
-        if (!s.isShopping && _missingValue(s)) CreateBidField.parcelValue,
+        if (_missingValue(s)) CreateBidField.parcelValue,
         if (!s.customsAccepted) CreateBidField.customs,
       ];
     case CreateBidStep.summary:

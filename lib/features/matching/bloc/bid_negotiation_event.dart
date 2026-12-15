@@ -1,5 +1,4 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class BidNegotiationEvent extends Equatable {
@@ -55,10 +54,6 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
   /// 500 €). Faux sous le seuil.
   final bool customsRiskAcknowledged;
 
-  /// Achat en ligne : boutique, date de livraison et panier. Nul pour un
-  /// colis ordinaire (la clé `shopping` est alors absente du corps).
-  final ShoppingDetails? shopping;
-
   const BidNegotiationProposeRequested({
     required this.announcementId,
     required this.weightKg,
@@ -75,7 +70,6 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
     this.gridItems,
     required this.parcelValue,
     required this.customsRiskAcknowledged,
-    this.shopping,
   });
 
   @override
@@ -95,7 +89,6 @@ class BidNegotiationProposeRequested extends BidNegotiationEvent {
     gridItems,
     parcelValue,
     customsRiskAcknowledged,
-    shopping,
   ];
 }
 

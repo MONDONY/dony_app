@@ -9,7 +9,6 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
@@ -72,7 +71,6 @@ void main() {
 
   setUp(() async {
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
     DonySnackbar.clearDedup();
     analytics = _MockAnalytics();
     when(
@@ -90,7 +88,6 @@ void main() {
 
   tearDown(() async {
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
     await getIt.reset();
   });
 
@@ -294,11 +291,10 @@ void main() {
     await tester.tap(_findTraveler);
     await tester.pumpAndSettle();
 
-    final draft = ShoppingCartDraftStore.current!;
+    final draft = (searchExtra! as ShoppingTripsArgs).draft;
     expect(draft.merchantKey, 'zara');
     expect(draft.items.map((i) => i.localId), ['z1']);
     expect(location, kShoppingTripsRoute);
-    expect((searchExtra! as ShoppingTripsArgs).draft, same(draft));
     expect(find.text('Ma sélection'), findsNothing);
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
@@ -324,13 +320,12 @@ void main() {
     await tester.tap(_findTraveler, warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    final draft = ShoppingCartDraftStore.current!;
+    final draft = (searchExtra! as ShoppingTripsArgs).draft;
     expect(draft.merchantKey, 'zara');
     expect(draft.merchantCode, 'zara');
     expect(draft.merchantName, 'Zara');
     expect(draft.items, isEmpty);
     expect(location, kShoppingTripsRoute);
-    expect((searchExtra! as ShoppingTripsArgs).draft, same(draft));
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
       'items': 0,
@@ -351,7 +346,7 @@ void main() {
     await tester.tap(_findTraveler);
     await tester.pumpAndSettle();
 
-    final draft = ShoppingCartDraftStore.current!;
+    final draft = (searchExtra! as ShoppingTripsArgs).draft;
     expect(draft.merchantKey, 'shop.example.com');
     expect(draft.merchantCode, isNull);
     expect(draft.merchantName, isNull);

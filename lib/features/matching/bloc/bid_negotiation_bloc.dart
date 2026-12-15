@@ -10,7 +10,6 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
-import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Fil de négociation du prix d'un trajet.
@@ -136,7 +135,6 @@ class BidNegotiationBloc
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
-        shopping: event.shopping,
       );
       _emitLoaded(thread, BidNegotiationAction.proposed, emit);
       // Ni description, ni destinataire, ni téléphone : on mesure si la
@@ -150,25 +148,9 @@ class BidNegotiationBloc
             'has_custom_items': (event.customItems ?? const []).isNotEmpty,
             'custom_item_count': (event.customItems ?? const []).length,
             'payment_method': event.paymentMethod.apiValue,
-            if (event.shopping != null) 'parcel_kind': 'shopping',
           },
         ),
       );
-      final shopping = event.shopping;
-      if (shopping != null) {
-        // Achat en ligne : boutique de la vitrine, même code que
-        // `shopping_merchant_opened` (jamais le nom libre), poids, nombre
-        // d'articles et preuve du panier.
-        unawaited(
-          _analytics.logEvent(
-            AnalyticsEvents.shoppingParcelCreated,
-            properties: shoppingParcelCreatedProperties(
-              shopping,
-              weight: event.weightKg,
-            ),
-          ),
-        );
-      }
     } catch (e) {
       _emitError(e, emit);
     }

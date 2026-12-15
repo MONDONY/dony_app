@@ -2,9 +2,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -33,15 +31,10 @@ class ShoppingWaitingCard extends StatelessWidget {
   static bool shows(BidModel bid) =>
       shoppingSenderStep(bid) == 2 && _awaitingReply.contains(bid.status);
 
-  void _otherTrips(BuildContext context) => context.go(
-    kShoppingFindTravelerRoute,
-    extra: HomeSearchFilters(
-      departureCity: bid.departureCity,
-      arrivalCity: bid.arrivalCity,
-      // Un achat en ligne ne voyage qu'en avion.
-      transportMode: TransportMode.plane,
-    ),
-  );
+  /// Vitrine Shopping : l'expéditeur y rouvre « Ma sélection » puis
+  /// « Voyageurs pour votre commande ». La recherche de l'accueil mène au
+  /// formulaire de demande, qui n'achète plus en ligne.
+  void _otherTrips(BuildContext context) => context.go(kShoppingHomeRoute);
 
   @override
   Widget build(BuildContext context) {

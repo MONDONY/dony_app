@@ -208,10 +208,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         shopping: shopping,
       );
       // La proposition existe côté serveur, même si l'écran a été quitté
-      // pendant l'envoi : sélection, brouillon et mesures suivent toujours.
-      _afterSent(form.draft, items, [
-        for (final i in items) ?_uploadedPaths[i.localId],
-      ]);
+      // pendant l'envoi : sélection et mesures suivent toujours.
+      _afterSent(items, [for (final i in items) ?_uploadedPaths[i.localId]]);
       _logSent(form, shopping);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));
@@ -377,10 +375,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
 
   /// Proposition partie : ses articles quittent la sélection, leurs images
   /// sont effacées du téléphone (celles du brouillon et celles réellement
-  /// téléversées, [uploadedPaths]), puis le brouillon est vidé s'il n'a pas
-  /// été remplacé.
+  /// téléversées, [uploadedPaths]).
   static void _afterSent(
-    ShoppingCartDraft draft,
     List<ShoppingSelectionItem> items,
     List<String> uploadedPaths,
   ) {
@@ -396,9 +392,6 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
       } on Object catch (_) {
         // Rien à faire : le dossier est vidé à la déconnexion.
       }
-    }
-    if (identical(ShoppingCartDraftStore.current, draft)) {
-      ShoppingCartDraftStore.clear();
     }
   }
 

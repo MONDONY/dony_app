@@ -2151,13 +2151,13 @@ abstract final class AnalyticsEvents {
   // `weight` (kg), `conform`, `reason` (motif de problème) et `error_code`
   // (`shoppingEventProperties`, `features/shopping/domain/shopping_analytics.dart`).
 
-  /// Demande de colis achat en ligne créée avec succès, sur l'un des trois
-  /// chemins (paiement par carte, autre moyen, proposition de prix). Propriétés
-  /// `merchant`, `weight`, `items` (articles de la sélection envoyés, 0
-  /// possible) et `proof` (`items`, `capture` ou `both` : ce qui prouve le
-  /// panier), `shoppingParcelCreatedProperties`. Doublée de `bid_submitted` /
-  /// `bid_checkout_started` / `trip_negotiation_proposed`, qui portent alors
-  /// `parcel_kind: shopping`.
+  /// Demande de colis achat en ligne créée avec succès : « Proposer ma
+  /// commande » (`ShoppingProposalCubit.submit`), seul chemin depuis le
+  /// lot 3 (le formulaire « Faire une demande » n'achète plus en ligne).
+  /// Propriétés `merchant`, `weight`, `items` (articles de la sélection
+  /// envoyés, 0 possible) et `proof` (`items`, `capture` ou `both` : ce qui
+  /// prouve le panier), `shoppingParcelCreatedProperties`. Doublée de
+  /// `trip_negotiation_proposed`, qui porte alors `parcel_kind: shopping`.
   static const shoppingParcelCreated = 'shopping_parcel_created';
 
   /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
@@ -2370,8 +2370,8 @@ abstract final class AnalyticsEvents {
   /// compris un en-tête aux dimensions illisibles ou nulles), `tooLarge`,
   /// `tooManyPixels` (plus de 8000 px de côté ou de 40 mégapixels),
   /// `timeout`, `network`). Émise aussi par
-  /// `ShoppingPurchaseController` avec `reason: upload` quand le
-  /// téléversement de l'image d'un article de la demande échoue (quota
+  /// `ShoppingProposalCubit` avec `reason: upload` quand le
+  /// téléversement de l'image d'un article de la proposition échoue (quota
   /// `photo-upload-quota-exceeded`, réseau) : l'article part sans image.
   /// Jamais l'adresse de l'image ni l'hôte.
   static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';

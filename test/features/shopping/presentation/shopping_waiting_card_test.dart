@@ -1,8 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
@@ -65,11 +63,11 @@ void main() {
           ),
         ),
         GoRoute(
-          path: kShoppingFindTravelerRoute,
+          path: kShoppingHomeRoute,
           builder: (_, state) {
             searchExtra = state.extra;
             location = state.uri.path;
-            return const Scaffold(body: Text('Recherche'));
+            return const Scaffold(body: Text('Vitrine'));
           },
         ),
         GoRoute(
@@ -131,20 +129,16 @@ void main() {
     );
   });
 
-  testWidgets(
-    '« Voir d’autres trajets » : recherche en avion du même parcours',
-    (tester) async {
-      await pump(tester, _waiting());
-      await tester.tap(find.text("Voir d'autres trajets"));
-      await tester.pumpAndSettle();
+  testWidgets('« Voir d’autres trajets » ouvre la vitrine Shopping, jamais la '
+      'recherche du formulaire de demande', (tester) async {
+    await pump(tester, _waiting());
+    await tester.tap(find.text("Voir d'autres trajets"));
+    await tester.pumpAndSettle();
 
-      expect(location, kShoppingFindTravelerRoute);
-      final filters = searchExtra! as HomeSearchFilters;
-      expect(filters.departureCity, 'Paris');
-      expect(filters.arrivalCity, 'Dakar');
-      expect(filters.transportMode, TransportMode.plane);
-    },
-  );
+    expect(location, kShoppingHomeRoute);
+    expect(find.text('Vitrine'), findsOneWidget);
+    expect(searchExtra, isNull);
+  });
 
   testWidgets('« Retour à l’accueil » ouvre l’accueil', (tester) async {
     await pump(tester, _waiting());

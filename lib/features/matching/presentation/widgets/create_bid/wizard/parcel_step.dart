@@ -59,7 +59,6 @@ class ParcelStep extends StatelessWidget {
     required this.highlighted,
     required this.attempt,
     this.otherMessage,
-    this.header,
   });
 
   /// Message du cadre orange de « Autre » choisi par l'écran (texte qui nomme
@@ -99,10 +98,6 @@ class ParcelStep extends StatelessWidget {
   /// Compteur d'essais de « Suivant », transmis aux cadres orange.
   final int attempt;
 
-  /// Posé au-dessus du titre (choix « J'ai déjà le colis / Je l'achète en
-  /// ligne » quand l'achat en ligne est allumé). `null` : l'écran d'avant.
-  final Widget? header;
-
   /// Premier champ signalé dans l'ordre d'affichage : lui seul défile, prend
   /// le focus et fait vibrer. Photo manquante et photo en cours d'envoi
   /// partagent le même cadre.
@@ -138,10 +133,6 @@ class ParcelStep extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (header case final header?) ...[
-              header,
-              const SizedBox(height: DonySpacing.xl),
-            ],
             Text(
               l.bidWizardParcelTitle,
               style: TextStyle(

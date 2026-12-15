@@ -1219,11 +1219,7 @@ class _ThreadActions extends StatelessWidget {
         children: [
           closed,
           const SizedBox(height: DonySpacing.md),
-          ShoppingRefusedNotice(
-            departureCity: negotiation.departureCity,
-            arrivalCity: negotiation.arrivalCity,
-            showTitle: false,
-          ),
+          const ShoppingRefusedNotice(showTitle: false),
         ],
       );
     }

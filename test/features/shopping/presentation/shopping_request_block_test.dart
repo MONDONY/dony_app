@@ -2,12 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
-import 'package:dony/features/home/presentation/home_hub_screen.dart'
-    show kHomeHubSearchRoute;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
@@ -367,10 +363,10 @@ void main() {
             ),
           ),
           GoRoute(
-            path: '/home/recherche',
+            path: kShoppingHomeRoute,
             builder: (_, state) {
               opened.add(state.extra);
-              return const Scaffold(body: Text('recherche'));
+              return const Scaffold(body: Text('vitrine'));
             },
           ),
         ],
@@ -390,9 +386,7 @@ void main() {
     }
 
     testWidgets('demande refusée : rien payé ni commandé, « Trouver un autre '
-        'voyageur » ouvre la recherche du même trajet en avion', (
-      tester,
-    ) async {
+        'voyageur » ouvre la vitrine Shopping', (tester) async {
       final opened = await pumpRouted(
         tester,
         ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
@@ -407,16 +401,8 @@ void main() {
       await tester.tap(find.text('Trouver un autre voyageur'));
       await tester.pumpAndSettle();
 
-      expect(find.text('recherche'), findsOneWidget);
-      final filters = opened.single! as HomeSearchFilters;
-      expect(filters.departureCity, 'Paris');
-      expect(filters.arrivalCity, 'Abidjan');
-      expect(filters.transportMode, TransportMode.plane);
-    });
-
-    test('la route de « Trouver un autre voyageur » est celle de la '
-        'recherche de l’accueil', () {
-      expect(kShoppingFindTravelerRoute, kHomeHubSearchRoute);
+      expect(find.text('vitrine'), findsOneWidget);
+      expect(opened.single, isNull);
     });
 
     test('affichée seulement pour un achat en ligne refusé', () {
@@ -441,14 +427,7 @@ void main() {
     testWidgets('sans titre (discussion fermée) : ligne et bouton seuls', (
       tester,
     ) async {
-      await pumpRouted(
-        tester,
-        const ShoppingRefusedNotice(
-          departureCity: 'Paris',
-          arrivalCity: 'Abidjan',
-          showTitle: false,
-        ),
-      );
+      await pumpRouted(tester, const ShoppingRefusedNotice(showTitle: false));
 
       expect(find.textContaining('ne peut pas recevoir'), findsNothing);
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);

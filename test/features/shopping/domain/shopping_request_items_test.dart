@@ -1,4 +1,3 @@
-import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,83 +151,6 @@ void main() {
     test('clé d image vide : absente', () {
       final d = shoppingItemDetailsOf(_item(), imageKey: '  ')!;
       expect(d.imageKey, isNull);
-    });
-  });
-
-  group('shoppingRequestRefusalOf', () {
-    test('codes des articles : items', () {
-      for (final code in [
-        'shopping-invalid-item',
-        'shopping-invalid-item-url',
-        'shopping-too-many-items',
-      ]) {
-        expect(
-          shoppingRequestRefusalOf(ValidationException('détail', code: code)),
-          ShoppingRequestRefusal.items,
-          reason: code,
-        );
-      }
-    });
-
-    test('preuve manquante : proof', () {
-      expect(
-        shoppingRequestRefusalOf(
-          const ValidationException(
-            'détail',
-            code: 'shopping-cart-proof-required',
-          ),
-        ),
-        ShoppingRequestRefusal.proof,
-      );
-    });
-
-    test('422 générique sur un champ d un article : items', () {
-      expect(
-        shoppingRequestRefusalOf(
-          const ValidationException(
-            'Validation failed',
-            code: 'validation',
-            errors: {
-              'shopping.items[0].name': ['size must be between 1 and 200'],
-            },
-          ),
-        ),
-        ShoppingRequestRefusal.items,
-      );
-    });
-
-    test('422 générique sur un autre champ de l achat : incomplete', () {
-      expect(
-        shoppingRequestRefusalOf(
-          const ValidationException(
-            'Validation failed',
-            code: 'validation',
-            errors: {
-              'shopping.merchantName': ['must not be blank'],
-            },
-          ),
-        ),
-        ShoppingRequestRefusal.incomplete,
-      );
-    });
-
-    test('autres erreurs : rien (catalogue habituel)', () {
-      for (final error in <Object>[
-        const ValidationException(
-          'Validation failed',
-          code: 'validation',
-          errors: {
-            'recipientPhone': ['invalid'],
-          },
-        ),
-        const ValidationException('x', code: 'invalid-photo-key'),
-        const ValidationException('x', code: 'shopping-delivery-too-late'),
-        const ConflictException('x', code: 'announcement-not-active'),
-        const OfflineException(),
-        StateError('x'),
-      ]) {
-        expect(shoppingRequestRefusalOf(error), isNull, reason: '$error');
-      }
     });
   });
 }

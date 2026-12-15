@@ -6,11 +6,6 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:flutter/foundation.dart';
 
-/// Recherche des trajets de l'onglet Accueil (`/home/recherche`, déclarée
-/// dans `router.dart` sous le nom `kHomeHubSearchRoute`) : « Trouver un autre
-/// voyageur » après un refus. Un test garde les deux valeurs égales.
-const kShoppingFindTravelerRoute = '/home/recherche';
-
 /// Réception d'un achat en ligne par le voyageur (`extra` = la fiche du
 /// colis), déclarée dans `router.dart` avant `/bids/:bidId`.
 const kShoppingReceptionRoute = '/bids/:bidId/shopping/reception';

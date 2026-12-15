@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -15,7 +14,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///
 /// - accords de réception retenus pour la session
 ///   ([resetShoppingConsentMemory]) ;
-/// - achat gardé par « Trouver un voyageur » ([ShoppingCartDraftStore]) ;
 /// - articles de la sélection Yadony ([ShoppingSelectionStore]) et leurs
 ///   images, dans le dossier temporaire `shopping_selection` : vidé sans
 ///   attente, ses échecs tus ([deleteShoppingSelectionFiles]) ;
@@ -29,7 +27,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///   de vérification d'identité, liée au compte : la vider est sans effet.
 void resetShoppingSessionMemory({ShoppingSiteBannerMemory? bannerMemory}) {
   resetShoppingConsentMemory();
-  ShoppingCartDraftStore.clear();
   ShoppingSelectionStore.clear();
   unawaited(deleteShoppingSelectionFiles());
   bannerMemory?.reset();

@@ -559,10 +559,9 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     );
   }
 
-  /// « Trouver un voyageur » de « Ma sélection » : l'achat est gardé en
-  /// brouillon avec les articles de la boutique [merchantKey]
-  /// ([ShoppingCartDraftStore], à la place d'un brouillon précédent), puis
-  /// le geste est mesuré (`merchant`, `items`). Le code et le nom de la
+  /// « Trouver un voyageur » de « Ma sélection » : l'achat est mis en
+  /// brouillon avec les articles de la boutique [merchantKey], puis le
+  /// geste est mesuré (`merchant`, `items`). Le code et le nom de la
   /// boutique viennent de sa première ligne ; sans article, de la boutique
   /// du site ouvert ([siteMerchantCode], [siteMerchantName], seulement si
   /// [merchantKey] est la sienne : la capture du panier reste la preuve).
@@ -587,7 +586,6 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       items: items,
       createdAt: _clock(),
     );
-    ShoppingCartDraftStore.set(draft);
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingFindTravelerTapped,

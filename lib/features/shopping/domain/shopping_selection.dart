@@ -164,8 +164,8 @@ enum ShoppingSelectionAdd {
   full,
 }
 
-/// Sélection Yadony de la session, calquée sur `ShoppingCartDraftStore` :
-/// une seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
+/// Sélection Yadony de la session, calquée sur `shopping_flag.dart` : une
+/// seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
 /// déconnexion (`resetShoppingSessionMemory`).
 ///
 /// Ordre d'ajout ; une ligne déjà présente ([ShoppingSelectionItem.lineKey])

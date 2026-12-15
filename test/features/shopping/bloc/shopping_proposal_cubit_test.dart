@@ -118,12 +118,10 @@ void main() {
       ));
     });
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
   });
 
   tearDown(() {
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
   });
 
   void stubPropose(Future<BidNegotiation> Function() answer) {
@@ -223,20 +221,18 @@ void main() {
     await cubit.close();
   });
 
-  test('success : articles retirés de la sélection, brouillon vidé', () async {
+  test('success : articles retirés de la sélection', () async {
     final a = _item('a');
     final other = _item('z');
     ShoppingSelectionStore.add(a);
     ShoppingSelectionStore.add(other, asNewLine: true);
     final draft = _draft([a]);
-    ShoppingCartDraftStore.set(draft);
     stubPropose(() async => _negotiation());
     final cubit = build();
     await cubit.submit(_form(draft));
 
     expect(ShoppingSelectionStore.byLocalId('a'), isNull);
     expect(ShoppingSelectionStore.byLocalId('z'), isNotNull);
-    expect(ShoppingCartDraftStore.current, isNull);
     await cubit.close();
   });
 
@@ -461,12 +457,11 @@ void main() {
     await cubit.close();
   });
 
-  test('écran fermé pendant l\'envoi : sélection, brouillon et mesures '
+  test('écran fermé pendant l\'envoi : sélection et mesures '
       'suivent quand même', () async {
     final a = _item('a');
     ShoppingSelectionStore.add(a);
     final draft = _draft([a]);
-    ShoppingCartDraftStore.set(draft);
     final pending = Completer<BidNegotiation>();
     stubPropose(() => pending.future);
     final cubit = build();
@@ -477,7 +472,6 @@ void main() {
     await sending;
 
     expect(ShoppingSelectionStore.byLocalId('a'), isNull);
-    expect(ShoppingCartDraftStore.current, isNull);
     expect(
       events.map((e) => e.$1),
       containsAll([

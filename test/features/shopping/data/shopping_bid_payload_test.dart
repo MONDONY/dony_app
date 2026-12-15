@@ -8,9 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/recording_dio.dart';
 
-// Les trois chemins de création d'une demande (paiement carte, demande en
-// Mobile Money ou espèces, proposition de prix) portent le bloc `shopping`
-// d'un achat en ligne. Un colis ordinaire part octet pour octet comme avant.
+// Seule la proposition de prix (« Proposer ma commande », lot 3) porte le
+// bloc `shopping` d'un achat en ligne. `/bids/checkout` et
+// `/announcements/{id}/bids` (formulaire « Faire une demande ») n'en ont
+// plus : leur corps part octet pour octet comme pour un colis ordinaire.
 
 const _bidJson = {
   'id': 'bid-001',
@@ -57,7 +58,7 @@ const _shoppingJson = {
   'expectedDeliveryDate': '2026-12-15',
   'cartUrl': 'https://www.zara.com/fr/panier',
   'cartCaptureKey': 'bids/sender-001/panier.jpg',
-  // Lot 3 : toujours envoyé, sur les trois chemins de création.
+  // Lot 3 : toujours envoyé avec la proposition.
   'purchaser': 'SENDER',
 };
 
@@ -114,7 +115,7 @@ void main() {
   Map<String, dynamic> lastBody() => api.last.data as Map<String, dynamic>;
 
   group('POST /bids/checkout', () {
-    Future<void> checkout({ShoppingDetails? shopping}) async {
+    Future<void> checkout() async {
       api.on('POST', '/bids/checkout', _checkoutJson);
       await BidRemoteDatasource(api.client).checkoutBid(
         announcementId: 'ann-001',
@@ -125,24 +126,10 @@ void main() {
         recipientPhone: '+225070000000',
         parcelValue: 79.9,
         customsRiskAcknowledged: true,
-        shopping: shopping,
       );
     }
 
-    test('achat en ligne : le bloc shopping part avec la demande', () async {
-      await checkout(shopping: _details);
-      expect(lastBody()['shopping'], _shoppingJson);
-      expect(lastBody()['parcelValue'], 79.9);
-    });
-
-    test('request body carries shopping.items', () async {
-      await checkout(shopping: _withItems);
-      final body = jsonDecode(jsonEncode(lastBody())) as Map<String, dynamic>;
-      expect(body['shopping'], _withItemsJson);
-      expect(body['shopping'], isNot(contains('cartUrl')));
-    });
-
-    test('colis ordinaire : corps inchangé, octet pour octet', () async {
+    test('jamais de bloc shopping : corps octet pour octet', () async {
       await checkout();
       expect(
         jsonEncode(lastBody()),
@@ -156,7 +143,6 @@ void main() {
 
   group('POST /announcements/{id}/bids', () {
     Future<void> create({
-      ShoppingDetails? shopping,
       BidPaymentMethod method = BidPaymentMethod.mobileMoney,
     }) async {
       api.on('POST', '/announcements/ann-001/bids', _bidJson);
@@ -170,24 +156,16 @@ void main() {
         paymentMethod: method,
         parcelValue: 50000,
         customsRiskAcknowledged: true,
-        shopping: shopping,
       );
     }
 
-    test('achat en ligne en Mobile Money : moyen transmis tel quel, bloc '
-        'shopping présent', () async {
-      await create(shopping: _details);
+    test('mobile money : jamais de bloc shopping', () async {
+      await create();
       expect(lastBody()['paymentMethod'], 'MOBILE_MONEY');
-      expect(lastBody()['shopping'], _shoppingJson);
+      expect(lastBody(), isNot(contains('shopping')));
     });
 
-    test('articles de la sélection : shopping.items dans le corps', () async {
-      await create(shopping: _withItems);
-      final body = jsonDecode(jsonEncode(lastBody())) as Map<String, dynamic>;
-      expect(body['shopping'], _withItemsJson);
-    });
-
-    test('colis ordinaire : corps inchangé, octet pour octet', () async {
+    test('jamais de bloc shopping : corps octet pour octet', () async {
       await create(method: BidPaymentMethod.cash);
       expect(
         jsonEncode(lastBody()),

@@ -2,10 +2,8 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +11,8 @@ import 'package:go_router/go_router.dart';
 
 /// Achat en ligne que le voyageur n'a pas pris, vu par l'expéditeur : rien n'a
 /// été payé chez le marchand ni commandé, et « Trouver un autre voyageur »
-/// rouvre la recherche des trajets en avion du même parcours (recherche
-/// existante, `/home/recherche`).
+/// rouvre la vitrine Shopping (`/shopping`), d'où « Ma sélection » mène aux
+/// voyageurs compatibles.
 ///
 /// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas
 /// recevoir votre colis. ») ; discussion fermée ([showTitle] faux : le
@@ -23,18 +21,11 @@ class ShoppingRefusedNotice extends StatelessWidget {
   const ShoppingRefusedNotice({
     super.key,
     this.travelerName,
-    this.departureCity,
-    this.arrivalCity,
     this.showTitle = true,
   });
 
   factory ShoppingRefusedNotice.ofBid(BidModel bid, {Key? key}) =>
-      ShoppingRefusedNotice(
-        key: key,
-        travelerName: bid.travelerName,
-        departureCity: bid.departureCity,
-        arrivalCity: bid.arrivalCity,
-      );
+      ShoppingRefusedNotice(key: key, travelerName: bid.travelerName);
 
   /// Statuts sûrs : le voyageur n'a jamais accepté, l'expéditeur n'a donc pas
   /// vu l'adresse et n'a rien pu commander. Jamais après un accord
@@ -54,19 +45,12 @@ class ShoppingRefusedNotice extends StatelessWidget {
       refusedBeforeAgreement.contains(negotiation.status);
 
   final String? travelerName;
-  final String? departureCity;
-  final String? arrivalCity;
   final bool showTitle;
 
-  void _findAnother(BuildContext context) => context.go(
-    kShoppingFindTravelerRoute,
-    extra: HomeSearchFilters(
-      departureCity: departureCity,
-      arrivalCity: arrivalCity,
-      // Un achat en ligne ne voyage qu'en avion.
-      transportMode: TransportMode.plane,
-    ),
-  );
+  /// Vitrine Shopping : l'expéditeur y rouvre « Ma sélection » puis
+  /// « Voyageurs pour votre commande ». La recherche de l'accueil mène au
+  /// formulaire de demande, qui n'achète plus en ligne.
+  void _findAnother(BuildContext context) => context.go(kShoppingHomeRoute);
 
   @override
   Widget build(BuildContext context) {

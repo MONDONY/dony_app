@@ -16,7 +16,6 @@ import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
@@ -93,7 +92,6 @@ void main() {
   setUp(() async {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
-    ShoppingCartDraftStore.clear();
     ShoppingSelectionStore.clear();
     searchExtra = null;
     analytics = _MockAnalytics();
@@ -131,7 +129,6 @@ void main() {
   });
 
   tearDown(() async {
-    ShoppingCartDraftStore.clear();
     ShoppingSelectionStore.clear();
     resetShoppingFlagForTest();
     await getIt.reset();
@@ -802,13 +799,12 @@ void main() {
       await tester.tap(findTraveler);
       await settle(tester);
 
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
       expect(draft.merchantKey, 'zara');
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
       expect(draft.items.map((i) => i.localId), ['z1']);
       expect(find.text('voyageurs'), findsOneWidget);
-      expect((searchExtra! as ShoppingTripsArgs).draft, same(draft));
     });
 
     testWidgets('sans article, sur le site de la boutique : actif, et '
@@ -822,7 +818,7 @@ void main() {
       await tester.tap(findTraveler);
       await settle(tester);
 
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
       // Toutes les mesures de l'écran (nom puis propriétés, à la suite).
@@ -852,7 +848,7 @@ void main() {
       await tester.tap(findTraveler);
       await settle(tester);
 
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
       expect(draft.merchantKey, 'shop.example.com');
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);

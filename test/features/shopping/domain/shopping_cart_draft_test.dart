@@ -31,42 +31,6 @@ ShoppingCartDraft _draft({
 );
 
 void main() {
-  tearDown(ShoppingCartDraftStore.clear);
-
-  test('vide au départ', () {
-    expect(ShoppingCartDraftStore.current, isNull);
-    expect(ShoppingCartDraftStore.listenable.value, isNull);
-  });
-
-  test('set : le brouillon devient courant et les écouteurs sont prévenus', () {
-    var calls = 0;
-    void listener() => calls++;
-    ShoppingCartDraftStore.listenable.addListener(listener);
-    addTearDown(
-      () => ShoppingCartDraftStore.listenable.removeListener(listener),
-    );
-
-    final draft = _draft();
-    ShoppingCartDraftStore.set(draft);
-
-    expect(ShoppingCartDraftStore.current, same(draft));
-    expect(ShoppingCartDraftStore.listenable.value, same(draft));
-    expect(calls, 1);
-  });
-
-  test('un nouveau brouillon remplace le précédent (autre boutique)', () {
-    ShoppingCartDraftStore.set(_draft());
-    final shein = _draft(code: 'shein', name: 'Shein', key: 'shein');
-    ShoppingCartDraftStore.set(shein);
-    expect(ShoppingCartDraftStore.current, same(shein));
-  });
-
-  test('clear : plus de brouillon', () {
-    ShoppingCartDraftStore.set(_draft());
-    ShoppingCartDraftStore.clear();
-    expect(ShoppingCartDraftStore.current, isNull);
-  });
-
   test('draft never carries a cart url', () {
     final draft = _draft();
     // Le champ du lien de panier n'existe plus : un lien de panier menait

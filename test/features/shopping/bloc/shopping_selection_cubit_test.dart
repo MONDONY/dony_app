@@ -4,7 +4,6 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
@@ -27,7 +26,6 @@ void main() {
 
   setUp(() {
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
     images = FakeShoppingImages();
     analytics = _MockAnalytics();
     when(
@@ -37,7 +35,6 @@ void main() {
 
   tearDown(() {
     ShoppingSelectionStore.clear();
-    ShoppingCartDraftStore.clear();
   });
 
   ShoppingSelectionCubit cubit() =>
@@ -342,9 +339,9 @@ void main() {
       expect(added.values.join('|'), isNot(contains('amazon')));
 
       // « Trouver un voyageur » pour cette boutique : ni code ni nom.
-      c.findTraveler('amazon.fr');
-      expect(ShoppingCartDraftStore.current!.merchantCode, isNull);
-      expect(ShoppingCartDraftStore.current!.items, hasLength(1));
+      final draft = c.findTraveler('amazon.fr');
+      expect(draft.merchantCode, isNull);
+      expect(draft.items, hasLength(1));
       await c.close();
     });
 
@@ -1031,9 +1028,7 @@ void main() {
         merchantCode: 'amazon',
       );
 
-      c.findTraveler('zara');
-
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = c.findTraveler('zara');
       expect(draft.merchantKey, 'zara');
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
@@ -1058,9 +1053,7 @@ void main() {
         merchantCode: 'amazon',
       );
 
-      c.findTraveler('amazon');
-
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = c.findTraveler('amazon');
       expect(draft.merchantCodes, ['amazon']);
       expect({for (final i in draft.items) i.merchantKey}, {'amazon'});
       // La boutique Zara reste dans la sélection, à proposer ensuite.
@@ -1071,13 +1064,11 @@ void main() {
     test('without items : the site merchant code and name are drafted, '
         'items 0', () async {
       final c = cubit();
-      c.findTraveler(
+      final draft = c.findTraveler(
         'zara',
         siteMerchantCode: 'zara',
         siteMerchantName: 'Zara',
       );
-
-      final draft = ShoppingCartDraftStore.current!;
       expect(draft.merchantKey, 'zara');
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
@@ -1092,13 +1083,11 @@ void main() {
     test('site code that is not a code shape : neither drafted nor '
         'measured', () async {
       final c = cubit();
-      c.findTraveler(
+      final draft = c.findTraveler(
         'shop.example.com',
         siteMerchantCode: 'https://shop.example.com',
         siteMerchantName: 'shop.example.com',
       );
-
-      final draft = ShoppingCartDraftStore.current!;
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);
       expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
@@ -1110,13 +1099,11 @@ void main() {
     test('items win over the site : code and name of the first line', () async {
       final c = cubit();
       await add(c, found());
-      c.findTraveler(
+      final draft = c.findTraveler(
         'zara',
         siteMerchantCode: 'decathlon',
         siteMerchantName: 'Decathlon',
       );
-
-      final draft = ShoppingCartDraftStore.current!;
       expect(draft.merchantCode, 'zara');
       expect(draft.merchantName, 'Zara');
       await c.close();
@@ -1131,9 +1118,7 @@ void main() {
         merchantKey: 'boutique-secrete.example',
         merchantCode: null,
       );
-      c.findTraveler('boutique-secrete.example');
-
-      final draft = ShoppingCartDraftStore.current!;
+      final draft = c.findTraveler('boutique-secrete.example');
       expect(draft.merchantKey, 'boutique-secrete.example');
       expect(draft.merchantCode, isNull);
       expect(draft.merchantName, isNull);

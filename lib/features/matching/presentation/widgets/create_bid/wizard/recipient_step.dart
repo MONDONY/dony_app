@@ -43,7 +43,6 @@ class RecipientStep extends StatefulWidget {
     this.fallbackCountry,
     this.onPhoneFocusLost,
     this.onValueFocusLost,
-    this.showValue = true,
     @visibleForTesting this.createRecipientBloc,
     @visibleForTesting this.openDesignateSheet,
   });
@@ -82,10 +81,6 @@ class RecipientStep extends StatefulWidget {
 
   /// La valeur perd le focus.
   final VoidCallback? onValueFocusLost;
-
-  /// Champ de la valeur affiché. Faux pour un achat en ligne : la valeur de
-  /// la commande se saisit à l'écran 2, l'encart douane reste ici.
-  final bool showValue;
 
   @visibleForTesting
   final RecipientBloc Function()? createRecipientBloc;
@@ -144,7 +139,7 @@ class _RecipientStepState extends State<RecipientStep> {
         return CreateBidField.recipientPhone;
       }
     }
-    if (widget.showValue && h.contains(CreateBidField.parcelValue)) {
+    if (h.contains(CreateBidField.parcelValue)) {
       return CreateBidField.parcelValue;
     }
     if (h.contains(CreateBidField.customs)) return CreateBidField.customs;
@@ -196,19 +191,17 @@ class _RecipientStepState extends State<RecipientStep> {
               // ignore: invalid_use_of_visible_for_testing_member
               openDesignateSheet: widget.openDesignateSheet,
             ),
-            if (widget.showValue) ...[
-              const SizedBox(height: DonySpacing.md),
-              BidParcelValueField(
-                active: h.contains(CreateBidField.parcelValue),
-                attempt: widget.attempt,
-                scrollTarget: first == CreateBidField.parcelValue,
-                focusNode: _valueFocus,
-                controller: widget.valueCtrl,
-                currency: widget.currency,
-                highValue: widget.highValue,
-                onFocusLost: widget.onValueFocusLost,
-              ),
-            ],
+            const SizedBox(height: DonySpacing.md),
+            BidParcelValueField(
+              active: h.contains(CreateBidField.parcelValue),
+              attempt: widget.attempt,
+              scrollTarget: first == CreateBidField.parcelValue,
+              focusNode: _valueFocus,
+              controller: widget.valueCtrl,
+              currency: widget.currency,
+              highValue: widget.highValue,
+              onFocusLost: widget.onValueFocusLost,
+            ),
             const SizedBox(height: DonySpacing.md),
             BidDisclaimerCheck(
               active: h.contains(CreateBidField.customs),

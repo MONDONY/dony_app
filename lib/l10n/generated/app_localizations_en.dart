@@ -29539,68 +29539,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'To refuse an online purchase parcel, first report the problem found at reception.';
 
   @override
-  String get shoppingChoiceQuestion => 'Do you have your parcel yet?';
-
-  @override
-  String get shoppingChoiceHaveTitle => 'I already have it';
-
-  @override
-  String get shoppingChoiceHaveBody =>
-      'You hand it to the traveler in person before they leave.';
-
-  @override
-  String get shoppingChoiceOnlineTitle => 'I\'m buying it online';
-
-  @override
-  String shoppingChoiceOnlineBody(String city) {
-    return 'The store delivers your order to the traveler in $city, who then carries it for you.';
-  }
-
-  @override
-  String get shoppingChoiceBulletCart =>
-      'The traveler sees your cart and accepts before you pay for your items.';
-
-  @override
-  String get shoppingChoiceBulletAddress =>
-      'Their address shows up once they accept.';
-
-  @override
-  String get shoppingChoiceBulletMerchant =>
-      'Then you pay the store yourself, with your own card.';
-
-  @override
-  String get shoppingIneligibleNotPlane =>
-      'Online purchases only travel by plane, and this trip isn\'t a flight.';
-
-  @override
-  String get shoppingIneligibleNoOnlinePayment =>
-      'This trip has no online payment that works for an online purchase.';
-
-  @override
-  String shoppingIneligibleTooLate(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'at least $days days before departure',
-      one: 'at least 1 day before departure',
-      zero: 'before departure',
-    );
-    return 'This trip leaves too soon for an online purchase: the store must deliver $_temp0.';
-  }
-
-  @override
-  String get shoppingPurchaseTitle => 'What are you buying?';
-
-  @override
-  String get shoppingMerchantLabel => 'Store';
-
-  @override
-  String get shoppingMerchantOtherLabel => 'Store name';
-
-  @override
-  String get shoppingMerchantOtherHint => 'E.g. Decathlon';
-
-  @override
   String get shoppingCategoryFashion => 'Fashion';
 
   @override
@@ -30153,90 +30091,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCardRefusedOk => 'Got it';
 
   @override
-  String get shoppingMissingMerchant => 'Choose the store';
-
-  @override
-  String get shoppingMissingMerchantName => 'Write the store name';
-
-  @override
-  String get shoppingMissingValue => 'Enter the value of your order';
-
-  @override
-  String get shoppingDeliveryLabel => 'Delivery at the traveler\'s';
-
-  @override
   String get shoppingDeliveryPlaceholder => 'Pick a date';
-
-  @override
-  String shoppingDeliveryHelp(String date, int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days before departure',
-      one: '1 day before departure',
-      zero: 'the day of departure',
-    );
-    return 'By $date at the latest, $_temp0.';
-  }
-
-  @override
-  String get shoppingDeliveryPickerHelp => 'Delivery date from the store';
-
-  @override
-  String get shoppingMissingDeliveryDate => 'Choose the expected delivery date';
-
-  @override
-  String get shoppingCartLabel => 'Screenshot of your cart';
-
-  @override
-  String get shoppingCartRequired => 'required';
-
-  @override
-  String get shoppingCartAttach => 'Attach a screenshot';
-
-  @override
-  String get shoppingCartCaptureHint =>
-      'Take a screenshot of your cart, then attach it here.';
-
-  @override
-  String get shoppingCartAttached => 'Screenshot attached';
-
-  @override
-  String get shoppingCartUploading => 'Uploading the screenshot';
-
-  @override
-  String get shoppingCartUploadFailed =>
-      'The screenshot didn\'t upload. Attach it again.';
-
-  @override
-  String get shoppingCartRemove => 'Remove the screenshot';
-
-  @override
-  String get shoppingCartLabelOptional => 'Cart screenshot (optional)';
-
-  @override
-  String get shoppingRequestItemsTitle => 'Items from your selection';
-
-  @override
-  String get shoppingItemsUploading => 'Uploading the item photos';
-
-  @override
-  String get shoppingCartProofMissing =>
-      'Add at least one item or a cart screenshot';
-
-  @override
-  String get shoppingMissingCapture => 'Attach a screenshot of your cart';
-
-  @override
-  String get shoppingCartCaptureAlsoRequired =>
-      'Please also attach a screenshot of your cart';
-
-  @override
-  String get shoppingItemsRefused =>
-      'Some items from your selection can\'t be sent. Remove them, then try again.';
-
-  @override
-  String get shoppingCartHelp => 'The traveler sees it before accepting.';
 
   @override
   String get shoppingCaptureFailed =>
@@ -30253,31 +30108,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingSummaryCartCapture => 'Cart screenshot attached';
-
-  @override
-  String shoppingSummaryItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items from your selection',
-      one: '1 item from your selection',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shoppingSummaryItemsAndCapture(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items and the cart screenshot',
-      one: '1 item and the cart screenshot',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String shoppingPriceApprox(String converted, String original) {
     return '≈ $converted ($original)';
   }
@@ -30291,48 +30121,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String shoppingItemExtras(int count, String options) {
     return 'Qty $count · $options';
   }
-
-  @override
-  String shoppingSummaryPieces(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pieces',
-      one: '1 piece',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items · $pieces and the cart screenshot',
-      one: '1 item · $pieces and the cart screenshot',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shoppingSummaryTilePurchase => 'Your purchase';
-
-  @override
-  String get shoppingSummaryPayQuestion => 'How will you pay for transport?';
-
-  @override
-  String get shoppingSummaryTotalCard => 'Transport by card, fees included';
-
-  @override
-  String get shoppingSummaryTotalMobileMoney => 'Transport by mobile money';
-
-  @override
-  String get shoppingSummaryNoItemPayment =>
-      'You don\'t pay for your items until a traveler has accepted.';
-
-  @override
-  String get shoppingIncompleteError =>
-      'Your purchase details are incomplete. Check the store, the date and the cart screenshot.';
 
   @override
   String get shoppingConsentTitle => 'Where should this parcel be delivered?';
