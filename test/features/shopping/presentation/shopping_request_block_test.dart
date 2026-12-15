@@ -2,12 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
-import 'package:dony/features/home/presentation/home_hub_screen.dart'
-    show kHomeHubSearchRoute;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
@@ -21,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../helpers/app_fonts.dart';
+import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 const _capture =
@@ -367,10 +364,17 @@ void main() {
             ),
           ),
           GoRoute(
-            path: '/home/recherche',
+            path: kShoppingHomeRoute,
             builder: (_, state) {
               opened.add(state.extra);
-              return const Scaffold(body: Text('recherche'));
+              return const Scaffold(body: Text('vitrine'));
+            },
+          ),
+          GoRoute(
+            path: kShoppingTripsRoute,
+            builder: (_, state) {
+              opened.add(state.extra);
+              return const Scaffold(body: Text('voyageurs'));
             },
           ),
         ],
@@ -390,12 +394,16 @@ void main() {
     }
 
     testWidgets('demande refusée : rien payé ni commandé, « Trouver un autre '
-        'voyageur » ouvre la recherche du même trajet en avion', (
-      tester,
-    ) async {
+        'voyageur » rouvre les voyageurs avec les mêmes articles, le retour '
+        'revient à la fiche', (tester) async {
       final opened = await pumpRouted(
         tester,
-        ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
+        ShoppingRefusedNotice.ofBid(
+          _bid(
+            status: 'REJECTED',
+            items: [shoppingTestItem(quantity: 2, options: 'Taille M')],
+          ),
+        ),
       );
 
       expect(
@@ -407,16 +415,26 @@ void main() {
       await tester.tap(find.text('Trouver un autre voyageur'));
       await tester.pumpAndSettle();
 
-      expect(find.text('recherche'), findsOneWidget);
-      final filters = opened.single! as HomeSearchFilters;
-      expect(filters.departureCity, 'Paris');
-      expect(filters.arrivalCity, 'Abidjan');
-      expect(filters.transportMode, TransportMode.plane);
+      expect(find.text('voyageurs'), findsOneWidget);
+      final item = (opened.single! as ShoppingTripsArgs).draft.items.single;
+      expect((item.quantity, item.options), (2, 'Taille M'));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 
-    test('la route de « Trouver un autre voyageur » est celle de la '
-        'recherche de l’accueil', () {
-      expect(kShoppingFindTravelerRoute, kHomeHubSearchRoute);
+    testWidgets('colis sans article : « Refaire ma sélection » vers la '
+        'vitrine', (tester) async {
+      final opened = await pumpRouted(
+        tester,
+        ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
+      );
+      expect(find.text('Trouver un autre voyageur'), findsNothing);
+      await tester.tap(find.text('Refaire ma sélection'));
+      await tester.pumpAndSettle();
+      expect(find.text('vitrine'), findsOneWidget);
+      expect(opened.single, isNull);
     });
 
     test('affichée seulement pour un achat en ligne refusé', () {
@@ -443,9 +461,9 @@ void main() {
     ) async {
       await pumpRouted(
         tester,
-        const ShoppingRefusedNotice(
-          departureCity: 'Paris',
-          arrivalCity: 'Abidjan',
+        ShoppingRefusedNotice(
+          parcelId: 'bid-1',
+          items: [shoppingTestItem()],
           showTitle: false,
         ),
       );
@@ -456,17 +474,21 @@ void main() {
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('360 dp ${locale.languageCode} : libellé sur une ligne, '
-          'aucun débordement', (tester) async {
-        await pumpRouted(
-          tester,
-          ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
-          locale: locale,
-          width: 360,
-        );
-        expect(tester.takeException(), isNull);
-        final button = find.byKey(const Key('shopping-refused-find-another'));
-        expect(tester.getSize(button).height, lessThan(60));
+      testWidgets('360 dp ${locale.languageCode} : libellés sur une ligne, '
+          'à taille normale', (tester) async {
+        for (final items in [
+          [shoppingTestItem()],
+          const <ShoppingItem>[],
+        ]) {
+          await pumpRouted(
+            tester,
+            ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED', items: items)),
+            locale: locale,
+            width: 360,
+          );
+          expect(tester.takeException(), isNull);
+          expectDonyButtonLabelsFit(tester, find.byType(ShoppingRefusedNotice));
+        }
       });
     }
   });

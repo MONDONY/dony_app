@@ -2,19 +2,17 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
-import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 /// Achat en ligne que le voyageur n'a pas pris, vu par l'expéditeur : rien n'a
 /// été payé chez le marchand ni commandé, et « Trouver un autre voyageur »
-/// rouvre la recherche des trajets en avion du même parcours (recherche
-/// existante, `/home/recherche`).
+/// rouvre « Voyageurs pour votre commande » avec les mêmes articles
+/// ([ShoppingFindAnotherButton]).
 ///
 /// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas
 /// recevoir votre colis. ») ; discussion fermée ([showTitle] faux : le
@@ -22,19 +20,35 @@ import 'package:go_router/go_router.dart';
 class ShoppingRefusedNotice extends StatelessWidget {
   const ShoppingRefusedNotice({
     super.key,
+    required this.parcelId,
+    this.items = const [],
+    this.merchantCode,
+    this.merchantName,
     this.travelerName,
-    this.departureCity,
-    this.arrivalCity,
     this.showTitle = true,
   });
 
   factory ShoppingRefusedNotice.ofBid(BidModel bid, {Key? key}) =>
       ShoppingRefusedNotice(
         key: key,
+        parcelId: bid.id,
+        items: bid.shopping?.items ?? const [],
+        merchantCode: bid.shopping?.merchantCode,
+        merchantName: bid.shopping?.merchantName,
         travelerName: bid.travelerName,
-        departureCity: bid.departureCity,
-        arrivalCity: bid.arrivalCity,
       );
+
+  /// Discussion fermée : sans titre, le bandeau du fil dit déjà l'issue.
+  factory ShoppingRefusedNotice.ofNegotiation(
+    BidNegotiation negotiation, {
+    Key? key,
+  }) => ShoppingRefusedNotice(
+    key: key,
+    parcelId: negotiation.bidId,
+    items: negotiation.shoppingItems,
+    merchantName: negotiation.shoppingMerchantName,
+    showTitle: false,
+  );
 
   /// Statuts sûrs : le voyageur n'a jamais accepté, l'expéditeur n'a donc pas
   /// vu l'adresse et n'a rien pu commander. Jamais après un accord
@@ -53,20 +67,13 @@ class ShoppingRefusedNotice extends StatelessWidget {
       !negotiation.isTravelerView &&
       refusedBeforeAgreement.contains(negotiation.status);
 
+  /// Colis refusé et ses articles, repris par « Trouver un autre voyageur ».
+  final String parcelId;
+  final List<ShoppingItem> items;
+  final String? merchantCode;
+  final String? merchantName;
   final String? travelerName;
-  final String? departureCity;
-  final String? arrivalCity;
   final bool showTitle;
-
-  void _findAnother(BuildContext context) => context.go(
-    kShoppingFindTravelerRoute,
-    extra: HomeSearchFilters(
-      departureCity: departureCity,
-      arrivalCity: arrivalCity,
-      // Un achat en ligne ne voyage qu'en avion.
-      transportMode: TransportMode.plane,
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -86,10 +93,12 @@ class ShoppingRefusedNotice extends StatelessWidget {
         ),
       ],
     );
-    final button = DonyButton(
+    final button = ShoppingFindAnotherButton(
       key: const Key('shopping-refused-find-another'),
-      label: l.shoppingRefusedFindAnother,
-      onPressed: () => _findAnother(context),
+      parcelId: parcelId,
+      items: items,
+      merchantCode: merchantCode,
+      merchantName: merchantName,
     );
     if (!showTitle) {
       return Column(

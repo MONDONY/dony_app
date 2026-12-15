@@ -223,6 +223,15 @@ class BidNegotiation {
   final String? shoppingParcelValueCurrency;
   final bool shoppingConsentGiven;
 
+  /// Les tours sont-ils limités (lot 3) ? Faux pour un fil d'achat en ligne
+  /// (tours illimités, la jauge [round]/[maxRounds] ne s'affiche pas) ; vrai
+  /// sinon, et absent d'un serveur antérieur : la jauge habituelle reste.
+  final bool roundsLimited;
+
+  /// Qui achète chez le marchand (lot 3) : `SENDER` (mode 1) ou `TRAVELER`
+  /// (mode 2, préparé). Absent (fil ordinaire, serveur antérieur) : `SENDER`.
+  final String shoppingPurchaser;
+
   const BidNegotiation({
     required this.bidId,
     required this.announcementId,
@@ -267,6 +276,8 @@ class BidNegotiation {
     this.shoppingParcelValue,
     this.shoppingParcelValueCurrency,
     this.shoppingConsentGiven = false,
+    this.roundsLimited = true,
+    this.shoppingPurchaser = 'SENDER',
   });
 
   factory BidNegotiation.fromJson(Map<String, dynamic> json) => BidNegotiation(
@@ -323,7 +334,14 @@ class BidNegotiation {
     shoppingParcelValue: _asDouble(json['shoppingParcelValue']),
     shoppingParcelValueCurrency: json['shoppingParcelValueCurrency'] as String?,
     shoppingConsentGiven: json['shoppingConsentGiven'] as bool? ?? false,
+    roundsLimited: json['roundsLimited'] as bool? ?? true,
+    shoppingPurchaser: _purchaser(json['shoppingPurchaser']),
   );
+
+  static String _purchaser(Object? raw) {
+    final text = raw is String ? raw.trim().toUpperCase() : '';
+    return text.isEmpty ? 'SENDER' : text;
+  }
 
   /// Colis achat en ligne (`parcelKind == 'SHOPPING'`).
   bool get isShopping => parcelKind == 'SHOPPING';

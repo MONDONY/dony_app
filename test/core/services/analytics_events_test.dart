@@ -118,6 +118,14 @@ void main() {
       AnalyticsEvents.shoppingSiteHelpOpened,
       AnalyticsEvents.shoppingSiteLoadFailed,
       AnalyticsEvents.shoppingFindTravelerTapped,
+      AnalyticsEvents.shoppingTripsViewed,
+      AnalyticsEvents.shoppingTripsEmpty,
+      AnalyticsEvents.shoppingTripsFailed,
+      AnalyticsEvents.shoppingTripsAlertTapped,
+      AnalyticsEvents.shoppingTripChosen,
+      AnalyticsEvents.shoppingProposalSent,
+      AnalyticsEvents.shoppingProposalFailed,
+      AnalyticsEvents.shoppingThreadChatOpened,
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.shoppingSiteCardFailed,
@@ -211,6 +219,26 @@ void main() {
     expect(AnalyticsEvents.shoppingSiteOpened, 'shopping_site_opened');
     expect(AnalyticsEvents.shoppingSiteHelpOpened, 'shopping_site_help_opened');
     expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
+  });
+
+  test('noms exacts de « Voyageurs pour votre commande »', () {
+    expect(AnalyticsEvents.shoppingTripsViewed, 'shopping_trips_viewed');
+    expect(AnalyticsEvents.shoppingTripsEmpty, 'shopping_trips_empty');
+    expect(AnalyticsEvents.shoppingTripsFailed, 'shopping_trips_failed');
+    expect(
+      AnalyticsEvents.shoppingTripsAlertTapped,
+      'shopping_trips_alert_tapped',
+    );
+    expect(AnalyticsEvents.shoppingTripChosen, 'shopping_trip_chosen');
+  });
+
+  test('noms exacts de « Proposer ma commande »', () {
+    expect(AnalyticsEvents.shoppingProposalSent, 'shopping_proposal_sent');
+    expect(AnalyticsEvents.shoppingProposalFailed, 'shopping_proposal_failed');
+    expect(
+      AnalyticsEvents.shoppingThreadChatOpened,
+      'shopping_thread_chat_opened',
+    );
   });
 
   test('nom exact de « Trouver un voyageur » du site marchand', () {

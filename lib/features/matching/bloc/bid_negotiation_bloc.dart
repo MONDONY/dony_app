@@ -10,7 +10,6 @@ import 'package:dony/features/matching/bloc/bid_negotiation_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
-import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Fil de négociation du prix d'un trajet.
@@ -64,6 +63,13 @@ class BidNegotiationBloc
     _cachedThread = thread;
     emit(BidNegotiationLoaded(thread, action: action));
   }
+
+  /// `parcel_kind: shopping` pour une commande en ligne, rien pour un colis
+  /// ordinaire (ses mesures restent celles d'avant).
+  static Map<String, Object> _parcelKind(BidNegotiation? thread) =>
+      (thread?.isShopping ?? false)
+      ? const {'parcel_kind': 'shopping'}
+      : const {};
 
   /// Charge la grille figée de [thread] si l'app ne la connaît pas encore,
   /// seulement quand elle sert : fil vu par le voyageur et encore ouvert à la
@@ -136,7 +142,6 @@ class BidNegotiationBloc
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
-        shopping: event.shopping,
       );
       _emitLoaded(thread, BidNegotiationAction.proposed, emit);
       // Ni description, ni destinataire, ni téléphone : on mesure si la
@@ -150,25 +155,9 @@ class BidNegotiationBloc
             'has_custom_items': (event.customItems ?? const []).isNotEmpty,
             'custom_item_count': (event.customItems ?? const []).length,
             'payment_method': event.paymentMethod.apiValue,
-            if (event.shopping != null) 'parcel_kind': 'shopping',
           },
         ),
       );
-      final shopping = event.shopping;
-      if (shopping != null) {
-        // Achat en ligne : boutique de la vitrine, même code que
-        // `shopping_merchant_opened` (jamais le nom libre), poids, nombre
-        // d'articles et preuve du panier.
-        unawaited(
-          _analytics.logEvent(
-            AnalyticsEvents.shoppingParcelCreated,
-            properties: shoppingParcelCreatedProperties(
-              shopping,
-              weight: event.weightKg,
-            ),
-          ),
-        );
-      }
     } catch (e) {
       _emitError(e, emit);
     }
@@ -196,6 +185,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -219,6 +209,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -242,6 +233,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -267,6 +259,7 @@ class BidNegotiationBloc
             'bid_id': thread.bidId,
             'round': thread.round,
             'actor': thread.viewerRole,
+            ..._parcelKind(thread),
           },
         ),
       );
@@ -294,7 +287,7 @@ class BidNegotiationBloc
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.tripNegotiationPaymentStarted,
-          properties: {'bid_id': event.bidId},
+          properties: {'bid_id': event.bidId, ..._parcelKind(_cachedThread)},
         ),
       );
     } catch (e) {

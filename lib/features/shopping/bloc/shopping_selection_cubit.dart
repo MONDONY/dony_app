@@ -559,16 +559,16 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     );
   }
 
-  /// « Trouver un voyageur » de « Ma sélection » : l'achat est gardé en
-  /// brouillon avec les articles de la boutique [merchantKey]
-  /// ([ShoppingCartDraftStore], à la place d'un brouillon précédent), puis
-  /// le geste est mesuré (`merchant`, `items`). Le code et le nom de la
+  /// « Trouver un voyageur » de « Ma sélection » : l'achat est mis en
+  /// brouillon avec les articles de la boutique [merchantKey], puis le
+  /// geste est mesuré (`merchant`, `items`). Le code et le nom de la
   /// boutique viennent de sa première ligne ; sans article, de la boutique
   /// du site ouvert ([siteMerchantCode], [siteMerchantName], seulement si
   /// [merchantKey] est la sienne : la capture du panier reste la preuve).
   /// Le code passe par [shoppingVitrineAnalyticsCode] ; un autre site n'a
-  /// ni code ni nom.
-  void findTraveler(
+  /// ni code ni nom. Rend le brouillon posé, que « Voyageurs pour votre
+  /// commande » reçoit en `extra`.
+  ShoppingCartDraft findTraveler(
     String merchantKey, {
     String? siteMerchantCode,
     String? siteMerchantName,
@@ -579,14 +579,12 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
       first == null ? siteMerchantCode : first.merchantCode,
     );
     final name = first == null ? siteMerchantName : first.merchantName;
-    ShoppingCartDraftStore.set(
-      ShoppingCartDraft(
-        merchantKey: merchantKey,
-        merchantCode: code,
-        merchantName: code == null ? null : name,
-        items: items,
-        createdAt: _clock(),
-      ),
+    final draft = ShoppingCartDraft(
+      merchantKey: merchantKey,
+      merchantCode: code,
+      merchantName: code == null ? null : name,
+      items: items,
+      createdAt: _clock(),
     );
     unawaited(
       _analytics.logEvent(
@@ -594,6 +592,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         properties: {'merchant': ?code, 'items': items.length},
       ),
     );
+    return draft;
   }
 
   /// Image de l'article [localId] lu sur sa fiche : celle déjà téléchargée

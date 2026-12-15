@@ -210,11 +210,15 @@ class _DeliveryCard extends StatelessWidget {
             ],
             if (description != null || weight != null) ...[
               const SizedBox(height: DonySpacing.xs),
-              Text(
-                [description, weight].where((s) => s != null).join(' · '),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Achat en ligne : la description porte le nom des articles.
+              DonyReplayMask(
+                enabled: bid.isShopping,
+                child: Text(
+                  [description, weight].where((s) => s != null).join(' · '),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
             if (price != null) ...[

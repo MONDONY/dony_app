@@ -139,11 +139,15 @@ class TripRequestIdentity extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  tripRequestDetails(l, bid),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                // Achat en ligne : le nom des articles.
+                DonyReplayMask(
+                  enabled: bid.isShopping,
+                  child: Text(
+                    tripRequestDetails(l, bid),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 // Colis de plus de 500 € : le voyageur le voit avant de
                 // répondre (drapeau serveur, jamais recalculé ici).

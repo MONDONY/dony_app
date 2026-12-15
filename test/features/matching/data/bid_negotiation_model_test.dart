@@ -505,4 +505,33 @@ void main() {
       );
     });
   });
+
+  group('lot 3', () {
+    test('negotiation without roundsLimited keeps the gauge', () {
+      final n = BidNegotiation.fromJson(_threadJson());
+      expect(n.roundsLimited, isTrue);
+      expect(n.shoppingPurchaser, 'SENDER');
+    });
+
+    test('shopping thread: unlimited rounds and purchaser read', () {
+      final n = BidNegotiation.fromJson({
+        ..._threadJson(),
+        'parcelKind': 'SHOPPING',
+        'roundsLimited': false,
+        'shoppingPurchaser': 'traveler',
+      });
+      expect(n.roundsLimited, isFalse);
+      expect(n.shoppingPurchaser, 'TRAVELER');
+    });
+
+    test('null or blank purchaser falls back to SENDER', () {
+      final n = BidNegotiation.fromJson({
+        ..._threadJson(),
+        'roundsLimited': null,
+        'shoppingPurchaser': ' ',
+      });
+      expect(n.roundsLimited, isTrue);
+      expect(n.shoppingPurchaser, 'SENDER');
+    });
+  });
 }

@@ -20,6 +20,22 @@ class ConversationOpenBloc
       (event, emit) => _open(emit, () => _repository.getByBidId(event.bidId)),
     );
     on<RecipientConversationOpenRequested>(_onRecipientOpen);
+    on<ShoppingThreadChatOpenRequested>(_onShoppingThreadChat);
+  }
+
+  Future<void> _onShoppingThreadChat(
+    ShoppingThreadChatOpenRequested event,
+    Emitter<ConversationOpenState> emit,
+  ) async {
+    final opened = await _open(emit, () => _repository.getByBidId(event.bidId));
+    if (opened) {
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.shoppingThreadChatOpened,
+          properties: {'role': event.role},
+        ),
+      );
+    }
   }
 
   Future<void> _onRecipientOpen(

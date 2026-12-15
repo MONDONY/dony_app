@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/customs/customs_value.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -10,11 +9,9 @@ import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/commission_calculator.dart';
 import 'package:dony/core/pricing/commission_pricing.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
-import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/utils/maybe_read.dart';
-import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/services/local_auth_service.dart';
@@ -39,7 +36,6 @@ import 'package:dony/features/matching/data/grid_item_declaration_matcher.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_quote_response.dart';
-import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_nav_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/create_bid_wizard_scaffold.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/parcel_step.dart';
@@ -57,17 +53,6 @@ import 'package:dony/features/publish_gate/presentation/publish_kyc_gate_sheet.d
 import 'package:dony/features/recipients/data/phone_validation.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
-import 'package:dony/features/shopping/data/models/shopping_details.dart';
-import 'package:dony/features/shopping/domain/shopping_eligibility.dart';
-import 'package:dony/features/shopping/domain/shopping_price_display.dart';
-import 'package:dony/features/shopping/domain/shopping_request_items.dart';
-import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
-import 'package:dony/features/shopping/presentation/shopping_buy_online_choice.dart';
-import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
-import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
-import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
-import 'package:dony/features/shopping/presentation/shopping_purchase_step.dart';
-import 'package:dony/features/shopping/presentation/shopping_summary_card.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_moment.dart';
@@ -90,7 +75,6 @@ class _CollectedFormData {
     this.photoKeys,
     required this.parcelValue,
     required this.customsRiskAcknowledged,
-    this.shopping,
   });
   final double weightKg;
   final String description;
@@ -109,9 +93,6 @@ class _CollectedFormData {
 
   /// Version longue de la carte douane signée (colis de plus de 500 €).
   final bool customsRiskAcknowledged;
-
-  /// Achat en ligne : boutique, date de livraison et panier. Nul sinon.
-  final ShoppingDetails? shopping;
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────────
@@ -230,25 +211,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   // XOF/XAF à la création, rien à revérifier côté app).
   late final bool _isMobileMoneyAvailable;
 
-  // ── Achat en ligne (shopping, lot 1) ────────────────────────────────────────
-  /// Réglages lus à l'ouverture. Éteints : l'écran reste exactement celui
-  /// d'avant (aucun choix, aucun champ, corps des requêtes inchangés).
-  ShoppingConfig _shoppingConfig = const ShoppingConfig.off();
-
-  /// Éligibilité du trajet, nulle quand l'achat en ligne est éteint.
-  ShoppingEligibility? _shoppingEligibility;
-
-  /// Saisie de l'achat en ligne, créée seulement pour un trajet éligible.
-  ShoppingPurchaseController? _shopping;
-
-  /// « Je l'achète en ligne » est choisi.
-  bool get _isShopping => _shopping?.online.value ?? false;
-
-  /// Moyen choisi dans le parcours ordinaire au passage à l'achat en ligne,
-  /// rendu au retour à « J'ai déjà le colis » : un aller-retour ne change ni
-  /// le paiement ni la saisie (garde-fou de sortie).
-  BidPaymentMethod? _ordinaryMethod;
-
   /// Parcours en quatre écrans : écran affiché et champs manquants surlignés.
   /// Les valeurs saisies restent dans ce State, le cubit les reçoit en
   /// [CreateBidSnapshot] ([_snapshot]).
@@ -351,7 +313,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _yadonyAccountNotifier.value,
     _proposalCtrl.text,
     _customItemsNotifier.value.map((item) => item.toJson()).join(';'),
-    ?_shopping?.signature,
   ].join('|');
 
   // ── Code promo ──────────────────────────────────────────────────────────────
@@ -404,102 +365,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       if (_isMobileMoneyAvailable) BidPaymentMethod.mobileMoney,
       if (_isCashAvailable) BidPaymentMethod.cash,
     ];
-    // Achat en ligne : jamais les espèces au lot 1. Seule source de la liste :
-    // celle de l'éligibilité (`shoppingEligibilityFor`), donc jamais vide ;
-    // vide malgré tout, le parcours ordinaire garde la main plutôt que
-    // d'offrir une liste vide au récapitulatif.
-    if (_isShopping) {
-      final online = shoppingTransportMethods(widget.announcement);
-      if (online.isNotEmpty) return online;
-    }
     return methods.isEmpty ? const [BidPaymentMethod.mobileMoney] : methods;
-  }
-
-  /// Moyen envoyé pour un achat en ligne : le choix du récapitulatif, ramené
-  /// sur un moyen proposé (jamais les espèces, même choisies avant).
-  BidPaymentMethod get _shoppingMethod {
-    final methods = _paymentMethods;
-    final chosen = _methodNotifier.value;
-    return methods.contains(chosen) ? chosen : defaultSummaryMethod(methods);
-  }
-
-  /// Passage à l'achat en ligne : le moyen du parcours ordinaire est gardé,
-  /// et remplacé tout de suite s'il n'est pas proposé (espèces). Retour au
-  /// colis ordinaire : ce moyen revient s'il est toujours proposé, sinon le
-  /// défaut du parcours ordinaire.
-  void _onShoppingToggled() {
-    final methods = _paymentMethods;
-    if (_isShopping) {
-      _ordinaryMethod = _methodNotifier.value;
-      if (!methods.contains(_methodNotifier.value)) {
-        _methodNotifier.value = defaultSummaryMethod(methods);
-      }
-      _prefillShoppingValue();
-      return;
-    }
-    final saved = _ordinaryMethod;
-    _ordinaryMethod = null;
-    _methodNotifier.value = saved != null && methods.contains(saved)
-        ? saved
-        : defaultSummaryMethod(methods);
-  }
-
-  /// Achat en ligne incomplet au moment d'envoyer (capture retirée, valeur
-  /// effacée) : rien ne part, le message le dit et l'écran 2 revient.
-  void _onShoppingIncomplete() {
-    _showError(context.l10n.shoppingIncompleteError);
-    _wizard.goTo(CreateBidStep.parcel);
-  }
-
-  /// Valeur de la commande proposée à partir des articles de la sélection
-  /// (somme de leurs prix dans la devise du trajet), seulement si le champ
-  /// est vide : une valeur saisie n'est jamais écrasée. Au passage en achat
-  /// en ligne, dont celui du brouillon à l'ouverture.
-  void _prefillShoppingValue() {
-    final shopping = _shopping;
-    if (shopping == null || _parcelValueCtrl.text.trim().isNotEmpty) return;
-    final suggested = shopping.suggestedParcelValue(_currency.code);
-    if (suggested == null) return;
-    _parcelValueCtrl.text = ParcelValueField.initialText(suggested, _currency);
-  }
-
-  /// Refus du back sur l'achat en ligne (preuve du panier, article refusé,
-  /// champ de l'achat invalide) : un message de l'app, jamais le texte
-  /// technique du serveur, et retour à l'écran 2. Faux pour toute autre
-  /// erreur, qui garde le catalogue habituel.
-  ///
-  /// Preuve refusée alors que des articles partaient : le back est antérieur
-  /// à yadony-back #846 et ignore `items`. La capture devient obligatoire
-  /// pour cette demande ([ShoppingPurchaseController.requireCapture]), son
-  /// cadre est signalé d'office et « Suivant » attend la capture : sans
-  /// elle, la même demande serait refusée en boucle.
-  bool _onShoppingRefused(AppException error) {
-    final shopping = _shopping;
-    if (shopping == null || !_isShopping) return false;
-    final refusal = shoppingRequestRefusalOf(error);
-    if (refusal == null) return false;
-    final l = context.l10n;
-    final withItems = shopping.items.value.isNotEmpty;
-    if (refusal == ShoppingRequestRefusal.proof && withItems) {
-      shopping.requireCapture();
-    }
-    _showError(switch (refusal) {
-      ShoppingRequestRefusal.proof when withItems =>
-        l.shoppingCartCaptureAlsoRequired,
-      ShoppingRequestRefusal.proof => l.shoppingMissingCapture,
-      ShoppingRequestRefusal.items => l.shoppingItemsRefused,
-      ShoppingRequestRefusal.incomplete => l.shoppingIncompleteError,
-    });
-    final missing = missingFieldsFor(CreateBidStep.parcel, _snapshot());
-    _wizard.goTo(
-      CreateBidStep.parcel,
-      highlighted: {
-        if (refusal == ShoppingRequestRefusal.proof &&
-            missing.contains(CreateBidField.cartProof))
-          CreateBidField.cartProof,
-      },
-    );
-    return true;
   }
 
   /// Net voyageur. `null` seulement pour un lecteur anonyme (le backend
@@ -639,12 +505,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       getIt<RecipientInvitationRepository>().parcelDesignationOffered;
 
   /// Ce que l'utilisateur a saisi, pour les champs manquants du parcours.
-  CreateBidSnapshot _snapshot() {
-    final base = _ordinarySnapshot();
-    return _shopping?.applyTo(base) ?? base;
-  }
-
-  CreateBidSnapshot _ordinarySnapshot() => CreateBidSnapshot(
+  CreateBidSnapshot _snapshot() => CreateBidSnapshot(
     kgPricing: (_pricePerKg ?? 0) > 0,
     gridOnly: _isGridOnly,
     negotiation: widget.negotiation,
@@ -689,7 +550,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _yadonyAccountNotifier,
     _parcelValueNotifier,
     _disclaimerNotifier,
-    ?_shopping?.listenable,
   ];
 
   void _refreshWizard() {
@@ -738,9 +598,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
 
     _parcelValueCtrl.addListener(_onParcelValueTextChanged);
     _parcelValueNotifier.addListener(_onParcelValueChanged);
-    // Après les écouteurs de la valeur : un brouillon de la sélection peut
-    // la préremplir (`_prefillShoppingValue`).
-    _initShopping();
 
     _weightNotifier.addListener(_invalidateQuote);
     _gridQuantitiesNotifier.addListener(_invalidateQuote);
@@ -785,31 +642,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     });
   }
 
-  /// Achat en ligne : rien sans le drapeau. Allumé, le choix s'affiche à
-  /// l'écran 2 ; la saisie n'existe que pour un trajet éligible.
-  void _initShopping() {
-    final cfg = shoppingConfig();
-    if (!cfg.enabled) return;
-    _shoppingConfig = cfg;
-    final eligibility = shoppingEligibilityFor(widget.announcement, cfg);
-    _shoppingEligibility = eligibility;
-    if (!eligibility.eligible) return;
-    final shopping = _shopping = ShoppingPurchaseController(
-      capture: getIt<BidPhotosCubit>(),
-      // Images des articles de la sélection, téléversées à l'ouverture.
-      repository: getIt.isRegistered<BidRepository>()
-          ? getIt<BidRepository>()
-          : null,
-      analytics: getIt.isRegistered<AnalyticsService>()
-          ? getIt<AnalyticsService>()
-          : null,
-    )..online.addListener(_onShoppingToggled);
-    // Panier gardé par « Trouver un voyageur » de la vitrine : prérempli,
-    // une fois `_shopping` posé (le passage en ligne relit le moyen et la
-    // valeur suggérée).
-    shopping.applyPendingDraft();
-  }
-
   /// Prend la référence de comparaison une fois les post-frames
   /// d'initialisation passés (le premier build en enregistre lui-même), pour
   /// qu'une feuille fraîchement ouverte ne soit jamais considérée comme
@@ -849,7 +681,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _yadonyAccountNotifier,
     _proposalCtrl,
     _customItemsNotifier,
-    ?_shopping?.listenable,
   ];
 
   /// Les photos vivent dans un `Cubit`, pas un `Listenable` : on suit son flux.
@@ -885,8 +716,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       l.removeListener(_refreshWizard);
     }
     unawaited(_photosSub?.cancel());
-    _shopping?.online.removeListener(_onShoppingToggled);
-    _shopping?.dispose();
     if (widget.negotiation) {
       _customItemsNotifier.removeListener(_syncProposal);
       _weightNotifier.removeListener(_syncProposal);
@@ -1079,15 +908,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _autoQuoteTimer?.cancel();
     final proposed = _readProposal();
     final parcelValue = _parcelValueNotifier.value;
-    final shopping = _isShopping ? _shopping!.details() : null;
-    if (proposed == null ||
-        parcelValue == null ||
-        (_isShopping && shopping == null)) {
+    if (proposed == null || parcelValue == null) {
       _submittingNotifier.value = false;
-      if (_isShopping) _onShoppingIncomplete();
       return;
     }
-    final method = _isShopping ? _shoppingMethod : _methodNotifier.value;
+    final method = _methodNotifier.value;
     final weight = _weightNotifier.value;
     _negotiationBloc!.add(
       BidNegotiationProposeRequested(
@@ -1107,15 +932,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         // appliquera à l'accord (carte → escrow à payer, espèces → commission
         // réglée par le voyageur, mobile money → dépôt à confirmer).
         paymentMethod: method,
-        // Achat en ligne : pas de photo du colis, le panier part à part.
-        photoKeys: shopping == null ? _photosCubit.readyKeys : null,
+        photoKeys: _photosCubit.readyKeys,
         customItems: _customItemsNotifier.value
             .map((item) => item.toJson())
             .toList(),
         gridItems: _selectedGridItems(),
         parcelValue: parcelValue,
         customsRiskAcknowledged: _customsRiskAcknowledged,
-        shopping: shopping,
       ),
     );
   }
@@ -1124,7 +947,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     if (state is BidNegotiationLoaded &&
         state.action == BidNegotiationAction.proposed) {
       _kycGate?.publicationSucceeded();
-      _shopping?.requestSent();
       context.pop();
       DonySnackbar.show(
         context,
@@ -1137,7 +959,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         unawaited(_onIdentityRefused(state.error));
         return;
       }
-      if (_onShoppingRefused(state.error)) return;
       unawaited(ErrorPresenter.show(context, state.error));
     }
   }
@@ -1357,10 +1178,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   _CollectedFormData? _collectFormData() {
     final parcelValue = _parcelValueNotifier.value;
     if (parcelValue == null) return null;
-    // Achat en ligne incomplet : rien ne part, jamais une demande ordinaire
-    // à la place.
-    final shopping = _isShopping ? _shopping!.details() : null;
-    if (_isShopping && shopping == null) return null;
     final promoCode = _promoCtrl.text.trim().isNotEmpty
         ? _promoCtrl.text.trim()
         : null;
@@ -1375,11 +1192,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       recipientUsername: _recipientSection.username,
       gridItems: _selectedGridItems(),
       promoCode: promoCode,
-      // Achat en ligne : pas de photo du colis, le panier part à part.
-      photoKeys: shopping == null ? _photosCubit.readyKeys : null,
+      photoKeys: _photosCubit.readyKeys,
       parcelValue: parcelValue,
       customsRiskAcknowledged: _customsRiskAcknowledged,
-      shopping: shopping,
     );
   }
 
@@ -1392,12 +1207,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     final data = _collectFormData();
     if (data == null) {
       _submittingNotifier.value = false;
-      if (_isShopping) _onShoppingIncomplete();
       return;
     }
-    final method = data.shopping != null
-        ? _shoppingMethod
-        : _methodNotifier.value;
+    final method = _methodNotifier.value;
 
     if (method == BidPaymentMethod.cash ||
         method == BidPaymentMethod.mobileMoney) {
@@ -1416,7 +1228,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           photoKeys: data.photoKeys,
           parcelValue: data.parcelValue,
           customsRiskAcknowledged: data.customsRiskAcknowledged,
-          shopping: data.shopping,
         ),
       );
     } else {
@@ -1433,7 +1244,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           photoKeys: data.photoKeys,
           parcelValue: data.parcelValue,
           customsRiskAcknowledged: data.customsRiskAcknowledged,
-          shopping: data.shopping,
         ),
       );
     }
@@ -1607,14 +1417,12 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _quoteLoadingNotifier.value = state is BidQuoteLoading;
     if (state is BidCreated) {
       _kycGate?.publicationSucceeded();
-      _shopping?.requestSent();
       context.pop();
       if (context.mounted) {
         _showOfflinePaymentSuccess(context, state.bid);
       }
     } else if (state is BidCheckoutReady) {
       _kycGate?.publicationSucceeded();
-      _shopping?.requestSent();
       context.read<PaymentBloc>().add(
         BidCheckoutPaymentRequested(
           clientSecret: state.response.clientSecret,
@@ -1666,7 +1474,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         unawaited(_onIdentityRefused(state.error));
         return;
       }
-      if (_onShoppingRefused(state.error)) return;
       ErrorPresenter.show(context, state.error);
       // Trajet parti, complet ou fermé entre-temps : la demande ne pourra plus
       // aboutir, on rend la main au lieu de laisser un formulaire bloqué
@@ -1829,25 +1636,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       switch (state.step) {
         CreateBidStep.weight => _buildWeightStep(state),
         CreateBidStep.parcel => _buildParcelStep(state),
-        CreateBidStep.recipient => _withShoppingProgress(
-          _buildRecipientStep(state),
-        ),
-        CreateBidStep.summary => _withShoppingProgress(_buildSummaryStep()),
+        CreateBidStep.recipient => _buildRecipientStep(state),
+        CreateBidStep.summary => _buildSummaryStep(),
       };
-
-  /// Achat en ligne : « Étape 1 sur 6 : Votre panier » en tête de l'écran,
-  /// sous la barre de progression du parcours. Rien pour un colis ordinaire.
-  Widget _withShoppingProgress(Widget step) {
-    if (!_isShopping) return step;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const ShoppingProgressHeader(step: kShoppingSenderStepCart),
-        const SizedBox(height: DonySpacing.lg),
-        step,
-      ],
-    );
-  }
 
   /// Écran 1 : le prix suit le poids, les articles et le devis.
   Widget _buildWeightStep(CreateBidWizardState state) => ListenableBuilder(
@@ -1880,9 +1671,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       _dismissedSuggestionsNotifier,
       _gridQuantitiesNotifier,
       _catalogNotifier,
-      // Achat en ligne : changement d'écran, valeur (encart douane).
-      ?_shopping?.online,
-      if (_shopping != null) _parcelValueNotifier,
     ]),
     builder: (context, _) {
       final l = context.l10n;
@@ -1892,12 +1680,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           : l.bidCreateContentRefusedByTraveler(
               contentCategoryDisplayName(l, refused),
             );
-      final shopping = _shopping;
-      if (shopping != null && shopping.online.value) {
-        return _buildShoppingStep(state, shopping, otherMessage);
-      }
       return ParcelStep(
-        header: _shoppingChoice(),
         acceptedContents: _acceptedCategories,
         refusedContents: _refusedCategories,
         contents: _categoriesNotifier,
@@ -1913,51 +1696,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       );
     },
   );
-
-  /// Choix « J'ai déjà le colis / Je l'achète en ligne », nul quand l'achat
-  /// en ligne est éteint.
-  Widget? _shoppingChoice() {
-    final eligibility = _shoppingEligibility;
-    if (eligibility == null) return null;
-    return ShoppingBuyOnlineChoice(
-      eligibility: eligibility,
-      online: _shopping?.online,
-      departureCity: widget.announcement.departureCity,
-      minDays: shoppingMinDaysBeforeDeparture(_shoppingConfig),
-    );
-  }
-
-  /// Écran 2 d'un achat en ligne : « Qu'est-ce que vous achetez ? ».
-  Widget _buildShoppingStep(
-    CreateBidWizardState state,
-    ShoppingPurchaseController shopping,
-    String? otherMessage,
-  ) {
-    final window = shoppingDeliveryWindow(widget.announcement, _shoppingConfig);
-    return _withShoppingProgress(
-      ShoppingPurchaseStep(
-        controller: shopping,
-        header: _shoppingChoice()!,
-        acceptedContents: _acceptedCategories,
-        refusedContents: _refusedCategories,
-        contents: _categoriesNotifier,
-        otherSelected: _otherSelectedNotifier,
-        otherCtrl: _otherCtrl,
-        otherMessage: otherMessage,
-        valueCtrl: _parcelValueCtrl,
-        currency: widget.announcement.currency,
-        highValue: _isHighValue,
-        firstDate: window.first,
-        lastDate: window.last,
-        minDays: shoppingMinDaysBeforeDeparture(_shoppingConfig),
-        gridSuggestions: _gridSuggestions,
-        onAddSuggestion: _addSuggestedItem,
-        onDismissSuggestion: _dismissSuggestedItem,
-        highlighted: state.highlighted,
-        attempt: state.attempt,
-      ),
-    );
-  }
 
   /// Écran 3 : l'encart douane suit la valeur saisie (grande valeur).
   Widget _buildRecipientStep(CreateBidWizardState state) =>
@@ -1977,8 +1715,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           fallbackCity: widget.announcement.arrivalCity,
           fallbackCountry: widget.announcement.arrivalCountryCode,
           onPhoneFocusLost: _applyRecipientPhoneFormat,
-          // Achat en ligne : la valeur de la commande est à l'écran 2.
-          showValue: !_isShopping,
         ),
       );
 
@@ -1988,19 +1724,12 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     builder: (context, _) {
       final l = context.l10n;
       final method = _methodNotifier.value;
-      final shopping = _isShopping ? _shopping : null;
       return SummaryStep(
         tiles: _summaryTiles(l),
         methods: _paymentMethods,
         method: _methodNotifier,
         negotiation: widget.negotiation,
-        header: shopping == null
-            ? null
-            : ShoppingSummaryCard.of(shopping, valueLabel: _readerParcelValue),
-        payQuestion: shopping == null ? null : l.shoppingSummaryPayQuestion,
-        totalLabel: shopping == null
-            ? summaryTotalLabel(l, method)
-            : shoppingSummaryTotalLabel(l, method),
+        totalLabel: summaryTotalLabel(l, method),
         // En négociation, pas de total : la ligne « Votre proposition »
         // montre le prix proposé, qui seul part avec la demande.
         totalAmount: widget.negotiation ? null : _formattedTotal,
@@ -2013,7 +1742,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
               widget.announcement.traveler?.travelerStatus ==
               TravelerStatus.individual,
           negotiation: widget.negotiation,
-          shopping: shopping != null,
         ),
         onPromo: _openPromoSheet,
         onEdit: _editFromSummary,
@@ -2063,7 +1791,6 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     ];
     final username = _recipientSection.username;
     final valueLabel = _formattedParcelValue;
-    final shopping = _isShopping;
     return [
       SummaryTile(
         label: l.bidWizardTileWeight,
@@ -2071,18 +1798,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         step: CreateBidStep.weight,
       ),
       SummaryTile(
-        label: shopping ? l.shoppingSummaryTilePurchase : l.bidWizardTileParcel,
-        // Achat en ligne : pas de photo du colis à compter.
-        value: shopping
-            ? (contents.isNotEmpty
-                  ? contents.join(', ')
-                  : l.bidCreateSelectedItems(items))
-            : l.bidWizardTileParcelValue(
-                contents.isNotEmpty
-                    ? contents.join(', ')
-                    : l.bidCreateSelectedItems(items),
-                l.bidWizardTilePhotos(_photosCubit.readyKeys.length),
-              ),
+        label: l.bidWizardTileParcel,
+        value: l.bidWizardTileParcelValue(
+          contents.isNotEmpty
+              ? contents.join(', ')
+              : l.bidCreateSelectedItems(items),
+          l.bidWizardTilePhotos(_photosCubit.readyKeys.length),
+        ),
         step: CreateBidStep.parcel,
       ),
       SummaryTile(
@@ -2095,25 +1817,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         value: _disclaimerNotifier.value
             ? l.bidWizardTileCustomsSigned(valueLabel)
             : valueLabel,
-        // Achat en ligne : la valeur se change à l'écran 2.
-        step: shopping ? CreateBidStep.parcel : CreateBidStep.recipient,
+        step: CreateBidStep.recipient,
       ),
     ];
-  }
-
-  /// Valeur de l'achat en ligne pour le lecteur (« ≈ 52 411 F CFA
-  /// (79,90 €) », `shoppingPriceLabel`), vide sans valeur. Affichage
-  /// seulement : la demande garde la valeur dans la devise du trajet.
-  String get _readerParcelValue {
-    final value = _parcelValueNotifier.value;
-    return value == null
-        ? ''
-        : shoppingPriceLabel(
-            context.l10n,
-            value,
-            widget.announcement.currency,
-            reader: shoppingReaderCurrency(),
-          );
   }
 
   /// Valeur estimée formatée dans la devise du trajet, vide sans valeur.

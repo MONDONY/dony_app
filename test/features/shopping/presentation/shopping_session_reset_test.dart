@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
-import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,20 +52,10 @@ void main() {
       source: ShoppingItemSource.page,
       addedAt: DateTime(2026, 12, 14, 10),
     );
-    ShoppingCartDraftStore.set(
-      ShoppingCartDraft(
-        merchantKey: 'amazon',
-        merchantCode: 'amazon',
-        merchantName: 'Amazon',
-        items: [item],
-        createdAt: DateTime(2026, 12, 14, 10),
-      ),
-    );
     ShoppingSelectionStore.add(item);
   });
 
   tearDown(() async {
-    ShoppingCartDraftStore.clear();
     ShoppingSelectionStore.clear();
     PathProviderPlatform.instance = originalPaths;
     if (temp.existsSync()) await temp.delete(recursive: true);
@@ -80,7 +69,6 @@ void main() {
     resetShoppingSessionMemory(bannerMemory: memory);
 
     expect(ShoppingSelectionStore.items, isEmpty);
-    expect(ShoppingCartDraftStore.current, isNull);
     // Vidage du dossier sans attente : il finit sans rien lever.
     for (var i = 0; i < 100 && folder.existsSync(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -91,17 +79,18 @@ void main() {
     expect(temp.existsSync(), isTrue);
   });
 
-  test('logout clears the reminder memory : panier gardé vidé, sélection '
-      'vidée, rappel de paiement à revoir, cookies des sites marchands '
-      'vidés', () async {
-    resetShoppingSessionMemory(bannerMemory: memory);
-    await pumpEventQueue();
+  test(
+    'logout clears the reminder memory : sélection vidée, rappel de paiement à revoir, cookies des sites marchands '
+    'vidés',
+    () async {
+      resetShoppingSessionMemory(bannerMemory: memory);
+      await pumpEventQueue();
 
-    expect(ShoppingCartDraftStore.current, isNull);
-    expect(ShoppingSelectionStore.items, isEmpty);
-    expect(memory.seen, isFalse);
-    expect(FakeWebViewPlatform.cookieClears, 1);
-  });
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(memory.seen, isFalse);
+      expect(FakeWebViewPlatform.cookieClears, 1);
+    },
+  );
 
   test('vidage des cookies refusé par le système : le reste est remis à '
       'zéro, rien ne remonte', () async {
@@ -115,7 +104,6 @@ void main() {
     await pumpEventQueue();
 
     expect(FakeWebViewPlatform.cookieClears, 1);
-    expect(ShoppingCartDraftStore.current, isNull);
     expect(memory.seen, isFalse);
   });
 
@@ -130,25 +118,24 @@ void main() {
     await pumpEventQueue();
 
     expect(FakeWebViewPlatform.cookieClears, 0);
-    expect(ShoppingCartDraftStore.current, isNull);
     expect(memory.seen, isFalse);
   });
 
-  test('mémoire du bandeau non enregistrée : panier et cookies vidés quand '
-      'même', () async {
-    resetShoppingSessionMemory();
-    await pumpEventQueue();
+  test(
+    'mémoire du bandeau non enregistrée : cookies vidés quand même',
+    () async {
+      resetShoppingSessionMemory();
+      await pumpEventQueue();
 
-    expect(ShoppingCartDraftStore.current, isNull);
-    expect(FakeWebViewPlatform.cookieClears, 1);
-  });
+      expect(FakeWebViewPlatform.cookieClears, 1);
+    },
+  );
 
   group('lancement de l app', () {
     test('images laissées par une session arrêtée sans déconnexion : le '
         'dossier est vidé, le reste du dossier temporaire gardé', () async {
       // Lancement : la sélection, en mémoire, est vide.
       ShoppingSelectionStore.clear();
-      ShoppingCartDraftStore.clear();
       final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
         ..createSync(recursive: true);
       final orphan = File('${folder.path}/1765700000-1.jpg')

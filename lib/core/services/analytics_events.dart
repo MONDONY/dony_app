@@ -2151,13 +2151,13 @@ abstract final class AnalyticsEvents {
   // `weight` (kg), `conform`, `reason` (motif de problème) et `error_code`
   // (`shoppingEventProperties`, `features/shopping/domain/shopping_analytics.dart`).
 
-  /// Demande de colis achat en ligne créée avec succès, sur l'un des trois
-  /// chemins (paiement par carte, autre moyen, proposition de prix). Propriétés
-  /// `merchant`, `weight`, `items` (articles de la sélection envoyés, 0
-  /// possible) et `proof` (`items`, `capture` ou `both` : ce qui prouve le
-  /// panier), `shoppingParcelCreatedProperties`. Doublée de `bid_submitted` /
-  /// `bid_checkout_started` / `trip_negotiation_proposed`, qui portent alors
-  /// `parcel_kind: shopping`.
+  /// Demande de colis achat en ligne créée avec succès : « Proposer ma
+  /// commande » (`ShoppingProposalCubit.submit`), seul chemin depuis le
+  /// lot 3 (le formulaire « Faire une demande » n'achète plus en ligne).
+  /// Propriétés `merchant`, `weight`, `items` (articles de la sélection
+  /// envoyés, 0 possible) et `proof` (`items`, `capture` ou `both` : ce qui
+  /// prouve le panier), `shoppingParcelCreatedProperties`. Doublée de
+  /// `trip_negotiation_proposed`, qui porte alors `parcel_kind: shopping`.
   static const shoppingParcelCreated = 'shopping_parcel_created';
 
   /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
@@ -2252,12 +2252,64 @@ abstract final class AnalyticsEvents {
   /// (`ShoppingSiteCubit.findTraveler`) ou dans « Ma sélection »
   /// (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
-  /// jamais de lien de panier) et la recherche des trajets en avion s'ouvre.
+  /// jamais de lien de panier) et « Voyageurs pour votre commande »
+  /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site) et `items` (articles de la boutique dans le
   /// brouillon, 0 possible sous la page). Jamais l'adresse de la page ni
   /// l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
+
+  /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
+  /// au moins un trajet compatible, à l'ouverture et après chaque date
+  /// changée (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
+  /// proposition, nombre), `slow` (date figée par une livraison lente),
+  /// `date_changed` (date choisie dans le calendrier) et `count` (trajets de
+  /// la première page). Jamais de date, de boutique ni de trajet.
+  static const shoppingTripsViewed = 'shopping_trips_viewed';
+
+  /// Même vue sans aucun trajet compatible : « Aucun voyageur ne part assez
+  /// tard pour cette commande » (`ShoppingTripsCubit`). Propriété `slow`.
+  static const shoppingTripsEmpty = 'shopping_trips_empty';
+
+  /// Même vue illisible (`ShoppingTripsCubit`). Propriétés `error_code`
+  /// (`AppException.code`, `unknown` sans code) et `stage` : `load` (vue
+  /// entière : ouverture, date changée, relance) ou `load_more` (page
+  /// suivante, la liste reste). Jamais de date, de boutique ni de trajet.
+  static const shoppingTripsFailed = 'shopping_trips_failed';
+
+  /// « Créer une alerte » de l'état vide touché : le formulaire d'alerte
+  /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
+  static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
+
+  /// Trajet touché dans « Voyageurs pour votre commande » : la proposition
+  /// s'ouvre (`ShoppingTripsCubit.chooseTrip`). Propriété `rank` (place du
+  /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
+  static const shoppingTripChosen = 'shopping_trip_chosen';
+
+  /// Proposition d'une commande en ligne envoyée au voyageur, SANS AUCUN
+  /// paiement (`ShoppingProposalCubit.submit`, écran « Proposer ma
+  /// commande » `/shopping/proposer`, `POST
+  /// /announcements/{id}/bids/negotiation` avec le bloc `shopping`). Le
+  /// transport se paie après l'accord du voyageur. Propriétés `items`
+  /// (articles envoyés), `merchants` (boutiques, 1), `method` (`card` /
+  /// `mobile_money`, jamais `cash`) et `bid_id` (identifiant technique du
+  /// fil, le même que `trip_negotiation_accepted.bid_id` : relie l'accord,
+  /// souvent donné par le voyageur). Jamais un nom d'article, un lien, un
+  /// prix ni un destinataire.
+  static const shoppingProposalSent = 'shopping_proposal_sent';
+
+  /// Proposition d'une commande en ligne refusée par le back ou impossible
+  /// (`ShoppingProposalCubit.submit`). Propriété `code` (`AppException.code`,
+  /// `unknown` sans code : `shopping-delivery-too-early`,
+  /// `shopping-delivery-fixed`, `shopping-agreement-pending`,
+  /// `negotiation-rate-limited`, `contact-kyc-required`…).
+  static const shoppingProposalFailed = 'shopping_proposal_failed';
+
+  /// « Discuter » du fil de négociation d'une commande en ligne (lot 3) :
+  /// conversation du colis ouverte (`GET /conversations/bid/{bidId}`).
+  /// Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de nom.
+  static const shoppingThreadChatOpened = 'shopping_thread_chat_opened';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
@@ -2326,8 +2378,8 @@ abstract final class AnalyticsEvents {
   /// compris un en-tête aux dimensions illisibles ou nulles), `tooLarge`,
   /// `tooManyPixels` (plus de 8000 px de côté ou de 40 mégapixels),
   /// `timeout`, `network`). Émise aussi par
-  /// `ShoppingPurchaseController` avec `reason: upload` quand le
-  /// téléversement de l'image d'un article de la demande échoue (quota
+  /// `ShoppingProposalCubit` avec `reason: upload` quand le
+  /// téléversement de l'image d'un article de la proposition échoue (quota
   /// `photo-upload-quota-exceeded`, réseau) : l'article part sans image.
   /// Jamais l'adresse de l'image ni l'hôte.
   static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';

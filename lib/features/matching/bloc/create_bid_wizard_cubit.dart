@@ -96,17 +96,15 @@ class CreateBidWizardCubit extends Cubit<CreateBidWizardState> {
   }
 
   /// Saute à un écran (carte du récapitulatif, retour). Efface les
-  /// surlignages, ou pose [highlighted] : un refus du serveur ramène à un
-  /// écran avec le champ à corriger déjà signalé (`attempt` incrémenté pour
-  /// y défiler). Ce n'est pas un « Continuer » refusé : aucune mesure de
+  /// surlignages ; ce n'est pas un « Continuer » refusé : aucune mesure de
   /// champ manquant.
-  void goTo(CreateBidStep step, {Set<CreateBidField> highlighted = const {}}) {
+  void goTo(CreateBidStep step) {
     final changed = step != state.step;
     emit(
       CreateBidWizardState(
         step: step,
-        highlighted: highlighted,
-        attempt: highlighted.isEmpty ? state.attempt : state.attempt + 1,
+        highlighted: const {},
+        attempt: state.attempt,
       ),
     );
     if (changed) _logStepViewed(step);

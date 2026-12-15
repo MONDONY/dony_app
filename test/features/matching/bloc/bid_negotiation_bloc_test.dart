@@ -13,7 +13,6 @@ import 'package:dony/features/matching/data/models/bid_checkout_response_model.d
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
-import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -43,7 +42,9 @@ BidNegotiation _thread({
   double? netEur,
   String? commissionGridId,
   List<BidCustomItem> customItems = const [],
+  String parcelKind = 'STANDARD',
 }) => BidNegotiation(
+  parcelKind: parcelKind,
   bidId: bidId,
   announcementId: 'ann1',
   status: status,
@@ -478,185 +479,6 @@ void main() {
       },
     );
 
-    test('proposition d un achat en ligne : shopping_parcel_created', () async {
-      when(
-        () => repo.propose(
-          parcelValue: any(named: 'parcelValue'),
-          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
-          announcementId: any(named: 'announcementId'),
-          weightKg: any(named: 'weightKg'),
-          description: any(named: 'description'),
-          contentCategory: any(named: 'contentCategory'),
-          recipientName: any(named: 'recipientName'),
-          recipientPhone: any(named: 'recipientPhone'),
-          proposedTotalEur: any(named: 'proposedTotalEur'),
-          paymentMethod: any(named: 'paymentMethod'),
-          countryCode: any(named: 'countryCode'),
-          photoKeys: any(named: 'photoKeys'),
-          customItems: any(named: 'customItems'),
-          gridItems: any(named: 'gridItems'),
-          shopping: any(named: 'shopping'),
-        ),
-      ).thenAnswer((_) async => _thread());
-      final bloc = buildBloc();
-      bloc.add(
-        BidNegotiationProposeRequested(
-          parcelValue: 120,
-          customsRiskAcknowledged: false,
-          announcementId: 'ann1',
-          weightKg: 3,
-          description: 'Deux paires de chaussures',
-          contentCategory: 'CLOTHING',
-          recipientName: 'Awa Diop',
-          recipientPhone: '+221700000000',
-          proposedTotalEur: 42,
-          shopping: ShoppingDetails(
-            merchantCode: 'shein',
-            merchantName: 'Shein',
-            expectedDeliveryDate: DateTime(2026, 12, 20),
-            cartCaptureKey: 'bids/s/panier.jpg',
-          ),
-        ),
-      );
-      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
-      await Future<void>.delayed(Duration.zero);
-
-      verify(
-        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
-          'merchant': 'shein',
-          'weight': 3.0,
-          'items': 0,
-          'proof': 'capture',
-        }),
-      ).called(1);
-      final captured =
-          verify(
-                () => backend.capture(
-                  AnalyticsEvents.tripNegotiationProposed,
-                  captureAny(),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
-      expect(captured['parcel_kind'], 'shopping');
-    });
-
-    test('proposition pour une boutique de la vitrine servie par le back : '
-        'même code que shopping_merchant_opened', () async {
-      when(
-        () => repo.propose(
-          parcelValue: any(named: 'parcelValue'),
-          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
-          announcementId: any(named: 'announcementId'),
-          weightKg: any(named: 'weightKg'),
-          description: any(named: 'description'),
-          contentCategory: any(named: 'contentCategory'),
-          recipientName: any(named: 'recipientName'),
-          recipientPhone: any(named: 'recipientPhone'),
-          proposedTotalEur: any(named: 'proposedTotalEur'),
-          paymentMethod: any(named: 'paymentMethod'),
-          countryCode: any(named: 'countryCode'),
-          photoKeys: any(named: 'photoKeys'),
-          customItems: any(named: 'customItems'),
-          gridItems: any(named: 'gridItems'),
-          shopping: any(named: 'shopping'),
-        ),
-      ).thenAnswer((_) async => _thread());
-      final bloc = buildBloc();
-      bloc.add(
-        BidNegotiationProposeRequested(
-          parcelValue: 120,
-          customsRiskAcknowledged: false,
-          announcementId: 'ann1',
-          weightKg: 3,
-          description: 'Chaussures de sport',
-          contentCategory: 'CLOTHING',
-          recipientName: 'Awa Diop',
-          recipientPhone: '+221700000000',
-          proposedTotalEur: 42,
-          shopping: ShoppingDetails(
-            merchantCode: 'decathlon',
-            merchantName: 'Decathlon',
-            expectedDeliveryDate: DateTime(2026, 12, 20),
-            cartCaptureKey: 'bids/s/panier.jpg',
-          ),
-        ),
-      );
-      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
-      await Future<void>.delayed(Duration.zero);
-
-      verify(
-        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
-          'merchant': 'decathlon',
-          'weight': 3.0,
-          'items': 0,
-          'proof': 'capture',
-        }),
-      ).called(1);
-    });
-
-    test('proposition avec les articles de la sélection : '
-        'shopping_parcel_created carries items and proof', () async {
-      when(
-        () => repo.propose(
-          parcelValue: any(named: 'parcelValue'),
-          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
-          announcementId: any(named: 'announcementId'),
-          weightKg: any(named: 'weightKg'),
-          description: any(named: 'description'),
-          contentCategory: any(named: 'contentCategory'),
-          recipientName: any(named: 'recipientName'),
-          recipientPhone: any(named: 'recipientPhone'),
-          proposedTotalEur: any(named: 'proposedTotalEur'),
-          paymentMethod: any(named: 'paymentMethod'),
-          countryCode: any(named: 'countryCode'),
-          photoKeys: any(named: 'photoKeys'),
-          customItems: any(named: 'customItems'),
-          gridItems: any(named: 'gridItems'),
-          shopping: any(named: 'shopping'),
-        ),
-      ).thenAnswer((_) async => _thread());
-      final bloc = buildBloc();
-      bloc.add(
-        BidNegotiationProposeRequested(
-          parcelValue: 120,
-          customsRiskAcknowledged: false,
-          announcementId: 'ann1',
-          weightKg: 3,
-          description: 'Robe',
-          contentCategory: 'CLOTHING',
-          recipientName: 'Awa Diop',
-          recipientPhone: '+221700000000',
-          proposedTotalEur: 42,
-          shopping: ShoppingDetails(
-            merchantCode: 'zara',
-            merchantName: 'Zara',
-            expectedDeliveryDate: DateTime(2026, 12, 20),
-            items: const [
-              ShoppingItemDetails(
-                name: 'Robe midi satinée',
-                productUrl: 'https://www.zara.com/fr/fr/robe-p1.html',
-              ),
-              ShoppingItemDetails(
-                name: 'Sac cabas',
-                productUrl: 'https://www.zara.com/fr/fr/sac-p2.html',
-              ),
-            ],
-          ),
-        ),
-      );
-      await bloc.stream.firstWhere((s) => s is BidNegotiationLoaded);
-      await Future<void>.delayed(Duration.zero);
-
-      verify(
-        () => backend.capture(AnalyticsEvents.shoppingParcelCreated, {
-          'merchant': 'zara',
-          'weight': 3.0,
-          'items': 2,
-          'proof': 'items',
-        }),
-      ).called(1);
-    });
-
     test(
       'proposition ordinaire : aucune mesure shopping, pas de parcel_kind',
       () async {
@@ -724,6 +546,63 @@ void main() {
         ),
       ],
     );
+  });
+
+  test('commande en ligne : parcel_kind sur contre-offre, accord, refus, '
+      'annulation et début de paiement', () async {
+    final thread = _thread(parcelKind: 'SHOPPING');
+    when(
+      () => repo.counter(
+        'bid1',
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async => thread);
+    when(() => repo.accept('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.reject('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.cancel('bid1')).thenAnswer((_) async => thread);
+    when(() => repo.negotiationCheckout('bid1')).thenAnswer(
+      (_) async => BidCheckoutResponseModel(
+        bidId: 'bid1',
+        clientSecret: 'pi_1_secret_2',
+        publishableKey: 'pk_test_1',
+        expiresAt: DateTime.utc(2026, 12, 20),
+        currency: 'eur',
+      ),
+    );
+    final bloc = buildBloc();
+    addTearDown(bloc.close);
+    for (final (event, name) in [
+      (
+        const BidNegotiationCounterRequested('bid1', proposedTotalEur: 38),
+        AnalyticsEvents.tripNegotiationCountered,
+      ),
+      (
+        const BidNegotiationAcceptRequested('bid1'),
+        AnalyticsEvents.tripNegotiationAccepted,
+      ),
+      (
+        const BidNegotiationRejectRequested('bid1'),
+        AnalyticsEvents.tripNegotiationRejected,
+      ),
+      (
+        const BidNegotiationCancelRequested('bid1'),
+        AnalyticsEvents.tripNegotiationCancelled,
+      ),
+      (
+        const BidNegotiationCheckoutRequested('bid1'),
+        AnalyticsEvents.tripNegotiationPaymentStarted,
+      ),
+    ]) {
+      bloc.add(event);
+      await bloc.stream.firstWhere((s) => s is! BidNegotiationLoading);
+      await Future<void>.delayed(Duration.zero);
+      final properties =
+          verify(() => backend.capture(name, captureAny())).captured.single
+              as Map<String, Object?>;
+      expect(properties['parcel_kind'], 'shopping', reason: name);
+      expect(properties['bid_id'], 'bid1', reason: name);
+    }
   });
 
   group('counter', () {

@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart' show ListFormat, Options;
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 
 /// Accord de réception du voyageur (`PUT /bids/{id}/shopping/reception-consent`).
@@ -171,6 +173,41 @@ class ShoppingRemoteDatasource {
       data: {'photoKeys': photoKeys, 'comment': ?comment},
     );
     return _bid(response.data);
+  }
+
+  /// Trajets compatibles avec une commande (`GET
+  /// /announcements/shopping-trips`, lot 3). [merchantCodes] est répété dans
+  /// la requête (`other` pour une saisie libre) ; [deliveryDate] part en
+  /// `YYYY-MM-DD`, [arrivalCountry] en ISO alpha-2. Jamais de date de départ
+  /// minimale : le back la calcule. Les erreurs HTTP remontent typées
+  /// (`feature-disabled`, `shopping-delivery-too-early`…).
+  Future<ShoppingTripsPage> getShoppingTrips({
+    required List<String> merchantCodes,
+    DateTime? deliveryDate,
+    String? arrivalCountry,
+    int page = 0,
+    int size = kShoppingTripsPageSize,
+  }) async {
+    final response = await _apiClient.dio.get(
+      '/announcements/shopping-trips',
+      queryParameters: <String, dynamic>{
+        if (merchantCodes.isNotEmpty) 'merchantCodes': merchantCodes,
+        if (deliveryDate != null) 'deliveryDate': _dateOnly(deliveryDate),
+        'arrivalCountry': ?arrivalCountry,
+        'page': page,
+        'size': size,
+      },
+      options: Options(listFormat: ListFormat.multi),
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) throw _invalidPayload();
+    try {
+      return ShoppingTripsPage.fromJson(data);
+    } on TypeError {
+      throw _invalidPayload();
+    } on FormatException {
+      throw _invalidPayload();
+    }
   }
 
   /// Code de l'erreur rendue pour une réponse du back illisible (corps vide,

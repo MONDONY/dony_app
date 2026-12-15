@@ -88,6 +88,47 @@ void main() {
     );
   });
 
+  group('ShoppingThreadChatOpenRequested', () {
+    blocTest<ConversationOpenBloc, ConversationOpenState>(
+      'opens the bid conversation and logs shopping_thread_chat_opened',
+      build: () {
+        when(() => repo.getByBidId('bid-abc')).thenAnswer((_) async => conv);
+        return ConversationOpenBloc(repo, analytics);
+      },
+      act: (b) => b.add(
+        const ShoppingThreadChatOpenRequested('bid-abc', role: 'sender'),
+      ),
+      expect: () => [
+        const ConversationOpenLoading(),
+        isA<ConversationOpenSuccess>(),
+      ],
+      verify: (_) => verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingThreadChatOpened,
+          properties: {'role': 'sender'},
+        ),
+      ).called(1),
+    );
+
+    blocTest<ConversationOpenBloc, ConversationOpenState>(
+      'no measure when the conversation cannot be opened',
+      build: () {
+        when(() => repo.getByBidId(any())).thenThrow(Exception('network'));
+        return ConversationOpenBloc(repo, analytics);
+      },
+      act: (b) => b.add(
+        const ShoppingThreadChatOpenRequested('bid-abc', role: 'traveler'),
+      ),
+      expect: () => [
+        const ConversationOpenLoading(),
+        isA<ConversationOpenError>(),
+      ],
+      verify: (_) => verifyNever(
+        () => analytics.logEvent(any(), properties: any(named: 'properties')),
+      ),
+    );
+  });
+
   group('RecipientConversationOpenRequested', () {
     const recipientConv = ConversationModel(
       id: 'conv-r',

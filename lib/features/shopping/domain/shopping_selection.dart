@@ -18,6 +18,11 @@ enum ShoppingItemSource {
   /// (pas de données produit, cadre de paiement, réponse illisible). Sans
   /// prix ni image : la feuille de précisions propose de les compléter.
   title,
+
+  /// Repris d'un colis déjà proposé (`shoppingDraftFromParcel`) : son image
+  /// est une adresse signée du back, à retélécharger avant l'envoi. Jamais
+  /// rangé dans la sélection.
+  parcel,
 }
 
 /// Article de la sélection Yadony de la session : ce que l'expéditeur veut
@@ -164,8 +169,8 @@ enum ShoppingSelectionAdd {
   full,
 }
 
-/// Sélection Yadony de la session, calquée sur `ShoppingCartDraftStore` :
-/// une seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
+/// Sélection Yadony de la session, calquée sur `shopping_flag.dart` : une
+/// seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
 /// déconnexion (`resetShoppingSessionMemory`).
 ///
 /// Ordre d'ajout ; une ligne déjà présente ([ShoppingSelectionItem.lineKey])

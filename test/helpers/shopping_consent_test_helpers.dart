@@ -110,9 +110,14 @@ ShoppingView shoppingViewForTest({bool consentGiven = false}) => ShoppingView(
 );
 
 /// [bid] devenu achat en ligne (accord donné ou non).
-BidModel asShoppingBid(BidModel bid, {bool consentGiven = false}) {
+BidModel asShoppingBid(
+  BidModel bid, {
+  bool consentGiven = false,
+  ShoppingView? shopping,
+}) {
   final json = bid.toJson()
     ..['parcelKind'] = 'SHOPPING'
-    ..['shopping'] = shoppingViewForTest(consentGiven: consentGiven).toJson();
+    ..['shopping'] =
+        (shopping ?? shoppingViewForTest(consentGiven: consentGiven)).toJson();
   return BidModel.fromJson(json);
 }

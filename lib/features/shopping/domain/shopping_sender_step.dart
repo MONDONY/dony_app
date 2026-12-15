@@ -7,10 +7,6 @@ import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 /// enregistrée, Reçu par le voyageur, En route.
 const int kShoppingSenderSteps = 6;
 
-/// Étape « Votre panier » : la demande est encore en cours de création, il
-/// n'y a pas de colis (écran de création).
-const int kShoppingSenderStepCart = 1;
-
 /// Titre de l'en-tête d'étapes d'un achat en ligne : celui de l'étape, ou
 /// l'état du colis quand il dit mieux où l'on en est (« Reporté »,
 /// « Problème signalé », « À vous de régler le transport »).

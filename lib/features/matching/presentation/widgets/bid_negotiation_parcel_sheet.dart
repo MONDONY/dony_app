@@ -66,9 +66,13 @@ class _ParcelDetails extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (category != null && category.isNotEmpty)
-          DonyInfoRow(
-            label: l.negotiationParcelSheetCategory,
-            value: contentCategoriesDisplayName(l, category),
+          // Commande en ligne : le contenu porte le nom des articles.
+          DonyReplayMask(
+            enabled: negotiation.isShopping,
+            child: DonyInfoRow(
+              label: l.negotiationParcelSheetCategory,
+              value: contentCategoriesDisplayName(l, category),
+            ),
           ),
         if (weight != null && weight > 0)
           DonyInfoRow(
@@ -104,9 +108,12 @@ class _ParcelDetails extends StatelessWidget {
           const SizedBox(height: DonySpacing.base),
           _SectionTitle(l.negotiationParcelSheetDescription),
           const SizedBox(height: DonySpacing.xs),
-          Text(
-            description,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurface),
+          DonyReplayMask(
+            enabled: negotiation.isShopping,
+            child: Text(
+              description,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurface),
+            ),
           ),
         ],
         const SizedBox(height: DonySpacing.base),

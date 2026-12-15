@@ -1,8 +1,9 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/widgets/customs_notice_card.dart';
-import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_form/bid_disclaimer_check.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_form/bid_parcel_value_field.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_form/bid_recipient_section.dart';
 import 'package:dony/features/recipients/bloc/designate_yadony_user_cubit.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
@@ -12,12 +13,13 @@ import 'package:flutter/material.dart';
 /// Écran 3 du parcours « Faire une demande » : le destinataire, la valeur
 /// estimée du colis et l'encart douane.
 ///
-/// Destinataire : [RecipientSection] en disposition `wizard` (case « Le
-/// destinataire a un compte Yadony » en carte, puis le compte choisi, ou le
-/// nom et le téléphone groupés dans une carte et le lien vers le carnet).
-/// Valeur : [ParcelValueField] compact, sur une ligne. Douane :
-/// [CustomsNoticeCard], qui passe à la version « grande valeur » au-delà de
-/// 500 € ([highValue], calculé par l'écran).
+/// Destinataire : [BidRecipientSection] (case « Le destinataire a un compte
+/// Yadony » en carte, puis le compte choisi, ou le nom et le téléphone
+/// groupés dans une carte et le lien vers le carnet). Valeur :
+/// [BidParcelValueField] compact, sur une ligne. Douane :
+/// [BidDisclaimerCheck], qui passe à la version « grande valeur » au-delà
+/// de 500 € ([highValue], calculé par l'écran). Ces trois champs sont
+/// partagés avec la proposition d'une commande en ligne.
 ///
 /// L'écran ne possède aucun état métier : contrôleurs et notifiers viennent de
 /// `CreateBidScreen`, qui en tire le destinataire, `parcelValue` et
@@ -41,7 +43,6 @@ class RecipientStep extends StatefulWidget {
     this.fallbackCountry,
     this.onPhoneFocusLost,
     this.onValueFocusLost,
-    this.showValue = true,
     @visibleForTesting this.createRecipientBloc,
     @visibleForTesting this.openDesignateSheet,
   });
@@ -81,10 +82,6 @@ class RecipientStep extends StatefulWidget {
   /// La valeur perd le focus.
   final VoidCallback? onValueFocusLost;
 
-  /// Champ de la valeur affiché. Faux pour un achat en ligne : la valeur de
-  /// la commande se saisit à l'écran 2, l'encart douane reste ici.
-  final bool showValue;
-
   @visibleForTesting
   final RecipientBloc Function()? createRecipientBloc;
 
@@ -96,9 +93,8 @@ class RecipientStep extends StatefulWidget {
 }
 
 class _RecipientStepState extends State<RecipientStep> {
-  // Focus des champs : bookkeeping local de saisie, aucun état métier.
-  final _nameFocus = FocusNode();
-  final _phoneFocus = FocusNode();
+  // Focus de la valeur : bookkeeping local de saisie, aucun état métier. Le
+  // nom et le téléphone ont le leur dans [BidRecipientSection].
   final _valueFocus = FocusNode();
 
   @override
@@ -118,8 +114,6 @@ class _RecipientStepState extends State<RecipientStep> {
 
   @override
   void dispose() {
-    _nameFocus.dispose();
-    _phoneFocus.dispose();
     _valueFocus.dispose();
     super.dispose();
   }
@@ -145,7 +139,7 @@ class _RecipientStepState extends State<RecipientStep> {
         return CreateBidField.recipientPhone;
       }
     }
-    if (widget.showValue && h.contains(CreateBidField.parcelValue)) {
+    if (h.contains(CreateBidField.parcelValue)) {
       return CreateBidField.parcelValue;
     }
     if (h.contains(CreateBidField.customs)) return CreateBidField.customs;
@@ -180,254 +174,46 @@ class _RecipientStepState extends State<RecipientStep> {
               ),
             ),
             const SizedBox(height: DonySpacing.base),
-            RecipientSection(
-              controller: widget.recipient,
+            BidRecipientSection(
+              recipient: widget.recipient,
               nameCtrl: widget.nameCtrl,
               phoneCtrl: widget.phoneCtrl,
+              yadonyAccount: widget.yadonyAccount,
+              highlighted: h,
+              attempt: widget.attempt,
+              scrollTarget: first,
               fallbackCity: widget.fallbackCity,
               fallbackCountry: widget.fallbackCountry,
-              allowYadonyUser: true,
-              layout: RecipientSectionLayout.wizard,
-              yadonyAccount: widget.yadonyAccount,
-              wrapYadonyCard: (card) => MissingFieldFrame(
-                active: h.contains(CreateBidField.recipientAccount),
-                message: l.bidWizardMissingAccount,
-                attempt: widget.attempt,
-                scrollTarget: first == CreateBidField.recipientAccount,
-                radius: BorderRadius.circular(DonyRadius.card),
-                child: card,
-              ),
+              onPhoneFocusLost: widget.onPhoneFocusLost,
               // Relais des overrides de test de cet écran (null en prod).
               // ignore: invalid_use_of_visible_for_testing_member
-              createBloc: widget.createRecipientBloc,
+              createRecipientBloc: widget.createRecipientBloc,
               // ignore: invalid_use_of_visible_for_testing_member
               openDesignateSheet: widget.openDesignateSheet,
-              children: [_buildContactCard(context, first)],
             ),
-            if (widget.showValue) ...[
-              const SizedBox(height: DonySpacing.md),
-              MissingFieldFrame(
-                active: h.contains(CreateBidField.parcelValue),
-                message: l.bidWizardMissingValue,
-                attempt: widget.attempt,
-                scrollTarget: first == CreateBidField.parcelValue,
-                focusNode: _valueFocus,
-                radius: BorderRadius.circular(DonyRadius.card),
-                child: _WhiteCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DonySpacing.base,
-                  ),
-                  child: ParcelValueField(
-                    compact: true,
-                    fieldKey: const Key('recipient-step-value-field'),
-                    focusNode: _valueFocus,
-                    controller: widget.valueCtrl,
-                    currency: widget.currency,
-                    highValue: widget.highValue,
-                    // Le cadre orange dit déjà ce qui manque.
-                    showRequiredError: false,
-                    onFocusLost: widget.onValueFocusLost ?? () {},
-                  ),
-                ),
-              ),
-            ],
             const SizedBox(height: DonySpacing.md),
-            MissingFieldFrame(
+            BidParcelValueField(
+              active: h.contains(CreateBidField.parcelValue),
+              attempt: widget.attempt,
+              scrollTarget: first == CreateBidField.parcelValue,
+              focusNode: _valueFocus,
+              controller: widget.valueCtrl,
+              currency: widget.currency,
+              highValue: widget.highValue,
+              onFocusLost: widget.onValueFocusLost,
+            ),
+            const SizedBox(height: DonySpacing.md),
+            BidDisclaimerCheck(
               active: h.contains(CreateBidField.customs),
-              message: l.customsAcceptRequiredError,
               attempt: widget.attempt,
               scrollTarget: first == CreateBidField.customs,
-              radius: BorderRadius.circular(DonyRadius.card),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: widget.customsAccepted,
-                builder: (context, accepted, _) => CustomsNoticeCard(
-                  highValue: widget.highValue,
-                  currency: widget.currency,
-                  accepted: accepted,
-                  onChanged: (v) => widget.customsAccepted.value = v,
-                ),
-              ),
+              accepted: widget.customsAccepted,
+              highValue: widget.highValue,
+              currency: widget.currency,
             ),
           ],
         );
       },
-    );
-  }
-
-  /// Nom et téléphone dans une seule carte blanche, un trait entre les deux
-  /// lignes. Chaque ligne a son cadre orange et son message.
-  Widget _buildContactCard(BuildContext context, CreateBidField? first) {
-    final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final h = widget.highlighted;
-    final phoneInvalid = h.contains(CreateBidField.recipientPhoneInvalid);
-    const rowRadius = BorderRadius.all(Radius.circular(DonyRadius.md));
-    return _WhiteCard(
-      padding: const EdgeInsets.all(DonySpacing.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MissingFieldFrame(
-            active: h.contains(CreateBidField.recipientName),
-            message: l.bidWizardMissingName,
-            attempt: widget.attempt,
-            scrollTarget: first == CreateBidField.recipientName,
-            focusNode: _nameFocus,
-            radius: rowRadius,
-            child: _LabeledInput(
-              fieldKey: const Key('recipient-step-name-field'),
-              label: l.bidWizardNameLabel,
-              hint: l.bidCreateRecipientNameHint,
-              controller: widget.nameCtrl,
-              focusNode: _nameFocus,
-              keyboardType: TextInputType.name,
-              textCapitalization: TextCapitalization.words,
-            ),
-          ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: DonySpacing.sm,
-            endIndent: DonySpacing.sm,
-            color: cs.outline,
-          ),
-          MissingFieldFrame(
-            active: h.contains(CreateBidField.recipientPhone) || phoneInvalid,
-            message: phoneInvalid
-                ? l.bidCreateRecipientPhoneInvalidError
-                : l.bidWizardMissingPhone,
-            attempt: widget.attempt,
-            scrollTarget: first == CreateBidField.recipientPhone,
-            focusNode: _phoneFocus,
-            radius: rowRadius,
-            child: Focus(
-              onFocusChange: (focused) {
-                if (!focused) widget.onPhoneFocusLost?.call();
-              },
-              child: _LabeledInput(
-                fieldKey: const Key('recipient-step-phone-field'),
-                label: l.bidWizardPhoneLabel,
-                hint: l.bidCreateRecipientPhoneHint,
-                controller: widget.phoneCtrl,
-                focusNode: _phoneFocus,
-                keyboardType: TextInputType.phone,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Carte blanche, bords arrondis à 16, fin contour gris.
-class _WhiteCard extends StatelessWidget {
-  const _WhiteCard({required this.child, required this.padding});
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: donyCardBorder(context),
-        boxShadow: DonyShadow.sm,
-      ),
-      child: child,
-    );
-  }
-}
-
-/// Ligne de 56 px de la carte de contact : petit libellé au-dessus du champ.
-class _LabeledInput extends StatelessWidget {
-  const _LabeledInput({
-    required this.fieldKey,
-    required this.label,
-    required this.hint,
-    required this.controller,
-    required this.focusNode,
-    required this.keyboardType,
-    this.textCapitalization = TextCapitalization.none,
-  });
-
-  final Key fieldKey;
-  final String label;
-  final String hint;
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final TextInputType keyboardType;
-  final TextCapitalization textCapitalization;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    // Toute la ligne est touchable : un appui sur le libellé ou dans la marge
-    // donne le focus au champ.
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: focusNode.requestFocus,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DonySpacing.md,
-            6,
-            DonySpacing.md,
-            DonySpacing.xxs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Le libellé est porté par le champ pour le lecteur d'écran.
-              ExcludeSemantics(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.labelSmall?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              // Nom et numéro du destinataire : masqués dans les replays,
-              // comme tout `DonyTextField`.
-              Semantics(
-                label: label,
-                textField: true,
-                child: DonyReplayMask(
-                  child: TextField(
-                    key: fieldKey,
-                    controller: controller,
-                    focusNode: focusNode,
-                    keyboardType: keyboardType,
-                    textCapitalization: textCapitalization,
-                    textInputAction: TextInputAction.next,
-                    style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: false,
-                      hintText: hint,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

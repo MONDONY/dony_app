@@ -49,6 +49,7 @@ ConversationModel _conv({
   bool readOnly = false,
   String? bidStatus,
   bool mediaAllowed = true,
+  String? parcelStatus,
 }) => ConversationModel(
   id: 'conv-1',
   bidId: 'bid-1',
@@ -57,6 +58,7 @@ ConversationModel _conv({
   readOnly: readOnly,
   bidStatus: bidStatus,
   mediaAllowed: mediaAllowed,
+  parcelStatus: parcelStatus,
 );
 
 MessageModel _voice(
@@ -229,6 +231,18 @@ void main() {
         expect(mic, findsNothing);
       },
     );
+
+    testWidgets('commande en ligne en discussion : micro selon mediaAllowed', (
+      tester,
+    ) async {
+      stateOf(const ChatLoaded([], mediaAllowed: true));
+      await pump(tester, conversation: _conv(parcelStatus: 'NEGOTIATING'));
+      expect(mic, findsOneWidget);
+      await tester.tap(mic);
+      await tester.pump();
+      await tester.pump();
+      expect(bar, findsOneWidget);
+    });
 
     testWidgets('demande pas encore payée : micro grisé, le tap explique', (
       tester,

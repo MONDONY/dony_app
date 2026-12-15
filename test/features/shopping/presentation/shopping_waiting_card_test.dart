@@ -1,8 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
@@ -21,6 +19,7 @@ BidModel _waiting({
   String status = 'PAYMENT_ESCROWED',
   String? travelerName = 'Moussa Koné',
   String parcelKind = 'SHOPPING',
+  bool withItems = true,
 }) => shoppingTestBid(
   status: status,
   travelerName: travelerName,
@@ -29,6 +28,7 @@ BidModel _waiting({
     state: ShoppingState.awaitingConsent,
     receptionAddress: null,
     cartUrl: 'https://www.zara.com/fr/panier',
+    items: withItems ? [shoppingTestItem(imageUrl: null)] : const [],
   ),
 );
 
@@ -65,11 +65,19 @@ void main() {
           ),
         ),
         GoRoute(
-          path: kShoppingFindTravelerRoute,
+          path: kShoppingHomeRoute,
           builder: (_, state) {
             searchExtra = state.extra;
             location = state.uri.path;
-            return const Scaffold(body: Text('Recherche'));
+            return const Scaffold(body: Text('Vitrine'));
+          },
+        ),
+        GoRoute(
+          path: kShoppingTripsRoute,
+          builder: (_, state) {
+            searchExtra = state.extra;
+            location = state.uri.path;
+            return const Scaffold(body: Text('Voyageurs'));
           },
         ),
         GoRoute(
@@ -97,7 +105,7 @@ void main() {
   testWidgets('prénom, attente sans paiement, panier et deux boutons', (
     tester,
   ) async {
-    await pump(tester, _waiting());
+    await pump(tester, _waiting(withItems: false));
 
     expect(find.text('En attente de Moussa'), findsOneWidget);
     expect(
@@ -112,7 +120,7 @@ void main() {
       find.byType(CachedNetworkImage),
     );
     expect(image.cacheKey, 'https://cdn.test/bids/sender-1/panier.jpg');
-    expect(find.text("Voir d'autres trajets"), findsOneWidget);
+    expect(find.text('Refaire ma sélection'), findsOneWidget);
     expect(find.text("Retour à l'accueil"), findsOneWidget);
     // Aucun bouton de paiement.
     expect(find.textContaining('Payer'), findsNothing);
@@ -131,20 +139,28 @@ void main() {
     );
   });
 
-  testWidgets(
-    '« Voir d’autres trajets » : recherche en avion du même parcours',
-    (tester) async {
-      await pump(tester, _waiting());
-      await tester.tap(find.text("Voir d'autres trajets"));
-      await tester.pumpAndSettle();
+  testWidgets('« Trouver un autre voyageur » : voyageurs compatibles avec '
+      'les mêmes articles', (tester) async {
+    await pump(tester, _waiting());
+    await tester.tap(find.text('Trouver un autre voyageur'));
+    await tester.pumpAndSettle();
 
-      expect(location, kShoppingFindTravelerRoute);
-      final filters = searchExtra! as HomeSearchFilters;
-      expect(filters.departureCity, 'Paris');
-      expect(filters.arrivalCity, 'Dakar');
-      expect(filters.transportMode, TransportMode.plane);
-    },
-  );
+    expect(location, kShoppingTripsRoute);
+    final draft = (searchExtra! as ShoppingTripsArgs).draft;
+    expect(draft.merchantCode, 'zara');
+    expect(draft.items.single.name, 'Robe en lin');
+  });
+
+  testWidgets('sans article (capture seule) : « Refaire ma sélection » vers '
+      'la vitrine', (tester) async {
+    await pump(tester, _waiting(withItems: false));
+    expect(find.text('Trouver un autre voyageur'), findsNothing);
+    await tester.tap(find.text('Refaire ma sélection'));
+    await tester.pumpAndSettle();
+
+    expect(location, kShoppingHomeRoute);
+    expect(searchExtra, isNull);
+  });
 
   testWidgets('« Retour à l’accueil » ouvre l’accueil', (tester) async {
     await pump(tester, _waiting());
@@ -175,11 +191,18 @@ void main() {
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
-    testWidgets('360 dp ${locale.languageCode} : boutons sur une ligne, à '
-        'taille normale', (tester) async {
-      await pump(tester, _waiting(), locale: locale, width: 360);
-      expect(tester.takeException(), isNull);
-      expectDonyButtonLabelsFit(tester, find.byType(ShoppingWaitingCard));
-    });
+    for (final withItems in [true, false]) {
+      testWidgets('360 dp ${locale.languageCode}, articles $withItems : '
+          'boutons sur une ligne, à taille normale', (tester) async {
+        await pump(
+          tester,
+          _waiting(withItems: withItems),
+          locale: locale,
+          width: 360,
+        );
+        expect(tester.takeException(), isNull);
+        expectDonyButtonLabelsFit(tester, find.byType(ShoppingWaitingCard));
+      });
+    }
   }
 }

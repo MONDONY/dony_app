@@ -25,6 +25,9 @@ import 'package:dony/features/matching/presentation/activity_refresh.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_negotiation_parcel_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/package_request/data/models/nego_entry.dart';
 import 'package:dony/features/package_request/presentation/widgets/commission_settlement_sheet.dart';
 import 'package:dony/features/package_request/presentation/widgets/nego_archive_actions.dart';
@@ -35,6 +38,7 @@ import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
+import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
@@ -44,6 +48,23 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+/// Quitte le fil une fois le transport payé : il n'a plus rien à montrer.
+///
+/// Commande en ligne : la fiche du colis prend sa place, elle porte l'étape
+/// suivante (adresse du voyageur, « Commander chez »). Colis ordinaire :
+/// l'appelant recharge sa liste et y voit le colis payé.
+void _leaveAfterPayment(
+  BuildContext context, {
+  required String bidId,
+  required bool shopping,
+}) {
+  if (shopping) {
+    context.pushReplacement('/bids/$bidId');
+  } else {
+    context.pop(true);
+  }
+}
 
 /// Fil de négociation du prix d'un trajet.
 ///
@@ -83,6 +104,12 @@ class _BidNegotiationThreadScreenState
   /// par l'écran : celui-ci se ferme dans `dispose()` au moment même où l'on
   /// quitte l'écran après paiement, et emportait la requête avec lui.
   late final PaymentBloc _paymentBloc;
+
+  /// Dernier fil connu : un rechargement (`BidNegotiationLoading`) ne doit
+  /// pas démonter « Discuter » pendant qu'il ouvre la conversation, sans quoi
+  /// son bloc se fermait et la conversation ne s'ouvrait pas. Simple mémoire
+  /// de rendu, jamais source d'un nouveau rendu.
+  BidNegotiation? _lastThread;
 
   @override
   void initState() {
@@ -127,6 +154,16 @@ class _BidNegotiationThreadScreenState
       if (isShoppingConsentRequired(state.error) &&
           (state.negotiation?.isTravelerView ?? true)) {
         unawaited(_reopenShoppingConsent(context, state.negotiation));
+        return;
+      }
+      // Commande en ligne : plus de 20 contre-offres par heure (429).
+      if (shoppingProposalRefusalOf(state.error) ==
+          ShoppingProposalRefusal.rateLimited) {
+        DonySnackbar.show(
+          context,
+          message: context.l10n.shoppingProposalRateLimited,
+          type: DonySnackbarType.warning,
+        );
         return;
       }
       unawaited(ErrorPresenter.show(context, state.error));
@@ -248,9 +285,11 @@ class _BidNegotiationThreadScreenState
           return;
         }
         refreshActivityAfterBidChange(context);
-        // Le fil n'a plus rien à montrer : l'appelant recharge sa liste et y
-        // verra le colis passé en payé.
-        context.pop(true);
+        _leaveAfterPayment(
+          context,
+          bidId: widget.bidId,
+          shopping: _lastThread?.isShopping ?? false,
+        );
       },
     );
   }
@@ -285,20 +324,31 @@ class _BidNegotiationThreadScreenState
             listener: _onState,
             builder: (context, state) {
               final negotiation = _threadOf(state);
+              if (negotiation != null) _lastThread = negotiation;
+              final barThread = negotiation ?? _lastThread;
               return DonyPageScaffold(
                 title: context.l10n.negotiationThreadTitle,
                 onBack: () => context.pop(),
                 // Fil terminé (FLUTTER-EJ) : on peut le ranger ou le retirer de
                 // sa liste, pour soi seulement.
-                appBarActions: negotiation != null && negotiation.isFinished
-                    ? [
-                        NegoArchiveMenuButton(
-                          kind: NegoEntryKind.trip,
-                          id: widget.bidId,
-                          archived: widget.archived || negotiation.archived,
-                        ),
-                      ]
-                    : null,
+                // Commande en ligne (lot 3) : « Discuter » ouvre la conversation
+                // du colis, pendant la discussion comme après l'accord. Un fil
+                // ordinaire n'a pas ce bouton.
+                appBarActions: barThread == null
+                    ? null
+                    : [
+                        if (barThread.isShopping)
+                          _ShoppingChatButton(
+                            bidId: widget.bidId,
+                            negotiation: barThread,
+                          ),
+                        if (negotiation != null && negotiation.isFinished)
+                          NegoArchiveMenuButton(
+                            kind: NegoEntryKind.trip,
+                            id: widget.bidId,
+                            archived: widget.archived || negotiation.archived,
+                          ),
+                      ],
                 // Le fil défile et garde l'inset clavier ; un chargement ou une
                 // erreur, eux, doivent occuper toute la hauteur pour rester
                 // centrés.
@@ -428,9 +478,15 @@ class _TripNegoHero extends StatelessWidget {
       ),
       roundsCount: negotiation.round,
       maxRounds: negotiation.maxRounds,
+      // Commande en ligne (lot 3) : tours illimités, ni jauge ni compte.
+      roundsLimited: negotiation.roundsLimited,
       // Au plafond, seuls l'acceptation et le refus restent possibles : on le
       // dit avant que le bouton grisé ne le fasse deviner.
-      warning: negotiating && negotiation.myTurn && !negotiation.canCounter
+      warning:
+          negotiating &&
+              negotiation.roundsLimited &&
+              negotiation.myTurn &&
+              !negotiation.canCounter
           ? l.negotiationLastRoundWarning
           : null,
       turnLabel: !negotiating
@@ -599,11 +655,15 @@ class _ParcelSummary extends StatelessWidget {
               DonyIcon('package', color: cs.onSurfaceVariant, size: 16),
               const SizedBox(width: DonySpacing.sm),
               Expanded(
-                child: Text(
-                  negotiation.contentCategory?.isNotEmpty ?? false
-                      ? '${context.l10n.negotiationThreadParcelSectionTitle} · ${negotiation.contentCategory}'
-                      : context.l10n.negotiationThreadParcelSectionTitle,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                // Commande en ligne : le contenu porte le nom des articles.
+                child: DonyReplayMask(
+                  enabled: negotiation.isShopping,
+                  child: Text(
+                    negotiation.contentCategory?.isNotEmpty ?? false
+                        ? '${context.l10n.negotiationThreadParcelSectionTitle} · ${negotiation.contentCategory}'
+                        : context.l10n.negotiationThreadParcelSectionTitle,
+                    style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
               if (weight != null && weight > 0)
@@ -655,20 +715,177 @@ class _ParcelSummary extends StatelessWidget {
           if (negotiation.description != null &&
               negotiation.description!.isNotEmpty) ...[
             const SizedBox(height: DonySpacing.md),
-            Text(
-              negotiation.description!,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            DonyReplayMask(
+              enabled: negotiation.isShopping,
+              child: Text(
+                negotiation.description!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ),
           ],
           if (negotiation.isShopping) ...[
             const SizedBox(height: DonySpacing.md),
             ShoppingRequestBlock.ofNegotiation(negotiation),
+            // Back du lot 3 seulement (tours illimités) : un ancien back garde
+            // 72 h et 5 tours, l'échéance de 7 jours y serait fausse.
+            if (negotiation.status == 'NEGOTIATING' &&
+                !negotiation.roundsLimited) ...[
+              const SizedBox(height: DonySpacing.sm),
+              _ShoppingThreadNotes(negotiation: negotiation),
+            ],
           ],
           const SizedBox(height: DonySpacing.sm),
           _ViewParcelRow(negotiation: negotiation),
         ],
+      ),
+    );
+  }
+}
+
+/// Ignore un second appui tant que l'action du premier n'est pas finie (un
+/// `push` attend le retour de l'écran ouvert). Simple verrou, sans rendu :
+/// aucun `setState`.
+class _OncePressGuard extends StatefulWidget {
+  const _OncePressGuard({required this.builder});
+
+  final Widget Function(void Function(Future<void> Function() action) guard)
+  builder;
+
+  @override
+  State<_OncePressGuard> createState() => _OncePressGuardState();
+}
+
+class _OncePressGuardState extends State<_OncePressGuard> {
+  bool _running = false;
+
+  void _guard(Future<void> Function() action) {
+    if (_running) return;
+    _running = true;
+    unawaited(action().whenComplete(() => _running = false));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_guard);
+}
+
+/// Commande en ligne en discussion : qui achète chez le marchand après
+/// l'accord (`shoppingPurchaser` du back) et l'échéance du fil (fermé par le
+/// back après 168 h sans nouvelle proposition ; la conversation ne compte pas).
+class _ShoppingThreadNotes extends StatelessWidget {
+  const _ShoppingThreadNotes({required this.negotiation});
+
+  final BidNegotiation negotiation;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    // Valeur inconnue : repli sur l'expéditeur, acheteur du contrat actuel.
+    final purchaser = switch (negotiation.shoppingPurchaser) {
+      'TRAVELER' => 'TRAVELER',
+      _ => 'SENDER',
+    };
+    final viewer = negotiation.isTravelerView ? 'TRAVELER' : 'SENDER';
+    final who = purchaser == viewer
+        ? 'you'
+        : purchaser == 'SENDER'
+        ? 'sender'
+        : 'other';
+    return Column(
+      key: const Key('nego-shopping-notes'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: DonySpacing.xs,
+      children: [
+        _NoteLine(
+          key: const Key('nego-shopping-purchase-step'),
+          icon: 'shopping-bag',
+          text: l.shoppingThreadPurchaseStep(who),
+        ),
+        _NoteLine(
+          key: const Key('nego-shopping-expiry'),
+          icon: 'clock',
+          text: l.shoppingThreadExpiry,
+        ),
+      ],
+    );
+  }
+}
+
+class _NoteLine extends StatelessWidget {
+  const _NoteLine({super.key, required this.icon, required this.text});
+
+  final String icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: DonyIcon(icon, size: 16, color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(width: DonySpacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// « Discuter » d'un fil de commande en ligne : ouvre la conversation du colis
+/// (`GET /conversations/bid/{bidId}`, puis `/conversations/:id`). Le bloc
+/// d'ouverture vit ici, et non sur l'écran : un fil ordinaire ne le crée
+/// jamais. Libellé par le rôle de l'autre partie, jamais par son nom.
+class _ShoppingChatButton extends StatelessWidget {
+  const _ShoppingChatButton({required this.bidId, required this.negotiation});
+
+  final String bidId;
+  final BidNegotiation negotiation;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<ConversationOpenBloc>(
+      create: (_) => getIt<ConversationOpenBloc>(),
+      child: BlocConsumer<ConversationOpenBloc, ConversationOpenState>(
+        listener: (context, state) {
+          if (state is ConversationOpenSuccess) {
+            unawaited(
+              context.push(
+                '/conversations/${state.conversation.id}',
+                extra: state.conversation,
+              ),
+            );
+          } else if (state is ConversationOpenError) {
+            unawaited(ErrorPresenter.show(context, state.error));
+          }
+        },
+        builder: (context, state) {
+          final busy = state is ConversationOpenLoading;
+          return IconButton(
+            key: const Key('nego-shopping-chat-btn'),
+            tooltip: context.l10n.shoppingThreadChatTooltip(
+              negotiation.isTravelerView ? 'sender' : 'traveler',
+            ),
+            onPressed: busy
+                ? null
+                : () => context.read<ConversationOpenBloc>().add(
+                    ShoppingThreadChatOpenRequested(
+                      bidId,
+                      role: negotiation.viewerRole,
+                    ),
+                  ),
+            icon: const DonyIcon('message-circle', size: 22),
+          );
+        },
       ),
     );
   }
@@ -900,26 +1117,37 @@ class _ThreadActions extends StatelessWidget {
               tint: violetTint,
             ),
             const SizedBox(height: DonySpacing.md),
-            DonyButton(
-              key: const Key('nego-pay-mobile-money-btn'),
-              label: l.bidDetailPayByMobileMoney,
-              iconAsset: 'smartphone',
-              // Même écran que le détail du colis (choix de l'opérateur puis
-              // confirmation sur le téléphone). Payé : le fil n'a plus rien à
-              // montrer, l'appelant recharge. Sinon le fil est relu, le serveur
-              // a pu annuler l'accord à l'échéance du dépôt.
-              onPressed: () async {
-                final paid = await context.push<bool>(
-                  '/bids/$bidId/mobile-money/awaiting',
-                );
-                if (!context.mounted) return;
-                if (paid ?? false) {
-                  refreshActivityAfterBidChange(context);
-                  context.pop(true);
-                } else {
-                  bloc.add(BidNegotiationFetchRequested(bidId));
-                }
-              },
+            _OncePressGuard(
+              builder: (guard) => DonyButton(
+                key: const Key('nego-pay-mobile-money-btn'),
+                // Commande en ligne : le transport seul, la commande se paie au
+                // marchand.
+                label: negotiation.isShopping
+                    ? l.shoppingThreadPayTransport
+                    : l.bidDetailPayByMobileMoney,
+                iconAsset: 'smartphone',
+                // Même écran que le détail du colis (choix de l'opérateur puis
+                // confirmation sur le téléphone). Payé : le fil n'a plus rien à
+                // montrer, l'appelant recharge. Sinon le fil est relu, le serveur
+                // a pu annuler l'accord à l'échéance du dépôt.
+                // Deux taps rapides empilaient deux écrans d'attente.
+                onPressed: () => guard(() async {
+                  final paid = await context.push<bool>(
+                    '/bids/$bidId/mobile-money/awaiting',
+                  );
+                  if (!context.mounted) return;
+                  if (paid ?? false) {
+                    refreshActivityAfterBidChange(context);
+                    _leaveAfterPayment(
+                      context,
+                      bidId: bidId,
+                      shopping: negotiation.isShopping,
+                    );
+                  } else {
+                    bloc.add(BidNegotiationFetchRequested(bidId));
+                  }
+                }),
+              ),
             ),
           ],
         );
@@ -947,7 +1175,9 @@ class _ThreadActions extends StatelessWidget {
             const SizedBox(height: DonySpacing.md),
             DonyButton(
               key: const Key('nego-pay-btn'),
-              label: l.negotiationThreadPayButton,
+              label: negotiation.isShopping
+                  ? l.shoppingThreadPayTransport
+                  : l.negotiationThreadPayButton,
               onPressed: () => bloc.add(BidNegotiationCheckoutRequested(bidId)),
             ),
           ],
@@ -1019,11 +1249,7 @@ class _ThreadActions extends StatelessWidget {
         children: [
           closed,
           const SizedBox(height: DonySpacing.md),
-          ShoppingRefusedNotice(
-            departureCity: negotiation.departureCity,
-            arrivalCity: negotiation.arrivalCity,
-            showTitle: false,
-          ),
+          ShoppingRefusedNotice.ofNegotiation(negotiation),
         ],
       );
     }

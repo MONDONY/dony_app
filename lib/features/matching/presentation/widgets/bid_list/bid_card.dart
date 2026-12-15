@@ -172,11 +172,21 @@ class BidCard extends StatelessWidget {
                         label: context.l10n.parcelValueBadge,
                       ),
                     if (categories.isNotEmpty) ...[
-                      _MetaPill(iconAsset: 'package', label: categories.first),
+                      // Achat en ligne : le nom d'un article.
+                      DonyReplayMask(
+                        enabled: bid.isShopping,
+                        child: _MetaPill(
+                          iconAsset: 'package',
+                          label: categories.first,
+                        ),
+                      ),
                       if (categories.length > 1)
                         _MetaPill(label: '+${categories.length - 1}'),
                     ] else if (content != null && content.isNotEmpty)
-                      _ContentDescriptionPill(label: content),
+                      DonyReplayMask(
+                        enabled: bid.isShopping,
+                        child: _ContentDescriptionPill(label: content),
+                      ),
                   ],
                 ),
                 const SizedBox(height: DonySpacing.md),

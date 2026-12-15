@@ -1,5 +1,4 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/shopping/data/models/shopping_details.dart';
 
 abstract class BidEvent {
   const BidEvent();
@@ -31,10 +30,6 @@ class BidCheckoutRequested extends BidEvent {
   /// 500 €). Faux sous le seuil.
   final bool customsRiskAcknowledged;
 
-  /// Achat en ligne : boutique, date de livraison et panier. Nul pour un
-  /// colis ordinaire (la clé `shopping` est alors absente du corps).
-  final ShoppingDetails? shopping;
-
   BidCheckoutRequested({
     required this.announcementId,
     required this.weightKg,
@@ -47,7 +42,6 @@ class BidCheckoutRequested extends BidEvent {
     this.photoKeys,
     required this.parcelValue,
     required this.customsRiskAcknowledged,
-    this.shopping,
   });
 }
 
@@ -84,10 +78,6 @@ class BidCreateRequested extends BidEvent {
   /// 500 €). Faux sous le seuil.
   final bool customsRiskAcknowledged;
 
-  /// Achat en ligne : boutique, date de livraison et panier. Nul pour un
-  /// colis ordinaire (la clé `shopping` est alors absente du corps).
-  final ShoppingDetails? shopping;
-
   BidCreateRequested({
     required this.announcementId,
     required this.weightKg,
@@ -103,7 +93,6 @@ class BidCreateRequested extends BidEvent {
     this.photoKeys,
     required this.parcelValue,
     required this.customsRiskAcknowledged,
-    this.shopping,
   });
 }
 

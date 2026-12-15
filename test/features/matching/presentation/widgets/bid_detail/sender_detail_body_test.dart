@@ -2005,7 +2005,16 @@ void main() {
 
     testWidgets('REJECTED : rien payé ni commandé, « Trouver un autre '
         'voyageur », aucune adresse ni téléphone', (tester) async {
-      await pumpRefused(tester, asShoppingBid(_bid(status: 'REJECTED')));
+      await pumpRefused(
+        tester,
+        asShoppingBid(
+          _bid(status: 'REJECTED'),
+          shopping: shoppingTestView(
+            receptionAddress: null,
+            items: [shoppingTestItem(imageUrl: null)],
+          ),
+        ),
+      );
 
       final notice = find.byKey(const ValueKey('info-shopping-refused'));
       expect(notice, findsOneWidget);

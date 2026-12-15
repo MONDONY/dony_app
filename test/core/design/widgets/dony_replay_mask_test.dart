@@ -1,6 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 void main() {
   testWidgets('n\'a aucun effet sur la mise en page ni sur le contenu', (
@@ -24,6 +25,17 @@ void main() {
         .toList();
     expect(sizes, hasLength(2));
     expect(sizes[0], sizes[1]);
+  });
+
+  testWidgets('enabled faux : contenu rendu sans masque', (tester) async {
+    Widget mask({required bool enabled}) => MaterialApp(
+      home: DonyReplayMask(enabled: enabled, child: const Text('contenu')),
+    );
+    await tester.pumpWidget(mask(enabled: true));
+    expect(find.byType(PostHogMaskWidget), findsOneWidget);
+    await tester.pumpWidget(mask(enabled: false));
+    expect(find.byType(PostHogMaskWidget), findsNothing);
+    expect(find.text('contenu'), findsOneWidget);
   });
 
   testWidgets('DonyTextField : le champ reste utilisable', (tester) async {

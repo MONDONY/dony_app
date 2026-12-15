@@ -284,6 +284,10 @@ class ShoppingItem {
   /// Taille, couleur ou autre précision, 120 caractères au plus, ou nulle.
   final String? options;
 
+  /// Code de la boutique de l'article (lot 3), nul pour une saisie libre ou
+  /// avec un back antérieur.
+  final String? merchantCode;
+
   const ShoppingItem({
     required this.id,
     required this.position,
@@ -294,6 +298,7 @@ class ShoppingItem {
     this.imageUrl,
     this.quantity = 1,
     this.options,
+    this.merchantCode,
   });
 
   /// `null` si l'article est mal formé, sans nom, ou si son lien n'est pas un
@@ -328,6 +333,7 @@ class ShoppingItem {
       imageUrl: image.startsWith('https://') ? image : null,
       quantity: _itemQuantity(json['quantity']),
       options: _itemOptions(json['options']),
+      merchantCode: _nonBlank(json['merchantCode']),
     );
   }
 
@@ -374,6 +380,7 @@ class ShoppingItem {
     'productUrl': productUrl.toString(),
     'quantity': quantity,
     'options': ?options,
+    'merchantCode': ?merchantCode,
   };
 
   /// Jamais le nom, le lien ni les précisions d'un article dans un journal.
@@ -404,6 +411,11 @@ class ShoppingView {
   final DateTime? strayArrivalAt;
   final bool strayDeclarable;
 
+  /// Qui achète chez le marchand (lot 3) : `SENDER` (mode 1, seul construit)
+  /// ou `TRAVELER` (mode 2, préparé). Absent d'un back antérieur : `SENDER`.
+  /// L'app lit cette valeur, jamais « l'expéditeur achète » en dur.
+  final String purchaser;
+
   const ShoppingView({
     required this.state,
     this.merchantCode,
@@ -419,6 +431,7 @@ class ShoppingView {
     this.items = const [],
     this.strayArrivalAt,
     this.strayDeclarable = false,
+    this.purchaser = kShoppingPurchaserSender,
   });
 
   /// Faux quand le back n'a pas envoyé la date de livraison attendue (la date
@@ -450,6 +463,9 @@ class ShoppingView {
       items: ShoppingItem.listFromJson(json['items']),
       strayArrivalAt: _asInstant(json['strayArrivalAt']),
       strayDeclarable: json['strayDeclarable'] == true,
+      purchaser:
+          _nonBlank(json['purchaser'])?.toUpperCase() ??
+          kShoppingPurchaserSender,
     );
   }
 
@@ -470,5 +486,15 @@ class ShoppingView {
     'deferredAt': ?deferredAt?.toUtc().toIso8601String(),
     'strayArrivalAt': ?strayArrivalAt?.toUtc().toIso8601String(),
     'strayDeclarable': strayDeclarable,
+    'purchaser': purchaser,
   };
+}
+
+/// Valeur de `purchaser` du mode 1 : l'expéditeur paie lui-même le marchand.
+const String kShoppingPurchaserSender = 'SENDER';
+
+String? _nonBlank(Object? raw) {
+  if (raw is! String) return null;
+  final text = raw.trim();
+  return text.isEmpty ? null : text;
 }

@@ -326,7 +326,8 @@ void main() {
   });
 
   group('kEmbeddedShoppingMerchants', () {
-    test('contient les six boutiques du lot 1, dans l\'ordre', () {
+    test('contient les boutiques du lot 1 puis Temu et AliExpress (lot 3), '
+        'dans l\'ordre', () {
       expect(
         [for (final m in kEmbeddedShoppingMerchants) '${m.code}:${m.name}'],
         [
@@ -336,6 +337,8 @@ void main() {
           'asos:ASOS',
           'hm:H&M',
           'zalando:Zalando',
+          'temu:Temu',
+          'aliexpress:AliExpress',
         ],
       );
     });
@@ -350,6 +353,8 @@ void main() {
           'asos': 'https://www.asos.com/fr/',
           'hm': 'https://www2.hm.com/fr_fr/',
           'zalando': 'https://www.zalando.fr/',
+          'temu': 'https://www.temu.com/fr',
+          'aliexpress': 'https://fr.aliexpress.com/',
         },
       );
       for (final m in kEmbeddedShoppingMerchants) {
@@ -392,6 +397,8 @@ void main() {
           'asos': 'https://www.asos.com/fr/',
           'hm': 'https://www2.hm.com/fr_fr/',
           'zalando': 'https://www.zalando.fr/',
+          'temu': 'https://www.temu.com/fr',
+          'aliexpress': 'https://fr.aliexpress.com/',
         });
       },
     );
