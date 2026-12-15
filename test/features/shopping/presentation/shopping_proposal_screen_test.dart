@@ -1,0 +1,395 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/widgets/customs_notice_card.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
+import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
+import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/app_fonts.dart';
+import '../../../helpers/button_label_fit.dart';
+
+class _MockNegotiations extends Mock implements BidNegotiationRepository {}
+
+class _MockShopping extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockRecipientBloc extends MockBloc<RecipientEvent, RecipientState>
+    implements RecipientBloc {}
+
+class _FakeRecipientEvent extends Fake implements RecipientEvent {}
+
+class _MockInvitationRepo extends Mock
+    implements RecipientInvitationRepository {}
+
+ShoppingSelectionItem _item(String id) => ShoppingSelectionItem(
+  localId: id,
+  merchantKey: 'zara',
+  merchantCode: 'zara',
+  merchantName: 'Zara',
+  name: 'Robe midi satinée',
+  priceAmount: 39.95,
+  priceCurrency: 'EUR',
+  productUrl: Uri.parse('https://www.zara.com/fr/robe-p1.html'),
+  imageSourceUrl: null,
+  source: ShoppingItemSource.page,
+  addedAt: DateTime(2026, 12, 14, 10),
+);
+
+AnnouncementModel _trip() => AnnouncementModel(
+  id: 'trip-1',
+  travelerId: 't-1',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2026, 12, 30),
+  availableKg: 10,
+  totalKg: 20,
+  pricePerKg: 8,
+  pricePerKgDisplay: 9,
+  arrivalCountryCode: 'SN',
+  status: 'ACTIVE',
+  acceptedPaymentMethods: const {
+    BidPaymentMethod.stripe,
+    BidPaymentMethod.cash,
+  },
+  // Profils non vérifiés acceptés : pas de porte d'identité dans ces tests.
+  traveler: const TravelerProfile(
+    id: 't-1',
+    displayName: 'Moussa',
+    acceptsUnverified: true,
+  ),
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);
+
+ShoppingProposalArgs _args({List<ShoppingSelectionItem>? items}) =>
+    ShoppingProposalArgs(
+      draft: ShoppingCartDraft(
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara',
+        items: items ?? [_item('a')],
+        createdAt: DateTime(2026, 12, 15),
+      ),
+      trip: _trip(),
+      deliveryDate: DateTime(2026, 12, 22),
+    );
+
+void main() {
+  late _MockNegotiations negotiations;
+  late _MockShopping shopping;
+  late _MockAnalytics analytics;
+  late _MockRecipientBloc recipientBloc;
+  late List<String> openedThreads;
+
+  setUpAll(() async {
+    registerFallbackValue(_FakeRecipientEvent());
+    registerFallbackValue(BidPaymentMethod.stripe);
+    // Vraies polices : la mesure du libellé à 360 dp en dépend.
+    await loadAppFonts();
+    await initializeDateFormatting('fr');
+    await initializeDateFormatting('en');
+  });
+
+  setUp(() async {
+    negotiations = _MockNegotiations();
+    shopping = _MockShopping();
+    analytics = _MockAnalytics();
+    recipientBloc = _MockRecipientBloc();
+    openedThreads = [];
+    when(() => recipientBloc.state).thenReturn(const RecipientState());
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((_) async {});
+    await getIt.reset();
+    final invitations = _MockInvitationRepo();
+    when(() => invitations.parcelDesignationOffered).thenReturn(false);
+    getIt
+      ..registerSingleton<RecipientInvitationRepository>(invitations)
+      ..registerFactory<ShoppingProposalCubit>(
+        () => ShoppingProposalCubit(negotiations, shopping, analytics),
+      );
+  });
+
+  tearDown(getIt.reset);
+
+  void stubPropose(Future<BidNegotiation> Function() answer) {
+    when(
+      () => negotiations.propose(
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        recipientUsername: any(named: 'recipientUsername'),
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        paymentMethod: any(named: 'paymentMethod'),
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        shopping: any(named: 'shopping'),
+      ),
+    ).thenAnswer((_) => answer());
+  }
+
+  Widget screen(ShoppingProposalArgs args) => ShoppingProposalScreen(
+    args: args,
+    openThread: (_, bidId) => openedThreads.add(bidId),
+    createRecipientBloc: () => recipientBloc,
+  );
+
+  Future<void> pump(
+    WidgetTester tester, {
+    ShoppingProposalArgs? args,
+    Locale locale = AppL10n.fr,
+    double width = 400,
+  }) async {
+    tester.view.physicalSize = Size(width * 3, 2600 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: screen(args ?? _args()),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder sendButton() => find.byKey(const Key('shopping-proposal-send'));
+
+  bool sendEnabled(WidgetTester tester) =>
+      tester.widget<DonyButton>(sendButton()).onPressed != null;
+
+  Future<void> fillRecipientAndCustoms(WidgetTester tester) async {
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-name-field')),
+      'Awa Diop',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-phone-field')),
+      '+221771234567',
+    );
+    final check = find.descendant(
+      of: find.byType(CustomsNoticeCard),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('price prefilled to price per kg times weight', (tester) async {
+    await pump(tester);
+    final price = find.byKey(const Key('shopping-proposal-price-field'));
+    expect(
+      find.descendant(of: price, matching: find.text('9.00')),
+      findsOneWidget,
+    );
+    // Valeur de la commande préremplie avec la somme des articles.
+    expect(find.textContaining('39,95'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('bid-weight-increment')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: price, matching: find.text('13.50')),
+      findsOneWidget,
+    );
+
+    // Une saisie de l'expéditeur n'est jamais écrasée.
+    await tester.enterText(
+      find.descendant(of: price, matching: find.byType(TextField)),
+      '12',
+    );
+    await tester.tap(find.byKey(const Key('bid-weight-increment')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: price, matching: find.text('12')), findsOne);
+  });
+
+  testWidgets('cash is never offered', (tester) async {
+    await pump(tester);
+    expect(
+      find.byKey(const Key('shopping-proposal-method-STRIPE')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('shopping-proposal-method-CASH')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('recipient required like the classic form', (tester) async {
+    await pump(tester);
+    expect(sendEnabled(tester), isFalse);
+    expect(
+      find.byKey(const Key('shopping-proposal-incomplete')),
+      findsOneWidget,
+    );
+
+    final check = find.descendant(
+      of: find.byType(CustomsNoticeCard),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    // Case cochée mais destinataire vide : toujours pas.
+    expect(sendEnabled(tester), isFalse);
+
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-name-field')),
+      'Awa Diop',
+    );
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-phone-field')),
+      '12',
+    );
+    await tester.pumpAndSettle();
+    // Numéro invalide : refusé comme dans le formulaire classique.
+    expect(sendEnabled(tester), isFalse);
+
+    await tester.enterText(
+      find.byKey(const Key('recipient-step-phone-field')),
+      '771234567',
+    );
+    await tester.pumpAndSettle();
+    // Indicatif du pays d'arrivée ajouté (SN) : numéro valide.
+    expect(sendEnabled(tester), isTrue);
+  });
+
+  testWidgets('submit never calls checkout nor Stripe : le fil s\'ouvre', (
+    tester,
+  ) async {
+    stubPropose(
+      () async => BidNegotiation.fromJson(const {
+        'bidId': 'bid-1',
+        'announcementId': 'trip-1',
+        'status': 'NEGOTIATING',
+      }),
+    );
+    await pump(tester);
+    await fillRecipientAndCustoms(tester);
+    expect(find.byKey(const Key('shopping-proposal-no-payment')), findsOne);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(openedThreads, ['bid-1']);
+    verify(
+      () => negotiations.propose(
+        announcementId: 'trip-1',
+        weightKg: 1,
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: 'Awa Diop',
+        recipientPhone: '+221771234567',
+        proposedTotalEur: 9,
+        parcelValue: 39.95,
+        customsRiskAcknowledged: true,
+        shopping: any(named: 'shopping'),
+      ),
+    ).called(1);
+    verifyNever(() => negotiations.negotiationCheckout(any()));
+  });
+
+  testWidgets('delivery too early sends back to the trips view', (
+    tester,
+  ) async {
+    stubPropose(
+      () async => throw const ValidationException(
+        'trop tôt',
+        code: kShoppingDeliveryTooEarlyCode,
+      ),
+    );
+    ShoppingProposalResult? result;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () async => result = await context
+                  .push<ShoppingProposalResult>(kShoppingProposalRoute),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: kShoppingProposalRoute,
+          builder: (_, _) => screen(_args()),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    tester.view.physicalSize = const Size(1200, 7800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(result, ShoppingProposalResult.reloadTrips);
+    expect(find.byType(ShoppingProposalScreen), findsNothing);
+    expect(openedThreads, isEmpty);
+  });
+
+  testWidgets('sans article : bandeau, bouton inactif', (tester) async {
+    await pump(tester, args: _args(items: const []));
+    expect(find.byKey(const Key('shopping-proposal-no-items')), findsOne);
+    expect(sendEnabled(tester), isFalse);
+  });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('button in stickyBottom, label on one line at 360 dp '
+        '(${locale.languageCode})', (tester) async {
+      await pump(tester, locale: locale, width: 360);
+      expect(tester.takeException(), isNull);
+      // Bouton fixe en bas, hors du contenu défilant.
+      expect(
+        find.ancestor(of: sendButton(), matching: find.byType(ListView)),
+        findsNothing,
+      );
+      expectDonyButtonLabelsFit(tester, find.byType(ShoppingProposalScreen));
+      // Liste des articles masquée dans les replays.
+      expect(
+        find.ancestor(
+          of: find.text('Robe midi satinée'),
+          matching: find.byType(DonyReplayMask),
+        ),
+        findsWidgets,
+      );
+    });
+  }
+}

@@ -21,6 +21,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -197,6 +198,60 @@ void main() {
     await tester.tap(find.byKey(const Key('shopping-trips-change-date')));
     await tester.pumpAndSettle();
     expect(find.text('Livraison chez le voyageur'), findsOneWidget);
+  });
+
+  testWidgets('retour de la proposition avec une date refusée : la vue se '
+      'relit', (tester) async {
+    serve(_page());
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => ShoppingTripsScreen(
+            args: ShoppingTripsArgs(draft: _zara),
+            openAlert: (_, _) async {},
+          ),
+        ),
+        GoRoute(
+          path: kShoppingProposalRoute,
+          builder: (context, state) {
+            expect(state.extra, isA<ShoppingProposalArgs>());
+            return TextButton(
+              onPressed: () => context.pop(ShoppingProposalResult.reloadTrips),
+              child: const Text('back'),
+            );
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byType(TravelerCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('back'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    verify(
+      () => shopping.shoppingTrips(
+        merchantCodes: any(named: 'merchantCodes'),
+        deliveryDate: any(named: 'deliveryDate'),
+        arrivalCountry: any(named: 'arrivalCountry'),
+        page: any(named: 'page'),
+      ),
+    ).called(2);
   });
 
   testWidgets('slow selection shows a fixed date without calendar', (

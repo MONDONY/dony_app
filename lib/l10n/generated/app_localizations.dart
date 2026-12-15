@@ -47790,6 +47790,138 @@ abstract class AppLocalizations {
   /// **'Impossible d\'afficher la suite des voyageurs.'**
   String get shoppingTripsLoadMoreFailed;
 
+  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Voyageurs pour votre commande ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer ma commande'**
+  String get shoppingProposalTitle;
+
+  /// Proposer ma commande : titre de la carte des articles de la sélection envoyés au voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande'**
+  String get shoppingProposalItemsTitle;
+
+  /// Proposer ma commande : boutique de la commande sous le titre des articles. {merchant} = nom de la boutique (« Zara »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez {merchant}'**
+  String shoppingProposalMerchantLine(String merchant);
+
+  /// Proposer ma commande : villes du trajet choisi. {departure} et {arrival} = villes de départ et d'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{departure} vers {arrival}'**
+  String shoppingProposalTripLine(String departure, String arrival);
+
+  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (« mardi 22 décembre »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ le {date}'**
+  String shoppingProposalDeparture(String date);
+
+  /// Proposer ma commande : date de livraison retenue dans « Voyageurs pour votre commande », en lecture seule. {date} = date formatée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison prévue chez le voyageur le {date}'**
+  String shoppingProposalDelivery(String date);
+
+  /// Proposer ma commande : libellé du poids estimé du colis (− et +, borné par la place restante du voyageur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids estimé'**
+  String get shoppingProposalWeightLabel;
+
+  /// Proposer ma commande : titre du champ de la valeur de la commande (préremplie avec la somme des articles), au-dessus de l'encart douane.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur de la commande'**
+  String get shoppingProposalValueTitle;
+
+  /// Proposer ma commande : titre de la section du destinataire à l'arrivée (mêmes règles que le formulaire « Faire une demande »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui récupère le colis ?'**
+  String get shoppingProposalRecipientTitle;
+
+  /// Proposer ma commande : titre du choix du moyen de paiement du transport (carte ou mobile money, jamais espèces), payé après l'accord du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement du transport'**
+  String get shoppingProposalMethodTitle;
+
+  /// Proposer ma commande : note sous le moyen « Mobile money » choisi ; le numéro se donne sur l'écran de paiement, après l'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous choisirez le numéro qui paie après l\'accord du voyageur.'**
+  String get shoppingProposalMobileMoneyNote;
+
+  /// Proposer ma commande : titre du champ du prix proposé (prérempli : prix au kilo du voyageur × poids, modifiable).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix pour le transport'**
+  String get shoppingProposalPriceTitle;
+
+  /// Proposer ma commande : rappel du prix affiché du voyageur pour ce poids, sous le champ du prix proposé. {price} = montant formaté avec sa devise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du voyageur : {price}'**
+  String shoppingProposalTravelerPrice(String price);
+
+  /// Proposer ma commande : phrase au-dessus du bouton d'envoi. La proposition n'engage aucun paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien maintenant : vous paierez le transport après l\'accord du voyageur.'**
+  String get shoppingProposalNoPayment;
+
+  /// Proposer ma commande : bouton fixe en bas de l'écran (une ligne à 360 dp, pleine largeur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma proposition'**
+  String get shoppingProposalSend;
+
+  /// Proposer ma commande : rappel au-dessus du bouton tant que la proposition n'est pas complète.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complétez le poids, le prix, la valeur, le destinataire et la case douane.'**
+  String get shoppingProposalIncomplete;
+
+  /// Proposer ma commande : bandeau quand le brouillon n'a aucun article envoyable (le back exige au moins un article).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun article de cette boutique dans votre sélection. Ajoutez-en un pour proposer votre commande.'**
+  String get shoppingProposalNoItems;
+
+  /// Proposer ma commande : message de succès, à l'ouverture du fil de négociation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposition envoyée. Vous pouvez discuter avec le voyageur.'**
+  String get shoppingProposalSentMessage;
+
+  /// Proposer ma commande : refus 422 shopping-delivery-too-early ou shopping-delivery-fixed ; retour à « Voyageurs pour votre commande », relue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de livraison a changé. Choisissez de nouveau votre voyageur.'**
+  String get shoppingProposalDeliveryOutdated;
+
+  /// Proposer ma commande : refus 409 shopping-agreement-pending ; le fil existant s'ouvre s'il est retrouvé, sinon retour aux voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyageur a déjà accepté une de vos commandes sur ce trajet. Payez-la avant d\'en proposer une autre.'**
+  String get shoppingProposalAgreementPending;
+
+  /// Proposer ma commande : refus 422 shopping-cash-not-allowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les espèces ne sont pas acceptées pour un achat en ligne.'**
+  String get shoppingProposalCashNotAllowed;
+
+  /// Proposer ma commande : refus 429 negotiation-rate-limited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de propositions en peu de temps. Réessayez dans un moment.'**
+  String get shoppingProposalRateLimited;
+
   /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
   ///
   /// In fr, this message translates to:

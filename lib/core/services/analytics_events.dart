@@ -2281,6 +2281,23 @@ abstract final class AnalyticsEvents {
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';
 
+  /// Proposition d'une commande en ligne envoyée au voyageur, SANS AUCUN
+  /// paiement (`ShoppingProposalCubit.submit`, écran « Proposer ma
+  /// commande » `/shopping/proposer`, `POST
+  /// /announcements/{id}/bids/negotiation` avec le bloc `shopping`). Le
+  /// transport se paie après l'accord du voyageur. Propriétés `items`
+  /// (articles envoyés), `merchants` (boutiques, 1), `method` (`card` /
+  /// `mobile_money`, jamais `cash`). Jamais un nom d'article, un lien, un
+  /// prix ni un destinataire.
+  static const shoppingProposalSent = 'shopping_proposal_sent';
+
+  /// Proposition d'une commande en ligne refusée par le back ou impossible
+  /// (`ShoppingProposalCubit.submit`). Propriété `code` (`AppException.code`,
+  /// `unknown` sans code : `shopping-delivery-too-early`,
+  /// `shopping-delivery-fixed`, `shopping-agreement-pending`,
+  /// `negotiation-rate-limited`, `contact-kyc-required`…).
+  static const shoppingProposalFailed = 'shopping_proposal_failed';
+
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
   /// fois de suite le même) : 1 « Avant de payer, trouvez un voyageur »,

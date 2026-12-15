@@ -256,4 +256,10 @@ class ShoppingRepository {
   /// accepte pour une capture de commande.
   Future<String> uploadOrderCapture(String filePath) =>
       _bids.uploadBidPhoto(filePath);
+
+  /// Image d'un article de la sélection, pour la proposition d'une commande
+  /// (lot 3) : même chemin que le préremplissage du lot 2b (`POST
+  /// /bids/photos`, clé `bids/{senderId}/…`).
+  Future<String> uploadItemImage(String filePath) =>
+      _bids.uploadBidPhoto(filePath);
 }

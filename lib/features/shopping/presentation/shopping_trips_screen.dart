@@ -21,7 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Ouvre la proposition pour un trajet choisi (B3 : `kShoppingProposalRoute`).
+/// Ouvre la proposition pour un trajet choisi (`kShoppingProposalRoute`).
 typedef ShoppingTripChosenHandler =
     void Function(BuildContext context, ShoppingProposalArgs args);
 
@@ -41,7 +41,8 @@ typedef ShoppingTripsAlertOpener =
 /// téléphone), page suivante lue en arrivant en bas. Sans trajet : « Aucun
 /// voyageur ne part assez tard pour cette commande » et « Créer une
 /// alerte ». Un tap sur un trajet ouvre la proposition
-/// ([kShoppingProposalRoute], route ajoutée par B3).
+/// ([kShoppingProposalRoute], « Proposer ma commande »), qui relit la vue
+/// s'il revient avec [ShoppingProposalResult.reloadTrips].
 ///
 /// [onTripChosen] et [openAlert] remplacent la navigation dans les tests.
 class ShoppingTripsScreen extends StatelessWidget {
@@ -265,7 +266,23 @@ class _ShoppingTripsView extends StatelessWidget {
       handler(context, args);
       return;
     }
-    unawaited(context.push(kShoppingProposalRoute, extra: args));
+    unawaited(_openProposal(context, args));
+  }
+
+  /// Ouvre « Proposer ma commande » ; au retour d'une date refusée, la vue
+  /// se relit (le back recalcule la fenêtre).
+  Future<void> _openProposal(
+    BuildContext context,
+    ShoppingProposalArgs args,
+  ) async {
+    final cubit = context.read<ShoppingTripsCubit>();
+    final result = await context.push<ShoppingProposalResult>(
+      kShoppingProposalRoute,
+      extra: args,
+    );
+    if (result == ShoppingProposalResult.reloadTrips && !cubit.isClosed) {
+      await cubit.retry();
+    }
   }
 
   Future<void> _createAlert(BuildContext context) async {

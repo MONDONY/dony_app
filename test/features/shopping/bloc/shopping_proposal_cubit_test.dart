@@ -1,0 +1,365 @@
+import 'dart:io';
+
+import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
+import 'package:dony/features/shopping/data/models/shopping_details.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockNegotiations extends Mock implements BidNegotiationRepository {}
+
+class _MockShopping extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
+const _itemName = 'Robe midi satinée';
+const _itemUrl = 'https://www.zara.com/fr/robe-p1.html';
+
+ShoppingSelectionItem _item(String id, {String? imagePath}) =>
+    ShoppingSelectionItem(
+      localId: id,
+      merchantKey: 'zara',
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+      name: _itemName,
+      priceAmount: 39.95,
+      priceCurrency: 'EUR',
+      productUrl: Uri.parse(_itemUrl),
+      imageSourceUrl: null,
+      localImagePath: imagePath,
+      source: ShoppingItemSource.page,
+      addedAt: DateTime(2026, 12, 14, 10),
+    );
+
+AnnouncementModel _trip({
+  Set<BidPaymentMethod> methods = const {
+    BidPaymentMethod.stripe,
+    BidPaymentMethod.cash,
+  },
+}) => AnnouncementModel(
+  id: 'trip-1',
+  travelerId: 't-1',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2026, 12, 30),
+  availableKg: 10,
+  totalKg: 20,
+  pricePerKg: 8,
+  status: 'ACTIVE',
+  acceptedPaymentMethods: methods,
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);
+
+ShoppingCartDraft _draft(List<ShoppingSelectionItem> items) =>
+    ShoppingCartDraft(
+      merchantKey: 'zara',
+      merchantCode: 'zara',
+      merchantName: 'Zara',
+      items: items,
+      createdAt: DateTime(2026, 12, 15),
+    );
+
+ShoppingProposalForm _form(
+  ShoppingCartDraft draft, {
+  BidPaymentMethod method = BidPaymentMethod.stripe,
+  AnnouncementModel? trip,
+}) => ShoppingProposalForm(
+  draft: draft,
+  trip: trip ?? _trip(),
+  deliveryDate: DateTime(2026, 12, 22),
+  weightKg: 2,
+  proposedTotal: 18.5,
+  parcelValue: 39.95,
+  customsAccepted: true,
+  method: method,
+  recipientName: 'Awa Diop',
+  recipientPhone: '+221771234567',
+);
+
+BidNegotiation _negotiation() => BidNegotiation.fromJson(const {
+  'bidId': 'bid-1',
+  'announcementId': 'trip-1',
+  'status': 'NEGOTIATING',
+});
+
+void main() {
+  late _MockNegotiations negotiations;
+  late _MockShopping shopping;
+  late _MockAnalytics analytics;
+  late List<(String, Map<String, Object?>?)> events;
+
+  setUpAll(() {
+    registerFallbackValue(BidPaymentMethod.stripe);
+  });
+
+  setUp(() {
+    negotiations = _MockNegotiations();
+    shopping = _MockShopping();
+    analytics = _MockAnalytics();
+    events = [];
+    when(
+      () => analytics.logEvent(any(), properties: any(named: 'properties')),
+    ).thenAnswer((inv) async {
+      events.add((
+        inv.positionalArguments.first as String,
+        inv.namedArguments[#properties] as Map<String, Object?>?,
+      ));
+    });
+    ShoppingSelectionStore.clear();
+    ShoppingCartDraftStore.clear();
+  });
+
+  tearDown(() {
+    ShoppingSelectionStore.clear();
+    ShoppingCartDraftStore.clear();
+  });
+
+  void stubPropose(Future<BidNegotiation> Function() answer) {
+    when(
+      () => negotiations.propose(
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        recipientUsername: any(named: 'recipientUsername'),
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        paymentMethod: any(named: 'paymentMethod'),
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        shopping: any(named: 'shopping'),
+      ),
+    ).thenAnswer((_) => answer());
+  }
+
+  ShoppingProposalCubit build() =>
+      ShoppingProposalCubit(negotiations, shopping, analytics);
+
+  test('submit never calls checkout nor Stripe : seule la proposition part, '
+      'bloc shopping SENDER', () async {
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a')])));
+
+    expect(cubit.state, isA<ShoppingProposalSent>());
+    expect((cubit.state as ShoppingProposalSent).bidId, 'bid-1');
+    final captured = verify(
+      () => negotiations.propose(
+        announcementId: 'trip-1',
+        weightKg: 2,
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: 'Awa Diop',
+        recipientPhone: '+221771234567',
+        proposedTotalEur: 18.5,
+        parcelValue: 39.95,
+        customsRiskAcknowledged: true,
+        shopping: captureAny(named: 'shopping'),
+      ),
+    ).captured;
+    final details = captured.single as ShoppingDetails;
+    final json = details.toJson();
+    expect(json['purchaser'], 'SENDER');
+    expect(json['merchantCode'], 'zara');
+    expect(json['expectedDeliveryDate'], '2026-12-22');
+    expect(
+      (json['items'] as List).single,
+      containsPair('merchantCode', 'zara'),
+    );
+    // Aucun paiement : ni checkout du fil, ni autre appel du dépôt.
+    verifyNever(() => negotiations.negotiationCheckout(any()));
+    verifyNoMoreInteractions(negotiations);
+    verifyZeroInteractions(shopping);
+    await cubit.close();
+  });
+
+  test('cash is never offered : espèces écartées et jamais envoyées', () async {
+    final trip = _trip();
+    expect(ShoppingProposalCubit.methodsFor(trip), [BidPaymentMethod.stripe]);
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.cash}),
+      ),
+      isEmpty,
+    );
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(
+      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+    );
+    expect(cubit.state, isA<ShoppingProposalIdle>());
+    verifyZeroInteractions(negotiations);
+    await cubit.close();
+  });
+
+  test('analytics never carry item names or urls', () async {
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a'), _item('b')])));
+
+    final sent = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.shoppingProposalSent,
+    );
+    expect(sent.$2, {'items': 2, 'merchants': 1, 'method': 'card'});
+    for (final e in events) {
+      final text = e.$2.toString();
+      expect(text, isNot(contains(_itemName)));
+      expect(text, isNot(contains('zara.com')));
+      expect(text, isNot(contains('Awa')));
+    }
+    await cubit.close();
+  });
+
+  test('success : articles retirés de la sélection, brouillon vidé', () async {
+    final a = _item('a');
+    final other = _item('z');
+    ShoppingSelectionStore.add(a);
+    ShoppingSelectionStore.add(other, asNewLine: true);
+    final draft = _draft([a]);
+    ShoppingCartDraftStore.set(draft);
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(_form(draft));
+
+    expect(ShoppingSelectionStore.byLocalId('a'), isNull);
+    expect(ShoppingSelectionStore.byLocalId('z'), isNotNull);
+    expect(ShoppingCartDraftStore.current, isNull);
+    await cubit.close();
+  });
+
+  test(
+    'images téléversées par le chemin du lot 2b, échec sans blocage',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('proposal');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final ok = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+      final ko = File('${dir.path}/b.jpg')..writeAsBytesSync([2]);
+      when(
+        () => shopping.uploadItemImage(ok.path),
+      ).thenAnswer((_) async => 'bids/u1/a.jpg');
+      when(
+        () => shopping.uploadItemImage(ko.path),
+      ).thenThrow(const NetworkException('hors ligne'));
+      stubPropose(() async => _negotiation());
+      final cubit = build();
+      await cubit.submit(
+        _form(
+          _draft([
+            _item('a', imagePath: ok.path),
+            _item('b', imagePath: ko.path),
+          ]),
+        ),
+      );
+
+      final details =
+          verify(
+                () => negotiations.propose(
+                  announcementId: any(named: 'announcementId'),
+                  weightKg: any(named: 'weightKg'),
+                  description: any(named: 'description'),
+                  contentCategory: any(named: 'contentCategory'),
+                  recipientName: any(named: 'recipientName'),
+                  recipientPhone: any(named: 'recipientPhone'),
+                  recipientUsername: any(named: 'recipientUsername'),
+                  proposedTotalEur: any(named: 'proposedTotalEur'),
+                  paymentMethod: any(named: 'paymentMethod'),
+                  parcelValue: any(named: 'parcelValue'),
+                  customsRiskAcknowledged: any(
+                    named: 'customsRiskAcknowledged',
+                  ),
+                  shopping: captureAny(named: 'shopping'),
+                ),
+              ).captured.single
+              as ShoppingDetails;
+      expect(details.items.map((i) => i.imageKey), ['bids/u1/a.jpg', null]);
+      expect(cubit.state, isA<ShoppingProposalSent>());
+      expect(
+        events.map((e) => e.$1),
+        contains(AnalyticsEvents.shoppingSelectionImageFailed),
+      );
+      await cubit.close();
+    },
+  );
+
+  test('delivery too early sends back to the trips view', () async {
+    stubPropose(
+      () async => throw const ValidationException(
+        'trop tôt',
+        code: kShoppingDeliveryTooEarlyCode,
+      ),
+    );
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a')])));
+
+    final state = cubit.state as ShoppingProposalFailed;
+    expect(state.refusal, ShoppingProposalRefusal.deliveryOutdated);
+    expect(events.last.$1, AnalyticsEvents.shoppingProposalFailed);
+    expect(events.last.$2, {'code': kShoppingDeliveryTooEarlyCode});
+    // Rien n'est retiré de la sélection après un refus.
+    cubit.acknowledgeError();
+    expect(cubit.state, isA<ShoppingProposalIdle>());
+    await cubit.close();
+  });
+
+  test('409 accord en attente : le fil existant est retrouvé', () async {
+    stubPropose(
+      () async => throw const ConflictException(
+        'accord',
+        code: kShoppingAgreementPendingCode,
+      ),
+    );
+    when(() => negotiations.myNegotiations()).thenAnswer(
+      (_) async => [
+        BidNegotiationSummary.fromJson(const {
+          'bidId': 'other',
+          'announcementId': 'trip-2',
+          'status': 'AWAITING_PAYMENT',
+        }),
+        BidNegotiationSummary.fromJson(const {
+          'bidId': 'bid-0',
+          'announcementId': 'trip-1',
+          'status': 'AWAITING_PAYMENT',
+        }),
+      ],
+    );
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a')])));
+
+    final state = cubit.state as ShoppingProposalFailed;
+    expect(state.refusal, ShoppingProposalRefusal.agreementPending);
+    expect(state.existingBidId, 'bid-0');
+    verifyNever(() => negotiations.negotiationCheckout(any()));
+    await cubit.close();
+  });
+
+  test('403 contact-kyc-required : vérification demandée', () async {
+    stubPropose(
+      () async =>
+          throw const ForbiddenException('kyc', kContactKycRequiredCode),
+    );
+    final cubit = build();
+    await cubit.submit(_form(_draft([_item('a')])));
+    expect((cubit.state as ShoppingProposalFailed).kycRequired, isTrue);
+    await cubit.close();
+  });
+
+  test('sans article envoyable : rien ne part', () async {
+    final cubit = build();
+    await cubit.submit(_form(_draft(const [])));
+    expect(cubit.state, isA<ShoppingProposalIdle>());
+    verifyZeroInteractions(negotiations);
+    await cubit.close();
+  });
+}

@@ -88,10 +88,20 @@ class ShoppingTripsArgs {
   String toString() => 'ShoppingTripsArgs($draft)';
 }
 
-/// Proposition d'achat à un voyageur, ouverte par le tap sur un trajet de
-/// « Voyageurs pour votre commande » (`extra` = [ShoppingProposalArgs]).
-/// La route GoRouter et son écran arrivent avec la tâche B3 du lot 3.
+/// « Proposer ma commande » : proposition d'achat à un voyageur, SANS
+/// paiement, ouverte par le tap sur un trajet de « Voyageurs pour votre
+/// commande » (`extra` = [ShoppingProposalArgs]). Sans `extra`
+/// (restauration, lien), renvoi à la vitrine.
 const kShoppingProposalRoute = '/shopping/proposer';
+
+/// Ce que « Proposer ma commande » rend à « Voyageurs pour votre commande »
+/// en se fermant (`pop`).
+enum ShoppingProposalResult {
+  /// La date de livraison ne tient plus (422 `shopping-delivery-too-early`
+  /// ou `shopping-delivery-fixed`), ou un accord attend déjà le paiement
+  /// sans fil retrouvé : la vue des voyageurs se relit.
+  reloadTrips,
+}
 
 /// Ce que la proposition reçoit : le brouillon, le trajet choisi et la date
 /// de livraison retenue chez le voyageur (celle de la vue, que le back

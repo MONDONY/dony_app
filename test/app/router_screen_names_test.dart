@@ -144,6 +144,7 @@ void main() {
       '/shopping',
       '/shopping/site',
       '/shopping/voyageurs',
+      '/shopping/proposer',
     ]) {
       expect(names.containsKey(path), isTrue, reason: path);
       expect(names[path], path, reason: path);

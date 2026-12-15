@@ -6,9 +6,12 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
@@ -20,6 +23,7 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_trips_screen.dart';
@@ -43,6 +47,34 @@ class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
+class _MockNegotiationRepository extends Mock
+    implements BidNegotiationRepository {}
+
+AnnouncementModel _trip() => AnnouncementModel(
+  id: 'trip-1',
+  travelerId: 't-1',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2026, 12, 30),
+  availableKg: 10,
+  totalKg: 20,
+  pricePerKg: 8,
+  status: 'ACTIVE',
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);
+
+ShoppingProposalArgs _proposalArgs() => ShoppingProposalArgs(
+  draft: ShoppingCartDraft(
+    merchantKey: 'zara',
+    merchantCode: 'zara',
+    merchantName: 'Zara',
+    createdAt: DateTime(2026, 12, 15),
+  ),
+  trip: _trip(),
+  deliveryDate: DateTime(2026, 12, 22),
+);
+
 /// Partie Shopping : la vitrine `/shopping` et le site du marchand
 /// `/shopping/site` (WebView, jouée par la fausse plateforme). Tout reste
 /// fermé tant que le drapeau est éteint.
@@ -60,6 +92,7 @@ void main() {
     expect(buildShoppingRoutes().map((r) => r.path), [
       kShoppingSiteRoute,
       kShoppingTripsRoute,
+      kShoppingProposalRoute,
       kShoppingHomeRoute,
     ]);
     for (final route in buildShoppingRoutes()) {
@@ -67,12 +100,13 @@ void main() {
     }
   });
 
-  test('/shopping, /shopping/site et /shopping/voyageurs sont résolues par '
-      'leurs routes', () {
+  test('/shopping, /shopping/site, /shopping/voyageurs et /shopping/proposer '
+      'sont résolues par leurs routes', () {
     for (final path in [
       kShoppingHomeRoute,
       kShoppingSiteRoute,
       kShoppingTripsRoute,
+      kShoppingProposalRoute,
     ]) {
       final match = appRouter.configuration.findMatch(Uri.parse(path));
       expect((match.matches.last.route as GoRoute).path, path);
@@ -90,6 +124,22 @@ void main() {
     );
     expect(args.toString(), contains('zara'));
     expect(args.toString(), isNot(contains('Secret')));
+  });
+
+  test('ShoppingProposalArgs : ni nom ni adresse dans toString', () {
+    final args = ShoppingProposalArgs(
+      draft: ShoppingCartDraft(
+        merchantKey: 'zara',
+        merchantCode: 'zara',
+        merchantName: 'Zara Secret',
+        createdAt: DateTime(2026, 12, 15),
+      ),
+      trip: _trip(),
+      deliveryDate: DateTime(2026, 12, 22),
+    );
+    expect(args.toString(), contains('trip-1'));
+    expect(args.toString(), isNot(contains('Secret')));
+    expect(args.toString(), isNot(contains('Paris')));
   });
 
   test('ShoppingSiteArgs : égalité, et jamais l URL dans toString', () {
@@ -173,6 +223,14 @@ void main() {
         // « Voyageurs pour votre commande » : aucun trajet, pays du profil.
         ..registerFactory<ShoppingTripsCubit>(
           () => ShoppingTripsCubit(shopping, auth, analytics),
+        )
+        // « Proposer ma commande » : rien n'est envoyé dans ces tests.
+        ..registerFactory<ShoppingProposalCubit>(
+          () => ShoppingProposalCubit(
+            _MockNegotiationRepository(),
+            shopping,
+            analytics,
+          ),
         );
     });
 
@@ -413,6 +471,44 @@ void main() {
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingTripsRoute,
+      );
+    });
+
+    testWidgets('/shopping/proposer sans arguments : retour à la vitrine', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(kShoppingProposalRoute);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingProposalScreen), findsNothing);
+      expect(find.byType(ShoppingHomeScreen), findsOneWidget);
+    });
+
+    testWidgets('drapeau éteint : /shopping/proposer renvoie à l accueil', (
+      tester,
+    ) async {
+      final router = await pump(tester, '/host');
+      router.go(kShoppingProposalRoute, extra: _proposalArgs());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingProposalScreen), findsNothing);
+      expect(visited, ['/home']);
+    });
+
+    testWidgets('/shopping/proposer avec arguments : proposition, cubit lu '
+        'dans GetIt', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final router = await pump(tester, '/host');
+      router.go(kShoppingProposalRoute, extra: _proposalArgs());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingProposalScreen), findsOneWidget);
+      expect(find.text('Proposer ma commande'), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.toString(),
+        kShoppingProposalRoute,
       );
     });
 

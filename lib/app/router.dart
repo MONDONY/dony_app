@@ -273,6 +273,7 @@ import 'package:dony/features/settings/presentation/screens/privacy_settings_scr
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
@@ -2758,8 +2759,9 @@ GoRoute buildShoppingReceptionRoute() => GoRoute(
 /// site du marchand `/shopping/site`, dont l'adresse arrive en `extra`
 /// ([ShoppingSiteArgs], jamais en paramètre d'URL), et « Voyageurs pour
 /// votre commande » `/shopping/voyageurs` (brouillon en `extra`,
-/// [ShoppingTripsArgs]). Sans `extra` (restauration, lien), le site et les
-/// voyageurs renvoient à la vitrine. Toutes nommées par leur chemin.
+/// [ShoppingTripsArgs]), et « Proposer ma commande » `/shopping/proposer`
+/// ([ShoppingProposalArgs]). Sans `extra` (restauration, lien), le site, les
+/// voyageurs et la proposition renvoient à la vitrine. Toutes nommées par leur chemin.
 List<GoRoute> buildShoppingRoutes() => [
   GoRoute(
     path: kShoppingSiteRoute,
@@ -2780,6 +2782,16 @@ List<GoRoute> buildShoppingRoutes() => [
     },
     builder: (_, state) =>
         ShoppingTripsScreen(args: state.extra! as ShoppingTripsArgs),
+  ),
+  GoRoute(
+    path: kShoppingProposalRoute,
+    name: kShoppingProposalRoute,
+    redirect: (_, state) {
+      if (!shoppingEnabled()) return '/home';
+      return state.extra is ShoppingProposalArgs ? null : kShoppingHomeRoute;
+    },
+    builder: (_, state) =>
+        ShoppingProposalScreen(args: state.extra! as ShoppingProposalArgs),
   ),
   GoRoute(
     path: kShoppingHomeRoute,

@@ -29814,6 +29814,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingTripsLoadMoreFailed => 'Couldn\'t show more travelers.';
 
   @override
+  String get shoppingProposalTitle => 'Propose my order';
+
+  @override
+  String get shoppingProposalItemsTitle => 'Your order';
+
+  @override
+  String shoppingProposalMerchantLine(String merchant) {
+    return 'From $merchant';
+  }
+
+  @override
+  String shoppingProposalTripLine(String departure, String arrival) {
+    return '$departure to $arrival';
+  }
+
+  @override
+  String shoppingProposalDeparture(String date) {
+    return 'Leaving $date';
+  }
+
+  @override
+  String shoppingProposalDelivery(String date) {
+    return 'Expected delivery at the traveler\'s on $date';
+  }
+
+  @override
+  String get shoppingProposalWeightLabel => 'Estimated weight';
+
+  @override
+  String get shoppingProposalValueTitle => 'Order value';
+
+  @override
+  String get shoppingProposalRecipientTitle => 'Who collects the parcel?';
+
+  @override
+  String get shoppingProposalMethodTitle => 'Delivery payment';
+
+  @override
+  String get shoppingProposalMobileMoneyNote =>
+      'You\'ll choose the paying number once the traveler agrees.';
+
+  @override
+  String get shoppingProposalPriceTitle => 'Your price for delivery';
+
+  @override
+  String shoppingProposalTravelerPrice(String price) {
+    return 'Traveler\'s price: $price';
+  }
+
+  @override
+  String get shoppingProposalNoPayment =>
+      'You pay nothing now: you\'ll pay for delivery once the traveler agrees.';
+
+  @override
+  String get shoppingProposalSend => 'Send my proposal';
+
+  @override
+  String get shoppingProposalIncomplete =>
+      'Complete the weight, price, value, recipient and customs box.';
+
+  @override
+  String get shoppingProposalNoItems =>
+      'No item from this shop in your selection. Add one to propose your order.';
+
+  @override
+  String get shoppingProposalSentMessage =>
+      'Proposal sent. You can talk with the traveler.';
+
+  @override
+  String get shoppingProposalDeliveryOutdated =>
+      'The delivery date has changed. Choose your traveler again.';
+
+  @override
+  String get shoppingProposalAgreementPending =>
+      'This traveler has already accepted one of your orders on this trip. Pay for it before proposing another.';
+
+  @override
+  String get shoppingProposalCashNotAllowed =>
+      'Cash isn\'t accepted for an online purchase.';
+
+  @override
+  String get shoppingProposalRateLimited =>
+      'Too many proposals in a short time. Try again in a moment.';
+
+  @override
   String get shoppingSiteCardFindTitle => 'Before you pay, find a traveler';
 
   @override
