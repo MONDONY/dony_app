@@ -29838,6 +29838,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSelectionNoPrice => 'Price not read';
 
   @override
+  String get shoppingSelectionEditHint => 'Edit details';
+
+  @override
   String get shoppingItemDetailsEditTitle => 'Item details';
 
   @override
@@ -30105,6 +30108,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count pieces',
       one: '1 piece',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items · $pieces and the cart screenshot',
+      one: '1 item · $pieces and the cart screenshot',
     );
     return '$_temp0';
   }

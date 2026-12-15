@@ -1,5 +1,6 @@
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -40,7 +41,7 @@ void main() {
       reader: SupportedCurrency.xof,
     );
     expect(label, startsWith('≈ '));
-    expect(label, endsWith('(${ShoppingItemRow.formatPrice(39.95, 'EUR')})'));
+    expect(label, endsWith('(${shoppingFormatPrice(39.95, 'EUR')})'));
   });
 
   test('without conversion the original price shows alone, no ≈', () {
@@ -50,11 +51,16 @@ void main() {
       'EUR',
       reader: SupportedCurrency.usd,
     );
-    expect(label, ShoppingItemRow.formatPrice(39.95, 'EUR'));
+    expect(label, shoppingFormatPrice(39.95, 'EUR'));
     expect(label, isNot(contains('≈')));
     expect(
       shoppingPriceLabel(fr, 120, 'SEK', reader: SupportedCurrency.xof),
+      shoppingFormatPrice(120, 'SEK'),
+    );
+    // Relais gardé sur la ligne d'article.
+    expect(
       ShoppingItemRow.formatPrice(120, 'SEK'),
+      shoppingFormatPrice(120, 'SEK'),
     );
   });
 

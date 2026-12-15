@@ -7,6 +7,7 @@ import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/currency/currency_conversion.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/storage/hive_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -58,3 +59,10 @@ SupportedCurrency? shoppingReaderCurrency({HiveService? hive}) {
   if (converted == null) return null;
   return (amount: converted, currency: reader);
 }
+
+/// Prix dans sa devise ; une devise hors du catalogue de l'app garde son
+/// code (jamais affichée en euros par erreur).
+String shoppingFormatPrice(double amount, String currency) =>
+    SupportedCurrency.fromCode(currency) != null
+    ? formatPriceIn(amount, currency)
+    : '${formatKgPrice(amount)} $currency';

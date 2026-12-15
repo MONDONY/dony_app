@@ -208,13 +208,13 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   /// l'un ou l'autre seulement (`shoppingHostsRelated`), jamais un voisin
   /// sous le même domaine parent : sur un hébergeur
   /// (`maboutique.myshopify.com`), `autre.myshopify.com` est un autre
-  /// marchand et la ligne au cadenas doit le dire.
-  bool _onOpenSite(String host) {
-    final start = widget.args.startUrl.host;
-    return widget.args.merchantCode == null
-        ? shoppingHostsRelated(host, start)
-        : shoppingIsSameSite(host, start);
-  }
+  /// marchand et la ligne au cadenas doit le dire. Même prédicat que le
+  /// rangement d'un article dans « Ma sélection » (`shoppingIsOnOpenSite`).
+  bool _onOpenSite(String host) => shoppingIsOnOpenSite(
+    host,
+    widget.args.startUrl.host,
+    vitrine: widget.args.merchantCode != null,
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -555,7 +555,14 @@ void main() {
                 matching: find.text(t.data!),
               ),
             );
-            expect(paragraph.didExceedMaxLines, isFalse, reason: t.data);
+            // Largeur illimitée : `didExceedMaxLines` ne dit rien. Le
+            // libellé entier tient si la largeur peinte égale sa largeur
+            // intrinsèque (ni coupé, ni rogné, ni en points de suspension).
+            expect(
+              paragraph.size.width,
+              closeTo(paragraph.getMaxIntrinsicWidth(double.infinity), 0.5),
+              reason: t.data,
+            );
           }
         }
         // Le titre et l'indice tiennent aussi, sans déborder.
@@ -623,6 +630,22 @@ void main() {
       expect(find.text("Précisions de l'article"), findsOneWidget);
       expect(find.byKey(const Key('shopping-details-save')), findsOneWidget);
       expect(ShoppingItemDetailsSheet.analyticsName, 'shopping/item-details');
+    });
+
+    testWidgets('the tappable row reads as a button with an edit hint', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester);
+
+      expect(
+        tester.getSemantics(
+          find.byKey(const Key('shopping-selection-edit-z1')),
+        ),
+        isSemantics(isButton: true, hint: 'Modifier les précisions'),
+      );
+      semantics.dispose();
     });
 
     group('price line never overflows at 360 dp with the longest label', () {

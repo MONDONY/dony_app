@@ -72,6 +72,10 @@ const Set<String> kShoppingSessionParams = {
   'login',
   'password',
   'pwd',
+  'user_id',
+  'customer_id',
+  'customerid',
+  'client_id',
 };
 
 /// Familles de paramètres sensibles : un nom (décodé, en minuscules) qui
@@ -96,13 +100,19 @@ const List<String> kShoppingSensitiveParamFamilies = [
   'email',
   'mail',
   'phone',
+  'cookie',
+  'bearer',
+  'credential',
+  'nonce',
+  'hmac',
 ];
 
 /// Mots trop courts pour une recherche par sous-chaîne (`tel` dans
 /// `hotel`, `sid` dans `sidebar`, `otp` dans `hotpink`) : le nom est
-/// retiré seulement si l'un de ses SEGMENTS (séparés par `_`, `-` ou `.`)
-/// vaut exactement l'un d'eux (`sig`, `my_sid`, `access-key`,
-/// `promo-code` ; jamais `size`, `keyword`, `mallcode`).
+/// retiré seulement si l'un de ses SEGMENTS (séparés par `_`, `-`, `.`,
+/// `[` ou `]`) vaut exactement l'un d'eux (`sig`, `my_sid`, `access-key`,
+/// `promo-code`, `user[sid]`, `pass`, `ticket` ; jamais `size`, `keyword`,
+/// `mallcode`, `passport_cover`).
 const Set<String> kShoppingSensitiveParamSegments = {
   'tel',
   'sig',
@@ -112,9 +122,11 @@ const Set<String> kShoppingSensitiveParamSegments = {
   'code',
   'state',
   'otp',
+  'pass',
+  'ticket',
 };
 
-final RegExp _nameSeparators = RegExp(r'[_.\-]');
+final RegExp _nameSeparators = RegExp(r'[_.\-\[\]]');
 
 /// Le paramètre de nom [name] (décodé) est-il sensible : liste exacte de
 /// session ([kShoppingSessionParams]), famille contenue

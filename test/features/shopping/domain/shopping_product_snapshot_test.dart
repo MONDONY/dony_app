@@ -216,6 +216,60 @@ void main() {
       );
     });
 
+    test('a fallback link (page over 500) is cleaned too : og:url with '
+        'utm and sessionid keeps only the variant', () {
+      final s = found(
+        parseLong(
+          envelope(
+            meta: {
+              'og:title': 'Robe',
+              'og:type': 'product',
+              'og:url':
+                  'https://www.zara.com/fr/fr/robe-p1.html'
+                  '?v1=7&utm_source=x&sessionid=y#avis',
+            },
+          ),
+        ),
+      );
+      expect(
+        s.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=7'),
+      );
+      expect('${s.productUrl}', isNot(contains('utm_source')));
+      expect('${s.productUrl}', isNot(contains('sessionid')));
+    });
+
+    test('canonical and product url fallbacks are cleaned the same way', () {
+      final canonical = found(
+        parseLong(
+          envelope(
+            ld: [product()],
+            canonical:
+                'https://www.zara.com/fr/fr/robe-p1.html?gclid=1&token=t&v1=3',
+          ),
+        ),
+      );
+      expect(
+        canonical.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=3'),
+      );
+      final productUrl = found(
+        parseLong(
+          envelope(
+            ld: [
+              product(
+                url: 'https://www.zara.com/fr/fr/robe-p1.html?fbclid=2&v1=4',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        productUrl.productUrl,
+        Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=4'),
+      );
+    });
+
     test('the real link drops session params of the opened page', () {
       final s = found(parse(envelope(ld: [product()])));
       expect(s.productUrl, Uri.parse(pageLink));
@@ -985,6 +1039,50 @@ void main() {
       // Le parent d'un site sur un suffixe public n'est pas un site.
       expect(shoppingIsSameSite('www.other.co.uk', 'zara.co.uk'), isFalse);
       expect(shoppingIsSameSite('other.com', 'zara.com'), isFalse);
+    });
+
+    test('shoppingIsSameSite never widens to a shared hosting parent', () {
+      for (final parent in kShoppingSharedHostingDomains) {
+        expect(
+          shoppingIsSameSite('attaque.$parent', 'maboutique.$parent'),
+          isFalse,
+          reason: parent,
+        );
+        expect(
+          shoppingIsSameSite('www.maboutique.$parent', 'maboutique.$parent'),
+          isTrue,
+          reason: parent,
+        );
+        expect(shoppingHostsRelated('x.$parent', parent), isFalse);
+      }
+      expect(kShoppingSharedHostingDomains, hasLength(10));
+    });
+
+    test('shoppingIsOnOpenSite : vitrine widens, other site never does', () {
+      expect(
+        shoppingIsOnOpenSite('m.shein.com', 'fr.shein.com', vitrine: true),
+        isTrue,
+      );
+      expect(
+        shoppingIsOnOpenSite('m.shein.com', 'fr.shein.com', vitrine: false),
+        isFalse,
+      );
+      expect(
+        shoppingIsOnOpenSite(
+          'www.maboutique.myshopify.com',
+          'maboutique.myshopify.com',
+          vitrine: false,
+        ),
+        isTrue,
+      );
+      expect(
+        shoppingIsOnOpenSite(
+          'attaque.myshopify.com',
+          'maboutique.myshopify.com',
+          vitrine: false,
+        ),
+        isFalse,
+      );
     });
   });
 }

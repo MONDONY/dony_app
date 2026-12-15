@@ -30032,6 +30032,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionNoPrice => 'Prix non lu';
 
   @override
+  String get shoppingSelectionEditHint => 'Modifier les précisions';
+
+  @override
   String get shoppingItemDetailsEditTitle => 'Précisions de l\'article';
 
   @override
@@ -30305,6 +30308,17 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count pièces',
       one: '1 pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles · $pieces et la capture du panier',
+      one: '1 article · $pieces et la capture du panier',
     );
     return '$_temp0';
   }

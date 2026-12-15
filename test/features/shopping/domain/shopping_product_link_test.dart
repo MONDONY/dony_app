@@ -137,6 +137,55 @@ void main() {
       }
     });
 
+    test('final wave : cookie, bearer, credential, nonce, hmac families, '
+        'pass and ticket segments, account ids and bracketed names', () {
+      for (final name in [
+        'cookie',
+        'session_cookie',
+        'bearer',
+        'BearerToken',
+        'credential',
+        'user_credentials',
+        'nonce',
+        'cnonce',
+        'hmac',
+        'hmac_sha256',
+        'pass',
+        'day-pass',
+        'ticket',
+        'sso_ticket',
+        'user_id',
+        'customer_id',
+        'customerId',
+        'client_id',
+        'user[sid]',
+        'session[id]',
+        'a[key]',
+      ]) {
+        expect(kept(name), 'https://exemple.fr/p?size=M', reason: name);
+      }
+    });
+
+    test('final wave non-regression : pass and ticket are segments only', () {
+      for (final name in [
+        'size',
+        'color',
+        'v1',
+        'th',
+        'psc',
+        'mallCode',
+        'passport_cover',
+        'compass',
+        'tickets_count',
+        'id',
+        'product_id',
+      ]) {
+        expect(kept(name), 'https://exemple.fr/p?$name=x&size=M', reason: name);
+      }
+      // Nom entre crochets ordinaire : gardé (encodé par `Uri.parse`).
+      expect(isShoppingSensitiveParam('variant[size]'), isFalse);
+    });
+
     test('a sensitive ;param in a path segment is dropped too', () {
       expect(
         link('https://exemple.fr/p;auth_token=x;v=2/q'),
@@ -144,12 +193,14 @@ void main() {
       );
     });
 
-    test('isShoppingSensitiveParam reads segments on _ - . only', () {
+    test('isShoppingSensitiveParam reads segments on _ - . [ ] only', () {
       expect(isShoppingSensitiveParam('user_sid'), isTrue);
       expect(isShoppingSensitiveParam('sidebar'), isFalse);
       expect(isShoppingSensitiveParam('keyword'), isFalse);
       expect(isShoppingSensitiveParam('promo-code'), isTrue);
       expect(isShoppingSensitiveParam('mallcode'), isFalse);
+      expect(isShoppingSensitiveParam('user[sid]'), isTrue);
+      expect(isShoppingSensitiveParam('sidebar[open]'), isFalse);
     });
   });
 

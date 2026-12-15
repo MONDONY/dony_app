@@ -10233,6 +10233,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSiteHelpMerchantCart': (l) => l.shoppingSiteHelpMerchantCart,
   'shoppingSelectionRemove': (l) => l.shoppingSelectionRemove,
   'shoppingSelectionNoPrice': (l) => l.shoppingSelectionNoPrice,
+  'shoppingSelectionEditHint': (l) => l.shoppingSelectionEditHint,
   'shoppingItemDetailsEditTitle': (l) => l.shoppingItemDetailsEditTitle,
   'shoppingItemDetailsQuantity': (l) => l.shoppingItemDetailsQuantity,
   'shoppingItemDetailsQuantityLess': (l) => l.shoppingItemDetailsQuantityLess,
@@ -10313,6 +10314,11 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingItemExtras': (l) =>
       l.shoppingItemExtras(intPlaceholderValue, placeholderMarker('options')),
   'shoppingSummaryPieces': (l) => l.shoppingSummaryPieces(intPlaceholderValue),
+  'shoppingSummaryItemsPiecesAndCapture': (l) =>
+      l.shoppingSummaryItemsPiecesAndCapture(
+        intPlaceholderValue,
+        placeholderMarker('pieces'),
+      ),
   'shoppingSummaryTilePurchase': (l) => l.shoppingSummaryTilePurchase,
   'shoppingSummaryPayQuestion': (l) => l.shoppingSummaryPayQuestion,
   'shoppingSummaryTotalCard': (l) => l.shoppingSummaryTotalCard,
@@ -11484,6 +11490,7 @@ const textParameters = <String, List<String>>{
   'shoppingSummaryDelivery': ['date'],
   'shoppingPriceApprox': ['converted', 'original'],
   'shoppingItemExtras': ['options'],
+  'shoppingSummaryItemsPiecesAndCapture': ['pieces'],
   'shoppingConsentSubtitle': ['sender', 'merchant'],
   'shoppingConsentNameHelp': ['sender'],
   'shoppingConsentAfter': ['sender', 'merchant'],

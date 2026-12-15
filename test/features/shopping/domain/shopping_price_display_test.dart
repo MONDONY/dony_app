@@ -23,6 +23,28 @@ void main() {
     );
   });
 
+  test('XAF reader : no decimals, same rate as XOF', () {
+    ActiveRates.setServerRates({'XAF': 655.957});
+    expect(
+      shoppingConvertedPrice(39.95, 'EUR', reader: SupportedCurrency.xaf),
+      (amount: 26205.0, currency: SupportedCurrency.xaf),
+    );
+  });
+
+  test('USD reader : two decimals, rounded half up', () {
+    ActiveRates.setServerRates({'USD': 1.0832});
+    expect(
+      shoppingConvertedPrice(39.95, 'EUR', reader: SupportedCurrency.usd),
+      (amount: 43.27, currency: SupportedCurrency.usd),
+    );
+  });
+
+  test('shoppingFormatPrice keeps the code of a currency outside the '
+      'catalogue', () {
+    expect(shoppingFormatPrice(120, 'SEK'), endsWith(' SEK'));
+    expect(shoppingFormatPrice(39.95, 'EUR'), contains('€'));
+  });
+
   test('missing server rate shows the original price only', () {
     expect(
       shoppingConvertedPrice(39.95, 'EUR', reader: SupportedCurrency.usd),
@@ -68,6 +90,18 @@ void main() {
 
       when(() => prefs.get(HiveService.kDisplayCurrencyCode)).thenReturn(null);
       expect(shoppingReaderCurrency(hive: hive), SupportedCurrency.xof);
+    });
+
+    test('an invalid display preference falls back to the active '
+        'currency', () {
+      for (final bad in <Object>['ZZZ', '', 'EURO', 42]) {
+        when(() => prefs.get(HiveService.kDisplayCurrencyCode)).thenReturn(bad);
+        expect(
+          shoppingReaderCurrency(hive: hive),
+          SupportedCurrency.xof,
+          reason: '$bad',
+        );
+      }
     });
 
     test('no stored currency gives no reader', () {

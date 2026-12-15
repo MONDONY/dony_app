@@ -47688,13 +47688,13 @@ abstract class AppLocalizations {
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
 
-  /// Site d'un marchand dans l'app, carte du bas, état 1 (aucun colis n'attend de commande) : titre au-dessus de « Trouver un voyageur ». Reste visible carte réduite.
+  /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
   ///
   /// In fr, this message translates to:
   /// **'Avant de payer, trouvez un voyageur'**
   String get shoppingSiteCardFindTitle;
 
-  /// Site d'un marchand dans l'app, carte du bas, état 1 : rappel sous « Trouver un voyageur » (le transport n'est payé qu'une fois la demande acceptée).
+  /// Rappel « rien à payer avant l'accord d'un voyageur » (le transport n'est payé qu'une fois la demande acceptée), sous la liste de « Ma sélection » (ShoppingSelectionSheet, au-dessus de « Trouver un voyageur ») et dans l'aide « ? » du site d'un marchand (ShoppingCardRefusedSheet).
   ///
   /// In fr, this message translates to:
   /// **'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.'**
@@ -47831,6 +47831,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prix non lu'**
   String get shoppingSelectionNoPrice;
+
+  /// Feuille « Ma sélection » : indice lu par le lecteur d'écran sur la zone touchable d'une ligne d'article (nom, prix, vignette), qui ouvre la feuille de précisions (quantité, taille, couleur).
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier les précisions'**
+  String get shoppingSelectionEditHint;
 
   /// Feuille de précisions d'un article de la sélection (site d'un marchand) : titre quand elle s'ouvre sur un article déjà présent (« Ajouter à ma sélection » sur une page déjà dans la sélection). Après un nouvel ajout, le titre est « Ajouté à votre sélection ».
   ///
@@ -48227,6 +48233,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 pièce} other{{count} pièces}}'**
   String shoppingSummaryPieces(int count);
+
+  /// Récapitulatif d'un achat en ligne : articles de la sélection, pièces juste après les articles, puis capture du panier jointe (plus de pièces que d'articles). {count} = articles, {pieces} = « 5 pièces » (shoppingSummaryPieces).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 article · {pieces} et la capture du panier} other{{count} articles · {pieces} et la capture du panier}}'**
+  String shoppingSummaryItemsPiecesAndCapture(int count, String pieces);
 
   /// Récapitulatif : libellé de la tuile du contenu en achat en ligne.
   ///

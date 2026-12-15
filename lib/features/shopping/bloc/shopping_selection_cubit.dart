@@ -315,8 +315,15 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
         _finish(ShoppingSelectionNotice.replaced, localId: previous.localId);
         return ShoppingSelectionAdd.replaced;
       }
-      // Même clé que la ligne gardée : elle est remplacée à sa place.
+      // Même clé que la ligne gardée : elle est remplacée à sa place. Une
+      // fiche relue sans prix ne fait pas perdre celui de la ligne.
       item = item.copyWith(options: () => previous.options);
+      if (item.priceAmount == null && previous.priceAmount != null) {
+        item = item.copyWith(
+          priceAmount: previous.priceAmount,
+          priceCurrency: previous.priceCurrency,
+        );
+      }
     }
     // Ligne que le store remplacerait : celle trouvée par le lien, sinon
     // celle de même clé (repli : jamais d'identifiant inventé).
@@ -656,11 +663,14 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
 
   /// Boutique d'un article de lien [productUrl] : celle du site ouvert
   /// ([merchantKey], [merchantCode], [merchantName]) si l'article est sur ce
-  /// site ([siteHost], `shoppingIsSameSite` : même hôte, sous-domaine, ou
-  /// sous-domaine du même domaine parent, `m.shein.com` sur
-  /// `fr.shein.com`) ou si [siteHost] est nul ; sinon un « Autre site » sous
-  /// l'hôte affiché de l'article (code nul, clé et nom = hôte), que les
-  /// mesures ne portent jamais.
+  /// site ([siteHost], `shoppingIsOnOpenSite`, même règle que la ligne au
+  /// cadenas : boutique de la vitrine ([merchantCode] posé), son domaine
+  /// entier, `m.shein.com` sur `fr.shein.com` ; « Autre site », même hôte ou
+  /// sous-domaine de l'un ou l'autre seulement, jamais
+  /// `attaque.myshopify.com` sur `maboutique.myshopify.com`) ou si
+  /// [siteHost] est nul ; sinon un « Autre site » sous l'hôte affiché de
+  /// l'article (code nul, clé et nom = hôte), que les mesures ne portent
+  /// jamais.
   static ({String key, String? code, String name}) _merchantFor(
     Uri productUrl, {
     required String merchantKey,
@@ -670,7 +680,11 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   }) {
     if (siteHost == null ||
         siteHost.isEmpty ||
-        shoppingIsSameSite(productUrl.host, siteHost)) {
+        shoppingIsOnOpenSite(
+          productUrl.host,
+          siteHost,
+          vitrine: merchantCode != null,
+        )) {
       return (key: merchantKey, code: merchantCode, name: merchantName);
     }
     final host = shoppingSiteDisplayHost(productUrl.host);

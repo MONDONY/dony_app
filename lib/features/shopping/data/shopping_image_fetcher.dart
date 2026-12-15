@@ -172,9 +172,10 @@ class ShoppingImageFetcher {
   }
 
   /// Range la photo [sourcePath] (jointe dans la feuille de précisions)
-  /// sous `<localId>.<ext>` dans le dossier de la sélection, mêmes bornes que [fetch] (5 Mo, JPEG,
-  /// PNG ou WebP reconnu aux octets, dimensions lues dans l'en-tête). La
-  /// photo d'origine n'est pas touchée. Ne lève jamais.
+  /// sous `<localId>.<ext>` dans le dossier de la sélection, mêmes bornes
+  /// que [fetch] (5 Mo, JPEG, PNG ou WebP reconnu aux octets, dimensions
+  /// lues dans l'en-tête). La photo d'origine n'est pas touchée. Ne lève
+  /// jamais.
   Future<ShoppingImageFetch> adoptPhoto(
     String sourcePath, {
     required String localId,

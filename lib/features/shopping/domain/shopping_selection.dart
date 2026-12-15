@@ -279,7 +279,8 @@ abstract final class ShoppingSelectionStore {
   /// quantités (99 au plus) et, si c'est la ligne modifiée, ses nouvelles
   /// précisions (sinon elle reprend le nom saisi si elle est au titre de la
   /// page, et le prix saisi si elle n'en a pas) ; l'autre est retirée et
-  /// rendue dans `mergedAway` (son image est à effacer par l'appelant). Nul si la ligne n'y est plus.
+  /// rendue dans `mergedAway` (son image est à effacer par l'appelant).
+  /// Nul si la ligne n'y est plus.
   static ({String keptId, ShoppingSelectionItem? mergedAway})? updateDetails(
     String localId, {
     required int quantity,

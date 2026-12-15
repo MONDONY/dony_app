@@ -159,8 +159,9 @@ const kShoppingProductMetaKeys = [
 ///   jamais un article ; aucun nom : [ShoppingProductManual] ;
 /// - lien de l'article (C1, lot 2c) : le lien réel de la page ouverte
 ///   ([shoppingProductLink] : variante gardée, suivi et session retirés),
-///   sinon le canonique, l'`url` du produit, `og:url`, puis la page sans
-///   paramètres ; aucun lien de 500 caractères au plus :
+///   sinon le canonique, l'`url` du produit, `og:url` (chacun nettoyé de la
+///   même façon), puis la page sans paramètres ; aucun lien de 500
+///   caractères au plus :
 ///   [ShoppingProductReadFailure.invalidResult].
 ShoppingProductRead parseShoppingProductEnvelope(
   Object? raw, {
@@ -589,12 +590,14 @@ double? _parseAmount(String text) {
 /// Lien `https` de l'article tiré de [candidate], résolu sur [page] : sans
 /// identifiant, 500 caractères au plus, du même hôte que la page ou d'un
 /// sous-domaine de l'un ou l'autre ([shoppingHostsRelated] : jamais un
-/// suffixe public comme `com` ou `co.uk`) ; paramètres gardés, fragment
-/// retiré.
+/// suffixe public comme `com` ou `co.uk`) ; nettoyé comme le lien réel
+/// ([shoppingProductLink] : variante gardée, suivi et session retirés,
+/// fragment retiré). Le lien part chez le voyageur : un `og:url` avec
+/// `?utm_source=…&sessionid=…` ne garde aucun des deux.
 Uri? _sameSiteUrl(Object? candidate, Uri page) {
   final url = _httpsUrl(candidate, page);
-  if (url == null) return null;
-  return shoppingHostsRelated(url.host, page.host) ? url : null;
+  if (url == null || !shoppingHostsRelated(url.host, page.host)) return null;
+  return shoppingProductLink(url);
 }
 
 /// Premiers libellés des suffixes publics à deux libellés courants
@@ -619,12 +622,29 @@ const _publicSecondLevels = {
   'sch',
 };
 
+/// Hébergeurs partagés : chaque sous-domaine est un marchand (ou un
+/// inconnu) distinct, jamais le même site que son voisin.
+const Set<String> kShoppingSharedHostingDomains = {
+  'myshopify.com',
+  'wixsite.com',
+  'github.io',
+  'netlify.app',
+  'vercel.app',
+  'square.site',
+  'blogspot.com',
+  'webflow.io',
+  'pages.dev',
+  'herokuapp.com',
+};
+
 /// [host] peut-il être le domaine « parent » d'un autre : au moins deux
-/// libellés non vides, et pas un suffixe public à deux libellés
+/// libellés non vides, pas un suffixe public à deux libellés
 /// (`co.uk`, `com.br` : premier libellé de [_publicSecondLevels] suivi d'un
-/// pays sur deux lettres). `com` ou `co.uk` ne rapprochent jamais deux
-/// sites.
+/// pays sur deux lettres), ni un hébergeur partagé
+/// ([kShoppingSharedHostingDomains]). `com`, `co.uk` ou `myshopify.com` ne
+/// rapprochent jamais deux sites.
 bool _isParentDomain(String host) {
+  if (kShoppingSharedHostingDomains.contains(host)) return false;
   final labels = host.split('.');
   if (labels.length < 2 || labels.any((l) => l.isEmpty)) return false;
   return !(labels.length == 2 &&
@@ -649,6 +669,10 @@ bool shoppingHostsRelated(String a, String b) {
 /// [shoppingHostsRelated], ou sous-domaine du domaine parent de [siteHost]
 /// (`m.shein.com` sur le site `fr.shein.com`, `www.zara.com` sur
 /// `shop.zara.com`) quand ce parent n'est pas un suffixe public.
+///
+/// Jamais d'élargissement au parent quand c'est un hébergeur partagé
+/// ([kShoppingSharedHostingDomains]) : `attaque.myshopify.com` n'est pas
+/// `maboutique.myshopify.com`.
 bool shoppingIsSameSite(String host, String siteHost) {
   if (shoppingHostsRelated(host, siteHost)) return true;
   final site = siteHost.toLowerCase();
@@ -658,6 +682,20 @@ bool shoppingIsSameSite(String host, String siteHost) {
   return _isParentDomain(parent) &&
       shoppingHostsRelated(host.toLowerCase(), parent);
 }
+
+/// La page d'hôte [host] est-elle sur le site [siteHost] ouvert dans l'app ?
+/// Boutique de la vitrine ([vitrine]) : son domaine entier
+/// ([shoppingIsSameSite]). « Autre site » : même hôte ou sous-domaine de
+/// l'un ou l'autre seulement ([shoppingHostsRelated]), jamais un voisin sous
+/// le même domaine parent. Sert à la ligne au cadenas du site et au
+/// rangement d'un article dans « Ma sélection ».
+bool shoppingIsOnOpenSite(
+  String host,
+  String siteHost, {
+  required bool vitrine,
+}) => vitrine
+    ? shoppingIsSameSite(host, siteHost)
+    : shoppingHostsRelated(host, siteHost);
 
 /// Image de l'article : `image` du produit (chaîne, liste, `ImageObject`),
 /// puis de sa première variante, puis `og:image`.

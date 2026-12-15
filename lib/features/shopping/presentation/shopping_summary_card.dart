@@ -54,8 +54,9 @@ class ShoppingSummaryCard extends StatelessWidget {
   /// Articles de la sélection qui partent avec la demande.
   final int itemCount;
 
-  /// Pièces qui partent (somme des quantités) ; « · 5 pièces » après les
-  /// articles quand il y en a plus que d'articles.
+  /// Pièces qui partent (somme des quantités) ; « · 5 pièces » juste après
+  /// les articles (avant la capture du panier) quand il y en a plus que
+  /// d'articles.
   final int unitCount;
 
   /// La capture du panier part avec la demande.
@@ -67,14 +68,21 @@ class ShoppingSummaryCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = deliveryDate;
-    final items = withCapture
-        ? l.shoppingSummaryItemsAndCapture(itemCount)
-        : l.shoppingSummaryItems(itemCount);
-    final proof = itemCount > 0
-        ? (unitCount > itemCount
-              ? '$items · ${l.shoppingSummaryPieces(unitCount)}'
-              : items)
-        : (withCapture ? l.shoppingSummaryCartCapture : null);
+    final pieces = unitCount > itemCount
+        ? l.shoppingSummaryPieces(unitCount)
+        : null;
+    final String? proof;
+    if (itemCount <= 0) {
+      proof = withCapture ? l.shoppingSummaryCartCapture : null;
+    } else if (withCapture) {
+      // Les pièces suivent les articles, avant la capture du panier.
+      proof = pieces == null
+          ? l.shoppingSummaryItemsAndCapture(itemCount)
+          : l.shoppingSummaryItemsPiecesAndCapture(itemCount, pieces);
+    } else {
+      final items = l.shoppingSummaryItems(itemCount);
+      proof = pieces == null ? items : '$items · $pieces';
+    }
     return Container(
       key: const Key('shopping-summary-card'),
       padding: const EdgeInsets.symmetric(

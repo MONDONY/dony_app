@@ -388,6 +388,44 @@ void main() {
       );
       await c.close();
     });
+
+    test('« Autre site » on a shared host : a neighbour sub-domain is its '
+        'own shop, a sub-domain of the open one stays under it', () async {
+      final c = cubit();
+      for (final url in [
+        'https://attaque.myshopify.com/products/robe',
+        'https://www.maboutique.myshopify.com/products/sac',
+      ]) {
+        await c.addFromRead(
+          found(url: url),
+          merchantKey: 'maboutique.myshopify.com',
+          merchantName: 'maboutique.myshopify.com',
+          siteHost: 'maboutique.myshopify.com',
+        );
+      }
+      final keys = [
+        for (final i in ShoppingSelectionStore.items) i.merchantKey,
+      ];
+      expect(keys, ['attaque.myshopify.com', 'maboutique.myshopify.com']);
+      for (final i in ShoppingSelectionStore.items) {
+        expect(i.merchantCode, isNull);
+      }
+      await c.close();
+    });
+  });
+
+  test('a second read without a price keeps the price of the existing '
+      'line', () async {
+    final c = cubit();
+    await add(c, found());
+    expect(ShoppingSelectionStore.items.single.priceAmount, 39.95);
+    final result = await add(c, found(price: null, name: 'Robe relue'));
+    expect(result, ShoppingSelectionAdd.replaced);
+    final item = ShoppingSelectionStore.items.single;
+    expect(item.name, 'Robe relue');
+    expect(item.priceAmount, 39.95);
+    expect(item.priceCurrency, 'EUR');
+    await c.close();
   });
 
   test('items follow the store, also when changed elsewhere', () async {

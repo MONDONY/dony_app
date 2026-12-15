@@ -5,12 +5,14 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/bloc/bid_photos_cubit.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/features/shopping/presentation/shopping_purchase_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_summary_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
@@ -159,6 +161,81 @@ void main() {
     expect(title, 'Achat en ligne Zara · ≈ 26 205 F CFA (39,95 €)');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('pieces come right after the items, before the cart capture', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      card(
+        const ShoppingSummaryCard(
+          merchantName: 'Zara',
+          valueLabel: '80 €',
+          deliveryDate: null,
+          itemCount: 3,
+          unitCount: 5,
+          withCapture: true,
+        ),
+      ),
+    );
+    expect(proof(tester), '3 articles · 5 pièces et la capture du panier');
+    await tester.pumpWidget(
+      card(
+        const ShoppingSummaryCard(
+          merchantName: 'Zara',
+          valueLabel: '80 €',
+          deliveryDate: null,
+          itemCount: 1,
+          unitCount: 4,
+          withCapture: true,
+        ),
+        locale: AppL10n.en,
+      ),
+    );
+    expect(proof(tester), '1 item · 4 pieces and the cart screenshot');
+  });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('360 dp ${locale.languageCode} : long title with the reader '
+        'value wraps without overflow, original price never clipped', (
+      tester,
+    ) async {
+      ActiveRates.setServerRates({'XOF': 655.957});
+      addTearDown(ActiveRates.resetForTest);
+      final l = await AppLocalizations.delegate.load(locale);
+      final value = shoppingPriceLabel(
+        l,
+        1299.99,
+        'EUR',
+        reader: SupportedCurrency.xof,
+      );
+      await tester.pumpWidget(
+        card(
+          ShoppingSummaryCard(
+            merchantName: 'Une boutique au nom vraiment très long',
+            valueLabel: value,
+            deliveryDate: DateTime(2026, 12, 20),
+            itemCount: 12,
+            unitCount: 30,
+            withCapture: true,
+          ),
+          locale: locale,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final title = find.textContaining(value);
+      expect(title, findsOneWidget);
+      final paragraph = tester.renderObject<RenderParagraph>(title);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      // Toute la hauteur voulue par le texte est peinte : aucune ligne
+      // rognée, le prix d'origine entre parenthèses reste lisible.
+      expect(
+        paragraph.size.height,
+        closeTo(paragraph.getMaxIntrinsicHeight(paragraph.size.width), 0.5),
+      );
+      final text = tester.widget<Text>(title).data!;
+      expect(text, endsWith('(${shoppingFormatPrice(1299.99, 'EUR')})'));
+    });
+  }
 
   testWidgets('one piece per item adds no pieces count', (tester) async {
     await tester.pumpWidget(

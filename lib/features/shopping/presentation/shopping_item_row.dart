@@ -1,8 +1,6 @@
 import 'dart:io';
 
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
@@ -18,7 +16,8 @@ import 'package:flutter/material.dart';
 /// « Faire une demande ».
 ///
 /// Avec [onEdit], toute la ligne hors « Retirer » est touchable (feuille de
-/// précisions de « Ma sélection »).
+/// précisions de « Ma sélection »), annoncée comme un bouton « Modifier les
+/// précisions » au lecteur d'écran.
 ///
 /// Clés : `[keyPrefix]-item-<localId>` pour la ligne,
 /// `[keyPrefix]-edit-<localId>` pour la zone touchable,
@@ -43,12 +42,9 @@ class ShoppingItemRow extends StatelessWidget {
 
   static const double _thumb = 56;
 
-  /// Prix dans sa devise ; une devise hors du catalogue de l'app garde son
-  /// code (jamais affichée en euros par erreur).
+  /// Relais de [shoppingFormatPrice] (domaine).
   static String formatPrice(double amount, String currency) =>
-      SupportedCurrency.fromCode(currency) != null
-      ? formatPriceIn(amount, currency)
-      : '${formatKgPrice(amount)} $currency';
+      shoppingFormatPrice(amount, currency);
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +116,15 @@ class ShoppingItemRow extends StatelessWidget {
           Expanded(
             child: edit == null
                 ? details
-                : InkWell(
-                    key: Key('$keyPrefix-edit-${item.localId}'),
-                    onTap: edit,
-                    borderRadius: BorderRadius.circular(DonyRadius.md),
-                    child: details,
+                : Semantics(
+                    button: true,
+                    hint: l.shoppingSelectionEditHint,
+                    child: InkWell(
+                      key: Key('$keyPrefix-edit-${item.localId}'),
+                      onTap: edit,
+                      borderRadius: BorderRadius.circular(DonyRadius.md),
+                      child: details,
+                    ),
                   ),
           ),
           const SizedBox(width: DonySpacing.xs),
