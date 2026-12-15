@@ -1385,6 +1385,41 @@ void main() {
       });
     });
 
+    // Recette du 15/12 (E1) : la page de résultats ajoutait « Moteur de
+    // recherche | ZARA France », sans prix.
+    testWidgets('page de résultats de recherche : barre grisée, le tap '
+        'n\'ajoute rien et demande la fiche d\'un article', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      await pump(tester);
+      await pageLoaded(tester);
+      const search =
+          'https://www.zara.com/fr/fr/search?searchTerm=robe%20noire'
+          '&section=WOMAN';
+      FakeWebViewPlatform.currentUrl = search;
+      FakeWebViewPlatform.title = 'Moteur de recherche | ZARA France';
+      FakeWebViewPlatform.onUrlChange!(const UrlChange(url: search));
+      await settle(tester);
+      final opacity = tester.widget<Opacity>(
+        find.ancestor(of: add, matching: find.byType(Opacity)).first,
+      );
+      expect(opacity.opacity, 0.5);
+
+      await tester.tap(add);
+      await settle(tester);
+
+      expect(FakeWebViewPlatform.scripts, isEmpty);
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(
+        find.text("Ouvrez la fiche d'un article pour l'ajouter."),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouté à votre sélection'), findsNothing);
+      expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
+        'merchant': 'zara',
+        'reason': 'listingPage',
+      });
+    });
+
     testWidgets('le sac ouvre « Ma sélection » sur la boutique du site', (
       tester,
     ) async {

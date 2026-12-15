@@ -152,6 +152,9 @@ void main() {
     final cases = {
       ShoppingProductReadFailure.blockedPage:
           ShoppingSelectionNotice.notProductPage,
+      // Recette du 15/12 (E1) : résultats de recherche, liste, catégorie.
+      ShoppingProductReadFailure.listingPage:
+          ShoppingSelectionNotice.listingPage,
       ShoppingProductReadFailure.pageChanged:
           ShoppingSelectionNotice.pageChanged,
       // Sans lien ni titre de la page (adresse illisible) : rien à ajouter.
@@ -170,7 +173,13 @@ void main() {
       emitted(
         AnalyticsEvents.shoppingSelectionReadFailed,
       ).map((p) => p['reason']),
-      ['blockedPage', 'pageChanged', 'invalidResult', 'invalidResult'],
+      [
+        'blockedPage',
+        'listingPage',
+        'pageChanged',
+        'invalidResult',
+        'invalidResult',
+      ],
     );
     await c.close();
   });
@@ -231,6 +240,7 @@ void main() {
       'page',
       'title',
       'blockedPage',
+      'listingPage',
       'sensitivePage',
       'pageChanged',
       'invalidResult',

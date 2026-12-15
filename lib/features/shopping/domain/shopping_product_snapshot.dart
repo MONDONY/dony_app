@@ -47,6 +47,11 @@ enum ShoppingProductReadFailure {
   /// connexion ou d'un compte : le script n'a pas été lancé.
   blockedPage,
 
+  /// L'adresse est celle de résultats de recherche, d'une liste ou d'une
+  /// catégorie (`ShoppingPageRefusal.listing`) : aucun article à ajouter, le
+  /// script n'a pas été lancé et rien n'est ajouté au titre de la page.
+  listingPage,
+
   /// La page porte un champ de mot de passe ou de carte, ou un cadre de
   /// paiement : le script n'a rien lu.
   sensitivePage,

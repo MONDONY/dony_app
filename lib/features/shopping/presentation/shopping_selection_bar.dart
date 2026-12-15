@@ -36,7 +36,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// page déjà dans la sélection n'ajoute donc jamais de ligne.
 ///
 /// Hors d'une page lisible (`ShoppingSiteState.productPage` faux : panier,
-/// caisse, paiement, connexion, compte), le bouton est à 50 % d'opacité,
+/// caisse, paiement, connexion, compte, résultats de recherche, liste ou
+/// catégorie), le bouton est à 50 % d'opacité,
 /// sans indice dessous ; son appui relit quand même la page (l'état de
 /// l'écran peut avoir un temps de retard sur la WebView) et dit pourquoi
 /// elle ne s'ajoute pas.
@@ -132,6 +133,10 @@ class ShoppingSelectionBar extends StatelessWidget {
       ),
       ShoppingSelectionNotice.notProductPage => (
         l.shoppingSelectionNotProductPage,
+        DonySnackbarType.info,
+      ),
+      ShoppingSelectionNotice.listingPage => (
+        l.shoppingSelectionListingPage,
         DonySnackbarType.info,
       ),
       ShoppingSelectionNotice.pageChanged => (

@@ -10296,6 +10296,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSelectionAdded': (l) => l.shoppingSelectionAdded,
   'shoppingSelectionFull': (l) => l.shoppingSelectionFull,
   'shoppingSelectionNotProductPage': (l) => l.shoppingSelectionNotProductPage,
+  'shoppingSelectionListingPage': (l) => l.shoppingSelectionListingPage,
   'shoppingSelectionPageChanged': (l) => l.shoppingSelectionPageChanged,
   'shoppingSelectionReadFailed': (l) => l.shoppingSelectionReadFailed,
   'shoppingSelectionTitle': (l) => l.shoppingSelectionTitle,

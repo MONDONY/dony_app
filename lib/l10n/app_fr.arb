@@ -27277,6 +27277,8 @@
   "@shoppingSelectionFull": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la sélection a atteint son maximum (20 articles)."},
   "shoppingSelectionNotProductPage": "Ouvrez la page d'un article pour l'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.",
   "@shoppingSelectionNotProductPage": {"description": "Site d'un marchand dans l'app : indice sous « Ajouter à ma sélection » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page)."},
+  "shoppingSelectionListingPage": "Ouvrez la fiche d'un article pour l'ajouter.",
+  "@shoppingSelectionListingPage": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » (bouton grisé) sur des résultats de recherche, une liste ou une catégorie (ShoppingSelectionNotice.listingPage, recette du 15/12) : rien n'est ajouté."},
   "shoppingSelectionPageChanged": "La page vient de changer. Touchez de nouveau le bouton.",
   "@shoppingSelectionPageChanged": {"description": "Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture."},
   "shoppingSelectionReadFailed": "Impossible de lire cette page. Réessayez.",

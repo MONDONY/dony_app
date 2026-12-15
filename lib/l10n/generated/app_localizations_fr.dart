@@ -30186,6 +30186,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.';
 
   @override
+  String get shoppingSelectionListingPage =>
+      'Ouvrez la fiche d\'un article pour l\'ajouter.';
+
+  @override
   String get shoppingSelectionPageChanged =>
       'La page vient de changer. Touchez de nouveau le bouton.';
 

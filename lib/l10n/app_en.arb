@@ -14816,6 +14816,7 @@
   "shoppingSelectionAdded": "Added to your selection",
   "shoppingSelectionFull": "Your selection already has 20 items. Remove one to add another.",
   "shoppingSelectionNotProductPage": "Open an item's page to add it. Your cart, checkout and account are never read.",
+  "shoppingSelectionListingPage": "Open an item's page to add it.",
   "shoppingSelectionPageChanged": "The page just changed. Tap the button again.",
   "shoppingSelectionReadFailed": "We couldn't read this page. Try again.",
   "shoppingSelectionTitle": "My selection",
