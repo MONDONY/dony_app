@@ -47956,16 +47956,22 @@ abstract class AppLocalizations {
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.'**
   String get shoppingProposalCashNotAllowed;
 
+  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Voyageurs pour votre commande », relue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre voyageur.'**
+  String get shoppingProposalCashNotAllowedOtherTraveler;
+
   /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur : refus 422 cash-not-accepted à l'accord (le voyageur a retiré les espèces de son trajet pendant la discussion).
   ///
   /// In fr, this message translates to:
-  /// **'Ce trajet n\'accepte plus les espèces. Retirez la proposition et refaites-la par carte ou Mobile Money.'**
+  /// **'Le voyageur n\'accepte plus les espèces : retirez la proposition et refaites-la par carte ou Mobile Money.'**
   String get shoppingCashNotAcceptedSender;
 
-  /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur : refus 422 cash-not-accepted à l'accord (les espèces ont été retirées du trajet pendant la discussion).
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur : refus 422 cash-not-accepted à l'accord (il a retiré les espèces de son trajet pendant la discussion) ; c'est lui qui agit.
   ///
   /// In fr, this message translates to:
-  /// **'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.'**
+  /// **'Votre trajet n\'accepte plus les espèces. Rouvrez les espèces sur votre trajet, ou refusez la proposition.'**
   String get shoppingCashNotAcceptedTraveler;
 
   /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur, bandeau entre le trajet et le colis (avant « Accepter »). {gross} = prix proposé frais de service compris, que le voyageur encaissera ; {commission} = frais de service qu'il avance.
@@ -48046,23 +48052,35 @@ abstract class AppLocalizations {
   /// **'J\'ai reçu {amount} en espèces'**
   String shoppingCashCollectCheck(String amount);
 
+  /// Validation de la livraison d'une commande en ligne payée en espèces à la livraison : indication sous « Confirmer la livraison » tant que la case n'est pas cochée (visible clavier ouvert, quand la case est hors écran). {amount} = prix accordé frais compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez « J\'ai reçu {amount} en espèces » pour confirmer.'**
+  String shoppingCashCollectHint(String amount);
+
+  /// Feuille de contre-offre du voyageur, commande en ligne payée en espèces à la livraison : aperçu du brut remis par le destinataire (à la place de « L'expéditeur paiera »). {amount} = brut frais compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le destinataire paiera {amount}'**
+  String shoppingCashCounterRecipientPays(String amount);
+
   /// Feuille « Refuser le colis » d'une commande en ligne payée en espèces à la livraison : conséquences du refus (à la place de « rendez l'argent à l'expéditeur »).
   ///
   /// In fr, this message translates to:
   /// **'Paiement en espèces à la livraison : vous n\'avez rien encaissé, rien à rendre. Les frais de service Yadony déjà réglés vous sont rendus.'**
   String get shoppingCashRefusalNotice;
 
-  /// Talon du billet, vue voyageur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED) : le voyageur a refusé le carton à sa réception (jamais « à la remise »).
+  /// Talon du billet, vue voyageur, commande en ligne refusée (PARCEL_REFUSED), quel que soit le moyen de paiement : le voyageur a refusé le carton à sa réception (jamais « à la remise »).
   ///
   /// In fr, this message translates to:
   /// **'Colis refusé à sa réception'**
-  String get shoppingCashRefusedReason;
+  String get shoppingRefusedReason;
 
-  /// Talon du billet, vue expéditeur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED).
+  /// Talon du billet, vue expéditeur, commande en ligne refusée (PARCEL_REFUSED), quel que soit le moyen de paiement.
   ///
   /// In fr, this message translates to:
   /// **'Le voyageur a refusé le colis à sa réception'**
-  String get shoppingCashRefusedReasonSender;
+  String get shoppingRefusedReasonSender;
 
   /// Proposer ma commande : refus 429 negotiation-rate-limited.
   ///

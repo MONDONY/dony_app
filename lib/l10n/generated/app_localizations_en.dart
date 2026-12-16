@@ -29933,12 +29933,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cash isn\'t available for this order. Choose another method.';
 
   @override
+  String get shoppingProposalCashNotAllowedOtherTraveler =>
+      'Cash isn\'t available for this order. Choose another traveler.';
+
+  @override
   String get shoppingCashNotAcceptedSender =>
-      'This trip no longer accepts cash. Withdraw the proposal and make it again by card or Mobile Money.';
+      'The traveler no longer accepts cash: withdraw the proposal and make it again by card or Mobile Money.';
 
   @override
   String get shoppingCashNotAcceptedTraveler =>
-      'Your trip no longer accepts cash. The sender must withdraw the proposal and make it again by card or Mobile Money.';
+      'Your trip no longer accepts cash. Turn cash back on for your trip, or decline the proposal.';
 
   @override
   String shoppingCashThreadTraveler(String gross, String commission) {
@@ -30002,14 +30006,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shoppingCashCollectHint(String amount) {
+    return 'Tick “I received $amount in cash” to confirm.';
+  }
+
+  @override
+  String shoppingCashCounterRecipientPays(String amount) {
+    return 'The recipient will pay $amount';
+  }
+
+  @override
   String get shoppingCashRefusalNotice =>
       'Cash on delivery: you collected nothing, so nothing to give back. The Yadony service fee you paid is refunded.';
 
   @override
-  String get shoppingCashRefusedReason => 'Parcel refused on receipt';
+  String get shoppingRefusedReason => 'Parcel refused on receipt';
 
   @override
-  String get shoppingCashRefusedReasonSender =>
+  String get shoppingRefusedReasonSender =>
       'The traveler refused the parcel on receipt';
 
   @override

@@ -10282,6 +10282,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalAgreementPending': (l) => l.shoppingProposalAgreementPending,
   'shoppingProposalAlreadyBid': (l) => l.shoppingProposalAlreadyBid,
   'shoppingProposalCashNotAllowed': (l) => l.shoppingProposalCashNotAllowed,
+  'shoppingProposalCashNotAllowedOtherTraveler': (l) =>
+      l.shoppingProposalCashNotAllowedOtherTraveler,
   'shoppingCashNotAcceptedSender': (l) => l.shoppingCashNotAcceptedSender,
   'shoppingCashNotAcceptedTraveler': (l) => l.shoppingCashNotAcceptedTraveler,
   'shoppingCashThreadTraveler': (l) => l.shoppingCashThreadTraveler(
@@ -10311,9 +10313,13 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCashCollectBody': (l) => l.shoppingCashCollectBody,
   'shoppingCashCollectCheck': (l) =>
       l.shoppingCashCollectCheck(placeholderMarker('amount')),
+  'shoppingCashCollectHint': (l) =>
+      l.shoppingCashCollectHint(placeholderMarker('amount')),
+  'shoppingCashCounterRecipientPays': (l) =>
+      l.shoppingCashCounterRecipientPays(placeholderMarker('amount')),
   'shoppingCashRefusalNotice': (l) => l.shoppingCashRefusalNotice,
-  'shoppingCashRefusedReason': (l) => l.shoppingCashRefusedReason,
-  'shoppingCashRefusedReasonSender': (l) => l.shoppingCashRefusedReasonSender,
+  'shoppingRefusedReason': (l) => l.shoppingRefusedReason,
+  'shoppingRefusedReasonSender': (l) => l.shoppingRefusedReasonSender,
   'shoppingProposalRateLimited': (l) => l.shoppingProposalRateLimited,
   'shoppingThreadChatTooltip': (l) =>
       l.shoppingThreadChatTooltip(placeholderMarker('role')),
@@ -11599,6 +11605,8 @@ const textParameters = <String, List<String>>{
   'shoppingCashGainNote': ['net', 'commission'],
   'shoppingCashCollectTitle': ['amount'],
   'shoppingCashCollectCheck': ['amount'],
+  'shoppingCashCollectHint': ['amount'],
+  'shoppingCashCounterRecipientPays': ['amount'],
   'shoppingThreadChatTooltip': ['role'],
   'shoppingThreadPurchaseStep': ['who'],
   'shoppingSiteCardParcelLine': ['merchant', 'date'],

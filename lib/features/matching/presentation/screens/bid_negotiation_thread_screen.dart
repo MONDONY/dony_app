@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dony/core/currency/currency_formatter.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -253,10 +252,8 @@ class _BidNegotiationThreadScreenState
         // remise, et rien ne se commande avant la confirmation du voyageur.
         final deal = state.negotiation;
         if (deal.isAwaitingCashSettlement && !deal.isTravelerView) {
-          final amount = CurrencyFormatter.format(
-            deal.proposedGrossEur,
-            SupportedCurrency.fromCodeOrDefault(deal.currency),
-          );
+          // Même écriture que le fil, la fiche et le code (`formatPriceIn`).
+          final amount = formatPriceIn(deal.proposedGrossEur, deal.currency);
           DonySnackbar.show(
             context,
             title: context.l10n.negotiationCashDealConfirmedTitle,
@@ -1783,6 +1780,7 @@ abstract final class CounterProposalSheet {
             : negotiation.proposedGrossEur,
         currentGross: negotiation.proposedGrossEur,
         currencyCode: negotiation.currency,
+        cashOnDelivery: negotiation.isCashOnDelivery,
         onSubmitReady: (fn) => WidgetsBinding.instance.addPostFrameCallback(
           (_) => submitNotifier.value = fn,
         ),
@@ -1800,6 +1798,7 @@ class _CounterProposalForm extends StatefulWidget {
     required this.currencyCode,
     required this.onSubmitReady,
     this.grossOfNet,
+    this.cashOnDelivery = false,
   });
 
   final BidNegotiationBloc bloc;
@@ -1815,6 +1814,10 @@ class _CounterProposalForm extends StatefulWidget {
   final double Function(double net)? grossOfNet;
   final String currencyCode;
   final void Function(VoidCallback?) onSubmitReady;
+
+  /// Espèces à la livraison : c'est le destinataire qui remet le brut, pas
+  /// l'expéditeur.
+  final bool cashOnDelivery;
 
   @override
   State<_CounterProposalForm> createState() => _CounterProposalFormState();
@@ -1915,9 +1918,13 @@ class _CounterProposalFormState extends State<_CounterProposalForm> {
               return Padding(
                 padding: const EdgeInsets.only(top: DonySpacing.xs),
                 child: Text(
-                  l.negotiationThreadCounterSenderWillPay(
-                    formatPriceIn(gross, widget.currencyCode),
-                  ),
+                  widget.cashOnDelivery
+                      ? l.shoppingCashCounterRecipientPays(
+                          formatPriceIn(gross, widget.currencyCode),
+                        )
+                      : l.negotiationThreadCounterSenderWillPay(
+                          formatPriceIn(gross, widget.currencyCode),
+                        ),
                   key: const Key('nego-counter-gross-preview'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

@@ -397,7 +397,6 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
           context.pop(ShoppingProposalResult.reloadTrips);
         }
       case ShoppingProposalRefusal.cashNotAllowed:
-        _message(context, l.shoppingProposalCashNotAllowed);
         _withoutCash(context);
       case ShoppingProposalRefusal.rateLimited:
         _message(context, l.shoppingProposalRateLimited);
@@ -408,16 +407,20 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
 
   /// Espèces refusées par le back pour cette commande : elles quittent le
   /// choix, la carte ou le mobile money prend leur place. Trajet en espèces
-  /// seules : plus rien à proposer ici, retour à la vue des voyageurs, relue.
+  /// seules : plus rien à proposer ici, retour à la vue des voyageurs, relue,
+  /// avec un message qui dit de choisir un autre voyageur.
   void _withoutCash(BuildContext context) {
+    final l = context.l10n;
     final rest = [
       for (final m in _methods.value)
         if (m != BidPaymentMethod.cash) m,
     ];
     if (rest.isEmpty) {
+      _message(context, l.shoppingProposalCashNotAllowedOtherTraveler);
       context.pop(ShoppingProposalResult.reloadTrips);
       return;
     }
+    _message(context, l.shoppingProposalCashNotAllowed);
     _methods.value = rest;
     if (!rest.contains(_method.value)) _method.value = rest.first;
   }

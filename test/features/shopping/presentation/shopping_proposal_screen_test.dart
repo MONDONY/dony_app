@@ -481,6 +481,14 @@ void main() {
 
     expect(result, ShoppingProposalResult.reloadTrips);
     expect(find.byType(ShoppingProposalScreen), findsNothing);
+    // Retour aux voyageurs : jamais « Choisissez un autre moyen ».
+    expect(
+      find.text(
+        'Les espèces ne sont pas disponibles pour cette commande. Choisissez '
+        'un autre voyageur.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('recipient required like the classic form', (tester) async {

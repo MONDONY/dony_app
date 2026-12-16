@@ -30129,12 +30129,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.';
 
   @override
+  String get shoppingProposalCashNotAllowedOtherTraveler =>
+      'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre voyageur.';
+
+  @override
   String get shoppingCashNotAcceptedSender =>
-      'Ce trajet n\'accepte plus les espèces. Retirez la proposition et refaites-la par carte ou Mobile Money.';
+      'Le voyageur n\'accepte plus les espèces : retirez la proposition et refaites-la par carte ou Mobile Money.';
 
   @override
   String get shoppingCashNotAcceptedTraveler =>
-      'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.';
+      'Votre trajet n\'accepte plus les espèces. Rouvrez les espèces sur votre trajet, ou refusez la proposition.';
 
   @override
   String shoppingCashThreadTraveler(String gross, String commission) {
@@ -30198,14 +30202,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String shoppingCashCollectHint(String amount) {
+    return 'Cochez « J\'ai reçu $amount en espèces » pour confirmer.';
+  }
+
+  @override
+  String shoppingCashCounterRecipientPays(String amount) {
+    return 'Le destinataire paiera $amount';
+  }
+
+  @override
   String get shoppingCashRefusalNotice =>
       'Paiement en espèces à la livraison : vous n\'avez rien encaissé, rien à rendre. Les frais de service Yadony déjà réglés vous sont rendus.';
 
   @override
-  String get shoppingCashRefusedReason => 'Colis refusé à sa réception';
+  String get shoppingRefusedReason => 'Colis refusé à sa réception';
 
   @override
-  String get shoppingCashRefusedReasonSender =>
+  String get shoppingRefusedReasonSender =>
       'Le voyageur a refusé le colis à sa réception';
 
   @override

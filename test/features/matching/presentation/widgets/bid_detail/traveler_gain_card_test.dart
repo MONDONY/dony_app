@@ -641,6 +641,38 @@ void main() {
       }
     });
 
+    testWidgets('livré : « Vous encaissez », plus « À encaisser »', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _bid(
+          status: 'COMPLETED',
+          method: BidPaymentMethod.cash,
+          senderTotal: 51.36,
+          parcelKind: 'SHOPPING',
+        ),
+      );
+      expect(find.text('Vous encaissez'), findsOneWidget);
+      expect(find.text('À encaisser à la livraison'), findsNothing);
+    });
+
+    testWidgets('prix accepté, frais pas encore avancés : jamais « que vous '
+        'avez avancés »', (tester) async {
+      await _pump(
+        tester,
+        _bid(
+          status: 'PENDING',
+          method: BidPaymentMethod.cash,
+          senderTotal: 51.36,
+          parcelKind: 'SHOPPING',
+        ),
+      );
+      expect(find.text('À encaisser à la livraison'), findsOneWidget);
+      expect(find.text('À recevoir en main propre.'), findsOneWidget);
+      expect(find.textContaining('avancés'), findsNothing);
+    });
+
     testWidgets('sans brut (ancien back) : « À recevoir en main propre. »', (
       tester,
     ) async {

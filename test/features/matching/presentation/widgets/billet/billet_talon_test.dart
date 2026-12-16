@@ -1592,26 +1592,28 @@ void main() {
       });
     }
 
-    testWidgets('commande en ligne en espèces à la livraison refusée : à sa '
-        'réception, jamais « à la remise »', (tester) async {
-      BidModel cod() => _bid(
-        status: 'PARCEL_REFUSED',
-        paymentMethod: BidPaymentMethod.cash,
-        parcelKind: 'SHOPPING',
-      );
-      String reason() => tester
-          .widget<Text>(find.byKey(const Key('billet-closed-reason')))
-          .data!;
+    for (final method in [BidPaymentMethod.cash, BidPaymentMethod.stripe]) {
+      testWidgets('commande en ligne refusée (${method.name}) : à sa '
+          'réception, jamais « à la remise »', (tester) async {
+        BidModel refused() => _bid(
+          status: 'PARCEL_REFUSED',
+          paymentMethod: method,
+          parcelKind: 'SHOPPING',
+        );
+        String reason() => tester
+            .widget<Text>(find.byKey(const Key('billet-closed-reason')))
+            .data!;
 
-      await _pump(tester, cod(), false);
-      expect(reason(), 'Colis refusé à sa réception');
-      await _pump(tester, cod(), true);
-      expect(reason(), 'Le voyageur a refusé le colis à sa réception');
+        await _pump(tester, refused(), false);
+        expect(reason(), 'Colis refusé à sa réception');
+        await _pump(tester, refused(), true);
+        expect(reason(), 'Le voyageur a refusé le colis à sa réception');
 
-      useEnglish();
-      await _pump(tester, cod(), false);
-      expect(reason(), 'Parcel refused on receipt');
-    });
+        useEnglish();
+        await _pump(tester, refused(), false);
+        expect(reason(), 'Parcel refused on receipt');
+      });
+    }
 
     testWidgets('expéditeur · EXPIRED à la date limite de dépôt : son bloc, '
         'sans le motif générique', (tester) async {

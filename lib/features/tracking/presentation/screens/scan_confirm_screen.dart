@@ -217,23 +217,51 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Espèces à la livraison : la case « J'ai reçu… »
-                        // d'abord, en plus des conditions habituelles.
+                        // d'abord, en plus des conditions habituelles. Le
+                        // bouton éteint le dit dessous : clavier ouvert, la
+                        // case est hors écran, pas cette barre (FLUTTER-BA :
+                        // jamais un bouton qui ne réagit pas sans un mot).
                         ValueListenableBuilder<bool>(
                           valueListenable: _cashReceived,
-                          builder: (context, cashReceived, _) => DonyButton(
-                            key: const Key('scan-confirm-submit'),
-                            label: _isArrivee
-                                ? l.scanConfirmDeliveryButton
-                                : l.scanValidateReadingButton,
-                            iconAsset: _isArrivee ? 'badge-check' : 'check',
-                            onPressed:
-                                isSubmitting ||
-                                    lockedHint != null ||
-                                    (_cashToCollect != null && !cashReceived)
-                                ? null
-                                : () => _submit(context),
-                            isLoading: isSubmitting,
-                          ),
+                          builder: (context, cashReceived, _) {
+                            final cash = _cashToCollect;
+                            final awaitsCash = cash != null && !cashReceived;
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                DonyButton(
+                                  key: const Key('scan-confirm-submit'),
+                                  label: _isArrivee
+                                      ? l.scanConfirmDeliveryButton
+                                      : l.scanValidateReadingButton,
+                                  iconAsset: _isArrivee
+                                      ? 'badge-check'
+                                      : 'check',
+                                  onPressed:
+                                      isSubmitting ||
+                                          lockedHint != null ||
+                                          awaitsCash
+                                      ? null
+                                      : () => _submit(context),
+                                  isLoading: isSubmitting,
+                                ),
+                                if (awaitsCash && lockedHint == null) ...[
+                                  const SizedBox(height: DonySpacing.xs),
+                                  DonyReplayMask(
+                                    child: Text(
+                                      l.shoppingCashCollectHint(cash),
+                                      key: const Key('scan-confirm-cash-hint'),
+                                      textAlign: TextAlign.center,
+                                      style: tt.bodySmall?.copyWith(
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
                         if (lockedHint != null) ...[
                           const SizedBox(height: DonySpacing.xs),

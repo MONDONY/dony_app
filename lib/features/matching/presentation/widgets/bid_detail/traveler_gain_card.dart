@@ -84,7 +84,9 @@ class TravelerGainCard extends StatelessWidget {
     // (refusé, annulé, absent, expiré, colis refusé) : rien ne sera encaissé.
     // COMPLETED / DELIVERED restent « VOUS ENCAISSEZ ».
     if (isCash && !_cancelled.contains(bid.status)) {
-      topLabel = cashOnDelivery
+      // « À encaisser à la livraison » tant que l'argent n'est pas remis ;
+      // livré, « Vous encaissez » comme un colis ordinaire.
+      topLabel = cashOnDelivery && !_terminal.contains(bid.status)
           ? l.shoppingCashGainTopLabel
           : l.bidDetailGainCashTopLabel;
       final net = travelerNetAmount(bid);
@@ -96,7 +98,11 @@ class TravelerGainCard extends StatelessWidget {
         amountText = l.bidDetailGainCashAmount(
           formatPriceIn(gross, bid.currency),
         );
-        note = cashOnDelivery
+        // Prix accepté, frais pas encore avancés (`PENDING`) : jamais « que
+        // vous avez avancés ».
+        note = cashOnDelivery && bid.status == 'PENDING'
+            ? l.tripGainCashNote
+            : cashOnDelivery
             ? l.shoppingCashGainNote(
                 formatPriceIn(net!, bid.currency),
                 formatPriceIn(commission, bid.currency),

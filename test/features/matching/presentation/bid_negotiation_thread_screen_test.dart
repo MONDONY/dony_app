@@ -983,6 +983,48 @@ void main() {
       expect(sent.proposedTotalEur, isNull);
     });
 
+    testWidgets('espèces à la livraison : « Le destinataire paiera », '
+        'jamais l\'expéditeur', (tester) async {
+      await pumpScreen(
+        tester,
+        const BidNegotiationLoaded(
+          BidNegotiation(
+            bidId: 'bid1',
+            announcementId: 'ann1',
+            status: 'NEGOTIATING',
+            role: 'TRAVELER',
+            round: 1,
+            maxRounds: 6,
+            myTurn: true,
+            canCounter: true,
+            proposedGrossEur: 42,
+            netEur: 37.5,
+            commissionRate: 0.12,
+            parcelKind: 'SHOPPING',
+            paymentMethod: BidPaymentMethod.cash,
+            shoppingConsentGiven: true,
+          ),
+        ),
+      );
+      await tester.ensureVisible(find.byKey(const Key('nego-counter-btn')));
+      await tester.tap(find.byKey(const Key('nego-counter-btn')));
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
+      await tester.enterText(
+        find.byKey(const Key('nego-counter-amount')),
+        '35',
+      );
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
+
+      final preview = tester.widget<Text>(
+        find.byKey(const Key('nego-counter-gross-preview')),
+      );
+      expect(preview.data, startsWith('Le destinataire paiera'));
+      expect(preview.data, contains('39,20'));
+      expect(preview.data, isNot(contains('expéditeur')));
+    });
+
     testWidgets('contre-offre du voyageur sous grille, net 50 € avec '
         'réductions figées : aperçu 51 €', (tester) async {
       // Grille figée 7 % du fil, taux spécial 4 % et bon ×0,5 figés : le back

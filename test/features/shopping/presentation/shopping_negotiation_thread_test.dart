@@ -975,11 +975,10 @@ void main() {
         expect(
           find.text(
             role == 'SENDER'
-                ? "Ce trajet n'accepte plus les espèces. Retirez la "
+                ? "Le voyageur n'accepte plus les espèces : retirez la "
                       'proposition et refaites-la par carte ou Mobile Money.'
-                : "Votre trajet n'accepte plus les espèces. L'expéditeur "
-                      'doit retirer sa proposition et la refaire par carte ou '
-                      'Mobile Money.',
+                : "Votre trajet n'accepte plus les espèces. Rouvrez les "
+                      'espèces sur votre trajet, ou refusez la proposition.',
           ),
           findsOneWidget,
         );

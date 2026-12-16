@@ -11,7 +11,6 @@ import 'package:dony/features/matching/presentation/widgets/billet/talon_blocked
 import 'package:dony/features/matching/presentation/widgets/billet/talon_code_renewal_request_block.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/talon_tracking_strip.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
-import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/support/data/support_models.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -227,7 +226,7 @@ class BilletTalon extends StatelessWidget {
       'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
         status: status,
         isSender: true,
-        cashOnDelivery: shoppingCashOnDelivery(bid),
+        shopping: bid.isShopping,
       ),
       _ => null,
     };
@@ -266,7 +265,7 @@ class BilletTalon extends StatelessWidget {
       'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
         status: status,
         isSender: false,
-        cashOnDelivery: shoppingCashOnDelivery(bid),
+        shopping: bid.isShopping,
       ),
       _ => null,
     };
@@ -928,18 +927,18 @@ class _TerminalBlock extends StatelessWidget {
 /// le voyageur qui l'a refusé. Aucune ligne de remboursement : l'app ne sait
 /// pas ce que ces statuts ont remboursé.
 ///
-/// Commande en ligne payée en espèces à la livraison ([cashOnDelivery]) :
+/// Commande en ligne ([shopping]), quel que soit le moyen de paiement :
 /// rien ne se remet en main propre au départ, le colis est refusé à sa
 /// réception par le voyageur (jamais « à la remise »).
 class _ClosedBlock extends StatelessWidget {
   final String status;
   final bool isSender;
-  final bool cashOnDelivery;
+  final bool shopping;
 
   const _ClosedBlock({
     required this.status,
     required this.isSender,
-    this.cashOnDelivery = false,
+    this.shopping = false,
   });
 
   @override
@@ -949,10 +948,8 @@ class _ClosedBlock extends StatelessWidget {
     final l = context.l10n;
     final reason = switch (status) {
       'NO_SHOW' => l.ticketClosedNoShowReason,
-      'PARCEL_REFUSED' when cashOnDelivery =>
-        isSender
-            ? l.shoppingCashRefusedReasonSender
-            : l.shoppingCashRefusedReason,
+      'PARCEL_REFUSED' when shopping =>
+        isSender ? l.shoppingRefusedReasonSender : l.shoppingRefusedReason,
       'PARCEL_REFUSED' =>
         isSender
             ? l.ticketClosedParcelRefusedReasonSender
