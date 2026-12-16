@@ -104,6 +104,42 @@ void main() {
       }
     });
 
+    test('AUTO follows the residence country, not the wallet currency', () {
+      // Compte abou57 : pays de résidence Côte d'Ivoire, portefeuille en EUR.
+      when(
+        () => prefs.get(HiveService.kCurrencyCode, defaultValue: null),
+      ).thenReturn('EUR');
+      when(() => prefs.get(HiveService.kCountryCode)).thenReturn('CI');
+      for (final auto in <Object?>['AUTO', null, 'ZZZ']) {
+        when(
+          () => prefs.get(HiveService.kDisplayCurrencyCode),
+        ).thenReturn(auto);
+        expect(
+          shoppingReaderCurrency(hive: hive),
+          SupportedCurrency.xof,
+          reason: '$auto',
+        );
+      }
+      // Un choix explicite dans Réglages l'emporte sur le pays.
+      when(() => prefs.get(HiveService.kDisplayCurrencyCode)).thenReturn('USD');
+      expect(shoppingReaderCurrency(hive: hive), SupportedCurrency.usd);
+    });
+
+    test('an unknown or missing residence country falls back to the active '
+        'currency', () {
+      when(
+        () => prefs.get(HiveService.kDisplayCurrencyCode),
+      ).thenReturn('AUTO');
+      for (final country in <Object?>[null, '', 'ZZ', 42]) {
+        when(() => prefs.get(HiveService.kCountryCode)).thenReturn(country);
+        expect(
+          shoppingReaderCurrency(hive: hive),
+          SupportedCurrency.xof,
+          reason: '$country',
+        );
+      }
+    });
+
     test('no stored currency gives no reader', () {
       when(() => prefs.get(HiveService.kDisplayCurrencyCode)).thenReturn(null);
       when(
