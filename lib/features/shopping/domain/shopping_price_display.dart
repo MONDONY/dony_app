@@ -4,6 +4,7 @@
 library;
 
 import 'package:dony/core/currency/active_currency.dart';
+import 'package:dony/core/currency/country_catalog.dart';
 import 'package:dony/core/currency/currency_conversion.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/di/injection.dart';
@@ -17,8 +18,10 @@ SupportedCurrency? Function()? debugShoppingReaderCurrency;
 
 /// Devise du lecteur : la préférence d'affichage (`kDisplayCurrencyCode`)
 /// si elle désigne une devise du catalogue, sinon (`AUTO`, absente,
-/// inconnue) la devise active (pays de l'onboarding, confirmée par le
-/// back), sinon aucune.
+/// inconnue) la devise du pays de résidence (`kCountryCode`, celui de
+/// l'onboarding : un compte de Côte d'Ivoire voit des F CFA même si son
+/// portefeuille reste en euros), sinon la devise active (celle du
+/// portefeuille, confirmée par le back), sinon aucune.
 SupportedCurrency? shoppingReaderCurrency({HiveService? hive}) {
   final override = debugShoppingReaderCurrency;
   if (override != null) return override();
@@ -33,6 +36,13 @@ SupportedCurrency? shoppingReaderCurrency({HiveService? hive}) {
   }
   final chosen = SupportedCurrency.fromCode(display is String ? display : null);
   if (chosen != null) return chosen;
+  try {
+    final country = service.userPrefs.get(HiveService.kCountryCode);
+    final residence = CountryCatalog.byCode(country is String ? country : null);
+    if (residence != null) return residence.currency;
+  } catch (_) {
+    // Pays illisible : on retombe sur la devise active.
+  }
   try {
     return ActiveCurrency.fromHive(service);
   } catch (_) {
