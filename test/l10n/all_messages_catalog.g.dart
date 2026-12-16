@@ -10254,10 +10254,13 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalRecipientTitle': (l) => l.shoppingProposalRecipientTitle,
   'shoppingProposalMethodTitle': (l) => l.shoppingProposalMethodTitle,
   'shoppingProposalMobileMoneyNote': (l) => l.shoppingProposalMobileMoneyNote,
+  'shoppingCashMethodLabel': (l) => l.shoppingCashMethodLabel,
+  'shoppingProposalCashNote': (l) => l.shoppingProposalCashNote,
   'shoppingProposalPriceTitle': (l) => l.shoppingProposalPriceTitle,
   'shoppingProposalTravelerPrice': (l) =>
       l.shoppingProposalTravelerPrice(placeholderMarker('price')),
   'shoppingProposalNoPayment': (l) => l.shoppingProposalNoPayment,
+  'shoppingProposalNoPaymentCash': (l) => l.shoppingProposalNoPaymentCash,
   'shoppingProposalSend': (l) => l.shoppingProposalSend,
   'shoppingProposalIncomplete': (l) => l.shoppingProposalIncomplete,
   'shoppingProposalNoItems': (l) => l.shoppingProposalNoItems,
@@ -10266,6 +10269,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalAgreementPending': (l) => l.shoppingProposalAgreementPending,
   'shoppingProposalAlreadyBid': (l) => l.shoppingProposalAlreadyBid,
   'shoppingProposalCashNotAllowed': (l) => l.shoppingProposalCashNotAllowed,
+  'shoppingCashNotAcceptedSender': (l) => l.shoppingCashNotAcceptedSender,
+  'shoppingCashNotAcceptedTraveler': (l) => l.shoppingCashNotAcceptedTraveler,
   'shoppingProposalRateLimited': (l) => l.shoppingProposalRateLimited,
   'shoppingThreadChatTooltip': (l) =>
       l.shoppingThreadChatTooltip(placeholderMarker('role')),

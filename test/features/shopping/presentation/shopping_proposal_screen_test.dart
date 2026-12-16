@@ -64,6 +64,7 @@ AnnouncementModel _trip({
   String currency = 'EUR',
   double price = 20,
   BidPaymentMethod online = BidPaymentMethod.stripe,
+  Set<BidPaymentMethod>? methods,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 't-1',
@@ -79,7 +80,7 @@ AnnouncementModel _trip({
   currency: currency,
   arrivalCountryCode: 'SN',
   status: 'ACTIVE',
-  acceptedPaymentMethods: {online, BidPaymentMethod.cash},
+  acceptedPaymentMethods: methods ?? {online, BidPaymentMethod.cash},
   // Profils non vérifiés acceptés : pas de porte d'identité dans ces tests.
   traveler: const TravelerProfile(
     id: 't-1',
@@ -142,7 +143,13 @@ void main() {
       );
   });
 
-  tearDown(getIt.reset);
+  tearDown(() async {
+    resetShoppingFlagForTest();
+    await getIt.reset();
+  });
+
+  void allowCash() =>
+      setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
 
   void stubPropose(Future<BidNegotiation> Function() answer) {
     when(
@@ -256,7 +263,8 @@ void main() {
     expect(find.text('Départ le 30 déc.'), findsOneWidget);
   });
 
-  testWidgets('cash is never offered', (tester) async {
+  // Back antérieur (sans `cashAllowed`) ou interrupteur fermé.
+  testWidgets('cash hidden when the back does not allow it', (tester) async {
     await pump(tester);
     expect(
       find.byKey(const Key('shopping-proposal-method-STRIPE')),
@@ -265,23 +273,214 @@ void main() {
     expect(
       find.byKey(const Key('shopping-proposal-method-CASH')),
       findsNothing,
+    );
+    expect(find.text('Espèces à la livraison'), findsNothing);
+  });
+
+  testWidgets('cash offered last, card preselected', (tester) async {
+    allowCash();
+    await pump(tester);
+    final card = find.byKey(const Key('shopping-proposal-method-STRIPE'));
+    final cash = find.byKey(const Key('shopping-proposal-method-CASH'));
+    expect(cash, findsOneWidget);
+    expect(
+      find.descendant(of: cash, matching: find.text('Espèces à la livraison')),
+      findsOneWidget,
+    );
+    // En dernier, sous la carte.
+    expect(tester.getTopLeft(cash).dy, greaterThan(tester.getTopLeft(card).dy));
+    // La carte reste choisie : pas de note espèces, phrase habituelle.
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byIcon(Icons.radio_button_checked),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('shopping-proposal-cash-note')), findsNothing);
+    expect(
+      find.text(
+        'Vous ne payez rien maintenant : vous paierez le transport après '
+        "l'accord du voyageur.",
+      ),
+      findsOneWidget,
     );
   });
 
-  testWidgets('a back that allows cash changes nothing on the screen', (
+  testWidgets('cash only trip preselects cash', (tester) async {
+    allowCash();
+    await pump(
+      tester,
+      args: _args(trip: _trip(methods: const {BidPaymentMethod.cash})),
+    );
+    expect(
+      find.byKey(const Key('shopping-proposal-method-STRIPE')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('shopping-proposal-cash-note')), findsOne);
+  });
+
+  testWidgets('choosing cash explains who pays and when, never a mobile '
+      'money number', (tester) async {
+    allowCash();
+    await pump(tester);
+    final cash = find.byKey(const Key('shopping-proposal-method-CASH'));
+    await tester.ensureVisible(cash);
+    await tester.tap(cash);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'La personne qui reçoit le colis remettra le prix du transport au '
+        'voyageur, en main propre. Le voyageur le sait avant d\'accepter. '
+        'Yadony ne garde pas cet argent et ne peut pas le rembourser.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Vous ne payez rien maintenant : le transport se paie en espèces, à '
+        'la livraison.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('shopping-proposal-mm-note')), findsNothing);
+    // Le prix proposé reste celui du voyageur, frais compris, comme la carte.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shopping-proposal-price-field')),
+        matching: find.text('21.40'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sending cash calls propose only : aucun checkout', (
     tester,
   ) async {
-    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
-    addTearDown(resetShoppingFlagForTest);
+    allowCash();
+    stubPropose(
+      () async => BidNegotiation.fromJson(const {
+        'bidId': 'bid-1',
+        'announcementId': 'trip-1',
+        'status': 'NEGOTIATING',
+      }),
+    );
     await pump(tester);
+    final cash = find.byKey(const Key('shopping-proposal-method-CASH'));
+    await tester.ensureVisible(cash);
+    await tester.tap(cash);
+    await tester.pumpAndSettle();
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(openedThreads, ['bid-1']);
+    verify(
+      () => negotiations.propose(
+        announcementId: 'trip-1',
+        weightKg: 1,
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: 'Awa Diop',
+        recipientPhone: '+221771234567',
+        proposedTotalEur: 21.4,
+        paymentMethod: BidPaymentMethod.cash,
+        parcelValue: 39.95,
+        customsRiskAcknowledged: true,
+        shopping: any(named: 'shopping'),
+      ),
+    ).called(1);
+    verifyNever(() => negotiations.negotiationCheckout(any()));
+  });
+
+  testWidgets('422 shopping-cash-not-allowed : message, espèces retirées, '
+      'carte présélectionnée', (tester) async {
+    allowCash();
+    stubPropose(
+      () async => throw const ValidationException(
+        'espèces refusées',
+        code: kShoppingCashNotAllowedCode,
+      ),
+    );
+    await pump(tester);
+    final cash = find.byKey(const Key('shopping-proposal-method-CASH'));
+    await tester.ensureVisible(cash);
+    await tester.tap(cash);
+    await tester.pumpAndSettle();
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Les espèces ne sont pas disponibles pour cette commande. Choisissez '
+        'un autre moyen.',
+      ),
+      findsOneWidget,
+    );
+    expect(cash, findsNothing);
+    expect(find.byKey(const Key('shopping-proposal-cash-note')), findsNothing);
     expect(
       find.byKey(const Key('shopping-proposal-method-STRIPE')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const Key('shopping-proposal-method-CASH')),
-      findsNothing,
+    // La saisie reste : la proposition repart par carte d'un geste.
+    expect(sendEnabled(tester), isTrue);
+    expect(openedThreads, isEmpty);
+  });
+
+  testWidgets('422 shopping-cash-not-allowed on a cash only trip : back to '
+      'the trips view', (tester) async {
+    allowCash();
+    stubPropose(
+      () async => throw const ValidationException(
+        'espèces refusées',
+        code: kShoppingCashNotAllowedCode,
+      ),
     );
+    ShoppingProposalResult? result;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () async => result = await context
+                  .push<ShoppingProposalResult>(kShoppingProposalRoute),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: kShoppingProposalRoute,
+          builder: (_, _) => screen(
+            _args(trip: _trip(methods: const {BidPaymentMethod.cash})),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    tester.view.physicalSize = const Size(1200, 7800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        locale: AppL10n.fr,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await fillRecipientAndCustoms(tester);
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+
+    expect(result, ShoppingProposalResult.reloadTrips);
+    expect(find.byType(ShoppingProposalScreen), findsNothing);
   });
 
   testWidgets('recipient required like the classic form', (tester) async {
@@ -538,6 +737,30 @@ void main() {
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('labels fit on one line at 360 dp, cash chosen '
+        '(${locale.languageCode})', (tester) async {
+      allowCash();
+      await pump(tester, locale: locale, width: 360);
+      final cash = find.byKey(const Key('shopping-proposal-method-CASH'));
+      await tester.ensureVisible(cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectDonyButtonLabelsFit(tester, find.byType(ShoppingProposalScreen));
+      // Nom du moyen : une ligne, jamais coupé par des points de suspension.
+      for (final key in ['STRIPE', 'CASH']) {
+        final label = tester.renderObject<RenderParagraph>(
+          find
+              .descendant(
+                of: find.byKey(Key('shopping-proposal-method-$key')),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        expect(label.didExceedMaxLines, isFalse, reason: key);
+      }
+    });
+
     testWidgets('button in stickyBottom, label on one line at 360 dp '
         '(${locale.languageCode})', (tester) async {
       await pump(tester, locale: locale, width: 360);

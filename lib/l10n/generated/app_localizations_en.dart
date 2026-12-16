@@ -29851,6 +29851,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll choose the paying number once the traveler agrees.';
 
   @override
+  String get shoppingCashMethodLabel => 'Cash on delivery';
+
+  @override
+  String get shoppingProposalCashNote =>
+      'The person receiving the parcel will hand the transport price to the traveler in person. The traveler knows this before agreeing. Yadony doesn\'t hold this money and can\'t refund it.';
+
+  @override
   String get shoppingProposalPriceTitle => 'Your price for delivery';
 
   @override
@@ -29861,6 +29868,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingProposalNoPayment =>
       'You pay nothing now: you\'ll pay for delivery once the traveler agrees.';
+
+  @override
+  String get shoppingProposalNoPaymentCash =>
+      'You pay nothing now: transport is paid in cash, on delivery.';
 
   @override
   String get shoppingProposalSend => 'Send my proposal';
@@ -29891,7 +29902,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingProposalCashNotAllowed =>
-      'Cash isn\'t accepted for an online purchase.';
+      'Cash isn\'t available for this order. Choose another method.';
+
+  @override
+  String get shoppingCashNotAcceptedSender =>
+      'This trip no longer accepts cash. Withdraw the proposal and make it again by card or Mobile Money.';
+
+  @override
+  String get shoppingCashNotAcceptedTraveler =>
+      'Your trip no longer accepts cash. The sender must withdraw the proposal and make it again by card or Mobile Money.';
 
   @override
   String get shoppingProposalRateLimited =>

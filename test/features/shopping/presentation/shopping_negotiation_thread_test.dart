@@ -825,4 +825,39 @@ void main() {
       );
     });
   });
+
+  group('espèces à la livraison (lot 4)', () {
+    for (final role in ['SENDER', 'TRAVELER']) {
+      testWidgets('422 cash-not-accepted à l’accord ($role) : quoi faire, '
+          'pas seulement le refus', (tester) async {
+        final states = StreamController<BidNegotiationState>.broadcast();
+        addTearDown(states.close);
+        final thread = _thread(
+          role: role,
+          consentGiven: true,
+          paymentMethod: BidPaymentMethod.cash,
+        );
+        await pump(tester, BidNegotiationLoaded(thread), states: states.stream);
+
+        states.add(
+          BidNegotiationError(
+            const ValidationException('cash', code: 'cash-not-accepted'),
+            negotiation: thread,
+          ),
+        );
+        await tester.pump(_settle);
+        expect(
+          find.text(
+            role == 'SENDER'
+                ? "Ce trajet n'accepte plus les espèces. Retirez la "
+                      'proposition et refaites-la par carte ou Mobile Money.'
+                : "Votre trajet n'accepte plus les espèces. L'expéditeur "
+                      'doit retirer sa proposition et la refaire par carte ou '
+                      'Mobile Money.',
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+  });
 }

@@ -30047,6 +30047,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous choisirez le numéro qui paie après l\'accord du voyageur.';
 
   @override
+  String get shoppingCashMethodLabel => 'Espèces à la livraison';
+
+  @override
+  String get shoppingProposalCashNote =>
+      'La personne qui reçoit le colis remettra le prix du transport au voyageur, en main propre. Le voyageur le sait avant d\'accepter. Yadony ne garde pas cet argent et ne peut pas le rembourser.';
+
+  @override
   String get shoppingProposalPriceTitle => 'Votre prix pour le transport';
 
   @override
@@ -30057,6 +30064,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingProposalNoPayment =>
       'Vous ne payez rien maintenant : vous paierez le transport après l\'accord du voyageur.';
+
+  @override
+  String get shoppingProposalNoPaymentCash =>
+      'Vous ne payez rien maintenant : le transport se paie en espèces, à la livraison.';
 
   @override
   String get shoppingProposalSend => 'Envoyer ma proposition';
@@ -30087,7 +30098,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingProposalCashNotAllowed =>
-      'Les espèces ne sont pas acceptées pour un achat en ligne.';
+      'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.';
+
+  @override
+  String get shoppingCashNotAcceptedSender =>
+      'Ce trajet n\'accepte plus les espèces. Retirez la proposition et refaites-la par carte ou Mobile Money.';
+
+  @override
+  String get shoppingCashNotAcceptedTraveler =>
+      'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.';
 
   @override
   String get shoppingProposalRateLimited =>

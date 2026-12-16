@@ -596,19 +596,31 @@ void main() {
       expect(api.last.uri.query, contains('includeCash=true'));
     });
 
-    // Espèces pas encore branchées : l'écran qui les explique n'existe pas.
-    test('a back that allows cash changes nothing: includeCash is never '
-        'sent', () async {
+    test('includeCash is sent only when the back allows cash', () async {
       api.on('GET', '/announcements/shopping-trips', _tripsBody());
-      final repository = ShoppingRepository(
-        ShoppingRemoteDatasource(api.client),
-        tracking,
-        bids,
-        config: () => const ShoppingConfig(enabled: true, cashAllowed: true),
-      );
+      ShoppingRepository repositoryWith(ShoppingConfig config) =>
+          ShoppingRepository(
+            ShoppingRemoteDatasource(api.client),
+            tracking,
+            bids,
+            config: () => config,
+          );
 
-      await repository.shoppingTrips(merchantCodes: const ['zara']);
+      await repositoryWith(
+        const ShoppingConfig(enabled: true, cashAllowed: true),
+      ).shoppingTrips(merchantCodes: const ['zara']);
+      expect(api.last.queryParameters, {
+        'merchantCodes': ['zara'],
+        'includeCash': true,
+        'page': 0,
+        'size': 20,
+      });
 
+      // Back antérieur (champ absent) ou interrupteur fermé : la requête du
+      // lot 3, sans le paramètre.
+      await repositoryWith(
+        const ShoppingConfig(enabled: true),
+      ).shoppingTrips(merchantCodes: const ['zara']);
       expect(api.last.queryParameters, {
         'merchantCodes': ['zara'],
         'page': 0,
@@ -823,7 +835,7 @@ void main() {
       );
     });
 
-    test('fallback never lists a cash only trip, even when the back allows '
+    test('fallback lists a cash only trip only when the back allows '
         'cash', () async {
       api.on('GET', '/announcements/shopping-trips', null, status: 404);
       stubSearch([
@@ -847,8 +859,15 @@ void main() {
       final page = await cashAllowed.shoppingTrips(
         merchantCodes: const ['shein'],
       );
+      expect([
+        for (final t in page.trips) t.id,
+      ], unorderedEquals(['cash-only', 'with-card']));
 
-      expect([for (final t in page.trips) t.id], ['with-card']);
+      // Interrupteur fermé : jamais un trajet en espèces seules.
+      final closed = await withFallback.shoppingTrips(
+        merchantCodes: const ['shein'],
+      );
+      expect([for (final t in closed.trips) t.id], ['with-card']);
     });
 
     test('fallback reads further server pages until a full page, hasMore '

@@ -190,35 +190,124 @@ void main() {
     await cubit.close();
   });
 
-  // Espèces pas encore branchées : un back qui les autorise ne change rien.
-  for (final cashAllowed in [false, true]) {
-    test(
-      'cash is never offered nor sent (cashAllowed: $cashAllowed)',
-      () async {
-        setShoppingConfig(
-          ShoppingConfig(enabled: true, cashAllowed: cashAllowed),
-        );
-        final trip = _trip();
-        expect(ShoppingProposalCubit.methodsFor(trip), [
-          BidPaymentMethod.stripe,
-        ]);
-        expect(
-          ShoppingProposalCubit.methodsFor(
-            _trip(methods: const {BidPaymentMethod.cash}),
-          ),
-          isEmpty,
-        );
-        stubPropose(() async => _negotiation());
-        final cubit = build();
-        await cubit.submit(
-          _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
-        );
-        expect(cubit.state, isA<ShoppingProposalIdle>());
-        verifyZeroInteractions(negotiations);
-        await cubit.close();
-      },
+  // Back antérieur (champ absent) ou interrupteur fermé : aucune espèce,
+  // même si le trajet les accepte, et rien ne part si l'écran en envoyait.
+  test('cash hidden when the back does not allow it', () async {
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+    expect(ShoppingProposalCubit.methodsFor(_trip()), [
+      BidPaymentMethod.stripe,
+    ]);
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.cash}),
+      ),
+      isEmpty,
     );
-  }
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(
+      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+    );
+    expect(cubit.state, isA<ShoppingProposalIdle>());
+    verifyZeroInteractions(negotiations);
+    await cubit.close();
+  });
+
+  test('cash offered last, only when the trip and the back allow it', () {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    expect(ShoppingProposalCubit.methodsFor(_trip()), [
+      BidPaymentMethod.stripe,
+      BidPaymentMethod.cash,
+    ]);
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.cash}),
+      ),
+      [BidPaymentMethod.cash],
+    );
+    // Trajet sans espèces : l'interrupteur du back n'en ajoute pas.
+    expect(
+      ShoppingProposalCubit.methodsFor(
+        _trip(methods: const {BidPaymentMethod.stripe}),
+      ),
+      [BidPaymentMethod.stripe],
+    );
+  });
+
+  test('sending cash calls propose only : aucun checkout, paymentMethod '
+      'cash', () async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(
+      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+    );
+
+    expect(cubit.state, isA<ShoppingProposalSent>());
+    verify(
+      () => negotiations.propose(
+        announcementId: 'trip-1',
+        weightKg: 2,
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: 'Awa Diop',
+        recipientPhone: '+221771234567',
+        proposedTotalEur: 18.5,
+        paymentMethod: BidPaymentMethod.cash,
+        parcelValue: 39.95,
+        customsRiskAcknowledged: true,
+        shopping: any(named: 'shopping'),
+      ),
+    ).called(1);
+    verifyNever(() => negotiations.negotiationCheckout(any()));
+    verifyNoMoreInteractions(negotiations);
+    verifyZeroInteractions(shopping);
+    await cubit.close();
+  });
+
+  test('method measured as cash', () async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    stubPropose(() async => _negotiation());
+    final cubit = build();
+    await cubit.submit(
+      _form(_draft([_item('a')]), method: BidPaymentMethod.cash),
+    );
+
+    final sent = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.shoppingProposalSent,
+    );
+    expect(sent.$2, containsPair('method', 'cash'));
+    final proposed = events.singleWhere(
+      (e) => e.$1 == AnalyticsEvents.tripNegotiationProposed,
+    );
+    expect(proposed.$2, containsPair('payment_method', 'CASH'));
+    // Aucun montant dans les mesures.
+    for (final e in events) {
+      expect(e.$2.toString(), isNot(contains('18.5')));
+    }
+    await cubit.close();
+  });
+
+  test('422 shopping-cash-not-allowed : refus lisible, rien de retiré de '
+      'la sélection', () async {
+    setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
+    final a = _item('a');
+    ShoppingSelectionStore.add(a);
+    stubPropose(
+      () async => throw const ValidationException(
+        'espèces refusées',
+        code: kShoppingCashNotAllowedCode,
+      ),
+    );
+    final cubit = build();
+    await cubit.submit(_form(_draft([a]), method: BidPaymentMethod.cash));
+
+    final state = cubit.state as ShoppingProposalFailed;
+    expect(state.refusal, ShoppingProposalRefusal.cashNotAllowed);
+    expect(events.last.$2, {'code': kShoppingCashNotAllowedCode});
+    expect(ShoppingSelectionStore.byLocalId('a'), isNotNull);
+    await cubit.close();
+  });
 
   test('analytics never carry item names or urls', () async {
     stubPropose(() async => _negotiation());

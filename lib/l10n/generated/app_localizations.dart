@@ -47826,7 +47826,7 @@ abstract class AppLocalizations {
   /// **'Qui récupère le colis ?'**
   String get shoppingProposalRecipientTitle;
 
-  /// Proposer ma commande : titre du choix du moyen de paiement du transport (carte ou mobile money, jamais espèces), payé après l'accord du voyageur.
+  /// Proposer ma commande : titre du choix du moyen de paiement du transport (carte ou mobile money, payés après l'accord du voyageur ; espèces à la livraison en dernier quand le trajet et le back les acceptent).
   ///
   /// In fr, this message translates to:
   /// **'Paiement du transport'**
@@ -47837,6 +47837,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous choisirez le numéro qui paie après l\'accord du voyageur.'**
   String get shoppingProposalMobileMoneyNote;
+
+  /// Achat en ligne : nom du moyen de paiement du transport réglé en espèces par la personne qui reçoit le colis, au voyageur, à la livraison. Choix de « Proposer ma commande » (une ligne à 360 dp) et ligne « Moyen de paiement » de la fiche du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces à la livraison'**
+  String get shoppingCashMethodLabel;
+
+  /// Proposer ma commande : note sous « Espèces à la livraison » choisi : qui paie, quand, et que Yadony ne détient pas cet argent.
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne qui reçoit le colis remettra le prix du transport au voyageur, en main propre. Le voyageur le sait avant d\'accepter. Yadony ne garde pas cet argent et ne peut pas le rembourser.'**
+  String get shoppingProposalCashNote;
 
   /// Proposer ma commande : titre du champ du prix proposé (prérempli : prix au kilo du voyageur × poids, modifiable).
   ///
@@ -47855,6 +47867,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous ne payez rien maintenant : vous paierez le transport après l\'accord du voyageur.'**
   String get shoppingProposalNoPayment;
+
+  /// Proposer ma commande : phrase au-dessus du bouton d'envoi quand « Espèces à la livraison » est choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien maintenant : le transport se paie en espèces, à la livraison.'**
+  String get shoppingProposalNoPaymentCash;
 
   /// Proposer ma commande : bouton fixe en bas de l'écran (une ligne à 360 dp, pleine largeur).
   ///
@@ -47898,11 +47916,23 @@ abstract class AppLocalizations {
   /// **'Vous avez déjà une proposition en cours sur ce trajet.'**
   String get shoppingProposalAlreadyBid;
 
-  /// Proposer ma commande : refus 422 shopping-cash-not-allowed.
+  /// Proposer ma commande : refus 422 shopping-cash-not-allowed (espèces à la livraison fermées entre-temps par le back, ou trajet avec magasin d'arrivée). Les espèces quittent l'écran, la carte ou le mobile money est présélectionné.
   ///
   /// In fr, this message translates to:
-  /// **'Les espèces ne sont pas acceptées pour un achat en ligne.'**
+  /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.'**
   String get shoppingProposalCashNotAllowed;
+
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur : refus 422 cash-not-accepted à l'accord (le voyageur a retiré les espèces de son trajet pendant la discussion).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet n\'accepte plus les espèces. Retirez la proposition et refaites-la par carte ou Mobile Money.'**
+  String get shoppingCashNotAcceptedSender;
+
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur : refus 422 cash-not-accepted à l'accord (les espèces ont été retirées du trajet pendant la discussion).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.'**
+  String get shoppingCashNotAcceptedTraveler;
 
   /// Proposer ma commande : refus 429 negotiation-rate-limited.
   ///

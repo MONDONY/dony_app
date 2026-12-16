@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_properties.dart';
@@ -20,7 +21,7 @@ import 'package:dony/features/shopping/domain/shopping_analytics.dart'
     show shoppingParcelCreatedProperties, shoppingVitrineAnalyticsCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show kShoppingCashOffered, shoppingTransportMethods;
+    show shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
@@ -135,8 +136,9 @@ const Set<String> kShoppingProposalOutdatedDateCodes = {
 /// Envoie « Proposer ma commande » : une proposition de prix au voyageur
 /// SANS AUCUN paiement (`POST /announcements/{id}/bids/negotiation` avec le
 /// bloc `shopping`). Le transport se paie après l'accord du voyageur, depuis
-/// le fil (carte ou mobile money). Jamais `/bids/checkout`, jamais la
-/// feuille Stripe, jamais un dépôt mobile money ici.
+/// le fil (carte ou mobile money), ou en espèces à la livraison, par la
+/// personne qui reçoit le colis. Jamais `/bids/checkout`, jamais la feuille
+/// Stripe, jamais un dépôt mobile money ici.
 class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   ShoppingProposalCubit(
     this._negotiations,
@@ -168,10 +170,12 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
   final _uploadedPaths = <String, String>{};
 
   /// Moyens proposés pour le transport : carte et mobile money acceptés par
-  /// le trajet dans sa devise. Pas encore les espèces, même si le back les
-  /// autorise : branché en B5 ([kShoppingCashOffered]).
+  /// le trajet dans sa devise, puis les espèces à la livraison, en dernier,
+  /// seulement si le trajet les accepte et que le back les autorise
+  /// ([ShoppingConfig.cashAllowed] : absent d'un back antérieur, aucune
+  /// espèce).
   static List<BidPaymentMethod> methodsFor(AnnouncementModel trip) =>
-      shoppingTransportMethods(trip, cashAllowed: kShoppingCashOffered);
+      shoppingTransportMethods(trip, cashAllowed: shoppingConfig().cashAllowed);
 
   /// Articles du brouillon qui peuvent partir (`shoppingItemDetailsOf`).
   static List<ShoppingSelectionItem> sendableItems(ShoppingCartDraft draft) => [
@@ -181,8 +185,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
 
   Future<void> submit(ShoppingProposalForm form) async {
     if (state is ShoppingProposalSending || isClosed) return;
-    // Garde-fou : jamais un moyen qui n'est pas proposé (les espèces), même si
-    // l'écran en envoyait un.
+    // Garde-fou : jamais un moyen qui n'est pas proposé (les espèces d'un back
+    // qui ne les autorise pas), même si l'écran en envoyait un.
     if (!methodsFor(form.trip).contains(form.method)) return;
     final items = sendableItems(form.draft);
     if (items.isEmpty) return;
@@ -337,10 +341,11 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
     );
   }
 
-  static String _methodCode(BidPaymentMethod method) =>
-      method == BidPaymentMethod.mobileMoney
-      ? AnalyticsPaymentMethod.mobileMoney
-      : AnalyticsPaymentMethod.card;
+  static String _methodCode(BidPaymentMethod method) => switch (method) {
+    BidPaymentMethod.mobileMoney => AnalyticsPaymentMethod.mobileMoney,
+    BidPaymentMethod.cash => AnalyticsPaymentMethod.cash,
+    _ => AnalyticsPaymentMethod.card,
+  };
 
   /// Image locale de [item] : celle du téléphone, ou, pour un article repris
   /// d'un colis, celle du back retéléchargée (adresse signée d'une heure).

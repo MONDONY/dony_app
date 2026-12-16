@@ -214,6 +214,22 @@ class _BidNegotiationThreadScreenState
         );
         return;
       }
+      // Espèces à la livraison : le trajet ne les accepte plus au moment de
+      // l'accord (422 `cash-not-accepted`, refusé avant tout changement
+      // d'état). On dit quoi faire, pas seulement le refus.
+      final thread = state.negotiation;
+      if (thread != null &&
+          thread.isCashOnDelivery &&
+          isShoppingCashNotAcceptedError(state.error)) {
+        DonySnackbar.show(
+          context,
+          message: thread.isTravelerView
+              ? context.l10n.shoppingCashNotAcceptedTraveler
+              : context.l10n.shoppingCashNotAcceptedSender,
+          type: DonySnackbarType.warning,
+        );
+        return;
+      }
       unawaited(ErrorPresenter.show(context, state.error));
       return;
     }
