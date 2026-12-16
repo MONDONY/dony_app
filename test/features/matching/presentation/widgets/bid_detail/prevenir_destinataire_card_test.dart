@@ -1,5 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
@@ -29,8 +30,14 @@ BidModel _bid({
   String? recipientAppStatus,
   bool pickupCodeRenewalNeeded = false,
   bool designatedByUsername = false,
+  String parcelKind = 'STANDARD',
+  BidPaymentMethod? paymentMethod,
+  double? senderTotal,
 }) => BidModel(
   recipientDesignatedByUsername: designatedByUsername,
+  parcelKind: parcelKind,
+  paymentMethod: paymentMethod ?? BidPaymentMethod.stripe,
+  totalSenderAmountEur: senderTotal,
   pickupCodeRenewalNeeded: pickupCodeRenewalNeeded,
   id: 'bid-001',
   announcementId: 'ann-001',
@@ -89,6 +96,52 @@ void main() {
       );
       expect(text, contains('482913'));
       expect(text, contains('/tok-abc123'));
+    });
+
+    test('message to the recipient mentions the cash : somme à préparer, '
+        'code demandé à la livraison', () {
+      BidModel cod({String? code}) => _bid(
+        status: code == null ? 'ACCEPTED' : 'IN_TRANSIT',
+        confirmationCode: code,
+        parcelKind: 'SHOPPING',
+        paymentMethod: BidPaymentMethod.cash,
+        senderTotal: 32.1,
+      );
+      final amount = formatPriceIn(32.1, 'EUR');
+      final withCode = recipientNotifyMessage(
+        fr,
+        cod(code: '482913'),
+        withCode: true,
+      );
+      expect(
+        withCode,
+        contains('le voyageur vous demandera ce code à la livraison : 482913'),
+      );
+      expect(
+        withCode,
+        contains(
+          'Prévoyez $amount en espèces pour le voyageur, à la livraison.',
+        ),
+      );
+      expect(withCode, isNot(contains('à la remise')));
+
+      final linkOnly = recipientNotifyMessage(fr, cod(), withCode: false);
+      expect(linkOnly, contains('Prévoyez $amount en espèces'));
+    });
+
+    test('ordinary cash parcel keeps its wording', () {
+      final text = recipientNotifyMessage(
+        fr,
+        _bid(
+          status: 'IN_TRANSIT',
+          confirmationCode: '482913',
+          paymentMethod: BidPaymentMethod.cash,
+          senderTotal: 32.1,
+        ),
+        withCode: true,
+      );
+      expect(text, contains('à la remise : 482913'));
+      expect(text, isNot(contains('Prévoyez')));
     });
 
     test('sans nom ni ville', () {
@@ -684,6 +737,46 @@ void main() {
         find.byKey(const Key('recipient-replacement-requested')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('code prêt, espèces à la livraison : « à la livraison »', (
+      tester,
+    ) async {
+      Future<void> pumpBody(WidgetTester tester, BidModel bid) =>
+          tester.pumpWidget(
+            localizedApp(
+              Scaffold(
+                body: SingleChildScrollView(
+                  child: PrevenirDestinataireBody(bid: bid),
+                ),
+              ),
+            ),
+          );
+
+      await pumpBody(
+        tester,
+        _bid(
+          status: 'IN_TRANSIT',
+          confirmationCode: '482913',
+          parcelKind: 'SHOPPING',
+          paymentMethod: BidPaymentMethod.cash,
+          senderTotal: 32.1,
+        ),
+      );
+      expect(
+        find.text(
+          'Le code de retrait est prêt. Envoyez-le à Fatou : le voyageur le '
+          'demandera à la livraison.',
+        ),
+        findsOneWidget,
+      );
+
+      // Colis ordinaire : texte inchangé.
+      await pumpBody(
+        tester,
+        _bid(status: 'IN_TRANSIT', confirmationCode: '482913'),
+      );
+      expect(find.textContaining('à la remise du colis'), findsOneWidget);
     });
   });
 }

@@ -7,6 +7,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
@@ -138,12 +139,16 @@ BidModel _bid(
   String? to,
   double? weight,
   String parcelKind = 'STANDARD',
+  BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
+  double? senderTotal,
 }) => BidModel(
   id: id,
   announcementId: trip,
   senderId: 's',
   status: status,
   parcelKind: parcelKind,
+  paymentMethod: paymentMethod,
+  totalSenderAmountEur: senderTotal,
   recipientName: name,
   trackingNumber: number,
   weightKg: weight,
@@ -1752,6 +1757,31 @@ void main() {
       },
     );
 
+    testWidgets('the amount travels from tracking : commande en ligne en '
+        'espèces à la livraison', (tester) async {
+      stubTrips(
+        [_trip('trip-a', 'IN_PROGRESS', 'Bobo-Dioulasso', 'Yaoundé')],
+        {
+          'trip-a': [
+            _bid(
+              'kadi',
+              'IN_TRANSIT',
+              name: 'Kadi',
+              number: 'DON-KAD002',
+              parcelKind: 'SHOPPING',
+              paymentMethod: BidPaymentMethod.cash,
+              senderTotal: 32.1,
+            ),
+          ],
+        },
+      );
+      await pump(tester);
+
+      await tapVisible(tester, const Key('suivi-validate-kadi'));
+      expect(visited.last, '/tracking/scan/photo');
+      expect(lastExtra?['cashToCollect'], formatPriceIn(32.1, 'EUR'));
+    });
+
     testWidgets('bouton Valider l\'arrivée → parcours photo puis code', (
       tester,
     ) async {
@@ -1772,6 +1802,8 @@ void main() {
         // sans nom ni numéro communicable dans ce colis.
         'senderName': null,
         'senderPhoneAvailable': false,
+        // Colis ordinaire : aucune espèce à encaisser.
+        'cashToCollect': null,
       });
       GoRouter.of(tester.element(find.text('page /tracking/scan/photo'))).pop();
       await settle(tester);
@@ -2385,6 +2417,8 @@ void main() {
         // sans nom ni numéro communicable dans ce colis.
         'senderName': null,
         'senderPhoneAvailable': false,
+        // Colis ordinaire : aucune espèce à encaisser.
+        'cashToCollect': null,
       });
     });
 
@@ -2526,6 +2560,8 @@ void main() {
         // sans nom ni numéro communicable dans ce colis.
         'senderName': null,
         'senderPhoneAvailable': false,
+        // Colis ordinaire : aucune espèce à encaisser.
+        'cashToCollect': null,
       });
     });
 

@@ -7938,6 +7938,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String recipientNotifyBodyCodeDelivery(String name) {
+    return 'Le code de retrait est prêt. Envoyez-le à $name : le voyageur le demandera à la livraison.';
+  }
+
+  @override
   String get recipientNotifyButtonLink => 'Prévenir sur WhatsApp';
 
   @override
@@ -7964,6 +7969,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String recipientNotifyMessageCode(String route, String code, String url) {
     return 'pour votre colis Yadony$route, le voyageur vous demandera ce code à la remise : $code\nSuivi en temps réel : $url';
+  }
+
+  @override
+  String recipientNotifyMessageCodeDelivery(
+    String route,
+    String code,
+    String url,
+  ) {
+    return 'pour votre colis Yadony$route, le voyageur vous demandera ce code à la livraison : $code\nSuivi en temps réel : $url';
+  }
+
+  @override
+  String recipientNotifyCashLine(String amount) {
+    return 'Prévoyez $amount en espèces pour le voyageur, à la livraison.';
   }
 
   @override
@@ -16713,6 +16732,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get receptionCodePending =>
       'Votre code de retrait apparaîtra ici dès que le voyageur aura pris en charge le colis.';
+
+  @override
+  String receptionCashDueTitle(String amount) {
+    return '$amount à remettre en espèces';
+  }
+
+  @override
+  String get receptionCashDueBody =>
+      'Vérifiez le colis, remettez l\'argent au voyageur, puis donnez votre code.';
 
   @override
   String get receptionViewTracking => 'Voir le suivi';
@@ -30154,6 +30182,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String shoppingCashGainNote(String net, String commission) {
     return '$net pour vous et $commission de frais de service que vous avez avancés : la personne qui reçoit le colis vous remet le tout.';
   }
+
+  @override
+  String shoppingCashCollectTitle(String amount) {
+    return 'Encaissez $amount avant de remettre le colis';
+  }
+
+  @override
+  String get shoppingCashCollectBody =>
+      'Demandez l\'argent, puis le code du destinataire. Sans paiement, gardez le colis et contactez l\'expéditeur.';
+
+  @override
+  String shoppingCashCollectCheck(String amount) {
+    return 'J\'ai reçu $amount en espèces';
+  }
+
+  @override
+  String get shoppingCashRefusalNotice =>
+      'Paiement en espèces à la livraison : vous n\'avez rien encaissé, rien à rendre. Les frais de service Yadony déjà réglés vous sont rendus.';
+
+  @override
+  String get shoppingCashRefusedReason => 'Colis refusé à sa réception';
+
+  @override
+  String get shoppingCashRefusedReasonSender =>
+      'Le voyageur a refusé le colis à sa réception';
 
   @override
   String get shoppingProposalRateLimited =>

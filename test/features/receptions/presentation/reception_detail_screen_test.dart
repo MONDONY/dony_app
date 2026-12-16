@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -50,9 +51,13 @@ Reception _confirmed({
   String? instructions = 'Sortie B, parking P2.',
   String? travelerId,
   String? senderId,
+  double? cashDueAmount,
+  String? cashDueCurrency,
 }) => Reception(
   bidId: _id,
   linkStatus: 'CONFIRMED',
+  cashDueAmount: cashDueAmount,
+  cashDueCurrency: cashDueCurrency,
   bidStatus: bidStatus,
   senderFirstName: 'Awa',
   departureCity: 'Paris',
@@ -539,6 +544,87 @@ void main() {
       expect(find.byKey(const Key('reception-code')), findsNothing);
       expect(find.byKey(const Key('reception-code-pending')), findsOneWidget);
       expect(find.text('Instructions de retrait'), findsNothing);
+    });
+
+    testWidgets('recipient sees the amount above the code, none once '
+        'delivered', (tester) async {
+      stub(
+        ReceptionDetailLoaded(
+          _confirmed(
+            bidStatus: 'ARRIVED',
+            cashDueAmount: 32.1,
+            cashDueCurrency: 'EUR',
+          ),
+        ),
+      );
+      await pump(tester);
+
+      final card = find.byKey(const Key('reception-cash-due'));
+      expect(card, findsOneWidget);
+      expect(
+        find.text('${formatPriceIn(32.1, 'EUR')} à remettre en espèces'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Vérifiez le colis, remettez l'argent au voyageur, puis donnez "
+          'votre code.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getBottomLeft(card).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('reception-code'))).dy),
+      );
+      expect(
+        find.ancestor(of: card, matching: find.byType(DonyReplayMask)),
+        findsOneWidget,
+      );
+
+      // Livré : plus rien, même si un montant restait servi.
+      stub(
+        ReceptionDetailLoaded(
+          _confirmed(
+            bidStatus: 'COMPLETED',
+            code: null,
+            cashDueAmount: 32.1,
+            cashDueCurrency: 'EUR',
+          ),
+        ),
+      );
+      await pump(tester);
+      expect(find.byKey(const Key('reception-cash-due')), findsNothing);
+    });
+
+    testWidgets('francs CFA : le montant dans la devise du trajet', (
+      tester,
+    ) async {
+      stub(
+        ReceptionDetailLoaded(
+          _confirmed(cashDueAmount: 21000, cashDueCurrency: 'XOF'),
+        ),
+      );
+      await pump(tester);
+      expect(
+        find.text('${formatPriceIn(21000, 'XOF')} à remettre en espèces'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('older back without the fields shows nothing', (tester) async {
+      stub(ReceptionDetailLoaded(_confirmed(bidStatus: 'ARRIVED')));
+      await pump(tester);
+      expect(find.byKey(const Key('reception-cash-due')), findsNothing);
+      expect(find.textContaining('en espèces'), findsNothing);
+
+      // Montant sans devise : rien non plus (jamais une devise devinée).
+      stub(
+        ReceptionDetailLoaded(
+          _confirmed(bidStatus: 'ARRIVED', cashDueAmount: 32.1),
+        ),
+      );
+      await pump(tester);
+      expect(find.byKey(const Key('reception-cash-due')), findsNothing);
     });
 
     testWidgets('arrivé : ville d\'arrivée dans l\'étape', (tester) async {

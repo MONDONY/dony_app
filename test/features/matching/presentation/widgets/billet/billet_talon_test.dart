@@ -50,7 +50,9 @@ BidModel _bid({
   String? tripCancellationRematchStatus,
   String? rejectionReason,
   bool pickupCodeRenewalNeeded = false,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
+  parcelKind: parcelKind,
   paymentMethod: paymentMethod,
   id: 'bid-1',
   announcementId: 'a-1',
@@ -1589,6 +1591,27 @@ void main() {
         expect(find.text(closedEn), findsOneWidget);
       });
     }
+
+    testWidgets('commande en ligne en espèces à la livraison refusée : à sa '
+        'réception, jamais « à la remise »', (tester) async {
+      BidModel cod() => _bid(
+        status: 'PARCEL_REFUSED',
+        paymentMethod: BidPaymentMethod.cash,
+        parcelKind: 'SHOPPING',
+      );
+      String reason() => tester
+          .widget<Text>(find.byKey(const Key('billet-closed-reason')))
+          .data!;
+
+      await _pump(tester, cod(), false);
+      expect(reason(), 'Colis refusé à sa réception');
+      await _pump(tester, cod(), true);
+      expect(reason(), 'Le voyageur a refusé le colis à sa réception');
+
+      useEnglish();
+      await _pump(tester, cod(), false);
+      expect(reason(), 'Parcel refused on receipt');
+    });
 
     testWidgets('expéditeur · EXPIRED à la date limite de dépôt : son bloc, '
         'sans le motif générique', (tester) async {

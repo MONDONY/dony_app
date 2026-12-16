@@ -7961,6 +7961,8 @@
       }
     }
   },
+  "recipientNotifyBodyCodeDelivery": "Le code de retrait est prêt. Envoyez-le à {name} : le voyageur le demandera à la livraison.",
+  "@recipientNotifyBodyCodeDelivery": {"description": "« Prévenir {prénom} » (vue expéditeur), commande en ligne payée en espèces à la livraison, code de retrait prêt : variante de recipientNotifyBodyCode qui dit « à la livraison ». {name} = prénom du destinataire, ou « le destinataire ».", "placeholders": {"name": {"type": "String"}}},
   "recipientNotifyButtonLink": "Prévenir sur WhatsApp",
   "@recipientNotifyButtonLink": {
     "description": "Bouton : ouvre WhatsApp avec le lien de suivi"
@@ -8021,6 +8023,10 @@
       }
     }
   },
+  "recipientNotifyMessageCodeDelivery": "pour votre colis Yadony{route}, le voyageur vous demandera ce code à la livraison : {code}\nSuivi en temps réel : {url}",
+  "@recipientNotifyMessageCodeDelivery": {"description": "Message de l'expéditeur au destinataire (WhatsApp ou partage), commande en ligne payée en espèces à la livraison, code de retrait prêt : variante de recipientNotifyMessageCode qui dit « à la livraison ». {route} = « de Paris à Dakar » précédé d'une espace, ou vide ; {code} = code de retrait ; {url} = lien de suivi public.", "placeholders": {"route": {"type": "String"}, "code": {"type": "String"}, "url": {"type": "String"}}},
+  "recipientNotifyCashLine": "Prévoyez {amount} en espèces pour le voyageur, à la livraison.",
+  "@recipientNotifyCashLine": {"description": "Message de l'expéditeur au destinataire, commande en ligne payée en espèces à la livraison : ligne ajoutée au message. {amount} = prix accordé frais de service compris, devise du trajet.", "placeholders": {"amount": {"type": "String"}}},
   "recipientNotifyMessageInvite": "Téléchargez Yadony pour suivre vos colis et en envoyer à votre tour : https://yadony.com",
   "@recipientNotifyMessageInvite": {
     "description": "Invitation à installer l'app, fin du message WhatsApp"
@@ -18730,6 +18736,10 @@
   "@receptionCodePending": {
     "description": "Code de retrait pas encore généré (reception_detail_screen.dart)."
   },
+  "receptionCashDueTitle": "{amount} à remettre en espèces",
+  "@receptionCashDueTitle": {"description": "Détail d'une réception (destinataire, lien confirmé), commande en ligne payée en espèces à la livraison : titre de la carte au-dessus du code, tant que le colis n'est pas livré. {amount} = montant dû servi par le back (cashDueAmount), dans la devise du trajet.", "placeholders": {"amount": {"type": "String"}}},
+  "receptionCashDueBody": "Vérifiez le colis, remettez l'argent au voyageur, puis donnez votre code.",
+  "@receptionCashDueBody": {"description": "Détail d'une réception, commande en ligne payée en espèces à la livraison : ordre des gestes, sous le montant à remettre."},
   "receptionViewTracking": "Voir le suivi",
   "@receptionViewTracking": {
     "description": "Bouton qui ouvre la frise du suivi (reception_detail_screen.dart)."
@@ -27265,6 +27275,18 @@
   "@shoppingCashGainTopLabel": {"description": "Fiche d'une commande en ligne payée en espèces à la livraison, vue voyageur : petit titre de la carte de gain."},
   "shoppingCashGainNote": "{net} pour vous et {commission} de frais de service que vous avez avancés : la personne qui reçoit le colis vous remet le tout.",
   "@shoppingCashGainNote": {"description": "Fiche d'une commande en ligne payée en espèces à la livraison, vue voyageur : note sous le montant à encaisser. {net} = net du voyageur ; {commission} = frais de service avancés.", "placeholders": {"net": {"type": "String"}, "commission": {"type": "String"}}},
+  "shoppingCashCollectTitle": "Encaissez {amount} avant de remettre le colis",
+  "@shoppingCashCollectTitle": {"description": "Validation de la livraison (code du destinataire) d'une commande en ligne payée en espèces à la livraison : titre de l'encart au-dessus du code. {amount} = prix accordé frais de service compris, devise du trajet.", "placeholders": {"amount": {"type": "String"}}},
+  "shoppingCashCollectBody": "Demandez l'argent, puis le code du destinataire. Sans paiement, gardez le colis et contactez l'expéditeur.",
+  "@shoppingCashCollectBody": {"description": "Validation de la livraison d'une commande en ligne payée en espèces à la livraison : ordre des gestes, sous le titre de l'encart."},
+  "shoppingCashCollectCheck": "J'ai reçu {amount} en espèces",
+  "@shoppingCashCollectCheck": {"description": "Validation de la livraison d'une commande en ligne payée en espèces à la livraison : case à cocher qui libère « Confirmer la livraison ». Locale seulement, jamais envoyée au serveur. {amount} = prix accordé frais compris.", "placeholders": {"amount": {"type": "String"}}},
+  "shoppingCashRefusalNotice": "Paiement en espèces à la livraison : vous n'avez rien encaissé, rien à rendre. Les frais de service Yadony déjà réglés vous sont rendus.",
+  "@shoppingCashRefusalNotice": {"description": "Feuille « Refuser le colis » d'une commande en ligne payée en espèces à la livraison : conséquences du refus (à la place de « rendez l'argent à l'expéditeur »)."},
+  "shoppingCashRefusedReason": "Colis refusé à sa réception",
+  "@shoppingCashRefusedReason": {"description": "Talon du billet, vue voyageur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED) : le voyageur a refusé le carton à sa réception (jamais « à la remise »)."},
+  "shoppingCashRefusedReasonSender": "Le voyageur a refusé le colis à sa réception",
+  "@shoppingCashRefusedReasonSender": {"description": "Talon du billet, vue expéditeur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED)."},
   "shoppingProposalRateLimited": "Trop de propositions en peu de temps. Réessayez dans un moment.",
   "@shoppingProposalRateLimited": {"description": "Proposer ma commande : refus 429 negotiation-rate-limited."},
   "shoppingThreadChatTooltip": "Discuter avec {role, select, traveler{le voyageur} other{l'expéditeur}}",

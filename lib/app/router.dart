@@ -945,6 +945,7 @@ final GoRouter appRouter = GoRouter(
           deliveryWindow: extra['deliveryWindow'] as DeliveryWindow?,
           senderName: extra['senderName'] as String?,
           senderPhoneAvailable: extra['senderPhoneAvailable'] == true,
+          cashToCollect: extra['cashToCollect'] as String?,
         );
       },
     ),
@@ -984,6 +985,7 @@ final GoRouter appRouter = GoRouter(
             deliveryWindow: extra['deliveryWindow'] as DeliveryWindow?,
             senderName: extra['senderName'] as String?,
             senderPhoneAvailable: extra['senderPhoneAvailable'] == true,
+            cashToCollect: extra['cashToCollect'] as String?,
           ),
         );
       },

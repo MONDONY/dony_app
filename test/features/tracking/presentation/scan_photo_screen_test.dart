@@ -25,6 +25,7 @@ GoRouter _router(
   ScanMethod? scanMethod,
   String? senderName,
   bool senderPhoneAvailable = false,
+  String? cashToCollect,
 }) => GoRouter(
   routes: [
     GoRoute(
@@ -36,6 +37,7 @@ GoRouter _router(
         scanMethod: scanMethod,
         senderName: senderName,
         senderPhoneAvailable: senderPhoneAvailable,
+        cashToCollect: cashToCollect,
       ),
     ),
     GoRoute(
@@ -155,6 +157,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(_confirmExtra?['senderName'], 'Aminata K.');
     expect(_confirmExtra?['senderPhoneAvailable'], isTrue);
+  });
+
+  testWidgets('the amount travels to the confirmation, none for an '
+      'ordinary parcel', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: _router('TRANSIT', cashToCollect: '32,10 €'),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Passer : continuer sans photo'));
+    await tester.pumpAndSettle();
+    expect(_confirmExtra?['cashToCollect'], '32,10 €');
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: _router('TRANSIT'),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Passer : continuer sans photo'));
+    await tester.pumpAndSettle();
+    expect(_confirmExtra?['cashToCollect'], isNull);
   });
 
   testWidgets('sans information sur l\'expéditeur : non joignable', (

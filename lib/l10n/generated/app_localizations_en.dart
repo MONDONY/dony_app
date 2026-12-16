@@ -7887,6 +7887,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String recipientNotifyBodyCodeDelivery(String name) {
+    return 'The pickup code is ready. Send it to $name: the traveler will ask for it on delivery.';
+  }
+
+  @override
   String get recipientNotifyButtonLink => 'Notify on WhatsApp';
 
   @override
@@ -7913,6 +7918,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String recipientNotifyMessageCode(String route, String code, String url) {
     return 'for your Yadony parcel$route, the traveler will ask you for this code at handover: $code\nLive tracking: $url';
+  }
+
+  @override
+  String recipientNotifyMessageCodeDelivery(
+    String route,
+    String code,
+    String url,
+  ) {
+    return 'for your Yadony parcel$route, the traveler will ask you for this code on delivery: $code\nLive tracking: $url';
+  }
+
+  @override
+  String recipientNotifyCashLine(String amount) {
+    return 'Have $amount in cash ready for the traveler, on delivery.';
   }
 
   @override
@@ -16603,6 +16622,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receptionCodePending =>
       'Your pickup code will appear here as soon as the traveler has the parcel.';
+
+  @override
+  String receptionCashDueTitle(String amount) {
+    return '$amount to hand over in cash';
+  }
+
+  @override
+  String get receptionCashDueBody =>
+      'Check the parcel, hand the money to the traveler, then give your code.';
 
   @override
   String get receptionViewTracking => 'View tracking';
@@ -29958,6 +29986,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String shoppingCashGainNote(String net, String commission) {
     return '$net for you and $commission service fee you advanced: the person receiving the parcel hands you the total.';
   }
+
+  @override
+  String shoppingCashCollectTitle(String amount) {
+    return 'Collect $amount before handing over the parcel';
+  }
+
+  @override
+  String get shoppingCashCollectBody =>
+      'Ask for the money, then the recipient\'s code. Without payment, keep the parcel and contact the sender.';
+
+  @override
+  String shoppingCashCollectCheck(String amount) {
+    return 'I received $amount in cash';
+  }
+
+  @override
+  String get shoppingCashRefusalNotice =>
+      'Cash on delivery: you collected nothing, so nothing to give back. The Yadony service fee you paid is refunded.';
+
+  @override
+  String get shoppingCashRefusedReason => 'Parcel refused on receipt';
+
+  @override
+  String get shoppingCashRefusedReasonSender =>
+      'The traveler refused the parcel on receipt';
 
   @override
   String get shoppingProposalRateLimited =>

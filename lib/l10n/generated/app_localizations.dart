@@ -13084,6 +13084,12 @@ abstract class AppLocalizations {
   /// **'Le code de retrait est prêt. Envoyez-le à {name} : le voyageur le demandera à la remise du colis.'**
   String recipientNotifyBodyCode(String name);
 
+  /// « Prévenir {prénom} » (vue expéditeur), commande en ligne payée en espèces à la livraison, code de retrait prêt : variante de recipientNotifyBodyCode qui dit « à la livraison ». {name} = prénom du destinataire, ou « le destinataire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code de retrait est prêt. Envoyez-le à {name} : le voyageur le demandera à la livraison.'**
+  String recipientNotifyBodyCodeDelivery(String name);
+
   /// Bouton : ouvre WhatsApp avec le lien de suivi
   ///
   /// In fr, this message translates to:
@@ -13125,6 +13131,22 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'pour votre colis Yadony{route}, le voyageur vous demandera ce code à la remise : {code}\nSuivi en temps réel : {url}'**
   String recipientNotifyMessageCode(String route, String code, String url);
+
+  /// Message de l'expéditeur au destinataire (WhatsApp ou partage), commande en ligne payée en espèces à la livraison, code de retrait prêt : variante de recipientNotifyMessageCode qui dit « à la livraison ». {route} = « de Paris à Dakar » précédé d'une espace, ou vide ; {code} = code de retrait ; {url} = lien de suivi public.
+  ///
+  /// In fr, this message translates to:
+  /// **'pour votre colis Yadony{route}, le voyageur vous demandera ce code à la livraison : {code}\nSuivi en temps réel : {url}'**
+  String recipientNotifyMessageCodeDelivery(
+    String route,
+    String code,
+    String url,
+  );
+
+  /// Message de l'expéditeur au destinataire, commande en ligne payée en espèces à la livraison : ligne ajoutée au message. {amount} = prix accordé frais de service compris, devise du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévoyez {amount} en espèces pour le voyageur, à la livraison.'**
+  String recipientNotifyCashLine(String amount);
 
   /// Invitation à installer l'app, fin du message WhatsApp
   ///
@@ -27348,6 +27370,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre code de retrait apparaîtra ici dès que le voyageur aura pris en charge le colis.'**
   String get receptionCodePending;
+
+  /// Détail d'une réception (destinataire, lien confirmé), commande en ligne payée en espèces à la livraison : titre de la carte au-dessus du code, tant que le colis n'est pas livré. {amount} = montant dû servi par le back (cashDueAmount), dans la devise du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} à remettre en espèces'**
+  String receptionCashDueTitle(String amount);
+
+  /// Détail d'une réception, commande en ligne payée en espèces à la livraison : ordre des gestes, sous le montant à remettre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez le colis, remettez l\'argent au voyageur, puis donnez votre code.'**
+  String get receptionCashDueBody;
 
   /// Bouton qui ouvre la frise du suivi (reception_detail_screen.dart).
   ///
@@ -47993,6 +48027,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{net} pour vous et {commission} de frais de service que vous avez avancés : la personne qui reçoit le colis vous remet le tout.'**
   String shoppingCashGainNote(String net, String commission);
+
+  /// Validation de la livraison (code du destinataire) d'une commande en ligne payée en espèces à la livraison : titre de l'encart au-dessus du code. {amount} = prix accordé frais de service compris, devise du trajet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissez {amount} avant de remettre le colis'**
+  String shoppingCashCollectTitle(String amount);
+
+  /// Validation de la livraison d'une commande en ligne payée en espèces à la livraison : ordre des gestes, sous le titre de l'encart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez l\'argent, puis le code du destinataire. Sans paiement, gardez le colis et contactez l\'expéditeur.'**
+  String get shoppingCashCollectBody;
+
+  /// Validation de la livraison d'une commande en ligne payée en espèces à la livraison : case à cocher qui libère « Confirmer la livraison ». Locale seulement, jamais envoyée au serveur. {amount} = prix accordé frais compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu {amount} en espèces'**
+  String shoppingCashCollectCheck(String amount);
+
+  /// Feuille « Refuser le colis » d'une commande en ligne payée en espèces à la livraison : conséquences du refus (à la place de « rendez l'argent à l'expéditeur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en espèces à la livraison : vous n\'avez rien encaissé, rien à rendre. Les frais de service Yadony déjà réglés vous sont rendus.'**
+  String get shoppingCashRefusalNotice;
+
+  /// Talon du billet, vue voyageur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED) : le voyageur a refusé le carton à sa réception (jamais « à la remise »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis refusé à sa réception'**
+  String get shoppingCashRefusedReason;
+
+  /// Talon du billet, vue expéditeur, commande en ligne payée en espèces à la livraison refusée (PARCEL_REFUSED).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur a refusé le colis à sa réception'**
+  String get shoppingCashRefusedReasonSender;
 
   /// Proposer ma commande : refus 429 negotiation-rate-limited.
   ///

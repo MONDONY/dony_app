@@ -30,8 +30,10 @@ class _FakeBidEvent extends Fake implements BidEvent {}
 BidModel _bid({
   String status = 'ACCEPTED',
   BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
   id: 'bid-1',
+  parcelKind: parcelKind,
   announcementId: 'ann-1',
   senderId: 'sender-1',
   status: status,
@@ -235,6 +237,33 @@ void main() {
       find.text('Colis refusé. L\'expéditeur est prévenu.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('refusing a cash on delivery parcel never asks to give money '
+      'back', (tester) async {
+    await open(
+      tester,
+      bid: _bid(paymentMethod: BidPaymentMethod.cash, parcelKind: 'SHOPPING'),
+    );
+
+    final notice = tester.widget<DonyStatusBanner>(
+      find.byKey(const Key('parcel-refusal-consequences')),
+    );
+    expect(
+      notice.message,
+      "Paiement en espèces à la livraison : vous n'avez rien encaissé, rien "
+      'à rendre. Les frais de service Yadony déjà réglés vous sont rendus.',
+    );
+    expect(find.textContaining('rendez à l\'expéditeur'), findsNothing);
+  });
+
+  testWidgets('ordinary cash parcel keeps its wording', (tester) async {
+    await open(tester, bid: _bid(paymentMethod: BidPaymentMethod.cash));
+    expect(
+      find.textContaining("rendez à l'expéditeur l'argent"),
+      findsOneWidget,
+    );
+    expect(find.textContaining('à la livraison'), findsNothing);
   });
 
   testWidgets('colis déjà scanné : rappel de le rendre sur place', (

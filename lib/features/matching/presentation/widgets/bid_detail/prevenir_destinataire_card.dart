@@ -10,12 +10,17 @@ import 'package:dony/core/utils/share_position.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Message que l'expéditeur envoie au destinataire : lien de suivi, code de
 /// retrait quand il existe ([withCode]), invitation à installer Yadony.
+///
+/// Commande en ligne payée en espèces à la livraison : le code se demande
+/// « à la livraison », et une ligne dit la somme à préparer pour le voyageur
+/// (le brut frais compris, dans la devise du trajet).
 String recipientNotifyMessage(
   AppLocalizations l,
   BidModel bid, {
@@ -31,10 +36,14 @@ String recipientNotifyMessage(
       ? l.recipientNotifyRoute(from, to)
       : '';
   final url = trackingPublicUrl(bid.trackingToken!);
-  final body = withCode
-      ? l.recipientNotifyMessageCode(route, bid.confirmationCode!, url)
-      : l.recipientNotifyMessageLink(route, url);
-  return '$greeting $body\n\n${l.recipientNotifyMessageInvite}';
+  final cash = shoppingCashToCollectLabel(bid);
+  final body = !withCode
+      ? l.recipientNotifyMessageLink(route, url)
+      : cash != null
+      ? l.recipientNotifyMessageCodeDelivery(route, bid.confirmationCode!, url)
+      : l.recipientNotifyMessageCode(route, bid.confirmationCode!, url);
+  final cashLine = cash == null ? '' : '\n\n${l.recipientNotifyCashLine(cash)}';
+  return '$greeting $body$cashLine\n\n${l.recipientNotifyMessageInvite}';
 }
 
 /// Signature du repli de partage, injectable pour les tests.
@@ -189,9 +198,11 @@ class PrevenirDestinataireBody extends StatelessWidget {
           const SizedBox(height: DonySpacing.md),
         ],
         Text(
-          hasCode
-              ? l.recipientNotifyBodyCode(name)
-              : l.recipientNotifyBodyLink(name),
+          !hasCode
+              ? l.recipientNotifyBodyLink(name)
+              : shoppingCashOnDelivery(bid)
+              ? l.recipientNotifyBodyCodeDelivery(name)
+              : l.recipientNotifyBodyCode(name),
           style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         // FLUTTER-G1 : code bloqué, le message ne partirait qu'avec le lien.

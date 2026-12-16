@@ -2897,6 +2897,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.recipientNotifyBodyLink(placeholderMarker('name')),
   'recipientNotifyBodyCode': (l) =>
       l.recipientNotifyBodyCode(placeholderMarker('name')),
+  'recipientNotifyBodyCodeDelivery': (l) =>
+      l.recipientNotifyBodyCodeDelivery(placeholderMarker('name')),
   'recipientNotifyButtonLink': (l) => l.recipientNotifyButtonLink,
   'recipientNotifyButtonCode': (l) => l.recipientNotifyButtonCode,
   'recipientNotifyGreeting': (l) =>
@@ -2915,6 +2917,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
     placeholderMarker('code'),
     placeholderMarker('url'),
   ),
+  'recipientNotifyMessageCodeDelivery': (l) =>
+      l.recipientNotifyMessageCodeDelivery(
+        placeholderMarker('route'),
+        placeholderMarker('code'),
+        placeholderMarker('url'),
+      ),
+  'recipientNotifyCashLine': (l) =>
+      l.recipientNotifyCashLine(placeholderMarker('amount')),
   'recipientNotifyMessageInvite': (l) => l.recipientNotifyMessageInvite,
   'bidDetailTrackingShareSubject': (l) =>
       l.bidDetailTrackingShareSubject(placeholderMarker('number')),
@@ -5842,6 +5852,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.receptionCodeSemantics(placeholderMarker('code')),
   'receptionCodeExplanation': (l) => l.receptionCodeExplanation,
   'receptionCodePending': (l) => l.receptionCodePending,
+  'receptionCashDueTitle': (l) =>
+      l.receptionCashDueTitle(placeholderMarker('amount')),
+  'receptionCashDueBody': (l) => l.receptionCashDueBody,
   'receptionViewTracking': (l) => l.receptionViewTracking,
   'receptionNotFoundTitle': (l) => l.receptionNotFoundTitle,
   'receptionNotFoundDescription': (l) => l.receptionNotFoundDescription,
@@ -10293,6 +10306,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
     placeholderMarker('net'),
     placeholderMarker('commission'),
   ),
+  'shoppingCashCollectTitle': (l) =>
+      l.shoppingCashCollectTitle(placeholderMarker('amount')),
+  'shoppingCashCollectBody': (l) => l.shoppingCashCollectBody,
+  'shoppingCashCollectCheck': (l) =>
+      l.shoppingCashCollectCheck(placeholderMarker('amount')),
+  'shoppingCashRefusalNotice': (l) => l.shoppingCashRefusalNotice,
+  'shoppingCashRefusedReason': (l) => l.shoppingCashRefusedReason,
+  'shoppingCashRefusedReasonSender': (l) => l.shoppingCashRefusedReasonSender,
   'shoppingProposalRateLimited': (l) => l.shoppingProposalRateLimited,
   'shoppingThreadChatTooltip': (l) =>
       l.shoppingThreadChatTooltip(placeholderMarker('role')),
@@ -10871,10 +10892,13 @@ const textParameters = <String, List<String>>{
   'recipientNotifyTitle': ['name'],
   'recipientNotifyBodyLink': ['name'],
   'recipientNotifyBodyCode': ['name'],
+  'recipientNotifyBodyCodeDelivery': ['name'],
   'recipientNotifyGreeting': ['name'],
   'recipientNotifyRoute': ['from', 'to'],
   'recipientNotifyMessageLink': ['route', 'url'],
   'recipientNotifyMessageCode': ['route', 'code', 'url'],
+  'recipientNotifyMessageCodeDelivery': ['route', 'code', 'url'],
+  'recipientNotifyCashLine': ['amount'],
   'bidDetailTrackingShareSubject': ['number'],
   'bidDetailParcelWeightWithAdded': ['total', 'added'],
   'ticketRegenerateAvailableInLabel': ['remaining'],
@@ -11090,6 +11114,7 @@ const textParameters = <String, List<String>>{
   'receptionStepArrivedIn': ['city'],
   'receptionViewTravelerProfile': ['name'],
   'receptionCodeSemantics': ['code'],
+  'receptionCashDueTitle': ['amount'],
   'recipientAppConfirmed': ['name'],
   'travelerContactIntro': ['traveler'],
   'travelerContactParcelFrom': ['sender'],
@@ -11572,6 +11597,8 @@ const textParameters = <String, List<String>>{
   'shoppingCashTravelerHint': ['gross'],
   'shoppingCashAtDeliveryAmount': ['amount'],
   'shoppingCashGainNote': ['net', 'commission'],
+  'shoppingCashCollectTitle': ['amount'],
+  'shoppingCashCollectCheck': ['amount'],
   'shoppingThreadChatTooltip': ['role'],
   'shoppingThreadPurchaseStep': ['who'],
   'shoppingSiteCardParcelLine': ['merchant', 'date'],

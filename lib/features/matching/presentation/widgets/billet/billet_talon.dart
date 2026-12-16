@@ -11,6 +11,7 @@ import 'package:dony/features/matching/presentation/widgets/billet/talon_blocked
 import 'package:dony/features/matching/presentation/widgets/billet/talon_code_renewal_request_block.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/talon_tracking_strip.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/support/data/support_models.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -223,9 +224,11 @@ class BilletTalon extends StatelessWidget {
       'REJECTED' => _RejectedBlock(bid: bid, isSender: true),
       'EXPIRED' when bid.isExpiredAtHandoverDeadline =>
         const _HandoverDeadlineExpiredBlock(isSender: true),
-      'NO_SHOW' ||
-      'PARCEL_REFUSED' ||
-      'EXPIRED' => _ClosedBlock(status: status, isSender: true),
+      'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
+        status: status,
+        isSender: true,
+        cashOnDelivery: shoppingCashOnDelivery(bid),
+      ),
       _ => null,
     };
   }
@@ -260,9 +263,11 @@ class BilletTalon extends StatelessWidget {
         const _HandoverDeadlineExpiredBlock(isSender: false),
       // Statuts terminaux sans bloc dédié : sans cela la zone du talon restait
       // vide et rien n'expliquait pourquoi la demande ne bouge plus.
-      'NO_SHOW' ||
-      'PARCEL_REFUSED' ||
-      'EXPIRED' => _ClosedBlock(status: status, isSender: false),
+      'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
+        status: status,
+        isSender: false,
+        cashOnDelivery: shoppingCashOnDelivery(bid),
+      ),
       _ => null,
     };
   }
@@ -922,11 +927,20 @@ class _TerminalBlock extends StatelessWidget {
 /// Seul le refus du colis change de point de vue : l'expéditeur lit que c'est
 /// le voyageur qui l'a refusé. Aucune ligne de remboursement : l'app ne sait
 /// pas ce que ces statuts ont remboursé.
+///
+/// Commande en ligne payée en espèces à la livraison ([cashOnDelivery]) :
+/// rien ne se remet en main propre au départ, le colis est refusé à sa
+/// réception par le voyageur (jamais « à la remise »).
 class _ClosedBlock extends StatelessWidget {
   final String status;
   final bool isSender;
+  final bool cashOnDelivery;
 
-  const _ClosedBlock({required this.status, required this.isSender});
+  const _ClosedBlock({
+    required this.status,
+    required this.isSender,
+    this.cashOnDelivery = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -935,6 +949,10 @@ class _ClosedBlock extends StatelessWidget {
     final l = context.l10n;
     final reason = switch (status) {
       'NO_SHOW' => l.ticketClosedNoShowReason,
+      'PARCEL_REFUSED' when cashOnDelivery =>
+        isSender
+            ? l.shoppingCashRefusedReasonSender
+            : l.shoppingCashRefusedReason,
       'PARCEL_REFUSED' =>
         isSender
             ? l.ticketClosedParcelRefusedReasonSender

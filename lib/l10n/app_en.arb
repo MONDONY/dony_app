@@ -3990,6 +3990,8 @@
       }
     }
   },
+  "recipientNotifyBodyCodeDelivery": "The pickup code is ready. Send it to {name}: the traveler will ask for it on delivery.",
+  "@recipientNotifyBodyCodeDelivery": {"placeholders": {"name": {"type": "String"}}},
   "recipientNotifyButtonLink": "Notify on WhatsApp",
   "recipientNotifyButtonCode": "Send the code on WhatsApp",
   "recipientNotifyGreeting": "Hi {name},",
@@ -4037,6 +4039,10 @@
       }
     }
   },
+  "recipientNotifyMessageCodeDelivery": "for your Yadony parcel{route}, the traveler will ask you for this code on delivery: {code}\nLive tracking: {url}",
+  "@recipientNotifyMessageCodeDelivery": {"placeholders": {"route": {"type": "String"}, "code": {"type": "String"}, "url": {"type": "String"}}},
+  "recipientNotifyCashLine": "Have {amount} in cash ready for the traveler, on delivery.",
+  "@recipientNotifyCashLine": {"placeholders": {"amount": {"type": "String"}}},
   "recipientNotifyMessageInvite": "Download Yadony to track your parcels and send your own: https://yadony.com",
   "bidDetailTrackingShareSubject": "Yadony parcel tracking · {number}",
   "@bidDetailTrackingShareSubject": {
@@ -9193,6 +9199,9 @@
   "receptionCodeSemantics": "Pickup code: {code}",
   "receptionCodeExplanation": "Secret code: give it to the traveler only when you receive the parcel, not before.",
   "receptionCodePending": "Your pickup code will appear here as soon as the traveler has the parcel.",
+  "receptionCashDueTitle": "{amount} to hand over in cash",
+  "@receptionCashDueTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "receptionCashDueBody": "Check the parcel, hand the money to the traveler, then give your code.",
   "receptionViewTracking": "View tracking",
   "receptionNotFoundTitle": "This parcel is no longer available",
   "receptionNotFoundDescription": "It may have been cancelled or removed from your list.",
@@ -14818,6 +14827,14 @@
   "shoppingCashGainTopLabel": "To collect on delivery",
   "shoppingCashGainNote": "{net} for you and {commission} service fee you advanced: the person receiving the parcel hands you the total.",
   "@shoppingCashGainNote": {"placeholders": {"net": {"type": "String"}, "commission": {"type": "String"}}},
+  "shoppingCashCollectTitle": "Collect {amount} before handing over the parcel",
+  "@shoppingCashCollectTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "shoppingCashCollectBody": "Ask for the money, then the recipient's code. Without payment, keep the parcel and contact the sender.",
+  "shoppingCashCollectCheck": "I received {amount} in cash",
+  "@shoppingCashCollectCheck": {"placeholders": {"amount": {"type": "String"}}},
+  "shoppingCashRefusalNotice": "Cash on delivery: you collected nothing, so nothing to give back. The Yadony service fee you paid is refunded.",
+  "shoppingCashRefusedReason": "Parcel refused on receipt",
+  "shoppingCashRefusedReasonSender": "The traveler refused the parcel on receipt",
   "shoppingProposalRateLimited": "Too many proposals in a short time. Try again in a moment.",
   "shoppingThreadChatTooltip": "Chat with {role, select, traveler{the traveler} other{the sender}}",
   "shoppingThreadPurchaseStep": "{who, select, you{You will buy from the store after the agreement} sender{The sender will buy from the store after the agreement} other{The traveler will buy from the store after the agreement}}",
