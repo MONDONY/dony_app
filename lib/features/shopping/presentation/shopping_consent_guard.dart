@@ -1,6 +1,8 @@
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/pricing/dony_pricing.dart' show formatPriceIn;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/presentation/reception_consent_sheet.dart';
 import 'package:flutter/widgets.dart';
 
@@ -40,6 +42,10 @@ bool isShoppingConsentRequired(Object? error) {
 /// [force] : le back vient de répondre `shopping-reception-consent-required`
 /// (course, ou modèle qui ignorait l'achat en ligne) ; la feuille s'ouvre
 /// quoi que disent le modèle et la mémoire.
+///
+/// [cashLabel] : transport payé en espèces à la livraison, montant brut
+/// formaté que le voyageur encaissera ; la feuille le rappelle avant son
+/// accord. Nul hors espèces à la livraison.
 Future<bool> ensureShoppingConsent(
   BuildContext context, {
   required String bidId,
@@ -50,6 +56,7 @@ Future<bool> ensureShoppingConsent(
   double? parcelValue,
   String? parcelValueCurrency,
   String? senderName,
+  String? cashLabel,
   bool force = false,
 }) async {
   if (force) {
@@ -66,6 +73,7 @@ Future<bool> ensureShoppingConsent(
     expectedDeliveryDate: expectedDeliveryDate,
     parcelValue: parcelValue,
     parcelValueCurrency: parcelValueCurrency,
+    cashLabel: cashLabel,
   );
   if (recorded) _consentRecorded.add(bidId);
   return recorded;
@@ -92,12 +100,14 @@ Future<bool> ensureBidShoppingConsent(
     parcelValue: bid.parcelValue,
     parcelValueCurrency: bid.parcelValueCurrency,
     senderName: bid.senderName,
+    cashLabel: shoppingCashToCollectLabel(bid),
     force: force,
   );
 }
 
 /// [ensureShoppingConsent] pour la discussion de prix : seul le voyageur
-/// donne l'accord, l'expéditeur répond sans feuille.
+/// donne l'accord, l'expéditeur répond sans feuille. En espèces à la
+/// livraison, la feuille rappelle le brut de la proposition en cours.
 Future<bool> ensureNegotiationShoppingConsent(
   BuildContext context,
   BidNegotiation negotiation, {
@@ -112,6 +122,9 @@ Future<bool> ensureNegotiationShoppingConsent(
   parcelValue: negotiation.shoppingParcelValue,
   parcelValueCurrency: negotiation.shoppingParcelValueCurrency,
   senderName: negotiation.counterpartyName,
+  cashLabel: negotiation.isCashOnDelivery && negotiation.proposedGrossEur > 0
+      ? formatPriceIn(negotiation.proposedGrossEur, negotiation.currency)
+      : null,
   force: force,
 );
 

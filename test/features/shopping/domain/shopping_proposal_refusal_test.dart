@@ -92,4 +92,20 @@ void main() {
       );
     });
   });
+
+  test('cash-not-accepted is read, any other error is not', () {
+    expect(
+      isShoppingCashNotAcceptedError(
+        const ValidationException('x', code: kCashNotAcceptedCode),
+      ),
+      isTrue,
+    );
+    expect(
+      isShoppingCashNotAcceptedError(
+        const ValidationException('x', code: kShoppingCashNotAllowedCode),
+      ),
+      isFalse,
+    );
+    expect(isShoppingCashNotAcceptedError(null), isFalse);
+  });
 }

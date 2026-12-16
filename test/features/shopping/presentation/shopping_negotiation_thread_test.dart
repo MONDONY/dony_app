@@ -8,6 +8,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/bloc/bid_acceptance_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_acceptance_event.dart' as ace;
 import 'package:dony/features/matching/bloc/bid_acceptance_state.dart' as acs;
@@ -824,5 +825,164 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('espèces à la livraison (lot 4)', () {
+    final notice = find.byKey(const Key('shopping-cash-notice'));
+
+    testWidgets('traveler sees cash on delivery before any button : brut à '
+        'encaisser et frais avancés', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(_thread(paymentMethod: BidPaymentMethod.cash)),
+      );
+
+      expect(notice, findsOneWidget);
+      final text = tester.widget<DonyStatusBanner>(notice).message!;
+      expect(
+        text,
+        'Paiement en espèces à la livraison. Le destinataire vous remet '
+        '${formatPriceIn(32.1, 'EUR')} en main propre : gardez le colis tant '
+        "que vous n'êtes pas payé. En acceptant, vous avancez "
+        '${formatPriceIn(2.1, 'EUR')} de frais de service, compris dans ce '
+        'montant.',
+      );
+      // Au-dessus de tout bouton, et masqué du replay.
+      final accept = find.byKey(const Key('nego-accept-btn'));
+      expect(
+        tester.getBottomLeft(notice).dy,
+        lessThan(tester.getTopLeft(accept).dy),
+      );
+      expect(
+        find.ancestor(of: notice, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('frais inconnus (net non servi) : la phrase sans frais', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const BidNegotiationLoaded(
+          BidNegotiation(
+            bidId: 'bid1',
+            announcementId: 'ann1',
+            status: 'NEGOTIATING',
+            role: 'TRAVELER',
+            myTurn: true,
+            canCounter: true,
+            proposedGrossEur: 32.1,
+            parcelKind: 'SHOPPING',
+            paymentMethod: BidPaymentMethod.cash,
+          ),
+        ),
+      );
+      expect(find.textContaining('vous avancez'), findsNothing);
+      expect(
+        find.textContaining('gardez le colis tant que vous n'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sender sees who pays', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(role: 'SENDER', paymentMethod: BidPaymentMethod.cash),
+        ),
+      );
+      expect(
+        find.text(
+          'Paiement en espèces à la livraison : la personne qui reçoit le '
+          'colis remettra ${formatPriceIn(32.1, 'EUR')} au voyageur. '
+          'Prévenez-la.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('consent sheet states cash on delivery', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(_thread(paymentMethod: BidPaymentMethod.cash)),
+      );
+      await tapVisible(tester, find.byKey(const Key('nego-accept-btn')));
+      expect(consentSheetTitle, findsOneWidget);
+      expect(
+        find.text(
+          'Payé en espèces à la livraison : ${formatPriceIn(32.1, 'EUR')}',
+        ),
+        findsOneWidget,
+      );
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+    });
+
+    testWidgets('card thread shows no cash notice, nor an ordinary cash '
+        'thread', (tester) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(_thread(paymentMethod: BidPaymentMethod.stripe)),
+      );
+      expect(notice, findsNothing);
+
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(shopping: false, paymentMethod: BidPaymentMethod.cash),
+        ),
+      );
+      expect(notice, findsNothing);
+      expect(find.textContaining('à la livraison'), findsNothing);
+    });
+
+    testWidgets('accord conclu (colis accepté) : plus de bandeau', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            role: 'SENDER',
+            status: 'ACCEPTED',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.cash,
+          ),
+        ),
+      );
+      expect(notice, findsNothing);
+    });
+
+    for (final role in ['SENDER', 'TRAVELER']) {
+      testWidgets('422 cash-not-accepted à l’accord ($role) : quoi faire, '
+          'pas seulement le refus', (tester) async {
+        final states = StreamController<BidNegotiationState>.broadcast();
+        addTearDown(states.close);
+        final thread = _thread(
+          role: role,
+          consentGiven: true,
+          paymentMethod: BidPaymentMethod.cash,
+        );
+        await pump(tester, BidNegotiationLoaded(thread), states: states.stream);
+
+        states.add(
+          BidNegotiationError(
+            const ValidationException('cash', code: 'cash-not-accepted'),
+            negotiation: thread,
+          ),
+        );
+        await tester.pump(_settle);
+        expect(
+          find.text(
+            role == 'SENDER'
+                ? "Le voyageur n'accepte plus les espèces : retirez la "
+                      'proposition et refaites-la par carte ou Mobile Money.'
+                : "Votre trajet n'accepte plus les espèces. Rouvrez les "
+                      'espèces sur votre trajet, ou refusez la proposition.',
+          ),
+          findsOneWidget,
+        );
+      });
+    }
   });
 }

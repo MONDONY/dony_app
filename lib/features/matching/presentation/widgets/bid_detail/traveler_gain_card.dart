@@ -2,6 +2,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/money_breakdown_card.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -66,6 +67,9 @@ class TravelerGainCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final amount = travelerAmountLabel(bid);
     final isCash = bid.paymentMethod == BidPaymentMethod.cash;
+    // Commande en ligne payée en espèces à la livraison : c'est la personne
+    // qui reçoit le colis qui paie, jamais l'expéditeur.
+    final cashOnDelivery = shoppingCashOnDelivery(bid);
     final isMobileMoney = bid.paymentMethod == BidPaymentMethod.mobileMoney;
 
     late final String topLabel;
@@ -80,7 +84,11 @@ class TravelerGainCard extends StatelessWidget {
     // (refusé, annulé, absent, expiré, colis refusé) : rien ne sera encaissé.
     // COMPLETED / DELIVERED restent « VOUS ENCAISSEZ ».
     if (isCash && !_cancelled.contains(bid.status)) {
-      topLabel = l.bidDetailGainCashTopLabel;
+      // « À encaisser à la livraison » tant que l'argent n'est pas remis ;
+      // livré, « Vous encaissez » comme un colis ordinaire.
+      topLabel = cashOnDelivery && !_terminal.contains(bid.status)
+          ? l.shoppingCashGainTopLabel
+          : l.bidDetailGainCashTopLabel;
       final net = travelerNetAmount(bid);
       final gross = travelerCashGrossAmount(bid);
       final commission = (net != null && gross != null) ? gross - net : null;
@@ -90,13 +98,22 @@ class TravelerGainCard extends StatelessWidget {
         amountText = l.bidDetailGainCashAmount(
           formatPriceIn(gross, bid.currency),
         );
-        note = l.bidDetailGainCashGrossDetail(
-          formatPriceIn(commission, bid.currency),
-          formatPriceIn(net!, bid.currency),
-        );
+        // Prix accepté, frais pas encore avancés (`PENDING`) : jamais « que
+        // vous avez avancés ».
+        note = cashOnDelivery && bid.status == 'PENDING'
+            ? l.tripGainCashNote
+            : cashOnDelivery
+            ? l.shoppingCashGainNote(
+                formatPriceIn(net!, bid.currency),
+                formatPriceIn(commission, bid.currency),
+              )
+            : l.bidDetailGainCashGrossDetail(
+                formatPriceIn(commission, bid.currency),
+                formatPriceIn(net!, bid.currency),
+              );
       } else {
         amountText = l.bidDetailGainCashAmount(amount);
-        note = l.bidDetailGainCashNote;
+        note = cashOnDelivery ? l.tripGainCashNote : l.bidDetailGainCashNote;
       }
       amountColor = cs.onSurface;
       pill = _Pill(
@@ -175,23 +192,31 @@ class TravelerGainCard extends StatelessWidget {
                 // espèces ») reste sur une ligne et rétrécit au lieu de
                 // wrapper quand le _Pill comprime la colonne ou à textScale
                 // élevé — préserve la hiérarchie visuelle de la carte.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    amountText,
-                    maxLines: 1,
-                    style: tt.titleLarge?.copyWith(
-                      color: amountColor,
-                      fontWeight: FontWeight.w800,
+                // Montant à encaisser à la livraison : masqué du replay.
+                DonyReplayMask(
+                  enabled: cashOnDelivery,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      amountText,
+                      maxLines: 1,
+                      style: tt.titleLarge?.copyWith(
+                        color: amountColor,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
                 if (note != null) ...[
                   const SizedBox(height: DonySpacing.xs),
-                  Text(
-                    note,
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  DonyReplayMask(
+                    enabled: cashOnDelivery,
+                    child: Text(
+                      note,
+                      key: const Key('traveler-gain-note'),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
                   ),
                 ],
               ],

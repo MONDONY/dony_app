@@ -1,5 +1,6 @@
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 
 /// Nombre d'étapes du parcours d'un achat en ligne vu par l'expéditeur :
@@ -9,10 +10,12 @@ const int kShoppingSenderSteps = 6;
 
 /// Titre de l'en-tête d'étapes d'un achat en ligne : celui de l'étape, ou
 /// l'état du colis quand il dit mieux où l'on en est (« Reporté »,
-/// « Problème signalé », « À vous de régler le transport »).
+/// « Problème signalé », « À vous de régler le transport », « Le voyageur
+/// confirme » pour un prix accepté en espèces à la livraison).
 enum ShoppingSenderTitle {
   cart,
   travelerReplies,
+  travelerConfirms,
   payTransport,
   orderAtStore,
   orderSaved,
@@ -49,7 +52,11 @@ const _awaitingTraveler = {'NEGOTIATING', 'PENDING', 'PAYMENT_ESCROWED'};
 ///
 /// - 2 : demande envoyée, le voyageur n'a pas encore répondu ; ou il a
 ///   accepté et c'est à l'expéditeur de payer le transport
-///   (`AWAITING_PAYMENT`, titre [ShoppingSenderTitle.payTransport]) ;
+///   (`AWAITING_PAYMENT`, titre [ShoppingSenderTitle.payTransport]) ; ou le
+///   prix est accepté en espèces à la livraison et le voyageur doit encore
+///   confirmer le colis en réglant les frais de service (`PENDING`, titre
+///   [ShoppingSenderTitle.travelerConfirms]) : rien à payer, rien à
+///   commander ;
 /// - 3 : le voyageur a accepté, aucune commande enregistrée ;
 /// - 4 : commande enregistrée, colis pas encore reçu ;
 /// - 5 : reçu par le voyageur (fiche `RECEIVED` / `RECEIVED_DEFERRED`, ou
@@ -71,6 +78,9 @@ const _awaitingTraveler = {'NEGOTIATING', 'PENDING', 'PAYMENT_ESCROWED'};
 ShoppingSenderProgress? shoppingSenderProgress(BidModel bid) {
   if (!bid.isShopping) return null;
   final status = bid.status;
+  if (shoppingCashAgreementPending(bid)) {
+    return (step: 2, title: ShoppingSenderTitle.travelerConfirms);
+  }
   if (_awaitingTraveler.contains(status)) {
     return (step: 2, title: ShoppingSenderTitle.travelerReplies);
   }

@@ -16,9 +16,11 @@ BidModel _bid({
   double? totalAmountEur = 182.0,
   double? totalSenderAmountEur = 200.0,
   String currency = 'EUR',
+  String parcelKind = 'STANDARD',
 }) {
   return BidModel(
     id: 'bid-pc-1',
+    parcelKind: parcelKind,
     announcementId: 'ann-1',
     senderId: 'sender-1',
     status: status,
@@ -509,6 +511,49 @@ void main() {
       );
       expect(find.textContaining('remboursé'), findsNothing);
       expect(find.byType(DonyBadge), findsOneWidget);
+    });
+  });
+
+  group('espèces à la livraison (commande en ligne, lot 4)', () {
+    testWidgets('accepted cash parcel reads cash on delivery, amount masked', (
+      tester,
+    ) async {
+      final bid = _bid(
+        paymentMethod: BidPaymentMethod.cash,
+        parcelKind: 'SHOPPING',
+      );
+      await tester.pumpWidget(_wrap(bid));
+
+      final amount = formatPriceIn(bid.totalSenderAmountEur!, bid.currency);
+      final line = find.text('À régler en espèces à la livraison : $amount');
+      expect(line, findsOneWidget);
+      expect(find.textContaining('à la remise'), findsNothing);
+      expect(find.textContaining('Payer'), findsNothing);
+      expect(
+        find.ancestor(of: line, matching: find.byType(DonyReplayMask)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ordinary cash parcel keeps its wording', (tester) async {
+      final bid = _bid(paymentMethod: BidPaymentMethod.cash);
+      await tester.pumpWidget(_wrap(bid));
+
+      final amount = formatPriceIn(bid.totalSenderAmountEur!, bid.currency);
+      expect(
+        find.text('À régler en espèces à la remise : $amount'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('à la livraison'), findsNothing);
+    });
+
+    testWidgets('anglais : « To pay in cash on delivery »', (tester) async {
+      final bid = _bid(
+        paymentMethod: BidPaymentMethod.cash,
+        parcelKind: 'SHOPPING',
+      );
+      await tester.pumpWidget(_wrap(bid, locale: const Locale('en')));
+      expect(find.textContaining('To pay in cash on delivery'), findsOneWidget);
     });
   });
 }

@@ -14,8 +14,9 @@ enum ShoppingProposalRefusal {
   /// ce trajet ; payer par `/bids/{id}/negotiation/checkout`.
   agreementPending,
 
-  /// 422 `shopping-cash-not-allowed` : espèces refusées pour un achat en
-  /// ligne.
+  /// 422 `shopping-cash-not-allowed` : espèces à la livraison refusées pour
+  /// cette commande (interrupteur du back éteint entre-temps, trajet avec
+  /// magasin d'arrivée). L'écran propose la carte ou le mobile money.
   cashNotAllowed,
 
   /// 429 `negotiation-rate-limited` : plus de 20 contre-offres par heure.
@@ -27,6 +28,17 @@ const String kShoppingDeliveryFixedCode = 'shopping-delivery-fixed';
 const String kShoppingAgreementPendingCode = 'shopping-agreement-pending';
 const String kShoppingCashNotAllowedCode = 'shopping-cash-not-allowed';
 const String kNegotiationRateLimitedCode = 'negotiation-rate-limited';
+
+/// 422 à l'accord d'une discussion en espèces : le trajet n'accepte plus les
+/// espèces (le voyageur les a retirées pendant la discussion). Refusé avant
+/// tout changement d'état : la proposition reste à retirer puis à refaire
+/// par carte ou Mobile Money.
+const String kCashNotAcceptedCode = 'cash-not-accepted';
+
+/// Vrai pour le refus [kCashNotAcceptedCode] (une [AppException], ou une
+/// erreur Dio qui en porte une).
+bool isShoppingCashNotAcceptedError(Object? error) =>
+    error != null && unwrapDioError(error).code == kCashNotAcceptedCode;
 
 /// Code du 404 d'une fonction éteinte côté back (drapeau Shopping éteint).
 const String kFeatureDisabledCode = 'feature-disabled';

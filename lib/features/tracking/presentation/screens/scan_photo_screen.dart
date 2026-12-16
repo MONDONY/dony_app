@@ -44,6 +44,7 @@ class ScanPhotoScreen extends StatefulWidget {
     this.deliveryWindow,
     this.senderName,
     this.senderPhoneAvailable = false,
+    this.cashToCollect,
     this.locator = const ScanLocator(),
   });
 
@@ -66,6 +67,10 @@ class ScanPhotoScreen extends StatefulWidget {
   /// code (lien « Le destinataire n'a pas le code ? Appeler … »).
   final String? senderName;
   final bool senderPhoneAvailable;
+
+  /// Espèces à encaisser à la livraison (montant formaté), transmises à la
+  /// confirmation ; `null` hors commande en ligne payée en espèces.
+  final String? cashToCollect;
 
   final ScanLocator locator;
 
@@ -197,6 +202,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
         'deliveryWindow': widget.deliveryWindow,
         'senderName': widget.senderName,
         'senderPhoneAvailable': widget.senderPhoneAvailable,
+        'cashToCollect': widget.cashToCollect,
       },
     );
   }

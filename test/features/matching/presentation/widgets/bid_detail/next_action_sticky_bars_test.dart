@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/utils/button_first_name.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
@@ -81,8 +82,12 @@ BidModel _bid({
   BidPaymentMethod paymentMethod = BidPaymentMethod.cash,
   bool senderHasRated = false,
   DateTime? departureAt,
+  String parcelKind = 'STANDARD',
+  double? senderTotal,
 }) => BidModel(
   id: 'bid-na-1',
+  parcelKind: parcelKind,
+  totalSenderAmountEur: senderTotal,
   announcementId: 'ann-1',
   senderId: 'sender-1',
   travelerId: 'traveler-1',
@@ -601,6 +606,31 @@ void main() {
       expect(extra['etape'], 'ARRIVEE');
       expect(extra['senderName'], 'Aminata K.');
       expect(extra['senderPhoneAvailable'], isTrue);
+      // Colis ordinaire en espèces : rien à encaisser à la livraison.
+      expect(extra['cashToCollect'], isNull);
+    });
+
+    testWidgets('the amount travels from the parcel page : commande en ligne '
+        'en espèces à la livraison', (tester) async {
+      await pump(
+        tester,
+        traveler(
+          _bid(
+            status: 'ARRIVED',
+            departureAt: past,
+            parcelKind: 'SHOPPING',
+            senderTotal: 32.1,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('traveler-deliver-btn')));
+      await tester.pumpAndSettle();
+
+      expect(
+        pushed['/tracking/scan/photo']!['cashToCollect'],
+        formatPriceIn(32.1, 'EUR'),
+      );
     });
 
     testWidgets('verrou avant le départ : « Disponible au départ » reste', (

@@ -36,6 +36,9 @@ const kShoppingRecipientNameMaxLength = 120;
 /// choisie, un nom et la case cochée ; l'accord part par
 /// [ShoppingConsentCubit] (`PUT /bids/{id}/shopping/reception-consent`).
 ///
+/// Transport payé en espèces à la livraison ([cashLabel], montant brut
+/// formaté) : le rappel en tête le dit, avant l'accord du voyageur.
+///
 /// Rend `true` seulement si le back a enregistré l'accord ; fermée, `false`.
 ///
 /// Vie privée : la feuille est masquée en entier dans le replay
@@ -52,6 +55,7 @@ abstract final class ReceptionConsentSheet {
     DateTime? expectedDeliveryDate,
     double? parcelValue,
     String? parcelValueCurrency,
+    String? cashLabel,
   }) async {
     final l = context.l10n;
     final first = firstNameOf(senderName);
@@ -114,6 +118,7 @@ abstract final class ReceptionConsentSheet {
         expectedDeliveryDate: expectedDeliveryDate,
         parcelValue: parcelValue,
         parcelValueCurrency: parcelValueCurrency,
+        cashLabel: cashLabel,
         canSubmit: canSubmit,
         onSubmitReady: (fn) => submit = fn,
       ),
@@ -132,6 +137,7 @@ class _ReceptionConsentForm extends StatefulWidget {
     required this.expectedDeliveryDate,
     required this.parcelValue,
     required this.parcelValueCurrency,
+    required this.cashLabel,
     required this.canSubmit,
     required this.onSubmitReady,
   });
@@ -152,6 +158,9 @@ class _ReceptionConsentForm extends StatefulWidget {
   final DateTime? expectedDeliveryDate;
   final double? parcelValue;
   final String? parcelValueCurrency;
+
+  /// Espèces à la livraison : brut formaté que le voyageur encaissera.
+  final String? cashLabel;
   final ValueNotifier<bool> canSubmit;
   final void Function(VoidCallback) onSubmitReady;
 
@@ -357,6 +366,9 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
           subtitle: date == null
               ? null
               : l.shoppingRequestDelivered(shoppingEstimatedDayLabel(l, date)),
+          cashLine: widget.cashLabel == null
+              ? null
+              : l.shoppingCashConsentLine(widget.cashLabel!),
         ),
         const SizedBox(height: DonySpacing.base),
         _addresses(context),
@@ -537,12 +549,14 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
   }
 }
 
-/// Rappel de l'achat en tête de la feuille : boutique, valeur, date.
+/// Rappel de l'achat en tête de la feuille : boutique, valeur, date, et le
+/// paiement en espèces à la livraison quand il y en a un.
 class _Recap extends StatelessWidget {
-  const _Recap({required this.title, this.subtitle});
+  const _Recap({required this.title, this.subtitle, this.cashLine});
 
   final String title;
   final String? subtitle;
+  final String? cashLine;
 
   @override
   Widget build(BuildContext context) {
@@ -570,6 +584,16 @@ class _Recap extends StatelessWidget {
                   Text(
                     s,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                if (cashLine case final c?)
+                  Text(
+                    c,
+                    key: const Key('shopping-consent-cash-line'),
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
               ],
             ),

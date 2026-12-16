@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/design/widgets/dony_button.dart';
+import 'package:dony/core/design/widgets/dony_replay_mask.dart';
 import 'package:dony/core/design/widgets/dony_snackbar.dart';
 import 'package:dony/core/design/widgets/dony_success_screen.dart';
 import 'package:dony/core/di/injection.dart';
@@ -117,6 +118,7 @@ Widget _wrap(
   DeliveryWindow? deliveryWindow,
   DeliveryRatingCubit? ratingCubit,
   AuthState auth = const AuthInitial(),
+  String? cashToCollect,
 }) {
   // Vraie route de l'écran : la fin du scan referme les étapes du flux
   // (`leaveScanFlow`), puis retombe sur l'onglet Suivi s'il n'y a rien dessous.
@@ -144,6 +146,7 @@ Widget _wrap(
             gpsLabel: gpsLabel,
             scanMethod: scanMethod,
             deliveryWindow: deliveryWindow,
+            cashToCollect: cashToCollect,
           ),
         ),
       ),
@@ -980,5 +983,164 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.textContaining('Vous livrez'), findsNothing);
     expect(find.textContaining('Vous ne pourrez plus annuler'), findsNothing);
+  });
+
+  group('espèces à la livraison (commande en ligne, lot 4)', () {
+    const amount = '32,10 €';
+    final submit = find.byKey(const Key('scan-confirm-submit'));
+    final check = find.byKey(const Key('scan-confirm-cash-check'));
+
+    bool enabled(WidgetTester tester) =>
+        tester.widget<DonyButton>(submit).onPressed != null;
+
+    testWidgets('cash parcel: confirm stays disabled until the money is '
+        'ticked', (tester) async {
+      final bloc = MockTrackingBloc();
+      when(() => bloc.state).thenReturn(TrackingInitial());
+      whenListen(bloc, const Stream<TrackingState>.empty());
+      await tester.pumpWidget(_wrap('ARRIVEE', bloc, cashToCollect: amount));
+      await tester.pump();
+
+      expect(
+        find.text('Encaissez $amount avant de remettre le colis'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Demandez l'argent, puis le code du destinataire. Sans paiement, "
+          "gardez le colis et contactez l'expéditeur.",
+        ),
+        findsOneWidget,
+      );
+      // Encart au-dessus du code, masqué du replay.
+      final collect = find.byKey(const Key('scan-confirm-cash-collect'));
+      expect(
+        tester.getBottomLeft(collect).dy,
+        lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+      );
+      expect(
+        find.ancestor(of: collect, matching: find.byType(DonyReplayMask)),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextField), '654321');
+      await tester.pump();
+      expect(enabled(tester), isFalse);
+      await tester.tap(submit, warnIfMissed: false);
+      await tester.pump();
+      verifyNever(() => bloc.add(any()));
+
+      await tester.ensureVisible(check);
+      await tester.tap(check);
+      await tester.pump();
+      expect(enabled(tester), isTrue);
+      await tester.tap(submit);
+      await tester.pump();
+      // La case reste sur le téléphone : seule la livraison part.
+      verify(
+        () => bloc.add(
+          any(
+            that: isA<ConfirmDeliveryRequested>().having(
+              (e) => e.code,
+              'code',
+              '654321',
+            ),
+          ),
+        ),
+      ).called(1);
+
+      // Décochée : de nouveau bloqué.
+      await tester.tap(check);
+      await tester.pump();
+      expect(enabled(tester), isFalse);
+    });
+
+    testWidgets('case non cochée : le bouton éteint le dit dessous, même '
+        'clavier ouvert, et rien ne part', (tester) async {
+      final bloc = MockTrackingBloc();
+      when(() => bloc.state).thenReturn(TrackingInitial());
+      whenListen(bloc, const Stream<TrackingState>.empty());
+      await tester.pumpWidget(_wrap('ARRIVEE', bloc, cashToCollect: amount));
+      await tester.pump();
+
+      final hint = find.byKey(const Key('scan-confirm-cash-hint'));
+      expect(
+        tester.widget<Text>(hint).data,
+        'Cochez « J\'ai reçu $amount en espèces » pour confirmer.',
+      );
+
+      // Clavier ouvert sur le code : la case sort de l'écran, l'indication
+      // reste dans la barre du bas, au-dessus du clavier.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.enterText(find.byType(TextField), '654321');
+      await tester.pump();
+      final screen = tester.getSize(find.byType(ScanConfirmScreen));
+      expect(tester.getBottomLeft(hint).dy, lessThan(screen.height - 300));
+      expect(enabled(tester), isFalse);
+      await tester.tap(submit, warnIfMissed: false);
+      await tester.pump();
+      verifyNever(() => bloc.add(any()));
+
+      // Case cochée : l'indication disparaît.
+      tester.view.resetViewInsets();
+      await tester.pump();
+      await tester.ensureVisible(check);
+      await tester.tap(check);
+      await tester.pump();
+      expect(hint, findsNothing);
+      expect(enabled(tester), isTrue);
+    });
+
+    testWidgets('without an amount the screen is unchanged', (tester) async {
+      final bloc = MockTrackingBloc();
+      when(() => bloc.state).thenReturn(TrackingInitial());
+      whenListen(bloc, const Stream<TrackingState>.empty());
+      await tester.pumpWidget(_wrap('ARRIVEE', bloc));
+      await tester.pump();
+
+      expect(find.byKey(const Key('scan-confirm-cash-collect')), findsNothing);
+      expect(find.byKey(const Key('scan-confirm-cash-hint')), findsNothing);
+      expect(check, findsNothing);
+      expect(enabled(tester), isTrue);
+    });
+
+    testWidgets('DEPART : jamais d’encart, même avec un montant', (
+      tester,
+    ) async {
+      final bloc = MockTrackingBloc();
+      when(() => bloc.state).thenReturn(TrackingInitial());
+      whenListen(bloc, const Stream<TrackingState>.empty());
+      await tester.pumpWidget(_wrap('DEPART', bloc, cashToCollect: amount));
+      await tester.pump();
+
+      expect(find.byKey(const Key('scan-confirm-cash-collect')), findsNothing);
+      expect(enabled(tester), isTrue);
+    });
+
+    for (final english in [false, true]) {
+      testWidgets('360 dp${english ? ' (en)' : ''} : encart, case et '
+          'indication sans débordement', (tester) async {
+        if (english) useEnglish();
+        tester.view.physicalSize = const Size(360 * 3, 2400);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final bloc = MockTrackingBloc();
+        when(() => bloc.state).thenReturn(TrackingInitial());
+        whenListen(bloc, const Stream<TrackingState>.empty());
+        await tester.pumpWidget(
+          _wrap('ARRIVEE', bloc, cashToCollect: '1 250 000 F CFA'),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('scan-confirm-cash-hint')), findsOneWidget);
+        if (english) {
+          expect(
+            find.text('Collect 1 250 000 F CFA before handing over the parcel'),
+            findsOneWidget,
+          );
+        }
+      });
+    }
   });
 }

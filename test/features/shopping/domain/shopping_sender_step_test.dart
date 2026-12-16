@@ -227,4 +227,39 @@ void main() {
       test('$name : non', () => expect(shoppingAwaitsOrder(bid), isFalse));
     }
   });
+
+  group('espèces à la livraison (lot 4)', () {
+    BidModel cash(String status, {String kind = 'SHOPPING'}) => shoppingTestBid(
+      status: status,
+      parcelKind: kind,
+      paymentMethod: BidPaymentMethod.cash,
+      shopping: shoppingTestView(receptionAddress: null),
+    );
+
+    test('pending cash agreement shows the traveler confirms', () {
+      expect(shoppingSenderProgress(cash('PENDING')), (
+        step: 2,
+        title: ShoppingSenderTitle.travelerConfirms,
+      ));
+      // Rien à commander tant que le voyageur n'a pas confirmé.
+      expect(shoppingAwaitsOrder(cash('PENDING')), isFalse);
+    });
+
+    test('en discussion : le voyageur répond ; accepté : commander', () {
+      expect(
+        shoppingSenderProgress(cash('NEGOTIATING'))?.title,
+        ShoppingSenderTitle.travelerReplies,
+      );
+      expect(
+        shoppingSenderProgress(
+          shoppingTestBid(paymentMethod: BidPaymentMethod.cash),
+        ),
+        (step: 3, title: ShoppingSenderTitle.orderAtStore),
+      );
+    });
+
+    test('colis ordinaire en espèces : aucun en-tête', () {
+      expect(shoppingSenderProgress(cash('PENDING', kind: 'STANDARD')), isNull);
+    });
+  });
 }

@@ -50,6 +50,7 @@ class ScanConfirmScreen extends StatefulWidget {
     this.deliveryWindow,
     this.senderName,
     this.senderPhoneAvailable = false,
+    this.cashToCollect,
   });
 
   final String bidId;
@@ -77,6 +78,14 @@ class ScanConfirmScreen extends StatefulWidget {
   /// Faux ou inconnu (colis identifié sans fiche) : ni question ni lien.
   final bool senderPhoneAvailable;
 
+  /// Commande en ligne payée en espèces à la livraison (ARRIVEE) : montant
+  /// formaté à encaisser, le brut frais compris (`shoppingCashToCollectLabel`).
+  /// Encart au-dessus du code et case « J'ai reçu … en espèces » : la
+  /// validation attend la case. Rien n'est envoyé au back. `null` (colis
+  /// ordinaire, colis identifié sans fiche) : écran inchangé, la livraison
+  /// n'est jamais bloquée.
+  final String? cashToCollect;
+
   @override
   State<ScanConfirmScreen> createState() => _ScanConfirmScreenState();
 }
@@ -84,17 +93,25 @@ class ScanConfirmScreen extends StatefulWidget {
 class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
   final TextEditingController _codeCtrl = TextEditingController();
 
+  /// Case « J'ai reçu … en espèces » : locale seulement, jamais envoyée.
+  final ValueNotifier<bool> _cashReceived = ValueNotifier(false);
+
   bool get _isArrivee => widget.etape == 'ARRIVEE';
+
+  /// Espèces à encaisser avant de remettre le colis.
+  String? get _cashToCollect => _isArrivee ? widget.cashToCollect : null;
 
   @override
   void dispose() {
     _codeCtrl.dispose();
+    _cashReceived.dispose();
     super.dispose();
   }
 
   void _submit(BuildContext context) {
     final photo = widget.photoPath != null ? XFile(widget.photoPath!) : null;
     if (_isArrivee) {
+      if (_cashToCollect != null && !_cashReceived.value) return;
       final code = _codeCtrl.text.trim();
       // Le bouton ne réagissait pas à un code incomplet, sans un mot : le
       // voyageur concluait que le code ne marchait pas (FLUTTER-BA).
@@ -199,16 +216,52 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        DonyButton(
-                          key: const Key('scan-confirm-submit'),
-                          label: _isArrivee
-                              ? l.scanConfirmDeliveryButton
-                              : l.scanValidateReadingButton,
-                          iconAsset: _isArrivee ? 'badge-check' : 'check',
-                          onPressed: isSubmitting || lockedHint != null
-                              ? null
-                              : () => _submit(context),
-                          isLoading: isSubmitting,
+                        // Espèces à la livraison : la case « J'ai reçu… »
+                        // d'abord, en plus des conditions habituelles. Le
+                        // bouton éteint le dit dessous : clavier ouvert, la
+                        // case est hors écran, pas cette barre (FLUTTER-BA :
+                        // jamais un bouton qui ne réagit pas sans un mot).
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _cashReceived,
+                          builder: (context, cashReceived, _) {
+                            final cash = _cashToCollect;
+                            final awaitsCash = cash != null && !cashReceived;
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                DonyButton(
+                                  key: const Key('scan-confirm-submit'),
+                                  label: _isArrivee
+                                      ? l.scanConfirmDeliveryButton
+                                      : l.scanValidateReadingButton,
+                                  iconAsset: _isArrivee
+                                      ? 'badge-check'
+                                      : 'check',
+                                  onPressed:
+                                      isSubmitting ||
+                                          lockedHint != null ||
+                                          awaitsCash
+                                      ? null
+                                      : () => _submit(context),
+                                  isLoading: isSubmitting,
+                                ),
+                                if (awaitsCash && lockedHint == null) ...[
+                                  const SizedBox(height: DonySpacing.xs),
+                                  DonyReplayMask(
+                                    child: Text(
+                                      l.shoppingCashCollectHint(cash),
+                                      key: const Key('scan-confirm-cash-hint'),
+                                      textAlign: TextAlign.center,
+                                      style: tt.bodySmall?.copyWith(
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
                         ),
                         if (lockedHint != null) ...[
                           const SizedBox(height: DonySpacing.xs),
@@ -400,6 +453,14 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                 // Champ code pour ARRIVEE. Avertissement orange (rappels à
                 // chaque étape, spec §6.3) : aucune remise sans le code, et
                 // le numéro de suivi DON-… n'en est pas un.
+                if (_cashToCollect case final amount?) ...[
+                  _CashToCollect(
+                    amount: amount,
+                    received: _cashReceived,
+                    enabled: !isSubmitting,
+                  ),
+                  const SizedBox(height: DonySpacing.md),
+                ],
                 if (_isArrivee) ...[
                   Container(
                     key: const Key('scan-confirm-no-code-warning'),
@@ -665,6 +726,85 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Espèces à la livraison : « Encaissez {montant} avant de remettre le
+/// colis », l'ordre des gestes (l'argent, puis le code), puis la case
+/// « J'ai reçu {montant} en espèces » qui libère la validation. Montant
+/// masqué du replay ; la case reste sur le téléphone.
+class _CashToCollect extends StatelessWidget {
+  const _CashToCollect({
+    required this.amount,
+    required this.received,
+    required this.enabled,
+  });
+
+  final String amount;
+  final ValueNotifier<bool> received;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return DonyReplayMask(
+      child: Container(
+        key: const Key('scan-confirm-cash-collect'),
+        padding: const EdgeInsets.all(DonySpacing.md),
+        decoration: BoxDecoration(
+          color: cs.primaryContainer,
+          borderRadius: BorderRadius.circular(DonyRadius.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DonyIcon('banknote', color: cs.primary, size: 18),
+                const SizedBox(width: DonySpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.shoppingCashCollectTitle(amount),
+                        style: tt.titleSmall?.copyWith(
+                          color: cs.onSurface,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l.shoppingCashCollectBody,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurface,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: DonySpacing.xs),
+            ValueListenableBuilder<bool>(
+              valueListenable: received,
+              builder: (context, value, _) => DonyCheckbox(
+                key: const Key('scan-confirm-cash-check'),
+                label: l.shoppingCashCollectCheck(amount),
+                value: value,
+                enabled: enabled,
+                onChanged: (v) => received.value = v ?? false,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

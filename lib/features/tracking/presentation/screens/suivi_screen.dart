@@ -15,6 +15,7 @@ import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/receptions/bloc/receptions_cubit.dart';
 import 'package:dony/features/recipients/bloc/incoming_invitations_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
 import 'package:dony/features/store_work/bloc/parcel_issue_cubit.dart';
 import 'package:dony/features/store_work/bloc/store_delivery_cubit.dart';
@@ -638,6 +639,8 @@ class _SuiviBodyState extends State<_SuiviBody> {
           // Lien « Appeler {expéditeur} » de la saisie du code.
           'senderName': bid.senderName,
           'senderPhoneAvailable': bid.senderPhoneAvailable,
+          // Espèces à la livraison : montant à encaisser avant la remise.
+          'cashToCollect': shoppingCashToCollectLabel(bid),
         },
       );
       if (mounted) _reloadTrips();

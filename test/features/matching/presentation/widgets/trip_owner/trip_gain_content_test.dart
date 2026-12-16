@@ -59,7 +59,7 @@ void main() {
     expect(amount(tester, 'cash'), _eur(40));
     expect(
       tester.widget<Text>(find.byKey(const Key('trip-gain-cash-note'))).data,
-      '${_eur(45)} à recevoir de l\'expéditeur en main propre, dont '
+      '${_eur(45)} à recevoir en main propre, dont '
       '${_eur(5)} de frais de service avancés sur votre solde Yadony.',
     );
     expect(amount(tester, 'total'), _eur(40));
@@ -70,10 +70,7 @@ void main() {
   ) async {
     await pumpTripCard(tester, const TripGainContent(gain: _cashLegacy));
 
-    expect(
-      find.text('À recevoir de l\'expéditeur en main propre.'),
-      findsOneWidget,
-    );
+    expect(find.text('À recevoir en main propre.'), findsOneWidget);
   });
 
   testWidgets('mix : trois lignes, total = en ligne + espèces', (tester) async {
@@ -133,7 +130,7 @@ void main() {
     );
     expect(find.text('In cash'), findsOneWidget);
     expect(
-      find.textContaining('to collect from the sender in person, including'),
+      find.textContaining('to receive in person, including'),
       findsOneWidget,
     );
     expect(find.text('Estimated total'), findsOneWidget);

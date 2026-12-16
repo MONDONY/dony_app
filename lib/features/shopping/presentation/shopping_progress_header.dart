@@ -21,21 +21,23 @@ class ShoppingProgressHeader extends StatelessWidget {
   /// ([ShoppingSenderTitle.forStep]).
   final ShoppingSenderTitle? title;
 
-  static String _text(AppLocalizations l, ShoppingSenderTitle title) =>
-      switch (title) {
-        ShoppingSenderTitle.cart => l.shoppingProgressCart,
-        ShoppingSenderTitle.travelerReplies =>
-          l.shoppingProgressTravelerReplies,
-        ShoppingSenderTitle.payTransport => l.shoppingProgressPayTransport,
-        ShoppingSenderTitle.orderAtStore => l.shoppingProgressOrderAtStore,
-        ShoppingSenderTitle.orderSaved => l.shoppingProgressOrderSaved,
-        ShoppingSenderTitle.problem => l.shoppingStampProblem,
-        ShoppingSenderTitle.deferred => l.shoppingStampDeferred,
-        ShoppingSenderTitle.received => l.shoppingProgressReceived,
-        ShoppingSenderTitle.onTheWayToYou => l.shoppingProgressOnTheWay,
-        ShoppingSenderTitle.onTheWayToRecipient =>
-          l.shoppingProgressOnTheWayToRecipient,
-      };
+  static String _text(
+    AppLocalizations l,
+    ShoppingSenderTitle title,
+  ) => switch (title) {
+    ShoppingSenderTitle.cart => l.shoppingProgressCart,
+    ShoppingSenderTitle.travelerReplies => l.shoppingProgressTravelerReplies,
+    ShoppingSenderTitle.travelerConfirms => l.shoppingProgressTravelerConfirms,
+    ShoppingSenderTitle.payTransport => l.shoppingProgressPayTransport,
+    ShoppingSenderTitle.orderAtStore => l.shoppingProgressOrderAtStore,
+    ShoppingSenderTitle.orderSaved => l.shoppingProgressOrderSaved,
+    ShoppingSenderTitle.problem => l.shoppingStampProblem,
+    ShoppingSenderTitle.deferred => l.shoppingStampDeferred,
+    ShoppingSenderTitle.received => l.shoppingProgressReceived,
+    ShoppingSenderTitle.onTheWayToYou => l.shoppingProgressOnTheWay,
+    ShoppingSenderTitle.onTheWayToRecipient =>
+      l.shoppingProgressOnTheWayToRecipient,
+  };
 
   @override
   Widget build(BuildContext context) {

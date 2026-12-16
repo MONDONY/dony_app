@@ -3,6 +3,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
@@ -21,6 +22,11 @@ import 'package:go_router/go_router.dart';
 /// Seulement tant que le voyageur n'a pas répondu ([shows]) : une demande
 /// mobile money acceptée et à payer (`AWAITING_PAYMENT`) reste à l'étape 2,
 /// mais le voyageur a déjà répondu, la carte n'y est pas.
+///
+/// Prix accepté en espèces à la livraison, voyageur pas encore engagé
+/// ([shoppingCashAgreementPending]) : « Prix accepté », il doit confirmer le
+/// colis, ne commandez rien avant (son adresse viendra à sa confirmation).
+/// Ni « Trouver un autre voyageur » (le prix est accepté) ni paiement.
 class ShoppingWaitingCard extends StatelessWidget {
   const ShoppingWaitingCard({super.key, required this.bid});
 
@@ -38,6 +44,8 @@ class ShoppingWaitingCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final first = firstNameOf(bid.travelerName);
+    final traveler = first.isEmpty ? l.shoppingTravelerFallback : first;
+    final cashAgreed = shoppingCashAgreementPending(bid);
     return DonyCard(
       key: const Key('shopping-waiting-card'),
       padding: const EdgeInsets.all(DonySpacing.base),
@@ -52,12 +60,18 @@ class ShoppingWaitingCard extends StatelessWidget {
                 color: cs.warningLight,
                 shape: BoxShape.circle,
               ),
-              child: DonyIcon('hourglass', size: 26, color: cs.onSurface),
+              child: DonyIcon(
+                cashAgreed ? 'banknote' : 'hourglass',
+                size: 26,
+                color: cs.onSurface,
+              ),
             ),
           ),
           const SizedBox(height: DonySpacing.md),
           Text(
-            first.isEmpty
+            cashAgreed
+                ? l.shoppingWaitingCashTitle
+                : first.isEmpty
                 ? l.shoppingWaitingTitleGeneric
                 : l.shoppingWaitingTitle(first),
             textAlign: TextAlign.center,
@@ -65,25 +79,28 @@ class ShoppingWaitingCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm),
           Text(
-            l.shoppingWaitingBody(
-              first.isEmpty ? l.shoppingTravelerFallback : first,
-            ),
+            cashAgreed
+                ? l.shoppingWaitingCashBody(traveler)
+                : l.shoppingWaitingBody(traveler),
+            key: const Key('shopping-waiting-body'),
             textAlign: TextAlign.center,
             style: tt.bodyLarge?.copyWith(height: 1.45),
           ),
           const SizedBox(height: DonySpacing.base),
           ShoppingRequestBlock.ofBid(bid, forTraveler: false),
           const SizedBox(height: DonySpacing.base),
-          ShoppingFindAnotherButton(
-            key: const Key('shopping-waiting-other-trips'),
-            parcelId: bid.id,
-            items: bid.shopping?.items ?? const [],
-            merchantCode: bid.shopping?.merchantCode,
-            merchantName: bid.shopping?.merchantName,
-            iconAsset: 'search',
-            variant: DonyButtonVariant.secondary,
-          ),
-          const SizedBox(height: DonySpacing.sm),
+          if (!cashAgreed) ...[
+            ShoppingFindAnotherButton(
+              key: const Key('shopping-waiting-other-trips'),
+              parcelId: bid.id,
+              items: bid.shopping?.items ?? const [],
+              merchantCode: bid.shopping?.merchantCode,
+              merchantName: bid.shopping?.merchantName,
+              iconAsset: 'search',
+              variant: DonyButtonVariant.secondary,
+            ),
+            const SizedBox(height: DonySpacing.sm),
+          ],
           DonyButton(
             key: const Key('shopping-waiting-home'),
             label: l.shoppingWaitingBackHome,

@@ -7887,6 +7887,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String recipientNotifyBodyCodeDelivery(String name) {
+    return 'The pickup code is ready. Send it to $name: the traveler will ask for it on delivery.';
+  }
+
+  @override
   String get recipientNotifyButtonLink => 'Notify on WhatsApp';
 
   @override
@@ -7913,6 +7918,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String recipientNotifyMessageCode(String route, String code, String url) {
     return 'for your Yadony parcel$route, the traveler will ask you for this code at handover: $code\nLive tracking: $url';
+  }
+
+  @override
+  String recipientNotifyMessageCodeDelivery(
+    String route,
+    String code,
+    String url,
+  ) {
+    return 'for your Yadony parcel$route, the traveler will ask you for this code on delivery: $code\nLive tracking: $url';
+  }
+
+  @override
+  String recipientNotifyCashLine(String amount) {
+    return 'Have $amount in cash ready for the traveler, on delivery.';
   }
 
   @override
@@ -16605,6 +16624,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your pickup code will appear here as soon as the traveler has the parcel.';
 
   @override
+  String receptionCashDueTitle(String amount) {
+    return '$amount to hand over in cash';
+  }
+
+  @override
+  String get receptionCashDueBody =>
+      'Check the parcel, hand the money to the traveler, then give your code.';
+
+  @override
   String get receptionViewTracking => 'View tracking';
 
   @override
@@ -23561,11 +23589,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripGainCashLabel => 'In cash';
 
   @override
-  String get tripGainCashNote => 'To collect from the sender in person.';
+  String get tripGainCashNote => 'To receive in person.';
 
   @override
   String tripGainCashGrossNote(String gross, String commission) {
-    return '$gross to collect from the sender in person, including $commission in service fees advanced from your Yadony balance.';
+    return '$gross to receive in person, including $commission in service fees advanced from your Yadony balance.';
   }
 
   @override
@@ -29851,6 +29879,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll choose the paying number once the traveler agrees.';
 
   @override
+  String get shoppingCashMethodLabel => 'Cash on delivery';
+
+  @override
+  String get shoppingProposalCashNote =>
+      'The person receiving the parcel will hand the transport price to the traveler in person. The traveler knows this before agreeing. Yadony doesn\'t hold this money and can\'t refund it.';
+
+  @override
   String get shoppingProposalPriceTitle => 'Your price for delivery';
 
   @override
@@ -29861,6 +29896,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shoppingProposalNoPayment =>
       'You pay nothing now: you\'ll pay for delivery once the traveler agrees.';
+
+  @override
+  String get shoppingProposalNoPaymentCash =>
+      'You pay nothing now: transport is paid in cash, on delivery.';
 
   @override
   String get shoppingProposalSend => 'Send my proposal';
@@ -29891,7 +29930,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingProposalCashNotAllowed =>
-      'Cash isn\'t accepted for an online purchase.';
+      'Cash isn\'t available for this order. Choose another method.';
+
+  @override
+  String get shoppingProposalCashNotAllowedOtherTraveler =>
+      'Cash isn\'t available for this order. Choose another traveler.';
+
+  @override
+  String get shoppingCashNotAcceptedSender =>
+      'The traveler no longer accepts cash: withdraw the proposal and make it again by card or Mobile Money.';
+
+  @override
+  String get shoppingCashNotAcceptedTraveler =>
+      'Your trip no longer accepts cash. Turn cash back on for your trip, or decline the proposal.';
+
+  @override
+  String shoppingCashThreadTraveler(String gross, String commission) {
+    return 'Cash on delivery. The recipient hands you $gross in person: keep the parcel until you are paid. By accepting, you advance a $commission service fee, included in that amount.';
+  }
+
+  @override
+  String shoppingCashThreadTravelerNoFee(String gross) {
+    return 'Cash on delivery. The recipient hands you $gross in person: keep the parcel until you are paid.';
+  }
+
+  @override
+  String shoppingCashThreadSender(String gross) {
+    return 'Cash on delivery: the person receiving the parcel will hand $gross to the traveler. Let them know.';
+  }
+
+  @override
+  String shoppingCashConsentLine(String gross) {
+    return 'Paid in cash on delivery: $gross';
+  }
+
+  @override
+  String shoppingCashDealMessage(String amount) {
+    return '$amount cash on delivery. Don\'t order yet: the traveler must confirm the parcel first.';
+  }
+
+  @override
+  String get shoppingCashSenderHint =>
+      'Price agreed. The traveler must confirm the parcel: don\'t order before that. Nothing to pay here.';
+
+  @override
+  String shoppingCashTravelerHint(String gross) {
+    return 'Price agreed. Advance the service fee to confirm the parcel: it\'s included in the $gross you\'ll get in cash on delivery.';
+  }
+
+  @override
+  String shoppingCashAtDeliveryAmount(String amount) {
+    return 'To pay in cash on delivery: $amount';
+  }
+
+  @override
+  String get shoppingCashGainTopLabel => 'To collect on delivery';
+
+  @override
+  String shoppingCashGainNote(String net, String commission) {
+    return '$net for you and $commission service fee you advanced: the person receiving the parcel hands you the total.';
+  }
+
+  @override
+  String shoppingCashCollectTitle(String amount) {
+    return 'Collect $amount before handing over the parcel';
+  }
+
+  @override
+  String get shoppingCashCollectBody =>
+      'Ask for the money, then the recipient\'s code. Without payment, keep the parcel and contact the sender.';
+
+  @override
+  String shoppingCashCollectCheck(String amount) {
+    return 'I received $amount in cash';
+  }
+
+  @override
+  String shoppingCashCollectHint(String amount) {
+    return 'Tick “I received $amount in cash” to confirm.';
+  }
+
+  @override
+  String shoppingCashCounterRecipientPays(String amount) {
+    return 'The recipient will pay $amount';
+  }
+
+  @override
+  String get shoppingCashRefusalNotice =>
+      'Cash on delivery: you collected nothing, so nothing to give back. The Yadony service fee you paid is refunded.';
+
+  @override
+  String get shoppingRefusedReason => 'Parcel refused on receipt';
+
+  @override
+  String get shoppingRefusedReasonSender =>
+      'The traveler refused the parcel on receipt';
 
   @override
   String get shoppingProposalRateLimited =>
@@ -30898,6 +31031,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingProgressTravelerReplies => 'The traveler replies';
 
   @override
+  String get shoppingProgressTravelerConfirms => 'The traveler confirms';
+
+  @override
   String get shoppingProgressOrderAtStore => 'Order from the store';
 
   @override
@@ -30927,6 +31063,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingWaitingBody(String traveler) {
     return '$traveler is looking at your cart. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
+  }
+
+  @override
+  String get shoppingWaitingCashTitle => 'Price agreed';
+
+  @override
+  String shoppingWaitingCashBody(String traveler) {
+    return '$traveler still has to confirm the parcel. Don\'t order before that: their address will show here once confirmed.';
   }
 
   @override

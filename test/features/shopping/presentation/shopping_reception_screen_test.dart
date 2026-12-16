@@ -74,9 +74,11 @@ BidModel _answer({
   double weightKg = 2,
   bool conform = true,
   bool supplementAllowed = false,
+  BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
 }) {
   return shoppingTestBid(
     status: status,
+    paymentMethod: paymentMethod,
     supplementRequestAllowed: supplementAllowed,
     shopping: shoppingTestView(
       state: state,
@@ -664,6 +666,23 @@ void main() {
           plannedWeightKg: 2,
         ),
         ShoppingReceptionFollowUp.deferred,
+      );
+    });
+
+    test('espèces à la livraison : jamais de supplément, même plus lourd', () {
+      expect(
+        shoppingReceptionFollowUpFor(
+          done(
+            _answer(
+              weightKg: 3,
+              supplementAllowed: true,
+              paymentMethod: BidPaymentMethod.cash,
+            ),
+            3,
+          ),
+          plannedWeightKg: 2,
+        ),
+        ShoppingReceptionFollowUp.received,
       );
     });
 

@@ -2897,6 +2897,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.recipientNotifyBodyLink(placeholderMarker('name')),
   'recipientNotifyBodyCode': (l) =>
       l.recipientNotifyBodyCode(placeholderMarker('name')),
+  'recipientNotifyBodyCodeDelivery': (l) =>
+      l.recipientNotifyBodyCodeDelivery(placeholderMarker('name')),
   'recipientNotifyButtonLink': (l) => l.recipientNotifyButtonLink,
   'recipientNotifyButtonCode': (l) => l.recipientNotifyButtonCode,
   'recipientNotifyGreeting': (l) =>
@@ -2915,6 +2917,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
     placeholderMarker('code'),
     placeholderMarker('url'),
   ),
+  'recipientNotifyMessageCodeDelivery': (l) =>
+      l.recipientNotifyMessageCodeDelivery(
+        placeholderMarker('route'),
+        placeholderMarker('code'),
+        placeholderMarker('url'),
+      ),
+  'recipientNotifyCashLine': (l) =>
+      l.recipientNotifyCashLine(placeholderMarker('amount')),
   'recipientNotifyMessageInvite': (l) => l.recipientNotifyMessageInvite,
   'bidDetailTrackingShareSubject': (l) =>
       l.bidDetailTrackingShareSubject(placeholderMarker('number')),
@@ -5842,6 +5852,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.receptionCodeSemantics(placeholderMarker('code')),
   'receptionCodeExplanation': (l) => l.receptionCodeExplanation,
   'receptionCodePending': (l) => l.receptionCodePending,
+  'receptionCashDueTitle': (l) =>
+      l.receptionCashDueTitle(placeholderMarker('amount')),
+  'receptionCashDueBody': (l) => l.receptionCashDueBody,
   'receptionViewTracking': (l) => l.receptionViewTracking,
   'receptionNotFoundTitle': (l) => l.receptionNotFoundTitle,
   'receptionNotFoundDescription': (l) => l.receptionNotFoundDescription,
@@ -10254,10 +10267,13 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalRecipientTitle': (l) => l.shoppingProposalRecipientTitle,
   'shoppingProposalMethodTitle': (l) => l.shoppingProposalMethodTitle,
   'shoppingProposalMobileMoneyNote': (l) => l.shoppingProposalMobileMoneyNote,
+  'shoppingCashMethodLabel': (l) => l.shoppingCashMethodLabel,
+  'shoppingProposalCashNote': (l) => l.shoppingProposalCashNote,
   'shoppingProposalPriceTitle': (l) => l.shoppingProposalPriceTitle,
   'shoppingProposalTravelerPrice': (l) =>
       l.shoppingProposalTravelerPrice(placeholderMarker('price')),
   'shoppingProposalNoPayment': (l) => l.shoppingProposalNoPayment,
+  'shoppingProposalNoPaymentCash': (l) => l.shoppingProposalNoPaymentCash,
   'shoppingProposalSend': (l) => l.shoppingProposalSend,
   'shoppingProposalIncomplete': (l) => l.shoppingProposalIncomplete,
   'shoppingProposalNoItems': (l) => l.shoppingProposalNoItems,
@@ -10266,6 +10282,44 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProposalAgreementPending': (l) => l.shoppingProposalAgreementPending,
   'shoppingProposalAlreadyBid': (l) => l.shoppingProposalAlreadyBid,
   'shoppingProposalCashNotAllowed': (l) => l.shoppingProposalCashNotAllowed,
+  'shoppingProposalCashNotAllowedOtherTraveler': (l) =>
+      l.shoppingProposalCashNotAllowedOtherTraveler,
+  'shoppingCashNotAcceptedSender': (l) => l.shoppingCashNotAcceptedSender,
+  'shoppingCashNotAcceptedTraveler': (l) => l.shoppingCashNotAcceptedTraveler,
+  'shoppingCashThreadTraveler': (l) => l.shoppingCashThreadTraveler(
+    placeholderMarker('gross'),
+    placeholderMarker('commission'),
+  ),
+  'shoppingCashThreadTravelerNoFee': (l) =>
+      l.shoppingCashThreadTravelerNoFee(placeholderMarker('gross')),
+  'shoppingCashThreadSender': (l) =>
+      l.shoppingCashThreadSender(placeholderMarker('gross')),
+  'shoppingCashConsentLine': (l) =>
+      l.shoppingCashConsentLine(placeholderMarker('gross')),
+  'shoppingCashDealMessage': (l) =>
+      l.shoppingCashDealMessage(placeholderMarker('amount')),
+  'shoppingCashSenderHint': (l) => l.shoppingCashSenderHint,
+  'shoppingCashTravelerHint': (l) =>
+      l.shoppingCashTravelerHint(placeholderMarker('gross')),
+  'shoppingCashAtDeliveryAmount': (l) =>
+      l.shoppingCashAtDeliveryAmount(placeholderMarker('amount')),
+  'shoppingCashGainTopLabel': (l) => l.shoppingCashGainTopLabel,
+  'shoppingCashGainNote': (l) => l.shoppingCashGainNote(
+    placeholderMarker('net'),
+    placeholderMarker('commission'),
+  ),
+  'shoppingCashCollectTitle': (l) =>
+      l.shoppingCashCollectTitle(placeholderMarker('amount')),
+  'shoppingCashCollectBody': (l) => l.shoppingCashCollectBody,
+  'shoppingCashCollectCheck': (l) =>
+      l.shoppingCashCollectCheck(placeholderMarker('amount')),
+  'shoppingCashCollectHint': (l) =>
+      l.shoppingCashCollectHint(placeholderMarker('amount')),
+  'shoppingCashCounterRecipientPays': (l) =>
+      l.shoppingCashCounterRecipientPays(placeholderMarker('amount')),
+  'shoppingCashRefusalNotice': (l) => l.shoppingCashRefusalNotice,
+  'shoppingRefusedReason': (l) => l.shoppingRefusedReason,
+  'shoppingRefusedReasonSender': (l) => l.shoppingRefusedReasonSender,
   'shoppingProposalRateLimited': (l) => l.shoppingProposalRateLimited,
   'shoppingThreadChatTooltip': (l) =>
       l.shoppingThreadChatTooltip(placeholderMarker('role')),
@@ -10616,6 +10670,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingProgressCart': (l) => l.shoppingProgressCart,
   'shoppingProgressTravelerReplies': (l) => l.shoppingProgressTravelerReplies,
+  'shoppingProgressTravelerConfirms': (l) => l.shoppingProgressTravelerConfirms,
   'shoppingProgressOrderAtStore': (l) => l.shoppingProgressOrderAtStore,
   'shoppingProgressOrderSaved': (l) => l.shoppingProgressOrderSaved,
   'shoppingProgressReceived': (l) => l.shoppingProgressReceived,
@@ -10628,6 +10683,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingWaitingTitleGeneric': (l) => l.shoppingWaitingTitleGeneric,
   'shoppingWaitingBody': (l) =>
       l.shoppingWaitingBody(placeholderMarker('traveler')),
+  'shoppingWaitingCashTitle': (l) => l.shoppingWaitingCashTitle,
+  'shoppingWaitingCashBody': (l) =>
+      l.shoppingWaitingCashBody(placeholderMarker('traveler')),
   'shoppingWaitingBackHome': (l) => l.shoppingWaitingBackHome,
   'shoppingReminderTitle': (l) =>
       l.shoppingReminderTitle(placeholderMarker('merchant')),
@@ -10840,10 +10898,13 @@ const textParameters = <String, List<String>>{
   'recipientNotifyTitle': ['name'],
   'recipientNotifyBodyLink': ['name'],
   'recipientNotifyBodyCode': ['name'],
+  'recipientNotifyBodyCodeDelivery': ['name'],
   'recipientNotifyGreeting': ['name'],
   'recipientNotifyRoute': ['from', 'to'],
   'recipientNotifyMessageLink': ['route', 'url'],
   'recipientNotifyMessageCode': ['route', 'code', 'url'],
+  'recipientNotifyMessageCodeDelivery': ['route', 'code', 'url'],
+  'recipientNotifyCashLine': ['amount'],
   'bidDetailTrackingShareSubject': ['number'],
   'bidDetailParcelWeightWithAdded': ['total', 'added'],
   'ticketRegenerateAvailableInLabel': ['remaining'],
@@ -11059,6 +11120,7 @@ const textParameters = <String, List<String>>{
   'receptionStepArrivedIn': ['city'],
   'receptionViewTravelerProfile': ['name'],
   'receptionCodeSemantics': ['code'],
+  'receptionCashDueTitle': ['amount'],
   'recipientAppConfirmed': ['name'],
   'travelerContactIntro': ['traveler'],
   'travelerContactParcelFrom': ['sender'],
@@ -11533,6 +11595,18 @@ const textParameters = <String, List<String>>{
   'shoppingProposalDeparture': ['date'],
   'shoppingProposalDelivery': ['date'],
   'shoppingProposalTravelerPrice': ['price'],
+  'shoppingCashThreadTraveler': ['gross', 'commission'],
+  'shoppingCashThreadTravelerNoFee': ['gross'],
+  'shoppingCashThreadSender': ['gross'],
+  'shoppingCashConsentLine': ['gross'],
+  'shoppingCashDealMessage': ['amount'],
+  'shoppingCashTravelerHint': ['gross'],
+  'shoppingCashAtDeliveryAmount': ['amount'],
+  'shoppingCashGainNote': ['net', 'commission'],
+  'shoppingCashCollectTitle': ['amount'],
+  'shoppingCashCollectCheck': ['amount'],
+  'shoppingCashCollectHint': ['amount'],
+  'shoppingCashCounterRecipientPays': ['amount'],
   'shoppingThreadChatTooltip': ['role'],
   'shoppingThreadPurchaseStep': ['who'],
   'shoppingSiteCardParcelLine': ['merchant', 'date'],
@@ -11595,6 +11669,7 @@ const textParameters = <String, List<String>>{
   'shoppingProgressSemantics': ['title'],
   'shoppingWaitingTitle': ['traveler'],
   'shoppingWaitingBody': ['traveler'],
+  'shoppingWaitingCashBody': ['traveler'],
   'shoppingReminderTitle': ['merchant'],
   'shoppingReminderBody': ['traveler'],
   'shoppingSenderDeliveryLine': ['date'],

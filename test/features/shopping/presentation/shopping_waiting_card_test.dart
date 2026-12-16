@@ -20,10 +20,12 @@ BidModel _waiting({
   String? travelerName = 'Moussa Koné',
   String parcelKind = 'SHOPPING',
   bool withItems = true,
+  BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
 }) => shoppingTestBid(
   status: status,
   travelerName: travelerName,
   parcelKind: parcelKind,
+  paymentMethod: paymentMethod,
   shopping: shoppingTestView(
     state: ShoppingState.awaitingConsent,
     receptionAddress: null,
@@ -205,4 +207,66 @@ void main() {
       });
     }
   }
+
+  group('espèces à la livraison (lot 4)', () {
+    BidModel agreed({String? travelerName = 'Moussa Koné'}) => _waiting(
+      status: 'PENDING',
+      travelerName: travelerName,
+      paymentMethod: BidPaymentMethod.cash,
+    );
+
+    testWidgets('agreed cash parcel tells the sender not to order yet', (
+      tester,
+    ) async {
+      expect(ShoppingWaitingCard.shows(agreed()), isTrue);
+      await pump(tester, agreed());
+
+      expect(find.text('Prix accepté'), findsOneWidget);
+      expect(
+        find.text(
+          'Moussa doit encore confirmer le colis. Ne commandez rien avant : '
+          "son adresse s'affichera ici dès sa confirmation.",
+        ),
+        findsOneWidget,
+      );
+      // Le prix est accepté : ni autre voyageur, ni paiement.
+      expect(
+        find.byKey(const Key('shopping-waiting-other-trips')),
+        findsNothing,
+      );
+      expect(find.text('Trouver un autre voyageur'), findsNothing);
+      expect(find.textContaining('Payer'), findsNothing);
+      expect(find.text("Retour à l'accueil"), findsOneWidget);
+    });
+
+    testWidgets('voyageur sans prénom : « Le voyageur doit encore… »', (
+      tester,
+    ) async {
+      await pump(tester, agreed(travelerName: null));
+      expect(
+        find.textContaining('Le voyageur doit encore confirmer le colis.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('carte en discussion, même en espèces : la carte d’attente '
+        'habituelle', (tester) async {
+      await pump(
+        tester,
+        _waiting(status: 'NEGOTIATING', paymentMethod: BidPaymentMethod.cash),
+      );
+      expect(find.text('En attente de Moussa'), findsOneWidget);
+      expect(find.text('Prix accepté'), findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp ${locale.languageCode} : boutons sur une ligne', (
+        tester,
+      ) async {
+        await pump(tester, agreed(), locale: locale, width: 360);
+        expect(tester.takeException(), isNull);
+        expectDonyButtonLabelsFit(tester, find.byType(ShoppingWaitingCard));
+      });
+    }
+  });
 }

@@ -56,9 +56,15 @@ const double kShoppingProposalFreeMaxKg = 99;
 /// articles de la boutique (sous [DonyReplayMask]), le trajet et la date de
 /// livraison (lecture seule), le poids estimé, la valeur de la commande et
 /// l'encart douane, le destinataire, le moyen de paiement du transport
-/// (carte ou mobile money, jamais les espèces), le prix proposé (prérempli :
-/// prix au kilo du voyageur × poids). En bas, fixe : « Vous ne payez rien
-/// maintenant… » et « Envoyer ma proposition ».
+/// (carte ou mobile money, puis les espèces à la livraison en dernier quand
+/// le trajet les accepte et que le back les autorise), le prix proposé
+/// (prérempli : prix au kilo du voyageur × poids). En bas, fixe : « Vous ne
+/// payez rien maintenant… » et « Envoyer ma proposition ».
+///
+/// Espèces refusées par le back (422 `shopping-cash-not-allowed` :
+/// interrupteur éteint entre-temps, trajet avec magasin d'arrivée) : elles
+/// quittent l'écran, la carte ou le mobile money est présélectionné ; trajet
+/// en espèces seules : retour à la vue des voyageurs, relue.
 ///
 /// Succès : le fil de négociation remplace toute la pile, posé sur la
 /// vitrine Shopping ; ni cet écran ni « Voyageurs pour votre commande » (et
@@ -132,8 +138,11 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
       SupportedCurrency.fromCodeOrDefault(_trip.currency);
   late final List<ShoppingSelectionItem> _items =
       ShoppingProposalCubit.sendableItems(widget.args.draft);
-  late final List<BidPaymentMethod> _methods = ShoppingProposalCubit.methodsFor(
-    _trip,
+
+  /// Moyens proposés : ceux du cubit, moins les espèces si le back vient de
+  /// les refuser pour cette commande.
+  late final ValueNotifier<List<BidPaymentMethod>> _methods = ValueNotifier(
+    ShoppingProposalCubit.methodsFor(_trip),
   );
 
   /// Place restante du voyageur, au pas du poids.
@@ -162,8 +171,9 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
     super.initState();
     final max = _maxKg;
     _weight = ValueNotifier<double>(max >= 1 ? 1 : (max > 0 ? max : 0));
+    final methods = _methods.value;
     _method = ValueNotifier<BidPaymentMethod?>(
-      _methods.isEmpty ? null : _methods.first,
+      methods.isEmpty ? null : methods.first,
     );
     final suggested = _suggestedValue();
     if (suggested != null) {
@@ -208,6 +218,7 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
     _parcelValue.dispose();
     _weight.dispose();
     _method.dispose();
+    _methods.dispose();
     _valid.dispose();
     super.dispose();
   }
@@ -386,12 +397,32 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
           context.pop(ShoppingProposalResult.reloadTrips);
         }
       case ShoppingProposalRefusal.cashNotAllowed:
-        _message(context, l.shoppingProposalCashNotAllowed);
+        _withoutCash(context);
       case ShoppingProposalRefusal.rateLimited:
         _message(context, l.shoppingProposalRateLimited);
       case null:
         unawaited(ErrorPresenter.show(context, state.error));
     }
+  }
+
+  /// Espèces refusées par le back pour cette commande : elles quittent le
+  /// choix, la carte ou le mobile money prend leur place. Trajet en espèces
+  /// seules : plus rien à proposer ici, retour à la vue des voyageurs, relue,
+  /// avec un message qui dit de choisir un autre voyageur.
+  void _withoutCash(BuildContext context) {
+    final l = context.l10n;
+    final rest = [
+      for (final m in _methods.value)
+        if (m != BidPaymentMethod.cash) m,
+    ];
+    if (rest.isEmpty) {
+      _message(context, l.shoppingProposalCashNotAllowedOtherTraveler);
+      context.pop(ShoppingProposalResult.reloadTrips);
+      return;
+    }
+    _message(context, l.shoppingProposalCashNotAllowed);
+    _methods.value = rest;
+    if (!rest.contains(_method.value)) _method.value = rest.first;
   }
 
   static void _message(BuildContext context, String message) =>
@@ -458,7 +489,11 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
             ),
             const SizedBox(height: DonySpacing.xl),
             _SectionTitle(l.shoppingProposalMethodTitle),
-            _MethodChoice(methods: _methods, method: _method),
+            ValueListenableBuilder<List<BidPaymentMethod>>(
+              valueListenable: _methods,
+              builder: (context, methods, _) =>
+                  _MethodChoice(methods: methods, method: _method),
+            ),
             const SizedBox(height: DonySpacing.xl),
             _SectionTitle(l.shoppingProposalPriceTitle),
             DonyTextField(
@@ -495,6 +530,7 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
         ),
         bottomNavigationBar: _BottomBar(
           valid: _valid,
+          method: _method,
           hasItems: _items.isNotEmpty,
           onSend: _submit,
         ),
@@ -641,7 +677,9 @@ class _TripCard extends StatelessWidget {
 }
 
 /// Moyen de paiement du transport : carte ou mobile money acceptés par le
-/// trajet, jamais les espèces. Payé après l'accord du voyageur.
+/// trajet, payés après l'accord du voyageur, puis les espèces à la livraison
+/// (en dernier), remises au voyageur par la personne qui reçoit le colis.
+/// Choisies, elles disent qui paie et quand ; jamais de numéro mobile money.
 class _MethodChoice extends StatelessWidget {
   const _MethodChoice({required this.methods, required this.method});
 
@@ -673,9 +711,12 @@ class _MethodChoice extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        m == BidPaymentMethod.mobileMoney
-                            ? l.paymentMethodMobileMoney
-                            : l.paymentMethodCard,
+                        switch (m) {
+                          BidPaymentMethod.mobileMoney =>
+                            l.paymentMethodMobileMoney,
+                          BidPaymentMethod.cash => l.shoppingCashMethodLabel,
+                          _ => l.paymentMethodCard,
+                        },
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tt.bodyLarge?.copyWith(
@@ -701,22 +742,31 @@ class _MethodChoice extends StatelessWidget {
               key: const Key('shopping-proposal-mm-note'),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
+          if (chosen == BidPaymentMethod.cash)
+            Text(
+              l.shoppingProposalCashNote,
+              key: const Key('shopping-proposal-cash-note'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
         ],
       ),
     );
   }
 }
 
-/// Bas fixe : « Vous ne payez rien maintenant… » puis le bouton d'envoi,
-/// actif quand la proposition est complète, en chargement pendant l'envoi.
+/// Bas fixe : « Vous ne payez rien maintenant… » (la variante espèces dit que
+/// le transport se paie à la livraison) puis le bouton d'envoi, actif quand
+/// la proposition est complète, en chargement pendant l'envoi.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.valid,
+    required this.method,
     required this.hasItems,
     required this.onSend,
   });
 
   final ValueListenable<bool> valid;
+  final ValueListenable<BidPaymentMethod?> method;
   final bool hasItems;
   final VoidCallback onSend;
 
@@ -746,12 +796,17 @@ class _BottomBar extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            l.shoppingProposalNoPayment,
-                            key: const Key('shopping-proposal-no-payment'),
-                            textAlign: TextAlign.center,
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
+                          ValueListenableBuilder<BidPaymentMethod?>(
+                            valueListenable: method,
+                            builder: (context, chosen, _) => Text(
+                              chosen == BidPaymentMethod.cash
+                                  ? l.shoppingProposalNoPaymentCash
+                                  : l.shoppingProposalNoPayment,
+                              key: const Key('shopping-proposal-no-payment'),
+                              textAlign: TextAlign.center,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
                             ),
                           ),
                           if (!ok && hasItems) ...[

@@ -759,6 +759,11 @@ class _ConfirmedContent extends StatelessWidget {
           _RateTravelerCard(travelerName: reception.travelerFirstName)
         else if (reception.myRating case final stars?)
           _MyRatingCard(stars: stars),
+        // Commande en ligne payée en espèces à la livraison : le montant à
+        // préparer, au-dessus du code (l'argent d'abord, le code ensuite).
+        // Plus rien une fois le colis livré.
+        if (_cashDue(reception) case final amount?)
+          _CashDueCard(amount: amount),
         if (code != null)
           _PickupCodeCard(code: code)
         else if (reception.bidStatus == 'ACCEPTED')
@@ -1106,6 +1111,65 @@ class _PersonTile extends StatelessWidget {
               DonyIcon('chevron-right', size: 20, color: cs.onSurfaceVariant),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Montant à remettre en espèces au voyageur (`cashDueAmount` du back, servi
+/// pour un lien confirmé, colis accepté à arrivé), ou `null` : back
+/// antérieur, colis livré, ou rien à payer.
+String? _cashDue(Reception reception) {
+  const delivered = {'COMPLETED', 'DELIVERED'};
+  if (delivered.contains(reception.bidStatus)) return null;
+  return reception.cashDueLabel;
+}
+
+/// « {montant} à remettre en espèces » et l'ordre des gestes : vérifier le
+/// colis, remettre l'argent, puis donner le code. Masquée du replay.
+class _CashDueCard extends StatelessWidget {
+  const _CashDueCard({required this.amount});
+
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return DonyReplayMask(
+      child: _Surface(
+        key: const Key('reception-cash-due'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _IconBubble(icon: 'banknote', color: cs.primary),
+            const SizedBox(width: DonySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.receptionCashDueTitle(amount),
+                    style: tt.titleSmall?.copyWith(
+                      color: cs.onSurface,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.xxs),
+                  Text(
+                    l.receptionCashDueBody,
+                    style: tt.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -11,7 +11,7 @@ import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/domain/shopping_delivery_window.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
-    show kShoppingCashOffered, shoppingTransportMethods;
+    show shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart'
     show isFeatureDisabledError;
 import 'package:dony/features/tracking/data/tracking_repository.dart';
@@ -98,9 +98,10 @@ class ShoppingRepository {
   /// jamais un départ avant le premier départ accepté ; tri par départ puis
   /// prix au kilo.
   ///
-  /// Les trajets payables en espèces seulement ne sont jamais demandés
-  /// (`includeCash` ne part pas), même si le back les autorise : branché en B5,
-  /// voir [kShoppingCashOffered].
+  /// Les trajets payables en espèces seulement ne sont demandés
+  /// (`includeCash: true`) que si le back autorise les espèces à la livraison
+  /// ([ShoppingConfig.cashAllowed]) ; sans cela, la liste est celle du lot 3.
+  /// Le repli local suit la même règle.
   Future<ShoppingTripsPage> shoppingTrips({
     required List<String> merchantCodes,
     DateTime? deliveryDate,
@@ -113,6 +114,7 @@ class ShoppingRepository {
         deliveryDate: deliveryDate,
         arrivalCountry: arrivalCountry,
         page: page,
+        includeCash: _config().cashAllowed,
       );
     } catch (e) {
       final announcements = _announcements;
@@ -141,7 +143,9 @@ class ShoppingRepository {
       today: _clock().toUtc(),
     );
     final delivery = window.deliveryDateFor(deliveryDate);
-    final earliest = shoppingEarliestDeparture(delivery, _config());
+    final config = _config();
+    final cashAllowed = config.cashAllowed;
+    final earliest = shoppingEarliestDeparture(delivery, config);
     final arrival = arrivalCountry?.trim().toUpperCase();
     // Pages du serveur lues jusqu'à une page pleine de trajets compatibles,
     // la fin des résultats ou [kShoppingLegacyMaxServerPages] : jamais une
@@ -165,6 +169,7 @@ class ShoppingRepository {
             earliest: earliest,
             departureCountry: window.deliveryCountry,
             arrivalCountry: arrival == null || arrival.isEmpty ? null : arrival,
+            cashAllowed: cashAllowed,
           ),
         ),
       );
@@ -196,6 +201,7 @@ class ShoppingRepository {
     required DateTime earliest,
     required String departureCountry,
     required String? arrivalCountry,
+    required bool cashAllowed,
   }) {
     if (trip.transportMode != TransportMode.plane) return false;
     final departure = trip.departureDate;
@@ -212,10 +218,7 @@ class ShoppingRepository {
         to != arrivalCountry) {
       return false;
     }
-    return shoppingTransportMethods(
-      trip,
-      cashAllowed: kShoppingCashOffered,
-    ).isNotEmpty;
+    return shoppingTransportMethods(trip, cashAllowed: cashAllowed).isNotEmpty;
   }
 
   static int _byDepartureThenPrice(AnnouncementModel a, AnnouncementModel b) {

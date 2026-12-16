@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dony/core/currency/currency_formatter.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -41,6 +40,7 @@ import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/presentation/shopping_cash_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
@@ -214,6 +214,22 @@ class _BidNegotiationThreadScreenState
         );
         return;
       }
+      // Espèces à la livraison : le trajet ne les accepte plus au moment de
+      // l'accord (422 `cash-not-accepted`, refusé avant tout changement
+      // d'état). On dit quoi faire, pas seulement le refus.
+      final thread = state.negotiation;
+      if (thread != null &&
+          thread.isCashOnDelivery &&
+          isShoppingCashNotAcceptedError(state.error)) {
+        DonySnackbar.show(
+          context,
+          message: thread.isTravelerView
+              ? context.l10n.shoppingCashNotAcceptedTraveler
+              : context.l10n.shoppingCashNotAcceptedSender,
+          type: DonySnackbarType.warning,
+        );
+        return;
+      }
       unawaited(ErrorPresenter.show(context, state.error));
       return;
     }
@@ -232,17 +248,18 @@ class _BidNegotiationThreadScreenState
         // Accord en espèces vu par l'expéditeur : rien à payer dans l'app,
         // le fil se refermait sans un mot et l'expéditeur ne savait pas si
         // l'accord avait abouti (FLUTTER-NG).
+        // Commande en ligne en espèces à la livraison : rien ne se paie à la
+        // remise, et rien ne se commande avant la confirmation du voyageur.
         final deal = state.negotiation;
         if (deal.isAwaitingCashSettlement && !deal.isTravelerView) {
+          // Même écriture que le fil, la fiche et le code (`formatPriceIn`).
+          final amount = formatPriceIn(deal.proposedGrossEur, deal.currency);
           DonySnackbar.show(
             context,
             title: context.l10n.negotiationCashDealConfirmedTitle,
-            message: context.l10n.negotiationCashDealConfirmedMessage(
-              CurrencyFormatter.format(
-                deal.proposedGrossEur,
-                SupportedCurrency.fromCodeOrDefault(deal.currency),
-              ),
-            ),
+            message: deal.isCashOnDelivery
+                ? context.l10n.shoppingCashDealMessage(amount)
+                : context.l10n.negotiationCashDealConfirmedMessage(amount),
             type: DonySnackbarType.success,
           );
         }
@@ -458,6 +475,12 @@ class _ThreadBody extends StatelessWidget {
         enter(_TripNegoHero(negotiation: negotiation), 0),
         const SizedBox(height: DonySpacing.base),
         enter(_TripContextCard(negotiation: negotiation), 1),
+        // Espèces à la livraison : dit avant tout bouton, au voyageur comme
+        // à l'expéditeur.
+        if (ShoppingCashNotice.shows(negotiation)) ...[
+          const SizedBox(height: DonySpacing.md),
+          enter(ShoppingCashNotice(negotiation: negotiation), 1),
+        ],
         const SizedBox(height: DonySpacing.md),
         enter(_ParcelSummary(negotiation: negotiation), 2),
         const SizedBox(height: DonySpacing.xl),
@@ -1250,7 +1273,9 @@ class _ThreadActions extends StatelessWidget {
     if (negotiation.isAwaitingCashSettlement) {
       return hint(
         negotiation.isTravelerView
-            ? l.negotiationThreadCashTravelerHint
+            ? _cashTravelerHint(l, negotiation)
+            : negotiation.isCashOnDelivery
+            ? l.shoppingCashSenderHint
             : l.negotiationThreadCashSenderHint,
         'nego-awaiting-traveler-hint',
         icon: 'banknote',
@@ -1414,6 +1439,17 @@ class _ThreadActions extends StatelessWidget {
       };
 }
 
+/// Bandeau du voyageur d'un accord en espèces : régler les frais de service.
+/// Commande en ligne en espèces à la livraison : ils sont compris dans le
+/// brut qu'il recevra à la livraison (jamais « l'expéditeur vous les
+/// rembourse », il ne le verra pas).
+String _cashTravelerHint(AppLocalizations l, BidNegotiation negotiation) =>
+    negotiation.isCashOnDelivery
+    ? l.shoppingCashTravelerHint(
+        formatPriceIn(negotiation.proposedGrossEur, negotiation.currency),
+      )
+    : l.negotiationThreadCashTravelerHint;
+
 /// Accord en espèces, vue voyageur (FLUTTER-H7) : le prix est acquis, il
 /// reste au voyageur à régler la commission Yadony avant l'échéance du
 /// serveur, faute de quoi l'accord est annulé (`BidTimeoutScheduler`).
@@ -1575,7 +1611,7 @@ class _TravelerCashCommissionBar extends StatelessWidget {
               children: [
                 DonyNegoStateBanner(
                   key: const Key('nego-awaiting-traveler-hint'),
-                  message: l.negotiationThreadCashTravelerHint,
+                  message: _cashTravelerHint(l, negotiation),
                   iconAsset: 'banknote',
                   // Orange foncé illisible sur fond sombre (texte = teinte).
                   tint: cs.brightness == Brightness.light
@@ -1744,6 +1780,7 @@ abstract final class CounterProposalSheet {
             : negotiation.proposedGrossEur,
         currentGross: negotiation.proposedGrossEur,
         currencyCode: negotiation.currency,
+        cashOnDelivery: negotiation.isCashOnDelivery,
         onSubmitReady: (fn) => WidgetsBinding.instance.addPostFrameCallback(
           (_) => submitNotifier.value = fn,
         ),
@@ -1761,6 +1798,7 @@ class _CounterProposalForm extends StatefulWidget {
     required this.currencyCode,
     required this.onSubmitReady,
     this.grossOfNet,
+    this.cashOnDelivery = false,
   });
 
   final BidNegotiationBloc bloc;
@@ -1776,6 +1814,10 @@ class _CounterProposalForm extends StatefulWidget {
   final double Function(double net)? grossOfNet;
   final String currencyCode;
   final void Function(VoidCallback?) onSubmitReady;
+
+  /// Espèces à la livraison : c'est le destinataire qui remet le brut, pas
+  /// l'expéditeur.
+  final bool cashOnDelivery;
 
   @override
   State<_CounterProposalForm> createState() => _CounterProposalFormState();
@@ -1876,9 +1918,13 @@ class _CounterProposalFormState extends State<_CounterProposalForm> {
               return Padding(
                 padding: const EdgeInsets.only(top: DonySpacing.xs),
                 child: Text(
-                  l.negotiationThreadCounterSenderWillPay(
-                    formatPriceIn(gross, widget.currencyCode),
-                  ),
+                  widget.cashOnDelivery
+                      ? l.shoppingCashCounterRecipientPays(
+                          formatPriceIn(gross, widget.currencyCode),
+                        )
+                      : l.negotiationThreadCounterSenderWillPay(
+                          formatPriceIn(gross, widget.currencyCode),
+                        ),
                   key: const Key('nego-counter-gross-preview'),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

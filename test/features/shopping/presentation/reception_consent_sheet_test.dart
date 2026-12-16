@@ -386,6 +386,74 @@ void main() {
       );
       expect(_title, findsOneWidget);
     });
+
+    testWidgets('consent sheet states cash on delivery : le brut de la '
+        'proposition, rien pour la carte', (tester) async {
+      BidNegotiation thread(BidPaymentMethod method) => BidNegotiation(
+        bidId: 'bid-8',
+        announcementId: 'a1',
+        status: 'NEGOTIATING',
+        role: 'TRAVELER',
+        round: 1,
+        maxRounds: 5,
+        proposedGrossEur: 32.1,
+        netEur: 30,
+        parcelKind: 'SHOPPING',
+        shoppingMerchantName: 'Zara',
+        counterpartyName: 'Awa T.',
+        paymentMethod: method,
+      );
+
+      await pump(
+        tester,
+        (context) => ensureNegotiationShoppingConsent(
+          context,
+          thread(BidPaymentMethod.cash),
+        ),
+      );
+      final line = find.byKey(const Key('shopping-consent-cash-line'));
+      expect(line, findsOneWidget);
+      expect(
+        tester.widget<Text>(line).data,
+        startsWith('Payé en espèces à la livraison : 32,10'),
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      resetShoppingConsentMemory();
+      await pump(
+        tester,
+        (context) => ensureNegotiationShoppingConsent(
+          context,
+          thread(BidPaymentMethod.stripe),
+        ),
+      );
+      expect(_title, findsOneWidget);
+      expect(find.byKey(const Key('shopping-consent-cash-line')), findsNothing);
+    });
+
+    testWidgets('fiche du colis en espèces à la livraison : la même ligne', (
+      tester,
+    ) async {
+      final bid = BidModel(
+        id: 'bid-9',
+        announcementId: 'a1',
+        senderId: 's1',
+        status: 'PENDING',
+        parcelKind: 'SHOPPING',
+        paymentMethod: BidPaymentMethod.cash,
+        totalSenderAmountEur: 32.1,
+        createdAt: DateTime(2026, 12),
+        updatedAt: DateTime(2026, 12),
+      );
+      await pump(tester, (context) => ensureBidShoppingConsent(context, bid));
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('shopping-consent-cash-line')))
+            .data,
+        startsWith('Payé en espèces à la livraison : 32,10'),
+      );
+    });
   });
 
   group('isShoppingConsentRequired', () {

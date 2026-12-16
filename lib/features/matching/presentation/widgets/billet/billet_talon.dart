@@ -223,9 +223,11 @@ class BilletTalon extends StatelessWidget {
       'REJECTED' => _RejectedBlock(bid: bid, isSender: true),
       'EXPIRED' when bid.isExpiredAtHandoverDeadline =>
         const _HandoverDeadlineExpiredBlock(isSender: true),
-      'NO_SHOW' ||
-      'PARCEL_REFUSED' ||
-      'EXPIRED' => _ClosedBlock(status: status, isSender: true),
+      'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
+        status: status,
+        isSender: true,
+        shopping: bid.isShopping,
+      ),
       _ => null,
     };
   }
@@ -260,9 +262,11 @@ class BilletTalon extends StatelessWidget {
         const _HandoverDeadlineExpiredBlock(isSender: false),
       // Statuts terminaux sans bloc dédié : sans cela la zone du talon restait
       // vide et rien n'expliquait pourquoi la demande ne bouge plus.
-      'NO_SHOW' ||
-      'PARCEL_REFUSED' ||
-      'EXPIRED' => _ClosedBlock(status: status, isSender: false),
+      'NO_SHOW' || 'PARCEL_REFUSED' || 'EXPIRED' => _ClosedBlock(
+        status: status,
+        isSender: false,
+        shopping: bid.isShopping,
+      ),
       _ => null,
     };
   }
@@ -922,11 +926,20 @@ class _TerminalBlock extends StatelessWidget {
 /// Seul le refus du colis change de point de vue : l'expéditeur lit que c'est
 /// le voyageur qui l'a refusé. Aucune ligne de remboursement : l'app ne sait
 /// pas ce que ces statuts ont remboursé.
+///
+/// Commande en ligne ([shopping]), quel que soit le moyen de paiement :
+/// rien ne se remet en main propre au départ, le colis est refusé à sa
+/// réception par le voyageur (jamais « à la remise »).
 class _ClosedBlock extends StatelessWidget {
   final String status;
   final bool isSender;
+  final bool shopping;
 
-  const _ClosedBlock({required this.status, required this.isSender});
+  const _ClosedBlock({
+    required this.status,
+    required this.isSender,
+    this.shopping = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -935,6 +948,8 @@ class _ClosedBlock extends StatelessWidget {
     final l = context.l10n;
     final reason = switch (status) {
       'NO_SHOW' => l.ticketClosedNoShowReason,
+      'PARCEL_REFUSED' when shopping =>
+        isSender ? l.shoppingRefusedReasonSender : l.shoppingRefusedReason,
       'PARCEL_REFUSED' =>
         isSender
             ? l.ticketClosedParcelRefusedReasonSender

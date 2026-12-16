@@ -5,6 +5,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/action_bars/bid_detail_action_bars.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/open_trip_validation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_hero_card.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_flow.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
@@ -281,6 +282,8 @@ class _DeliverBar extends StatelessWidget {
         // du code : seulement si le numéro de l'expéditeur est communicable.
         'senderName': bid.senderName,
         'senderPhoneAvailable': bid.senderPhoneAvailable,
+        // Espèces à la livraison : montant à encaisser avant la remise.
+        'cashToCollect': shoppingCashToCollectLabel(bid),
       },
     );
   }
