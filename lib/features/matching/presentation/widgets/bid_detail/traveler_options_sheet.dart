@@ -19,6 +19,7 @@ import 'package:dony/features/matching/presentation/widgets/cancellation_dialog.
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,7 +29,13 @@ import 'package:go_router/go_router.dart';
 /// quel que soit le moyen de paiement du colis. En espèces, la feuille fait
 /// choisir d'où prélever la commission du supplément (PR A4) ; un back sans
 /// rail espèces rend `supplementRequestAllowed` faux.
-bool canRequestSupplement(BidModel bid) => bid.supplementRequestAllowed;
+///
+/// Jamais pour une commande en ligne payée en espèces à la livraison : la
+/// personne qui reçoit le colis ne paie que le prix accordé (le back refuse
+/// en 422 `supplement-rail-unsupported` et sert déjà
+/// `supplementRequestAllowed` à faux ; défense si un back le servait vrai).
+bool canRequestSupplement(BidModel bid) =>
+    bid.supplementRequestAllowed && !shoppingCashOnDelivery(bid);
 
 /// Statuses for which the traveler can dismiss/delete the bid record.
 const _dismissableStatuses = {'REJECTED', 'CANCELLED'};

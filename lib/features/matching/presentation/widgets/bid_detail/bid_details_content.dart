@@ -10,6 +10,7 @@ import 'package:dony/features/matching/presentation/widgets/address_location_row
 import 'package:dony/features/matching/presentation/widgets/bid_detail/parcel_locations_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/detail_card.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -144,7 +145,11 @@ class BidDetailsContent extends StatelessWidget {
         const SizedBox(height: DonySpacing.sm),
         InfoRow(
           label: l.bidDetailPaymentMethodLabel,
-          value: l.bidDetailPaymentMethodValue(bid.paymentMethod.name),
+          // Commande en ligne en espèces : à la livraison, jamais « à la
+          // remise ».
+          value: shoppingCashOnDelivery(bid)
+              ? l.shoppingCashMethodLabel
+              : l.bidDetailPaymentMethodValue(bid.paymentMethod.name),
         ),
         // Valeur estimée dans SA devise (jamais celle du trajet).
         if (bid.parcelValue != null) ...[

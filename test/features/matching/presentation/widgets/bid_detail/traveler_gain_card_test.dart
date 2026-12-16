@@ -1,4 +1,4 @@
-import 'package:dony/core/design/theme/app_theme.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_money_breakdown.dart';
@@ -15,8 +15,10 @@ BidModel _bid({
   String currency = 'EUR',
   double? netWithSupplement,
   BidMoneyBreakdown? breakdown,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
   id: 'b1',
+  parcelKind: parcelKind,
   announcementId: 'a1',
   senderId: 's1',
   status: status,
@@ -600,6 +602,76 @@ void main() {
       await _pump(tester, _bid(status: 'PARCEL_REFUSED', total: null));
       expect(find.text('-'), findsOneWidget);
       expect(find.text('Paiement'), findsOneWidget);
+    });
+  });
+
+  group('espèces à la livraison (commande en ligne, lot 4)', () {
+    testWidgets('accepted cash parcel reads cash on delivery : brut à '
+        'encaisser, frais avancés, jamais « l’expéditeur »', (tester) async {
+      await _pump(
+        tester,
+        _bid(
+          status: 'ACCEPTED',
+          method: BidPaymentMethod.cash,
+          senderTotal: 51.36,
+          parcelKind: 'SHOPPING',
+        ),
+      );
+      expect(find.text('À encaisser à la livraison'), findsOneWidget);
+      expect(find.text('Vous encaissez'), findsNothing);
+      final gross = formatPriceIn(51.36, 'EUR');
+      final amount = find.text('$gross en espèces');
+      expect(amount, findsOneWidget);
+      final note = find.byKey(const Key('traveler-gain-note'));
+      final text = tester.widget<Text>(note).data!;
+      expect(text, contains(formatPriceIn(48, 'EUR')));
+      expect(text, contains(formatPriceIn(3.36, 'EUR')));
+      expect(text, contains('la personne qui reçoit le colis'));
+      expect(text, isNot(contains('expéditeur')));
+      for (final f in [amount, note]) {
+        expect(
+          find.ancestor(
+            of: f,
+            matching: find.byWidgetPredicate(
+              (w) => w is DonyReplayMask && w.enabled,
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('sans brut (ancien back) : « À recevoir en main propre. »', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _bid(
+          status: 'ACCEPTED',
+          method: BidPaymentMethod.cash,
+          parcelKind: 'SHOPPING',
+        ),
+      );
+      expect(find.text('À recevoir en main propre.'), findsOneWidget);
+      expect(find.textContaining('expéditeur'), findsNothing);
+    });
+
+    testWidgets('ordinary cash parcel keeps its wording', (tester) async {
+      await _pump(
+        tester,
+        _bid(
+          status: 'ACCEPTED',
+          method: BidPaymentMethod.cash,
+          senderTotal: 51.36,
+        ),
+      );
+      expect(find.text('Vous encaissez'), findsOneWidget);
+      expect(find.text('À encaisser à la livraison'), findsNothing);
+      expect(find.textContaining("l'expéditeur"), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is DonyReplayMask && w.enabled),
+        findsNothing,
+      );
     });
   });
 }

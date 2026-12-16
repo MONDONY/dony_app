@@ -94,6 +94,7 @@ void main() {
     const expected = {
       ShoppingSenderTitle.cart: 'Votre panier',
       ShoppingSenderTitle.travelerReplies: 'Le voyageur répond',
+      ShoppingSenderTitle.travelerConfirms: 'Le voyageur confirme',
       ShoppingSenderTitle.payTransport: 'À vous de régler le transport',
       ShoppingSenderTitle.orderAtStore: 'Commandez chez le marchand',
       ShoppingSenderTitle.orderSaved: 'Commande enregistrée',
@@ -135,6 +136,7 @@ void main() {
   testWidgets('anglais : texte propre, différent du français', (tester) async {
     const expected = {
       ShoppingSenderTitle.travelerReplies: 'The traveler replies',
+      ShoppingSenderTitle.travelerConfirms: 'The traveler confirms',
       ShoppingSenderTitle.payTransport: 'Your turn to pay for transport',
       ShoppingSenderTitle.onTheWayToYou: 'On its way to you',
       ShoppingSenderTitle.onTheWayToRecipient: 'On its way to your recipient',

@@ -38160,16 +38160,16 @@ abstract class AppLocalizations {
   /// **'En espèces'**
   String get tripGainCashLabel;
 
-  /// Bloc « Gain estimé » du sheet « Colis » de l'écran du trajet : note sous la ligne « En espèces » quand le back ne sert pas le montant remis distinct du net (trip_gain_content.dart).
+  /// Bloc « Gain estimé » du sheet « Colis » de l'écran du trajet : note sous la ligne « En espèces » quand le back ne sert pas le montant remis distinct du net (trip_gain_content.dart). Aussi note de la carte de gain d'une commande en ligne payée en espèces à la livraison sans ce montant. Neutre : l'expéditeur, ou la personne qui reçoit le colis, paie.
   ///
   /// In fr, this message translates to:
-  /// **'À recevoir de l\'expéditeur en main propre.'**
+  /// **'À recevoir en main propre.'**
   String get tripGainCashNote;
 
-  /// Bloc « Gain estimé » du sheet « Colis » de l'écran du trajet : note sous la ligne « En espèces ». L'expéditeur remet le brut, la commission n'en est pas déduite : le voyageur l'a avancée à part (FLUTTER-R8, même logique que traveler_gain_card.dart) (trip_gain_content.dart).
+  /// Bloc « Gain estimé » du sheet « Colis » de l'écran du trajet : note sous la ligne « En espèces ». Le brut est remis en main propre (par l'expéditeur, ou par la personne qui reçoit une commande en ligne), la commission n'en est pas déduite : le voyageur l'a avancée à part (FLUTTER-R8, même logique que traveler_gain_card.dart) (trip_gain_content.dart).
   ///
   /// In fr, this message translates to:
-  /// **'{gross} à recevoir de l\'expéditeur en main propre, dont {commission} de frais de service avancés sur votre solde Yadony.'**
+  /// **'{gross} à recevoir en main propre, dont {commission} de frais de service avancés sur votre solde Yadony.'**
   String tripGainCashGrossNote(String gross, String commission);
 
   /// Bloc « Gain estimé » du sheet « Colis » de l'écran du trajet : ligne du total estimé, en ligne plus espèces (trip_gain_content.dart).
@@ -47934,6 +47934,66 @@ abstract class AppLocalizations {
   /// **'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.'**
   String get shoppingCashNotAcceptedTraveler;
 
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur, bandeau entre le trajet et le colis (avant « Accepter »). {gross} = prix proposé frais de service compris, que le voyageur encaissera ; {commission} = frais de service qu'il avance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en espèces à la livraison. Le destinataire vous remet {gross} en main propre : gardez le colis tant que vous n\'êtes pas payé. En acceptant, vous avancez {commission} de frais de service, compris dans ce montant.'**
+  String shoppingCashThreadTraveler(String gross, String commission);
+
+  /// Même bandeau que shoppingCashThreadTraveler quand les frais de service ne sont pas connus (net non servi). {gross} = prix proposé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en espèces à la livraison. Le destinataire vous remet {gross} en main propre : gardez le colis tant que vous n\'êtes pas payé.'**
+  String shoppingCashThreadTravelerNoFee(String gross);
+
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur, bandeau entre le trajet et le colis. {gross} = prix proposé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en espèces à la livraison : la personne qui reçoit le colis remettra {gross} au voyageur. Prévenez-la.'**
+  String shoppingCashThreadSender(String gross);
+
+  /// Feuille d'accord de réception du voyageur (commande en ligne payée en espèces à la livraison) : ligne du rappel en tête. {gross} = prix proposé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payé en espèces à la livraison : {gross}'**
+  String shoppingCashConsentLine(String gross);
+
+  /// Message de l'expéditeur après l'accord d'une commande en ligne payée en espèces à la livraison (titre « Accord conclu »). {amount} = prix accordé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} en espèces à la livraison. Ne commandez pas encore : le voyageur doit d\'abord confirmer le colis.'**
+  String shoppingCashDealMessage(String amount);
+
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur, bandeau du bas après l'accord (PENDING : le voyageur règle les frais de service).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté. Le voyageur doit confirmer le colis : ne commandez rien avant. Vous n\'avez rien à payer ici.'**
+  String get shoppingCashSenderHint;
+
+  /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur, bandeau au-dessus de « Régler les frais de service » (PENDING). {gross} = prix accordé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté. Avancez les frais de service pour confirmer le colis : ils sont compris dans les {gross} que vous recevrez en espèces à la livraison.'**
+  String shoppingCashTravelerHint(String gross);
+
+  /// Fiche d'une commande en ligne payée en espèces à la livraison, vue expéditeur, carte « Paiement ». {amount} = prix accordé frais de service compris.
+  ///
+  /// In fr, this message translates to:
+  /// **'À régler en espèces à la livraison : {amount}'**
+  String shoppingCashAtDeliveryAmount(String amount);
+
+  /// Fiche d'une commande en ligne payée en espèces à la livraison, vue voyageur : petit titre de la carte de gain.
+  ///
+  /// In fr, this message translates to:
+  /// **'À encaisser à la livraison'**
+  String get shoppingCashGainTopLabel;
+
+  /// Fiche d'une commande en ligne payée en espèces à la livraison, vue voyageur : note sous le montant à encaisser. {net} = net du voyageur ; {commission} = frais de service avancés.
+  ///
+  /// In fr, this message translates to:
+  /// **'{net} pour vous et {commission} de frais de service que vous avez avancés : la personne qui reçoit le colis vous remet le tout.'**
+  String shoppingCashGainNote(String net, String commission);
+
   /// Proposer ma commande : refus 429 negotiation-rate-limited.
   ///
   /// In fr, this message translates to:
@@ -49470,6 +49530,12 @@ abstract class AppLocalizations {
   /// **'Le voyageur répond'**
   String get shoppingProgressTravelerReplies;
 
+  /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 quand le prix est accepté en espèces à la livraison et que le voyageur doit encore confirmer le colis (PENDING).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur confirme'**
+  String get shoppingProgressTravelerConfirms;
+
   /// Achat en ligne, en-tête d'étapes : titre de l'étape 3 (le voyageur a accepté, aucune commande enregistrée).
   ///
   /// In fr, this message translates to:
@@ -49523,6 +49589,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{traveler} regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
   String shoppingWaitingBody(String traveler);
+
+  /// Fiche de l'expéditeur, carte d'attente d'une commande en ligne payée en espèces à la livraison : le voyageur a accepté le prix et doit encore confirmer le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté'**
+  String get shoppingWaitingCashTitle;
+
+  /// Fiche de l'expéditeur, carte d'attente d'une commande en ligne payée en espèces à la livraison. {traveler} = prénom du voyageur, ou « Le voyageur » en début de phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} doit encore confirmer le colis. Ne commandez rien avant : son adresse s\'affichera ici dès sa confirmation.'**
+  String shoppingWaitingCashBody(String traveler);
 
   /// Fiche de l'expéditeur, carte d'attente : bouton qui ramène à l'accueil.
   ///

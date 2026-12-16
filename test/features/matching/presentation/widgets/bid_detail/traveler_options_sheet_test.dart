@@ -74,8 +74,10 @@ BidModel _bid({
   BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
   bool? contactWindowOpen,
   DateTime? returnDeadline,
+  String parcelKind = 'STANDARD',
 }) => BidModel(
   id: 'b1',
+  parcelKind: parcelKind,
   contactWindowOpen: contactWindowOpen,
   returnDeadline: returnDeadline,
   supplementRequestAllowed: supplementRequestAllowed,
@@ -686,6 +688,27 @@ void main() {
     testWidgets('espèces non autorisé par le serveur : masqué', (tester) async {
       await _open(tester, _bid(paymentMethod: BidPaymentMethod.cash));
       expect(find.text('Demander un supplément'), findsNothing);
+    });
+
+    test('commande en ligne en espèces à la livraison : jamais, même si le '
+        'serveur le servait autorisé (422 supplement-rail-unsupported)', () {
+      expect(
+        canRequestSupplement(
+          _bid(
+            supplementRequestAllowed: true,
+            paymentMethod: BidPaymentMethod.cash,
+            parcelKind: 'SHOPPING',
+          ),
+        ),
+        isFalse,
+      );
+      // Commande en ligne payée par carte : la règle du serveur.
+      expect(
+        canRequestSupplement(
+          _bid(supplementRequestAllowed: true, parcelKind: 'SHOPPING'),
+        ),
+        isTrue,
+      );
     });
 
     testWidgets('tap → feuille de demande ouverte', (tester) async {

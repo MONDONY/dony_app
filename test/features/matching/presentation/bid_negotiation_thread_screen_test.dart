@@ -1313,6 +1313,80 @@ void main() {
       },
     );
 
+    testWidgets('agreed cash parcel tells the sender not to order yet : '
+        'accord en espèces à la livraison, jamais « à la remise »', (
+      tester,
+    ) async {
+      final states = StreamController<BidNegotiationState>.broadcast();
+      addTearDown(states.close);
+      whenListen(
+        bloc,
+        states.stream,
+        initialState: BidNegotiationLoaded(_thread(parcelKind: 'SHOPPING')),
+      );
+
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(wrapPushed());
+      await tester.pump(_kSettle);
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
+
+      states.add(
+        BidNegotiationLoaded(
+          _thread(
+            status: 'PENDING',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.cash,
+            parcelKind: 'SHOPPING',
+          ),
+          action: BidNegotiationAction.accepted,
+        ),
+      );
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
+
+      expect(find.text('Accord conclu'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'en espèces à la livraison. Ne commandez pas encore : le voyageur '
+          'doit d\'abord confirmer le colis.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('à la remise'), findsNothing);
+    });
+
+    testWidgets('accord en espèces à la livraison, vue expéditeur : ne rien '
+        'commander, rien à payer', (tester) async {
+      await pumpScreen(
+        tester,
+        BidNegotiationLoaded(
+          _thread(
+            status: 'PENDING',
+            myTurn: false,
+            paymentMethod: BidPaymentMethod.cash,
+            parcelKind: 'SHOPPING',
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
+      expect(find.byKey(const Key('nego-pay-mobile-money-btn')), findsNothing);
+      expect(find.text('Payer le transport'), findsNothing);
+      expect(
+        find.text(
+          'Prix accepté. Le voyageur doit confirmer le colis : ne commandez '
+          'rien avant. Vous n\'avez rien à payer ici.',
+        ),
+        findsOneWidget,
+      );
+      // Le bandeau du haut le dit aussi, avec le montant.
+      expect(find.byKey(const Key('shopping-cash-notice')), findsOneWidget);
+    });
+
     testWidgets('accord en especes : attente du voyageur, aucun paiement', (
       tester,
     ) async {
@@ -1691,6 +1765,68 @@ void main() {
         find.byKey(const Key('nego-cash-commission-amount')),
       );
       expect(amount.data, startsWith('Yadony service fee: '));
+    });
+
+    // Commande en ligne en espèces à la livraison (lot 4) : même chemin de
+    // règlement, textes « à la livraison ».
+    BidNegotiation cashOnDelivery() => _thread(
+      status: 'PENDING',
+      myTurn: false,
+      netEur: 37,
+      paymentMethod: BidPaymentMethod.cash,
+      parcelKind: 'SHOPPING',
+    );
+
+    testWidgets('traveler settles the fee from the thread : bouton existant, '
+        'montant du serveur, brut à encaisser', (tester) async {
+      final (acceptance, _) = await pumpPushed(tester, cashOnDelivery());
+
+      // Brut 42 − net 37 : les frais que le serveur prélèvera.
+      final amount = tester.widget<Text>(
+        find.byKey(const Key('nego-cash-commission-amount')),
+      );
+      expect(amount.data, startsWith('Frais de service Yadony : 5'));
+      final hint = tester.widget<DonyNegoStateBanner>(
+        find.byKey(const Key('nego-awaiting-traveler-hint')),
+      );
+      expect(hint.message, startsWith('Prix accepté. Avancez les frais'));
+      expect(hint.message, contains('42'));
+      expect(hint.message, contains('à la livraison'));
+      expect(hint.message, isNot(contains('expéditeur')));
+      expect(find.textContaining('Payer le transport'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('nego-settle-commission-btn')));
+      await tester.pump(_kSettle);
+      final sent = verify(
+        () => acceptanceBloc.add(captureAny()),
+      ).captured.whereType<ace.BidAcceptRequested>().toList();
+      expect(sent.single.bidId, 'bid1');
+
+      // Solde insuffisant : la feuille partagée, puis nouvelle tentative.
+      acceptance.add(
+        acs.BidWalletInsufficient(
+          availableBalance: 1,
+          requiredCommission: 5,
+          hasCard: false,
+          bidId: 'bid1',
+          currency: 'EUR',
+        ),
+      );
+      await tester.pump();
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
+      expect(find.text('Solde insuffisant'), findsOneWidget);
+    });
+
+    testWidgets('ordinary cash parcel keeps its wording in the thread', (
+      tester,
+    ) async {
+      await pumpScreen(tester, BidNegotiationLoaded(cashTraveler()));
+      final hint = tester.widget<DonyNegoStateBanner>(
+        find.byKey(const Key('nego-awaiting-traveler-hint')),
+      );
+      expect(hint.message, contains("l'expéditeur vous les rembourse"));
+      expect(find.byKey(const Key('shopping-cash-notice')), findsNothing);
     });
   });
 

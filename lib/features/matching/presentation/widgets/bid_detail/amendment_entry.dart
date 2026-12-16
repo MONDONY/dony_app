@@ -11,10 +11,11 @@ import 'package:flutter/widgets.dart';
 /// d'options.
 abstract final class AmendmentEntry {
   /// Le serveur décide (éligibilité, drapeau, fenêtre) : l'app ne recalcule
-  /// rien, sauf pour un achat en ligne, jamais modifiable au lot 1 : une
-  /// modification suppose une remise en main propre, et ses moyens de
-  /// paiement ramèneraient les espèces, que l'app ne propose pas pour un
-  /// achat en ligne.
+  /// rien, sauf pour un achat en ligne, jamais modifiable : une modification
+  /// suppose une remise en main propre, et en espèces à la livraison
+  /// l'expéditeur ne voit jamais le voyageur (le back retire les espèces des
+  /// moyens et refuse une création en espèces en 422
+  /// `amendment-rail-unavailable`).
   static bool shouldShow(BidModel bid) =>
       bid.amendmentAllowed && !bid.isShopping;
 

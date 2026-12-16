@@ -12,6 +12,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/supplemen
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart'
     show shoppingReceptionWeight;
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -43,6 +44,7 @@ enum ShoppingReceptionFollowUp {
 /// 2,5, qui n'est pas un poids en plus). Le supplément n'est proposé que si
 /// le poids prévu est connu (positif) et que le serveur l'ouvre
 /// (`supplementRequestAllowed`) : sinon la feuille mènerait à un refus.
+/// Jamais en espèces à la livraison (422 `supplement-rail-unsupported`).
 ShoppingReceptionFollowUp shoppingReceptionFollowUpFor(
   ShoppingReceptionDone done, {
   required double plannedWeightKg,
@@ -55,7 +57,9 @@ ShoppingReceptionFollowUp shoppingReceptionFollowUpFor(
   final heavier =
       plannedWeightKg > 0 &&
       weight > shoppingReceptionWeight(plannedWeightKg) + 0.001;
-  if (heavier && done.bid.supplementRequestAllowed) {
+  if (heavier &&
+      done.bid.supplementRequestAllowed &&
+      !shoppingCashOnDelivery(done.bid)) {
     return ShoppingReceptionFollowUp.supplement;
   }
   if (shopping?.state == ShoppingState.receivedDeferred) {

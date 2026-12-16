@@ -385,4 +385,25 @@ void main() {
 
     expect(find.text('Valeur estimée'), findsNothing);
   });
+
+  testWidgets('accepted cash parcel reads cash on delivery, ordinary cash '
+      'parcel keeps its wording', (tester) async {
+    BidModel cashBid(String kind) => BidModel(
+      id: 'bid-cash',
+      announcementId: 'ann-001',
+      senderId: 'sender-001',
+      status: 'ACCEPTED',
+      paymentMethod: BidPaymentMethod.cash,
+      parcelKind: kind,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    await tester.pumpWidget(_host(cashBid('SHOPPING')));
+    expect(find.text('Espèces à la livraison'), findsOneWidget);
+    expect(find.text('Espèces à la remise'), findsNothing);
+
+    await tester.pumpWidget(_host(cashBid('STANDARD')));
+    expect(find.text('Espèces à la remise'), findsOneWidget);
+    expect(find.text('Espèces à la livraison'), findsNothing);
+  });
 }

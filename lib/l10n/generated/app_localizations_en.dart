@@ -23561,11 +23561,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripGainCashLabel => 'In cash';
 
   @override
-  String get tripGainCashNote => 'To collect from the sender in person.';
+  String get tripGainCashNote => 'To receive in person.';
 
   @override
   String tripGainCashGrossNote(String gross, String commission) {
-    return '$gross to collect from the sender in person, including $commission in service fees advanced from your Yadony balance.';
+    return '$gross to receive in person, including $commission in service fees advanced from your Yadony balance.';
   }
 
   @override
@@ -29913,6 +29913,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your trip no longer accepts cash. The sender must withdraw the proposal and make it again by card or Mobile Money.';
 
   @override
+  String shoppingCashThreadTraveler(String gross, String commission) {
+    return 'Cash on delivery. The recipient hands you $gross in person: keep the parcel until you are paid. By accepting, you advance a $commission service fee, included in that amount.';
+  }
+
+  @override
+  String shoppingCashThreadTravelerNoFee(String gross) {
+    return 'Cash on delivery. The recipient hands you $gross in person: keep the parcel until you are paid.';
+  }
+
+  @override
+  String shoppingCashThreadSender(String gross) {
+    return 'Cash on delivery: the person receiving the parcel will hand $gross to the traveler. Let them know.';
+  }
+
+  @override
+  String shoppingCashConsentLine(String gross) {
+    return 'Paid in cash on delivery: $gross';
+  }
+
+  @override
+  String shoppingCashDealMessage(String amount) {
+    return '$amount cash on delivery. Don\'t order yet: the traveler must confirm the parcel first.';
+  }
+
+  @override
+  String get shoppingCashSenderHint =>
+      'Price agreed. The traveler must confirm the parcel: don\'t order before that. Nothing to pay here.';
+
+  @override
+  String shoppingCashTravelerHint(String gross) {
+    return 'Price agreed. Advance the service fee to confirm the parcel: it\'s included in the $gross you\'ll get in cash on delivery.';
+  }
+
+  @override
+  String shoppingCashAtDeliveryAmount(String amount) {
+    return 'To pay in cash on delivery: $amount';
+  }
+
+  @override
+  String get shoppingCashGainTopLabel => 'To collect on delivery';
+
+  @override
+  String shoppingCashGainNote(String net, String commission) {
+    return '$net for you and $commission service fee you advanced: the person receiving the parcel hands you the total.';
+  }
+
+  @override
   String get shoppingProposalRateLimited =>
       'Too many proposals in a short time. Try again in a moment.';
 
@@ -30917,6 +30964,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingProgressTravelerReplies => 'The traveler replies';
 
   @override
+  String get shoppingProgressTravelerConfirms => 'The traveler confirms';
+
+  @override
   String get shoppingProgressOrderAtStore => 'Order from the store';
 
   @override
@@ -30946,6 +30996,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingWaitingBody(String traveler) {
     return '$traveler is looking at your cart. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
+  }
+
+  @override
+  String get shoppingWaitingCashTitle => 'Price agreed';
+
+  @override
+  String shoppingWaitingCashBody(String traveler) {
+    return '$traveler still has to confirm the parcel. Don\'t order before that: their address will show here once confirmed.';
   }
 
   @override

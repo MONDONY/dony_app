@@ -6,6 +6,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/money_bre
 import 'package:dony/features/matching/presentation/widgets/detail_card.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
+import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +31,9 @@ import 'package:flutter/material.dart';
 /// [existingPayment] : paiement lu par l'écran (null tant qu'il n'est pas lu
 /// ou absent) ; sans lui, la carte se fonde sur le seul statut du colis.
 ///
-/// — Cash / Wave / Orange Money : paiement en personne à la remise.
+/// — Cash / Wave / Orange Money : paiement en personne à la remise ; une
+///   commande en ligne en espèces se paie à la livraison, par la personne
+///   qui reçoit le colis (montant masqué du replay).
 class PaiementCard extends StatelessWidget {
   final BidModel bid;
   final PaymentModel? existingPayment;
@@ -108,14 +111,20 @@ class PaiementCard extends StatelessWidget {
       }
     } else {
       // Cash / Wave / Orange Money — règlement en personne (net voyageur)
+      final cashOnDelivery = shoppingCashOnDelivery(bid);
       body = Row(
         children: [
           DonyIcon('banknote', color: cs.warning, size: 20),
           const SizedBox(width: DonySpacing.sm),
           Expanded(
-            child: Text(
-              l.bidDetailCashAtDropoffAmountLabel(senderLabel),
-              style: tt.bodySmall?.copyWith(color: cs.onSurface),
+            child: DonyReplayMask(
+              enabled: cashOnDelivery,
+              child: Text(
+                cashOnDelivery
+                    ? l.shoppingCashAtDeliveryAmount(senderLabel)
+                    : l.bidDetailCashAtDropoffAmountLabel(senderLabel),
+                style: tt.bodySmall?.copyWith(color: cs.onSurface),
+              ),
             ),
           ),
           const SizedBox(width: DonySpacing.sm),

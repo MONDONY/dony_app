@@ -23730,11 +23730,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tripGainCashLabel => 'En espèces';
 
   @override
-  String get tripGainCashNote => 'À recevoir de l\'expéditeur en main propre.';
+  String get tripGainCashNote => 'À recevoir en main propre.';
 
   @override
   String tripGainCashGrossNote(String gross, String commission) {
-    return '$gross à recevoir de l\'expéditeur en main propre, dont $commission de frais de service avancés sur votre solde Yadony.';
+    return '$gross à recevoir en main propre, dont $commission de frais de service avancés sur votre solde Yadony.';
   }
 
   @override
@@ -30109,6 +30109,53 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre trajet n\'accepte plus les espèces. L\'expéditeur doit retirer sa proposition et la refaire par carte ou Mobile Money.';
 
   @override
+  String shoppingCashThreadTraveler(String gross, String commission) {
+    return 'Paiement en espèces à la livraison. Le destinataire vous remet $gross en main propre : gardez le colis tant que vous n\'êtes pas payé. En acceptant, vous avancez $commission de frais de service, compris dans ce montant.';
+  }
+
+  @override
+  String shoppingCashThreadTravelerNoFee(String gross) {
+    return 'Paiement en espèces à la livraison. Le destinataire vous remet $gross en main propre : gardez le colis tant que vous n\'êtes pas payé.';
+  }
+
+  @override
+  String shoppingCashThreadSender(String gross) {
+    return 'Paiement en espèces à la livraison : la personne qui reçoit le colis remettra $gross au voyageur. Prévenez-la.';
+  }
+
+  @override
+  String shoppingCashConsentLine(String gross) {
+    return 'Payé en espèces à la livraison : $gross';
+  }
+
+  @override
+  String shoppingCashDealMessage(String amount) {
+    return '$amount en espèces à la livraison. Ne commandez pas encore : le voyageur doit d\'abord confirmer le colis.';
+  }
+
+  @override
+  String get shoppingCashSenderHint =>
+      'Prix accepté. Le voyageur doit confirmer le colis : ne commandez rien avant. Vous n\'avez rien à payer ici.';
+
+  @override
+  String shoppingCashTravelerHint(String gross) {
+    return 'Prix accepté. Avancez les frais de service pour confirmer le colis : ils sont compris dans les $gross que vous recevrez en espèces à la livraison.';
+  }
+
+  @override
+  String shoppingCashAtDeliveryAmount(String amount) {
+    return 'À régler en espèces à la livraison : $amount';
+  }
+
+  @override
+  String get shoppingCashGainTopLabel => 'À encaisser à la livraison';
+
+  @override
+  String shoppingCashGainNote(String net, String commission) {
+    return '$net pour vous et $commission de frais de service que vous avez avancés : la personne qui reçoit le colis vous remet le tout.';
+  }
+
+  @override
   String get shoppingProposalRateLimited =>
       'Trop de propositions en peu de temps. Réessayez dans un moment.';
 
@@ -31122,6 +31169,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingProgressTravelerReplies => 'Le voyageur répond';
 
   @override
+  String get shoppingProgressTravelerConfirms => 'Le voyageur confirme';
+
+  @override
   String get shoppingProgressOrderAtStore => 'Commandez chez le marchand';
 
   @override
@@ -31151,6 +31201,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String shoppingWaitingBody(String traveler) {
     return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
+  }
+
+  @override
+  String get shoppingWaitingCashTitle => 'Prix accepté';
+
+  @override
+  String shoppingWaitingCashBody(String traveler) {
+    return '$traveler doit encore confirmer le colis. Ne commandez rien avant : son adresse s\'affichera ici dès sa confirmation.';
   }
 
   @override

@@ -169,8 +169,9 @@ class AmendmentRequestCubit extends Cubit<AmendmentRequestState> {
     try {
       final served = await _repository.options(bid.id);
       if (isClosed) return;
-      // Achat en ligne : jamais d'espèces (aucune remise en main propre, donc
-      // aucun moment pour les régler). L'entrée est déjà masquée
+      // Achat en ligne : jamais d'espèces pour une modification (aucune
+      // remise en main propre, et en espèces à la livraison la personne qui
+      // reçoit le colis ne paie que le prix accordé). L'entrée est déjà masquée
       // (`AmendmentEntry.shouldShow`) : défense si la feuille s'ouvre
       // quand même. Un colis ordinaire garde les options telles quelles.
       final options = bid.isShopping
