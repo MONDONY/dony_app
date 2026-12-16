@@ -786,7 +786,7 @@ void main() {
       expect(amount(tester, 'cash'), eur(20));
       expect(
         find.text(
-          '${eur(22)} à recevoir de l\'expéditeur en main propre, dont '
+          '${eur(22)} à recevoir en main propre, dont '
           '${eur(2)} de frais de service avancés sur votre solde Yadony.',
         ),
         findsOneWidget,
