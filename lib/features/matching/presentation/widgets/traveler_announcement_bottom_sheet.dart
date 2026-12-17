@@ -13,8 +13,6 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
-import 'package:dony/features/corridor_alerts/bloc/trip_space_alert_cubit.dart';
-import 'package:dony/features/corridor_alerts/presentation/widgets/trip_space_alert_footer.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/presentation/widgets/favorite_heart_button.dart';
 import 'package:dony/features/incident_report/data/repositories/incident_report_repository.dart';
@@ -180,45 +178,18 @@ Future<TravelerSheetExit?> showTravelerAnnouncementSheet(
   // Le back refuse de toute façon une demande sur son propre trajet.
   final estProprietaire =
       lecteurId != null && lecteurId == announcement.travelerId;
-  final offersSpaceAlert =
-      announcement.isFull &&
-      !estProprietaire &&
-      getIt.isRegistered<TripSpaceAlertCubit>();
-  final hasSession =
-      getIt.isRegistered<FirebaseSessionProbe>() &&
-      getIt<FirebaseSessionProbe>().hasRealSession;
-
   return DonyBottomSheet.show<TravelerSheetExit>(
     context,
     title: context.l10n.listingTripDetailTitle,
     // Scarabée de signalement dans l'en-tête, comme sur les écrans
     // (FLUTTER-83 : la feuille en était dépourvue).
     showFeedback: true,
-    wrapper: favoris == null && !offersSpaceAlert
+    wrapper: favoris == null
         ? null
-        : (child) {
-            var wrapped = child;
-            if (offersSpaceAlert) {
-              wrapped = BlocProvider<TripSpaceAlertCubit>(
-                create: (_) {
-                  final cubit = getIt<TripSpaceAlertCubit>(
-                    param1: announcement.id,
-                  );
-                  // Invité : rien à lire, le bouton l'invite à se connecter.
-                  if (hasSession) unawaited(cubit.load());
-                  return cubit;
-                },
-                child: wrapped,
-              );
-            }
-            if (favoris != null) {
-              wrapped = BlocProvider<FavoriteIdsCubit>.value(
-                value: favoris,
-                child: wrapped,
-              );
-            }
-            return wrapped;
-          },
+        : (child) => BlocProvider<FavoriteIdsCubit>.value(
+            value: favoris!,
+            child: child,
+          ),
     stickyBottom: Builder(
       builder: (innerCtx) {
         if (estProprietaire) {
@@ -383,23 +354,16 @@ Future<TravelerSheetExit?> showTravelerAnnouncementSheet(
         final tt = Theme.of(innerCtx).textTheme;
         final cs = Theme.of(innerCtx).colorScheme;
         final innerL = innerCtx.l10n;
-        // Trajet complet : on peut le consulter, mais plus lui faire de
-        // demande ni lui proposer de prix (FLUTTER-BG). On peut en revanche
-        // demander à être prévenu quand une place se libère (FLUTTER-JH).
-        if (offersSpaceAlert) {
-          return TripSpaceAlertFooter(
-            hasSession: hasSession,
-            onAuthRequired: () => AuthRequiredSheet.show(innerCtx),
-          );
-        }
-        if (announcement.isFull) {
-          return Column(
-            key: const Key('trip-full-footer'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Trajet complet : la demande reste possible, la place ne se prend
+            // qu'à l'acceptation et le voyageur peut augmenter sa capacité.
+            if (announcement.isFull)
               Padding(
                 padding: const EdgeInsets.only(bottom: DonySpacing.sm),
                 child: Row(
+                  key: const Key('trip-full-footer'),
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     DonyIcon('info', size: 16, color: cs.onSurfaceVariant),
@@ -416,18 +380,6 @@ Future<TravelerSheetExit?> showTravelerAnnouncementSheet(
                   ],
                 ),
               ),
-              DonyButton(
-                key: const Key('make-request-btn-disabled'),
-                label: innerL.listingMakeRequestButton,
-                iconAsset: 'send',
-                onPressed: null,
-              ),
-            ],
-          );
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
             DonyButton(
               label: innerL.listingMakeRequestButton,
               iconAsset: 'send',

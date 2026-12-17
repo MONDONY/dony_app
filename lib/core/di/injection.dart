@@ -196,6 +196,7 @@ import 'package:dony/features/matching/bloc/tools_completion_cubit.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_tracking_card_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_audience_cubit.dart';
+import 'package:dony/features/matching/bloc/trip_capacity_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_filter_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_group_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_legs_cubit.dart';
@@ -868,6 +869,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<PinnedTripsCubit>(
     () => PinnedTripsCubit(getIt<HiveService>().userPrefs),
+  );
+  getIt.registerFactory<TripCapacityCubit>(
+    () => TripCapacityCubit(
+      getIt<AnnouncementRepository>(),
+      getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerFactory<TripAudienceCubit>(
     () => TripAudienceCubit(

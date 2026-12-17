@@ -111,18 +111,19 @@ class _WeightStepState extends State<WeightStep> {
   bool get _gridOnly => _hasGrid && !_hasKgPricing;
   bool get _kgFree => _a.isKgFree;
 
-  /// Trajet au kilo plein (hors kilo libre) : plus aucun kilo à réserver.
-  /// L'écran le dit au lieu d'un compteur bloqué ; la grille, s'il y en a
-  /// une, reste disponible.
+  /// Trajet au kilo sans kilos restants (hors kilo libre). La demande reste
+  /// possible : la place se prend à l'acceptation, le voyageur peut alors
+  /// augmenter sa capacité. L'écran le dit à la place de « Il reste X kg ».
   bool get _noCapacity => !_kgFree && _a.availableKg <= 0;
 
   /// Poids maximum du « + » et de la saisie. Un kilo libre n'a pas de capacité
-  /// fixe : aucun plafond. Sinon, le dernier demi-kilo entier sous la place
-  /// restante (10,3 kg donne 10 kg), ou la place restante elle-même quand elle
-  /// est inférieure au pas.
+  /// fixe : aucun plafond. Sinon, la capacité totale du trajet (une demande
+  /// peut dépasser les kilos restants, jamais ce que le trajet pourrait
+  /// porter vide) : le dernier demi-kilo entier sous elle (10,3 kg donne
+  /// 10 kg), ou la capacité elle-même quand elle est inférieure au pas.
   double get _maxKg {
     if (_kgFree) return double.infinity;
-    final avail = _a.availableKg;
+    final avail = _a.totalKg > _a.availableKg ? _a.totalKg : _a.availableKg;
     final stepped = (avail / kWeightStep).floor() * kWeightStep;
     return stepped > 0 ? stepped : avail;
   }
@@ -254,7 +255,7 @@ class _WeightStepState extends State<WeightStep> {
             _kgFree
                 ? l.bidCreateFreeKgHint
                 : _noCapacity
-                ? l.bidCreateNoCapacityAvailable
+                ? l.bidWizardNoKgLeft
                 : l.bidWizardKgLeft(
                     formatWeightValue(l.localeName, _a.availableKg),
                   ),
@@ -389,10 +390,10 @@ class _WeightStepState extends State<WeightStep> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Trajet plein : le chiffre reste (0), sans − / +, raccourcis ni aide.
-              if (_noCapacity)
-                _buildNumber(context)
-              else ...[
+              // Même sur un trajet sans kilos restants : la demande ne prend
+              // aucune place avant son acceptation, le voyageur peut alors
+              // augmenter sa capacité.
+              ...[
                 Row(
                   children: [
                     RoundStepButton(

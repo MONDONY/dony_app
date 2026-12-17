@@ -445,6 +445,31 @@ void main() {
     );
   });
 
+  // ── increaseCapacity ─────────────────────────────────────────────────────────
+
+  group('increaseCapacity', () {
+    test('POST /announcements/{id}/capacity avec le nouveau total', () async {
+      when(
+        () => mockDio.post(
+          '/announcements/ann-001/capacity',
+          data: {'totalKg': 15.0},
+        ),
+      ).thenAnswer(
+        (_) async => _ok(_announcementJson, '/announcements/ann-001/capacity'),
+      );
+
+      final result = await datasource.increaseCapacity('ann-001', 15);
+
+      expect(result.id, 'ann-001');
+      verify(
+        () => mockDio.post(
+          '/announcements/ann-001/capacity',
+          data: {'totalKg': 15.0},
+        ),
+      ).called(1);
+    });
+  });
+
   // ── markTripArrived ──────────────────────────────────────────────────────────
 
   group('markTripArrived', () {

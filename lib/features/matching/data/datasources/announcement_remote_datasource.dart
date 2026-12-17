@@ -158,6 +158,19 @@ class AnnouncementRemoteDatasource {
     return AnnouncementModel.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Augmente la capacité TOTALE d'un trajet au kilo (`POST /announcements/{id}/capacity`) :
+  /// les kilos restants montent du même écart et un trajet complet rouvre. Refus du
+  /// back : 409 `capacity-not-increasable` (kilo libre, bateau au m³, trajet hors
+  /// marché), 422 `capacity-not-increased` (total non supérieur), 422
+  /// `trip-capacity-too-high` (plafond du mode).
+  Future<AnnouncementModel> increaseCapacity(String id, double totalKg) async {
+    final response = await _apiClient.dio.post(
+      '/announcements/$id/capacity',
+      data: {'totalKg': totalKg},
+    );
+    return AnnouncementModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
   /// Réaffiche un trajet caché. Idempotent.
   Future<AnnouncementModel> showAnnouncement(String id) async {
     final response = await _apiClient.dio.post('/announcements/$id/show');

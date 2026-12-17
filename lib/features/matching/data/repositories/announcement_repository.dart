@@ -115,6 +115,11 @@ class AnnouncementRepository {
   Future<AnnouncementModel> showAnnouncement(String id) =>
       _remoteDatasource.showAnnouncement(id);
 
+  /// Nouvelle capacité totale du trajet (kilos), voir
+  /// [AnnouncementRemoteDatasource.increaseCapacity].
+  Future<AnnouncementModel> increaseCapacity(String id, double totalKg) =>
+      _remoteDatasource.increaseCapacity(id, totalKg);
+
   Future<({List<AnnouncementModel> announcements, int totalElements})>
   getMyAnnouncements() async {
     return _remoteDatasource.getMyAnnouncements();

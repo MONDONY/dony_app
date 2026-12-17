@@ -771,6 +771,26 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.luggage_outlined,
     ),
+    // Le voyageur augmente la capacité de son trajet pour accepter une demande
+    // plus lourde que les kilos restants (POST /announcements/{id}/capacity).
+    'capacity-not-increased': _Entry(
+      title: (l) => l.errorCapacityNotIncreasedTitle,
+      message: (l) => l.errorCapacityNotIncreasedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.luggage_outlined,
+    ),
+    'capacity-not-increasable': _Entry(
+      title: (l) => l.errorCapacityNotIncreasableTitle,
+      message: (l) => l.errorCapacityNotIncreasableMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.luggage_outlined,
+    ),
+    'trip-capacity-too-high': _Entry(
+      title: (l) => l.errorTripCapacityTooHighTitle,
+      message: (l) => l.errorTripCapacityTooHighMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.luggage_outlined,
+    ),
     'announcement-not-accepting': _Entry(
       title: (l) => l.errorAnnouncementNotAcceptingTitle,
       message: (l) => l.errorAnnouncementNotAcceptingMessage,

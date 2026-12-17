@@ -1,6 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -12,6 +13,7 @@ import '../../trip_owner/trip_card_harness.dart' show loadAppFonts;
 
 AnnouncementModel _announcement({
   double availableKg = 10,
+  double? totalKg,
   double? pricePerKg = 12,
   String capacityUnit = 'SUITCASE_23KG',
   List<AnnouncementGridItemModel> grid = const [],
@@ -22,7 +24,7 @@ AnnouncementModel _announcement({
   arrivalCity: 'Dakar',
   departureDate: DateTime(2026, 8),
   availableKg: availableKg,
-  totalKg: availableKg,
+  totalKg: totalKg ?? availableKg,
   pricePerKg: pricePerKg,
   capacityUnit: capacityUnit,
   priceGridItems: grid,
@@ -865,28 +867,67 @@ void main() {
     });
   });
 
-  group('trajet plein (R21)', () {
-    testWidgets('au kilo à 0 kg : « Aucune capacité disponible », ni − / +, '
-        'ni raccourcis', (tester) async {
-      await pump(tester, step(announcement: _announcement(availableKg: 0)));
-
-      expect(find.text('Aucune capacité disponible'), findsOneWidget);
-      expect(find.textContaining('Il reste'), findsNothing);
-      expect(find.byKey(const Key('weight-increment')), findsNothing);
-      expect(find.byKey(const Key('weight-decrement')), findsNothing);
-      for (final kg in kWeightShortcuts) {
-        expect(find.byKey(Key('weight-chip-$kg')), findsNothing);
-      }
-      expect(field(tester), '0');
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('en anglais : « No capacity available »', (tester) async {
+  group('trajet sans kilos restants : la demande reste possible', () {
+    testWidgets('au kilo à 0 kg : message dédié, − / + et raccourcis gardés '
+        'jusqu\'à la capacité totale', (tester) async {
       await pump(
         tester,
-        step(announcement: _announcement(availableKg: 0), locale: AppL10n.en),
+        step(announcement: _announcement(availableKg: 0, totalKg: 10)),
       );
-      expect(find.text('No capacity available'), findsOneWidget);
+
+      expect(
+        find.text(
+          "Plus de kilos libres pour l'instant : le voyageur pourra "
+          'augmenter sa capacité.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Il reste'), findsNothing);
+      expect(find.byKey(const Key('weight-increment')), findsOneWidget);
+      expect(find.byKey(const Key('weight-decrement')), findsOneWidget);
+      expect(find.byKey(const Key('weight-chip-5')), findsOneWidget);
+      expect(find.byKey(const Key('weight-chip-20')), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('weight-increment')));
+      await tester.pump();
+      expect(weight.value, kWeightStep);
+    });
+
+    testWidgets('plus que les kilos restants, jamais plus que la capacité '
+        'totale', (tester) async {
+      await pump(
+        tester,
+        step(announcement: _announcement(availableKg: 2, totalKg: 10)),
+      );
+      weight.value = 9.5;
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('weight-increment')));
+      await tester.pump();
+      expect(weight.value, 10);
+      expect(
+        tester
+            .widget<RoundStepButton>(find.byKey(const Key('weight-increment')))
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('en anglais : message dédié', (tester) async {
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(availableKg: 0, totalKg: 10),
+          locale: AppL10n.en,
+        ),
+      );
+      expect(
+        find.text(
+          'No free kilos left for now: the traveler can increase their '
+          'capacity.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('kilo libre à 0 kg : pas de message, − / + gardés', (
@@ -898,7 +939,7 @@ void main() {
           announcement: _announcement(availableKg: 0, capacityUnit: 'KG_FREE'),
         ),
       );
-      expect(find.text('Aucune capacité disponible'), findsNothing);
+      expect(find.textContaining('Plus de kilos libres'), findsNothing);
       expect(find.byKey(const Key('weight-increment')), findsOneWidget);
     });
 
@@ -907,11 +948,16 @@ void main() {
     ) async {
       await pump(
         tester,
-        step(announcement: _announcement(availableKg: 0, grid: _gridItems)),
+        step(
+          announcement: _announcement(
+            availableKg: 0,
+            totalKg: 10,
+            grid: _gridItems,
+          ),
+        ),
       );
 
-      expect(find.text('Aucune capacité disponible'), findsOneWidget);
-      expect(find.byKey(const Key('weight-increment')), findsNothing);
+      expect(find.textContaining('Plus de kilos libres'), findsOneWidget);
       expect(find.text('Ou choisissez des articles'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('grid-item-add-phone')));
       await tester.tap(find.byKey(const Key('grid-item-add-phone')));
