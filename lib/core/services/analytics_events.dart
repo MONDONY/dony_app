@@ -2381,8 +2381,8 @@ abstract final class AnalyticsEvents {
   /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
   /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
   /// paiement, connexion ou compte, aucun script lancé), `listingPage`
-  /// (résultats de recherche, liste ou catégorie, aucun script, rien
-  /// d'ajouté au titre de la page), `pageChanged`,
+  /// (résultats de recherche, liste, catégorie ou accueil du site, aucun
+  /// script, rien d'ajouté au titre de la page), `pageChanged`,
   /// `invalidResult` (adresse de la page illisible : rien à ajouter) ou
   /// `full` (20 articles déjà). Jamais le nom, le lien ni l'hôte.
   static const shoppingSelectionReadFailed = 'shopping_selection_read_failed';

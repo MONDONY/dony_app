@@ -129,27 +129,34 @@ void main() {
       expect(c.state.loading, isTrue);
     });
 
-    test('productPage : faux avant l ouverture, suit la page affichée (panier '
-        'et caisse grisent « Ajouter à ma sélection »)', () {
-      final c = cubit();
-      expect(c.state.productPage, isFalse);
+    test(
+      'productPage : faux avant l ouverture, suit la page affichée (accueil, '
+      'panier et caisse grisent « Ajouter à ma sélection »)',
+      () {
+        final c = cubit();
+        expect(c.state.productPage, isFalse);
 
-      c.opened(
-        merchantCode: 'zara',
-        startUrl: Uri.parse('https://www.zara.com/fr/'),
-        withParcel: false,
-      );
-      expect(c.state.productPage, isTrue);
+        // Recette du 17/12 (FICHE-09) : l'accueil n'est jamais un article.
+        c.opened(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          withParcel: false,
+        );
+        expect(c.state.productPage, isFalse);
 
-      c.pageShown(Uri.parse('https://www.zara.com/fr/fr/shop/cart'));
-      expect(c.state.productPage, isFalse);
+        c.pageShown(Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'));
+        expect(c.state.productPage, isTrue);
 
-      c.pageShown(Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'));
-      expect(c.state.productPage, isTrue);
+        c.pageShown(Uri.parse('https://www.zara.com/fr/fr/shop/cart'));
+        expect(c.state.productPage, isFalse);
 
-      c.pageShown(Uri.parse('https://secure.zara.com/fr/login'));
-      expect(c.state.productPage, isFalse);
-    });
+        c.pageShown(Uri.parse('https://www.zara.com/fr/fr/robe-p1.html?v1=2'));
+        expect(c.state.productPage, isTrue);
+
+        c.pageShown(Uri.parse('https://secure.zara.com/fr/login'));
+        expect(c.state.productPage, isFalse);
+      },
+    );
 
     test('shownPage follows pageShown and never appears in state nor '
         'toString', () {

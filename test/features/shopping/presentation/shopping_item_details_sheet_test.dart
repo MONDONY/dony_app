@@ -369,6 +369,81 @@ void main() {
     expect(tester.widget<DonyButton>(_save).onPressed, isNull);
   });
 
+  // Recette du 17/12 (SEL-10, SEL-11) : séparateurs de milliers, plafond.
+  group('typed price', () {
+    const positive = 'Indiquez un montant supérieur à 0.';
+    const ceiling = 'Indiquez un montant de 100 000 au plus.';
+
+    bool saveEnabled(WidgetTester tester) =>
+        tester.widget<DonyButton>(_save).onPressed != null;
+
+    Future<double?> saved(WidgetTester tester, String typed) async {
+      ShoppingSelectionStore.clear();
+      seed(source: ShoppingItemSource.title);
+      await pump(tester, localId: 'l1');
+      await tester.enterText(_price, typed);
+      await tester.pumpAndSettle();
+      expect(find.text(positive), findsNothing, reason: typed);
+      expect(find.text(ceiling), findsNothing, reason: typed);
+      expect(saveEnabled(tester), isTrue, reason: typed);
+      await tester.tap(_save);
+      await tester.pumpAndSettle();
+      await closed.future;
+      return ShoppingSelectionStore.items.single.priceAmount;
+    }
+
+    testWidgets('thousands separators : 1299 whatever the writing', (
+      tester,
+    ) async {
+      for (final typed in ['1.299,00', '1,299.00', '1 299,00', '1299,00']) {
+        expect(await saved(tester, typed), 1299, reason: typed);
+      }
+    });
+
+    testWidgets('100000 is accepted, 39.955 is rounded to the cent', (
+      tester,
+    ) async {
+      expect(await saved(tester, '100000'), 100000);
+      expect(await saved(tester, '39.955'), 39.96);
+    });
+
+    testWidgets('above 100000 : the ceiling message, not « above 0 »', (
+      tester,
+    ) async {
+      seed(source: ShoppingItemSource.title);
+      await pump(tester, localId: 'l1');
+      await tester.enterText(_price, '100000,01');
+      await tester.pumpAndSettle();
+      expect(find.text(ceiling), findsOneWidget);
+      expect(find.text(positive), findsNothing);
+      expect(saveEnabled(tester), isFalse);
+
+      await tester.enterText(_price, '0');
+      await tester.pumpAndSettle();
+      expect(find.text(positive), findsOneWidget);
+      expect(find.text(ceiling), findsNothing);
+      expect(saveEnabled(tester), isFalse);
+    });
+
+    testWidgets('a price rounded to 0 says « above 0 »', (tester) async {
+      seed(source: ShoppingItemSource.title);
+      await pump(tester, localId: 'l1');
+      await tester.enterText(_price, '0,004');
+      await tester.pumpAndSettle();
+      expect(find.text(positive), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+    });
+
+    testWidgets('ceiling message in English', (tester) async {
+      seed(source: ShoppingItemSource.title);
+      await pump(tester, localId: 'l1', locale: AppL10n.en);
+      await tester.enterText(_price, '100000.01');
+      await tester.pumpAndSettle();
+      expect(find.text('Enter an amount of 100,000 or less.'), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+    });
+  });
+
   testWidgets('photo attached : handed to the selection under its id', (
     tester,
   ) async {

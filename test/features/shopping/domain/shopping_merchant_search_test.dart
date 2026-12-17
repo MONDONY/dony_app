@@ -137,6 +137,34 @@ void main() {
         expect(looksLikeShoppingLink(q), isTrue, reason: q);
       }
     });
+
+    // Recette du 17/12 (LIEN-03) : un texte de partage collé n'est pas un
+    // nom de boutique.
+    test('texte avec espaces qui porte un lien : lien', () {
+      for (final q in [
+        'Regarde ça https://zara.com/fr/x',
+        'voir http://x.com',
+        'HTTPS://www.zara.com/fr/ à voir',
+        'Regarde zara.com/fr/x',
+        'ma robe www.asos.com/fr',
+        'boutique shop.example.com:8443/panier',
+      ]) {
+        expect(looksLikeShoppingLink(q), isTrue, reason: q);
+      }
+    });
+
+    test('nom avec espaces, sans lien : pas un lien', () {
+      for (final q in [
+        'h m',
+        'la redoute',
+        'Mr. Price',
+        'E.Leclerc drive',
+        'robe 2.0',
+        'H.M boutique',
+      ]) {
+        expect(looksLikeShoppingLink(q), isFalse, reason: q);
+      }
+    });
   });
 
   group('shoppingMerchantForUrl', () {

@@ -30404,6 +30404,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionManualPrice => 'Prix (facultatif)';
 
   @override
+  String get shoppingItemPriceTooHigh =>
+      'Indiquez un montant de 100 000 au plus.';
+
+  @override
   String get shoppingSelectionManualPhoto => 'Joindre une photo';
 
   @override

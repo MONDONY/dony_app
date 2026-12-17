@@ -1,3 +1,4 @@
+import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,6 +24,80 @@ Map<String, dynamic> _json({
 };
 
 void main() {
+  // Recette du 17/12 (F1) : le fil se relit seul tant qu'il attend un geste
+  // de l'autre partie, jamais pendant une saisie ni un paiement du lecteur.
+  group('awaitsOtherParty', () {
+    BidNegotiation thread({
+      required String status,
+      String role = 'SENDER',
+      bool myTurn = false,
+      BidPaymentMethod? paymentMethod,
+    }) => BidNegotiation(
+      bidId: 'bid-1',
+      announcementId: 'ann-1',
+      status: status,
+      role: role,
+      myTurn: myTurn,
+      paymentMethod: paymentMethod,
+    );
+
+    test('en discussion : vrai quand c est à l autre de répondre', () {
+      expect(thread(status: 'NEGOTIATING').awaitsOtherParty, isTrue);
+      expect(
+        thread(status: 'NEGOTIATING', myTurn: true).awaitsOtherParty,
+        isFalse,
+      );
+    });
+
+    test('accord à payer : le voyageur attend, l expéditeur paie', () {
+      for (final method in [
+        BidPaymentMethod.stripe,
+        BidPaymentMethod.mobileMoney,
+      ]) {
+        expect(
+          thread(
+            status: 'AWAITING_PAYMENT',
+            role: 'TRAVELER',
+            paymentMethod: method,
+          ).awaitsOtherParty,
+          isTrue,
+          reason: '$method',
+        );
+        expect(
+          thread(
+            status: 'AWAITING_PAYMENT',
+            paymentMethod: method,
+          ).awaitsOtherParty,
+          isFalse,
+          reason: '$method',
+        );
+      }
+    });
+
+    test('accord en espèces : l expéditeur attend, le voyageur règle', () {
+      expect(thread(status: 'PENDING').awaitsOtherParty, isTrue);
+      expect(
+        thread(status: 'PENDING', role: 'TRAVELER').awaitsOtherParty,
+        isFalse,
+      );
+    });
+
+    test('fil terminé : plus rien à attendre', () {
+      for (final status in [
+        'ACCEPTED',
+        'PAYMENT_ESCROWED',
+        'NEGOTIATION_CLOSED',
+        'CANCELLED',
+      ]) {
+        expect(
+          thread(status: status).awaitsOtherParty,
+          isFalse,
+          reason: status,
+        );
+      }
+    });
+  });
+
   group('BidNegotiation : grille et réductions figées', () {
     test('lit commissionGridId, commissionOverrideRate, '
         'commissionVoucherFactor', () {

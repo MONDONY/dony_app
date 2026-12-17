@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_price_input.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -309,18 +309,13 @@ class _DetailsFormState extends State<_DetailsForm> {
   bool get _nameValid =>
       !_withName || shoppingProductCleanText(_name.text) != null;
 
-  /// Prix saisi, arrondi au centime ; nul s'il est vide ou hors de
-  /// ]0 ; 100 000].
-  double? get _parsedPrice {
-    final value = parsePriceInput(_price.text.replaceAll(RegExp(r'\s'), ''));
-    if (value == null || !value.isFinite || value > kShoppingItemMaxPrice) {
-      return null;
-    }
-    return (value * 100).roundToDouble() / 100;
-  }
+  /// Prix saisi ([readShoppingPriceInput]) : « 1.299,00 », « 1,299.00 » et
+  /// « 1 299,00 » valent 1299 ; arrondi au centime, dans ]0 ; 100 000], ou
+  /// la raison du refus (montant nul ou illisible, plafond dépassé).
+  ShoppingPriceInput get _priceInput =>
+      readShoppingPriceInput(_price.text, max: kShoppingItemMaxPrice);
 
-  bool get _priceValid =>
-      !_withPrice || _price.text.trim().isEmpty || (_parsedPrice ?? 0) > 0;
+  bool get _priceValid => !_withPrice || _priceInput.issue == null;
 
   bool get _valid => _nameValid && _priceValid;
 
@@ -334,9 +329,7 @@ class _DetailsFormState extends State<_DetailsForm> {
     FocusScope.of(context).unfocus();
     widget.onSaving();
     widget.form.value = (valid: true, busy: true);
-    final price = !_withPrice || _price.text.trim().isEmpty
-        ? null
-        : _parsedPrice;
+    final price = _withPrice ? _priceInput.amount : null;
     _handedOver = true;
     final merged = await _cubit.updateDetails(
       _item.localId,
@@ -402,7 +395,6 @@ class _DetailsFormState extends State<_DetailsForm> {
 
   Widget _content(BuildContext context) {
     final l = context.l10n;
-    final priceText = _price.text.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -450,9 +442,12 @@ class _DetailsFormState extends State<_DetailsForm> {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
               LengthLimitingTextInputFormatter(12),
             ],
-            errorText: priceText.isNotEmpty && _parsedPrice == null
-                ? l.shoppingOrderAmountInvalid
-                : null,
+            errorText: switch (_priceInput.issue) {
+              ShoppingPriceInputIssue.notPositive =>
+                l.shoppingOrderAmountInvalid,
+              ShoppingPriceInputIssue.tooHigh => l.shoppingItemPriceTooHigh,
+              null => null,
+            },
             suffixIcon: _CurrencyMenu(
               value: _currency.value,
               onSelected: (code) => _currency.value = code,

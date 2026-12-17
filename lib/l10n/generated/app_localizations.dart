@@ -48364,6 +48364,12 @@ abstract class AppLocalizations {
   /// **'Prix (facultatif)'**
   String get shoppingSelectionManualPrice;
 
+  /// Feuille de précisions d'un article sans prix lu : message sous le champ du prix quand le montant dépasse le plafond d'un article (100 000, quelle que soit la devise ; espace insécable entre 100 et 000). Un montant nul ou illisible garde « Indiquez un montant supérieur à 0. » (shoppingOrderAmountInvalid).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un montant de 100 000 au plus.'**
+  String get shoppingItemPriceTooHigh;
+
   /// Feuille de précisions d'un article sans image : bouton qui ouvre la galerie pour joindre une photo de l'article (facultatif).
   ///
   /// In fr, this message translates to:

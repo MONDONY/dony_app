@@ -44,15 +44,42 @@ List<ShoppingMerchant> filterShoppingMerchants(
 }
 
 /// Le texte saisi dans la recherche ressemble à un lien plutôt qu'à un nom
-/// de boutique : pas d'espace, et un point, une barre ou un deux-points.
+/// de boutique :
+/// - sans espace : un point, une barre ou un deux-points ;
+/// - avec des espaces (texte de partage collé, « Regarde ça https://… ») :
+///   `http://` ou `https://`, ou un mot qui a la forme d'un nom de site
+///   (`zara.com/fr`, `www.asos.com`, extension de 2 à 6 lettres). Le lien
+///   est alors refusé pour ses espaces (recette du 17/12, LIEN-03) au lieu
+///   d'une recherche de boutique vaine ; « h m », « Mr. Price » ou
+///   « E.Leclerc drive » restent des noms.
+///
 /// Décide si la vitrine propose « Ouvrir ce site » (lien valide) ou explique
 /// le refus (lien invalide) ; la validation elle-même reste à
-/// `parseShoppingSiteUrl`.
+/// `checkShoppingSiteUrl`.
 bool looksLikeShoppingLink(String input) {
   final text = input.trim();
-  if (text.isEmpty || RegExp(r'\s').hasMatch(text)) return false;
-  return text.contains('.') || text.contains('/') || text.contains(':');
+  if (text.isEmpty) return false;
+  if (!_space.hasMatch(text)) {
+    return text.contains('.') || text.contains('/') || text.contains(':');
+  }
+  return _webScheme.hasMatch(text) ||
+      text.split(_spaces).any(_siteNameWord.hasMatch);
 }
+
+final RegExp _space = RegExp(r'\s');
+final RegExp _spaces = RegExp(r'\s+');
+
+/// `http://` ou `https://`, où qu'il soit dans le texte.
+final RegExp _webScheme = RegExp('https?://', caseSensitive: false);
+
+/// Mot qui a la forme d'un nom de site : étiquettes séparées par des points,
+/// extension de 2 à 6 lettres, port, chemin ou paramètres facultatifs. Une
+/// initiale (« H.M », « Mr. ») ou une extension longue (« E.Leclerc ») n'en
+/// est pas un.
+final RegExp _siteNameWord = RegExp(
+  r'^(?:[a-z0-9-]+\.)+[a-z]{2,6}(?::\d+)?(?:[/?#]\S*)?$',
+  caseSensitive: false,
+);
 
 /// Boutique de [merchants] dont le site est celui de [url] : même hôte, au
 /// préfixe `www.` / `www2.` près. Un lien collé vers une boutique connue
