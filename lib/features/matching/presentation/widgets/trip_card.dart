@@ -484,16 +484,17 @@ class _ActiveCardContent extends StatelessWidget {
 }
 
 /// Libellé prix du footer d'une card de trajet (vue voyageur, montant NET).
-/// En mode grille (MIXED) ou si le prix au kilo est absent, on n'affiche jamais
-/// « 0 € / kg » : on montre « dès X € » (item de grille le moins cher) ou
-/// « Grille tarifaire » à défaut.
+/// Le prix au kilo prime dès qu'il est défini, même en mode MIXED (prix à
+/// l'article visible uniquement au détail). Si le prix au kilo est absent, on
+/// n'affiche jamais « 0 € / kg » : on montre « dès X € » (item de grille le
+/// moins cher) ou « Grille tarifaire » à défaut.
 String _activePriceLabel(
   AnnouncementModel a,
   String Function(double) price,
   AppLocalizations l,
 ) {
   final kgPrice = a.pricePerKg;
-  final usesGrid = a.pricingMode == 'MIXED' || kgPrice == null || kgPrice <= 0;
+  final usesGrid = kgPrice == null || kgPrice <= 0;
   if (usesGrid && a.priceGridItems.isNotEmpty) {
     // unitPriceNet masqué pour un lecteur anonyme (même mécanisme que
     // pricePerKg) : on filtre plutôt que de laisser un `null` planter le

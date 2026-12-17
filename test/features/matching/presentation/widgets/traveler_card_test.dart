@@ -1411,6 +1411,25 @@ void main() {
       expect(find.byKey(const Key('traveler-card-fee-suffix')), findsNothing);
     });
 
+    testWidgets('MIXED avec prix au kilo : la card affiche le prix au kilo', (
+      tester,
+    ) async {
+      useTestCommissionGrid();
+      await tester.pumpWidget(
+        _wrap(
+          TravelerCard(
+            announcement: _makeAnn(pricingMode: 'MIXED'),
+            index: 0,
+            isOwnAnnouncement: false,
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('/kg'), findsOneWidget);
+      expect(find.text('Grille tarifaire'), findsNothing);
+    });
+
     // Bloc « Autres annonces sur ce trajet » : une ligne par critère manqué.
     testWidgets('card_shows_one_warning_line_per_reason', (tester) async {
       const reasons = [

@@ -228,11 +228,14 @@ class TravelerCard extends StatelessWidget {
     // Un seul prix, frais de service inclus (taux du premier palier de la
     // grille) : pas de mention séparée des frais ni du minimum.
     final senderPricePerKg = announcement.searchCardPricePerKg;
-    final priceLabel = announcement.pricingMode == 'MIXED'
+    // Le prix au kilo prime sur la card dès qu'il est défini, même en mode
+    // MIXED (c'est lui qui attire l'œil) ; le prix à l'article n'apparaît
+    // qu'au détail. Sans prix au kilo : grille si elle existe, sinon « indispo ».
+    final priceLabel = announcement.hasKgPrice
+        ? '${formatPriceIn(senderPricePerKg!, announcement.currency)}/kg'
+        : announcement.pricingMode == 'MIXED'
         ? l.listingPriceGridLabel
-        : !announcement.hasKgPrice
-        ? l.tripPosterPriceUnavailable
-        : '${formatPriceIn(senderPricePerKg!, announcement.currency)}/kg';
+        : l.tripPosterPriceUnavailable;
     // YADONY-FLUTTER-PROD-1J : la mention « + frais de service Yadony
     // (min. 650 F CFA) » élargissait la colonne du prix au point d'écraser la
     // note et le nom du voyageur, rendus un caractère par ligne. La carte
