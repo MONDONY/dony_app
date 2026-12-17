@@ -1962,7 +1962,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateOfferPaidSubtitle': (l) => l.bidCreateOfferPaidSubtitle,
   'bidCreateWeightLabel': (l) => l.bidCreateWeightLabel,
   'bidCreateFreeKgHint': (l) => l.bidCreateFreeKgHint,
-  'bidCreateNoCapacityAvailable': (l) => l.bidCreateNoCapacityAvailable,
+  'bidWizardNoKgLeft': (l) => l.bidWizardNoKgLeft,
   'bidCreateDisclaimerTitle': (l) => l.bidCreateDisclaimerTitle,
   'bidCreateDisclaimerBody': (l) => l.bidCreateDisclaimerBody,
   'customsHighValueLead': (l) => l.customsHighValueLead,
@@ -2945,6 +2945,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.bidDetailTrackingLinkCopiedMessage,
   'bidDetailAcceptRequestButton': (l) => l.bidDetailAcceptRequestButton,
   'bidDetailDeclineRequestButton': (l) => l.bidDetailDeclineRequestButton,
+  'bidDetailAskQuestionButton': (l) => l.bidDetailAskQuestionButton,
   'ticketReturnCodeButton': (l) => l.ticketReturnCodeButton,
   'ticketConfirmReturnButton': (l) => l.ticketConfirmReturnButton,
   'ticketParcelReturnedLabel': (l) => l.ticketParcelReturnedLabel,
@@ -10708,6 +10709,21 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorTooManyRegistrationsMessage': (l) => l.errorTooManyRegistrationsMessage,
   'errorTooManyRegistrationsRetryMessage': (l) =>
       l.errorTooManyRegistrationsRetryMessage(intPlaceholderValue),
+  'tripCapacityIncreaseTitle': (l) => l.tripCapacityIncreaseTitle,
+  'tripCapacityIncreaseIntro': (l) => l.tripCapacityIncreaseIntro(
+    placeholderMarker('requested'),
+    placeholderMarker('remaining'),
+  ),
+  'tripCapacityIncreaseNewTotal': (l) => l.tripCapacityIncreaseNewTotal,
+  'tripCapacityIncreaseHint': (l) => l.tripCapacityIncreaseHint,
+  'tripCapacityIncreaseButton': (l) => l.tripCapacityIncreaseButton,
+  'errorCapacityNotIncreasedTitle': (l) => l.errorCapacityNotIncreasedTitle,
+  'errorCapacityNotIncreasedMessage': (l) => l.errorCapacityNotIncreasedMessage,
+  'errorCapacityNotIncreasableTitle': (l) => l.errorCapacityNotIncreasableTitle,
+  'errorCapacityNotIncreasableMessage': (l) =>
+      l.errorCapacityNotIncreasableMessage,
+  'errorTripCapacityTooHighTitle': (l) => l.errorTripCapacityTooHighTitle,
+  'errorTripCapacityTooHighMessage': (l) => l.errorTripCapacityTooHighMessage,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui
@@ -11674,4 +11690,5 @@ const textParameters = <String, List<String>>{
   'shoppingReminderTitle': ['merchant'],
   'shoppingReminderBody': ['traveler'],
   'shoppingSenderDeliveryLine': ['date'],
+  'tripCapacityIncreaseIntro': ['requested', 'remaining'],
 };

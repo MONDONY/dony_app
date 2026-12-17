@@ -12,8 +12,6 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
-import 'package:dony/features/corridor_alerts/bloc/trip_space_alert_cubit.dart';
-import 'package:dony/features/corridor_alerts/data/trip_space_alert_repository.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/favorites/data/repositories/favorite_repository.dart';
 import 'package:dony/features/favorites/presentation/widgets/favorite_heart_button.dart';
@@ -126,9 +124,6 @@ class _MockPayerPhoneMemory extends Mock implements PayerPhoneMemory {}
 class _MockAnalyticsService extends Mock implements AnalyticsService {}
 
 class _FakeUri extends Fake implements Uri {}
-
-class _MockTripSpaceAlertRepository extends Mock
-    implements TripSpaceAlertRepository {}
 
 class _FakeContentCategoryRepository implements IContentCategoryRepository {
   @override
@@ -615,8 +610,8 @@ void main() {
     });
   }
 
-  testWidgets('trajet complet → détail consultable, bouton de demande grisé '
-      '(FLUTTER-BG)', (tester) async {
+  testWidgets('trajet complet → détail consultable, demande toujours possible '
+      '(la place se prend à l\'acceptation)', (tester) async {
     await tester.pumpWidget(
       _harness(announcement: _buildAnnouncement(status: 'FULL')),
     );
@@ -626,17 +621,20 @@ void main() {
     // Le détail reste lisible.
     expect(find.text('Détail du trajet'), findsOneWidget);
     expect(find.text('Ibrahima Diallo'), findsOneWidget);
-    // Le bouton est là mais inactif, avec la raison.
+    // Une explication, mais le bouton de demande reste actif.
     expect(find.byKey(const Key('trip-full-footer')), findsOneWidget);
     expect(
-      find.text("Ce trajet est complet : il n'accepte plus de demande."),
+      find.text(
+        'Ce trajet est complet pour l\'instant : vous pouvez quand même faire '
+        'une demande, le voyageur peut augmenter sa capacité.',
+      ),
       findsOneWidget,
     );
+    expect(find.byKey(const Key('make-request-btn-disabled')), findsNothing);
     final button = tester.widget<DonyButton>(
-      find.byKey(const Key('make-request-btn-disabled')),
+      find.widgetWithText(DonyButton, 'Faire une demande'),
     );
-    expect(button.onPressed, isNull);
-    expect(find.byKey(const Key('negotiate-price-btn')), findsNothing);
+    expect(button.onPressed, isNotNull);
   });
 
   group('dépôt clos (PROD-1R)', () {
@@ -2539,113 +2537,16 @@ void main() {
     });
   });
 
-  group('trajet complet avec alerte de place', () {
-    late _MockTripSpaceAlertRepository repo;
-
-    setUp(() {
-      repo = _MockTripSpaceAlertRepository();
-      getIt.registerFactoryParam<TripSpaceAlertCubit, String, void>(
-        (id, _) => TripSpaceAlertCubit(
-          repo,
-          makeDisabledAnalytics(MockAnalyticsBackend()),
-          announcementId: id,
-        ),
-      );
-      getIt.registerSingleton<FirebaseSessionProbe>(const _RealSessionProbe());
-    });
-
-    tearDown(() async {
-      await getIt.unregister<TripSpaceAlertCubit>();
-      await getIt.unregister<FirebaseSessionProbe>();
-    });
-
-    testWidgets(
-      'ni demande ni négociation, bouton « Me prévenir » qui abonne',
-      (tester) async {
-        when(() => repo.getSubscribedTripIds()).thenAnswer((_) async => {});
-        when(() => repo.subscribe('a1')).thenAnswer((_) async {});
-
-        await tester.pumpWidget(
-          _harness(
-            announcement: _buildAnnouncement(status: 'FULL', negotiable: true),
-          ),
-        );
-        await tester.tap(find.text('Ouvrir'));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(const Key('trip-full-footer')), findsOneWidget);
-        expect(
-          find.byKey(const Key('make-request-btn-disabled')),
-          findsNothing,
-        );
-        expect(find.byKey(const Key('negotiate-price-btn')), findsNothing);
-        expect(find.text('Faire une demande'), findsNothing);
-
-        await tester.tap(find.byKey(const Key('trip-space-alert-btn')));
-        await tester.pumpAndSettle();
-
-        verify(() => repo.subscribe('a1')).called(1);
-        expect(
-          find.text("On vous préviendra dès qu'une place se libère."),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('trip-space-alert-cancel-btn')),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets('déjà abonné : « Ne plus me prévenir » désabonne', (
-      tester,
-    ) async {
-      when(() => repo.getSubscribedTripIds()).thenAnswer((_) async => {'a1'});
-      when(() => repo.unsubscribe('a1')).thenAnswer((_) async {});
-
-      await tester.pumpWidget(
-        _harness(announcement: _buildAnnouncement(status: 'FULL')),
-      );
-      await tester.tap(find.text('Ouvrir'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('trip-space-alert-cancel-btn')));
-      await tester.pumpAndSettle();
-
-      verify(() => repo.unsubscribe('a1')).called(1);
-      expect(find.byKey(const Key('trip-space-alert-btn')), findsOneWidget);
-    });
-
-    testWidgets('son propre trajet complet : pas de bouton « Me prévenir »', (
-      tester,
-    ) async {
-      const own = UserModel(
-        id: 't1',
-        roles: [],
-        kycStatus: 'VERIFIED',
-        status: 'ACTIVE',
-      );
-      await tester.pumpWidget(
-        _harness(
-          announcement: _buildAnnouncement(status: 'FULL'),
-          authState: const AuthAuthenticated(own),
-        ),
-      );
-      await tester.tap(find.text('Ouvrir'));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('trip-space-alert-btn')), findsNothing);
-      verifyNever(() => repo.getSubscribedTripIds());
-    });
-
-    testWidgets('trajet réservable : formulaire de demande, pas d’alerte', (
+  group('trajet complet', () {
+    testWidgets('trajet réservable : aucune explication de trajet complet', (
       tester,
     ) async {
       await tester.pumpWidget(_harness(announcement: _buildAnnouncement()));
       await tester.tap(find.text('Ouvrir'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('trip-space-alert-btn')), findsNothing);
       expect(find.byKey(const Key('trip-full-footer')), findsNothing);
+      expect(find.text('Faire une demande'), findsOneWidget);
     });
   });
 

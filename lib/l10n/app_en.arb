@@ -1717,10 +1717,7 @@
   "@bidCreateFreeKgHint": {
     "description": "Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateNoCapacityAvailable": "No capacity available",
-  "@bidCreateNoCapacityAvailable": {
-    "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)"
-  },
+  "bidWizardNoKgLeft": "No free kilos left for now: the traveler can increase their capacity.",
   "bidCreateDisclaimerTitle": "Warning: customs check",
   "@bidCreateDisclaimerTitle": {
     "description": "Titre de l'encart disclaimer douanier (create_bid_bottom_sheet.dart)"
@@ -9427,7 +9424,7 @@
   "errorTrackingNumberMismatchMessage": "This number does not match this parcel. Ask the sender for it.",
   "errorTrackingNumberRequiredTitle": "Tracking number required",
   "errorTrackingNumberRequiredMessage": "Enter the tracking number given by the sender to confirm the handover.",
-  "listingTripFullMessage": "This trip is full: it no longer accepts requests.",
+  "listingTripFullMessage": "This trip is full for now: you can still send a request, the traveler can increase their capacity.",
   "tripSpaceAlertNotifyButton": "Notify me if space opens up",
   "tripSpaceAlertSubscribedMessage": "We'll let you know as soon as space opens up.",
   "tripSpaceAlertCancelButton": "Stop notifying me",
@@ -9962,7 +9959,7 @@
   "errorPaymentInProgressTitle": "Payment in progress",
   "errorPaymentInProgressMessage": "A payment is being confirmed. Please try again in a few minutes.",
   "errorCapacityInsufficientTitle": "Not enough space left",
-  "errorCapacityInsufficientMessage": "The kilos still free on this trip are no longer enough for this parcel: other accepted requests have taken them. Decline this request so the sender can find another traveller.",
+  "errorCapacityInsufficientMessage": "The kilos still free on this trip are not enough for this parcel. Increase your trip's capacity to accept it, or decline this request so the sender can find another traveller.",
   "errorAnnouncementNotAcceptingTitle": "Trip closed",
   "errorAnnouncementNotAcceptingMessage": "This trip no longer takes parcels: it is completed, cancelled or removed. This request can no longer be accepted.",
   "errorAnnouncementNotActiveTitle": "Trip no longer available",
@@ -15346,5 +15343,16 @@
   "errorTooManyRegistrationsTitle": "Too many sign-ups",
   "errorTooManyRegistrationsMessage": "Too many accounts were created from this network. Please try again a little later, or sign in if you already have an account.",
   "errorTooManyRegistrationsRetryMessage": "Too many accounts were created from this network. Try again in {minutes, plural, =1{1 minute} other{{minutes} minutes}}, or sign in if you already have an account.",
-  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}}
+  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}},
+  "tripCapacityIncreaseTitle": "Increase capacity",
+  "tripCapacityIncreaseIntro": "This request weighs {requested} and {remaining} is left on this trip. Increase the capacity to accept it, or decline it.",
+  "tripCapacityIncreaseNewTotal": "New trip capacity",
+  "tripCapacityIncreaseHint": "The kilos of parcels you already accepted stay taken: only the free kilos go up.",
+  "tripCapacityIncreaseButton": "Increase capacity",
+  "errorCapacityNotIncreasedTitle": "Capacity unchanged",
+  "errorCapacityNotIncreasedMessage": "The new capacity must be higher than the trip's current one. Increase it by at least one kilo.",
+  "errorCapacityNotIncreasableTitle": "Capacity cannot be changed",
+  "errorCapacityNotIncreasableMessage": "Capacity can only be increased on an active or full trip sold by the kilo. Decline this request if it does not fit.",
+  "errorTripCapacityTooHighTitle": "Capacity too high",
+  "errorTripCapacityTooHighMessage": "This capacity is above what your trip's transport mode allows. Pick a lower total or decline the request."
 }

@@ -5634,7 +5634,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidCreateFreeKgHint => 'Flexible kg: choose your weight';
 
   @override
-  String get bidCreateNoCapacityAvailable => 'No capacity available';
+  String get bidWizardNoKgLeft =>
+      'No free kilos left for now: the traveler can increase their capacity.';
 
   @override
   String get bidCreateDisclaimerTitle => 'Warning: customs check';
@@ -17420,7 +17421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingTripFullMessage =>
-      'This trip is full: it no longer accepts requests.';
+      'This trip is full for now: you can still send a request, the traveler can increase their capacity.';
 
   @override
   String get tripSpaceAlertNotifyButton => 'Notify me if space opens up';
@@ -19109,7 +19110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCapacityInsufficientMessage =>
-      'The kilos still free on this trip are no longer enough for this parcel: other accepted requests have taken them. Decline this request so the sender can find another traveller.';
+      'The kilos still free on this trip are not enough for this parcel. Increase your trip\'s capacity to accept it, or decline this request so the sender can find another traveller.';
 
   @override
   String get errorAnnouncementNotAcceptingTitle => 'Trip closed';
@@ -31147,4 +31148,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Too many accounts were created from this network. Try again in $_temp0, or sign in if you already have an account.';
   }
+
+  @override
+  String get tripCapacityIncreaseTitle => 'Increase capacity';
+
+  @override
+  String tripCapacityIncreaseIntro(String requested, String remaining) {
+    return 'This request weighs $requested and $remaining is left on this trip. Increase the capacity to accept it, or decline it.';
+  }
+
+  @override
+  String get tripCapacityIncreaseNewTotal => 'New trip capacity';
+
+  @override
+  String get tripCapacityIncreaseHint =>
+      'The kilos of parcels you already accepted stay taken: only the free kilos go up.';
+
+  @override
+  String get tripCapacityIncreaseButton => 'Increase capacity';
+
+  @override
+  String get errorCapacityNotIncreasedTitle => 'Capacity unchanged';
+
+  @override
+  String get errorCapacityNotIncreasedMessage =>
+      'The new capacity must be higher than the trip\'s current one. Increase it by at least one kilo.';
+
+  @override
+  String get errorCapacityNotIncreasableTitle => 'Capacity cannot be changed';
+
+  @override
+  String get errorCapacityNotIncreasableMessage =>
+      'Capacity can only be increased on an active or full trip sold by the kilo. Decline this request if it does not fit.';
+
+  @override
+  String get errorTripCapacityTooHighTitle => 'Capacity too high';
+
+  @override
+  String get errorTripCapacityTooHighMessage =>
+      'This capacity is above what your trip\'s transport mode allows. Pick a lower total or decline the request.';
 }

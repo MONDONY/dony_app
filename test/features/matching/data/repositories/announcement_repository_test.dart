@@ -201,6 +201,16 @@ void main() {
     },
   );
 
+  test('increaseCapacity délègue au datasource', () async {
+    final testAnnouncement = _ann();
+    when(
+      () => mockDs.increaseCapacity('a1', 15),
+    ).thenAnswer((_) async => testAnnouncement);
+
+    expect(await repo.increaseCapacity('a1', 15), same(testAnnouncement));
+    verify(() => mockDs.increaseCapacity('a1', 15)).called(1);
+  });
+
   test('unpublishAnnouncement délègue au datasource', () async {
     final testAnnouncement = _ann();
     when(

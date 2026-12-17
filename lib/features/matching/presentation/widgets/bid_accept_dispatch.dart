@@ -8,13 +8,15 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/commission_allocation_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/trip_capacity_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Ce que le voyageur doit voir avant d'accepter [bid], dans l'ordre :
 /// l'accord de réception d'un achat en ligne ([ensureBidShoppingConsent]),
-/// puis la répartition de la commission d'un colis payé en espèces
+/// l'augmentation de la capacité du trajet quand la demande pèse plus que les
+/// kilos restants ([ensureTripCapacity]), puis la répartition de la commission d'un colis payé en espèces
 /// ([confirmCashCommissionAllocation]). `false` : une feuille a été fermée,
 /// rien ne doit partir.
 ///
@@ -24,6 +26,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// non payé en espèces : `true` tout de suite.
 Future<bool> confirmBidAccept(BuildContext context, BidModel bid) async {
   if (!await ensureBidShoppingConsent(context, bid)) return false;
+  if (!context.mounted) return false;
+  if (!await ensureTripCapacity(context, bid)) return false;
   if (!context.mounted) return false;
   return confirmCashCommissionAllocation(context, bid);
 }

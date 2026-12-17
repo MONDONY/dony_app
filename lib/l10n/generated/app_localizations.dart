@@ -9391,11 +9391,11 @@ abstract class AppLocalizations {
   /// **'Kilo libre : choisissez votre poids'**
   String get bidCreateFreeKgHint;
 
-  /// Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)
+  /// Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de kilos restants : la demande reste possible, la place se prend à l'acceptation (weight_step.dart)
   ///
   /// In fr, this message translates to:
-  /// **'Aucune capacité disponible'**
-  String get bidCreateNoCapacityAvailable;
+  /// **'Plus de kilos libres pour l\'instant : le voyageur pourra augmenter sa capacité.'**
+  String get bidWizardNoKgLeft;
 
   /// Titre de l'encart douane partagé (CustomsNoticeCard : « Proposer ma commande », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12).
   ///
@@ -28670,7 +28670,7 @@ abstract class AppLocalizations {
   /// Pied de la feuille trajet quand le trajet est complet : bouton de demande grisé, FLUTTER-BG (traveler_announcement_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
-  /// **'Ce trajet est complet : il n\'accepte plus de demande.'**
+  /// **'Ce trajet est complet pour l\'instant : vous pouvez quand même faire une demande, le voyageur peut augmenter sa capacité.'**
   String get listingTripFullMessage;
 
   /// Bouton du pied de la feuille d'un trajet complet : s'abonner à la libération d'une place (FLUTTER-JH)
@@ -31316,7 +31316,7 @@ abstract class AppLocalizations {
   /// Message de l'erreur 409 capacity-insufficient (acceptation d'une demande)
   ///
   /// In fr, this message translates to:
-  /// **'Les kilos encore libres sur ce trajet ne suffisent plus pour ce colis : d\'autres demandes acceptées les ont pris. Refusez cette demande pour que l\'expéditeur trouve un autre voyageur.'**
+  /// **'Les kilos encore libres sur ce trajet ne suffisent pas pour ce colis. Augmentez la capacité de votre trajet pour l\'accepter, ou refusez cette demande pour que l\'expéditeur trouve un autre voyageur.'**
   String get errorCapacityInsufficientMessage;
 
   /// Titre de l'erreur 409 announcement-not-accepting : trajet terminé, annulé ou retiré, il n'accepte plus de colis
@@ -49803,6 +49803,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Trop de créations de compte depuis ce réseau. Réessayez dans {minutes, plural, =1{1 minute} other{{minutes} minutes}}, ou connectez-vous si vous avez déjà un compte.'**
   String errorTooManyRegistrationsRetryMessage(int minutes);
+
+  /// Titre de la feuille où le voyageur augmente la capacité de son trajet pour accepter une demande plus lourde que les kilos restants (trip_capacity_sheet.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Augmenter la capacité'**
+  String get tripCapacityIncreaseTitle;
+
+  /// Explication de la feuille d'augmentation de capacité ; poids déjà mis en forme avec l'unité
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande pèse {requested} et il reste {remaining} sur ce trajet. Augmentez la capacité pour l\'accepter, ou refusez-la.'**
+  String tripCapacityIncreaseIntro(String requested, String remaining);
+
+  /// Libellé du compteur de la feuille d'augmentation de capacité : le nouveau total en kilos
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle capacité du trajet'**
+  String get tripCapacityIncreaseNewTotal;
+
+  /// Aide sous le compteur de la feuille d'augmentation de capacité
+  ///
+  /// In fr, this message translates to:
+  /// **'Les kilos des colis déjà acceptés restent pris : seuls les kilos libres augmentent.'**
+  String get tripCapacityIncreaseHint;
+
+  /// Bouton du pied de la feuille d'augmentation de capacité : enregistre la nouvelle capacité puis la demande peut être acceptée
+  ///
+  /// In fr, this message translates to:
+  /// **'Augmenter la capacité'**
+  String get tripCapacityIncreaseButton;
+
+  /// Titre de l'erreur 422 capacity-not-increased : le nouveau total n'est pas supérieur à la capacité actuelle du trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité inchangée'**
+  String get errorCapacityNotIncreasedTitle;
+
+  /// Message de l'erreur 422 capacity-not-increased
+  ///
+  /// In fr, this message translates to:
+  /// **'La nouvelle capacité doit être supérieure à celle du trajet. Augmentez-la d\'au moins un kilo.'**
+  String get errorCapacityNotIncreasedMessage;
+
+  /// Titre de l'erreur 409 capacity-not-increasable : kilo libre, bateau au m³ ou trajet hors marché
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité non modifiable'**
+  String get errorCapacityNotIncreasableTitle;
+
+  /// Message de l'erreur 409 capacity-not-increasable
+  ///
+  /// In fr, this message translates to:
+  /// **'La capacité ne peut être augmentée que sur un trajet actif ou complet vendu au kilo. Refusez cette demande si elle ne tient pas.'**
+  String get errorCapacityNotIncreasableMessage;
+
+  /// Titre de l'erreur 422 trip-capacity-too-high : le total dépasse le plafond du mode de transport
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité trop élevée'**
+  String get errorTripCapacityTooHighTitle;
+
+  /// Message de l'erreur 422 trip-capacity-too-high
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette capacité dépasse ce que le mode de transport de votre trajet permet. Choisissez un total plus bas ou refusez la demande.'**
+  String get errorTripCapacityTooHighMessage;
 }
 
 class _AppLocalizationsDelegate

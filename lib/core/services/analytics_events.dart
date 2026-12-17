@@ -179,6 +179,9 @@ abstract final class AnalyticsEvents {
   static const tripLegAdded = 'trip_leg_added';
   static const tripHidden = 'trip_hidden';
   static const tripShown = 'trip_shown';
+  static const tripCapacityIncreaseShown = 'trip_capacity_increase_shown';
+  static const tripCapacityIncreased = 'trip_capacity_increased';
+  static const tripCapacityIncreaseFailed = 'trip_capacity_increase_failed';
 
   /// Voyage à plusieurs étapes publié (toutes les étapes en une fois).
   static const tripGroupCreated = 'trip_group_created';

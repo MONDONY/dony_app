@@ -417,7 +417,7 @@ void main() {
       );
 
       expect(
-        find.textContaining('ne suffisent plus pour ce colis'),
+        find.textContaining('ne suffisent pas pour ce colis'),
         findsOneWidget,
       );
       await tester.tap(find.text('Accepter'));
@@ -454,7 +454,7 @@ void main() {
 
       expect(find.text('Acceptation refusée'), findsNothing);
       expect(
-        find.textContaining('ne suffisent plus pour ce colis'),
+        find.textContaining('ne suffisent pas pour ce colis'),
         findsOneWidget,
       );
     },

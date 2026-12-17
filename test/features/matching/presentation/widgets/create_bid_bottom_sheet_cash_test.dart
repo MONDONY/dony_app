@@ -828,29 +828,30 @@ void main() {
   // ── 6. Capacité initiale — branches availableKg ───────────────────────────
 
   group('Capacité initiale', () {
-    AnnouncementModel withCapacity(double kg) => AnnouncementModel(
-      id: 'ann-cap',
-      travelerId: 'trav-1',
-      departureCity: 'Paris',
-      arrivalCity: 'Dakar',
-      departureDate: DateTime(2026, 8, 15),
-      availableKg: kg,
-      totalKg: 10,
-      pricePerKg: 8,
-      status: 'ACTIVE',
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-    );
+    AnnouncementModel withCapacity(double kg, {double? total}) =>
+        AnnouncementModel(
+          id: 'ann-cap',
+          travelerId: 'trav-1',
+          departureCity: 'Paris',
+          arrivalCity: 'Dakar',
+          departureDate: DateTime(2026, 8, 15),
+          availableKg: kg,
+          totalKg: total ?? kg,
+          pricePerKg: 8,
+          status: 'ACTIVE',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        );
 
-    testWidgets('availableKg = 0 (KG mode) → « Aucune capacité disponible », '
-        'ni − / + ni raccourcis, « Suivant » refusé (R21)', (tester) async {
-      await _openSheet(tester, withCapacity(0));
+    testWidgets('availableKg = 0 (KG mode) → message « Plus de kilos libres », '
+        '− / + gardés, « Suivant » refusé tant que le poids est à 0', (
+      tester,
+    ) async {
+      await _openSheet(tester, withCapacity(0, total: 10));
 
-      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.textContaining('Plus de kilos libres'), findsOneWidget);
       expect(find.textContaining('Il reste'), findsNothing);
-      expect(find.byKey(const Key('weight-chip-1')), findsNothing);
-      expect(find.byKey(const Key('weight-increment')), findsNothing);
-      expect(find.byKey(const Key('weight-decrement')), findsNothing);
+      expect(find.byKey(const Key('weight-increment')), findsOneWidget);
       await wizardNext(tester);
       expect(find.byType(WeightStep), findsOneWidget);
     });
@@ -881,7 +882,7 @@ void main() {
         updatedAt: DateTime(2026),
       );
       await _openSheet(tester, full);
-      expect(find.text('Aucune capacité disponible'), findsOneWidget);
+      expect(find.textContaining('Plus de kilos libres'), findsOneWidget);
 
       await wizardTap(tester, find.byKey(const Key('grid-item-add-item-1')));
       await wizardNext(tester);

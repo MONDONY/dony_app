@@ -202,8 +202,8 @@ class TravelerCard extends StatelessWidget {
     final bidStyle = _bidStyle(cs, l);
     // Trajet déjà sollicité ou complet : la carte s'efface pour laisser voir
     // les voyageurs encore disponibles, mais reste cliquable (FLUTTER-BG). Un
-    // trajet complet affiche sa pastille « Complet » ; sa demande est refusée
-    // dans le détail.
+    // trajet complet affiche sa pastille « Complet » ; on peut quand même lui
+    // faire une demande, le voyageur augmente sa capacité pour l'accepter.
     final isFull = announcement.isFull && !hasExistingBid && !isOwnAnnouncement;
     final dimmed = (hasExistingBid || isFull) && !isOwnAnnouncement;
 

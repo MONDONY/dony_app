@@ -4981,9 +4981,9 @@
   "@bidCreateFreeKgHint": {
     "description": "Sous-titre du sélecteur de poids en kilo libre (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateNoCapacityAvailable": "Aucune capacité disponible",
-  "@bidCreateNoCapacityAvailable": {
-    "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de place : remplace « Il reste X kg » (weight_step.dart)"
+  "bidWizardNoKgLeft": "Plus de kilos libres pour l'instant : le voyageur pourra augmenter sa capacité.",
+  "@bidWizardNoKgLeft": {
+    "description": "Sous-titre de l'écran 1 quand un trajet au kilo (hors kilo libre) n'a plus de kilos restants : la demande reste possible, la place se prend à l'acceptation (weight_step.dart)"
   },
   "bidCreateDisclaimerTitle": "Attention : contrôle douanier",
   "@bidCreateDisclaimerTitle": {
@@ -19646,7 +19646,7 @@
   "@errorTrackingNumberRequiredTitle": {"description": "Erreur tracking-number-required"},
   "errorTrackingNumberRequiredMessage": "Saisissez le numéro de suivi donné par l'expéditeur pour valider la remise.",
   "@errorTrackingNumberRequiredMessage": {"description": "Erreur tracking-number-required"},
-  "listingTripFullMessage": "Ce trajet est complet : il n'accepte plus de demande.",
+  "listingTripFullMessage": "Ce trajet est complet pour l'instant : vous pouvez quand même faire une demande, le voyageur peut augmenter sa capacité.",
   "@listingTripFullMessage": {
     "description": "Pied de la feuille trajet quand le trajet est complet : bouton de demande grisé, FLUTTER-BG (traveler_announcement_bottom_sheet.dart)"
   },
@@ -20682,7 +20682,7 @@
   "@errorPaymentInProgressMessage": {"description": "Message de l'erreur 409 payment-in-progress."},
   "errorCapacityInsufficientTitle": "Plus assez de place",
   "@errorCapacityInsufficientTitle": {"description": "Titre de l'erreur 409 capacity-insufficient : le voyageur accepte une demande plus lourde que les kilos encore libres du trajet"},
-  "errorCapacityInsufficientMessage": "Les kilos encore libres sur ce trajet ne suffisent plus pour ce colis : d'autres demandes acceptées les ont pris. Refusez cette demande pour que l'expéditeur trouve un autre voyageur.",
+  "errorCapacityInsufficientMessage": "Les kilos encore libres sur ce trajet ne suffisent pas pour ce colis. Augmentez la capacité de votre trajet pour l'accepter, ou refusez cette demande pour que l'expéditeur trouve un autre voyageur.",
   "@errorCapacityInsufficientMessage": {"description": "Message de l'erreur 409 capacity-insufficient (acceptation d'une demande)"},
   "errorAnnouncementNotAcceptingTitle": "Trajet fermé",
   "@errorAnnouncementNotAcceptingTitle": {"description": "Titre de l'erreur 409 announcement-not-accepting : trajet terminé, annulé ou retiré, il n'accepte plus de colis"},
@@ -27866,5 +27866,27 @@
   "errorTooManyRegistrationsTitle": "Trop de créations de compte",
   "errorTooManyRegistrationsMessage": "Trop de créations de compte depuis ce réseau. Réessayez un peu plus tard, ou connectez-vous si vous avez déjà un compte.",
   "errorTooManyRegistrationsRetryMessage": "Trop de créations de compte depuis ce réseau. Réessayez dans {minutes, plural, =1{1 minute} other{{minutes} minutes}}, ou connectez-vous si vous avez déjà un compte.",
-  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}}
+  "@errorTooManyRegistrationsRetryMessage": {"placeholders": {"minutes": {"type": "int"}}},
+  "tripCapacityIncreaseTitle": "Augmenter la capacité",
+  "@tripCapacityIncreaseTitle": {"description": "Titre de la feuille où le voyageur augmente la capacité de son trajet pour accepter une demande plus lourde que les kilos restants (trip_capacity_sheet.dart)"},
+  "tripCapacityIncreaseIntro": "Cette demande pèse {requested} et il reste {remaining} sur ce trajet. Augmentez la capacité pour l'accepter, ou refusez-la.",
+  "@tripCapacityIncreaseIntro": {"description": "Explication de la feuille d'augmentation de capacité ; poids déjà mis en forme avec l'unité", "placeholders": {"requested": {"type": "String"}, "remaining": {"type": "String"}}},
+  "tripCapacityIncreaseNewTotal": "Nouvelle capacité du trajet",
+  "@tripCapacityIncreaseNewTotal": {"description": "Libellé du compteur de la feuille d'augmentation de capacité : le nouveau total en kilos"},
+  "tripCapacityIncreaseHint": "Les kilos des colis déjà acceptés restent pris : seuls les kilos libres augmentent.",
+  "@tripCapacityIncreaseHint": {"description": "Aide sous le compteur de la feuille d'augmentation de capacité"},
+  "tripCapacityIncreaseButton": "Augmenter la capacité",
+  "@tripCapacityIncreaseButton": {"description": "Bouton du pied de la feuille d'augmentation de capacité : enregistre la nouvelle capacité puis la demande peut être acceptée"},
+  "errorCapacityNotIncreasedTitle": "Capacité inchangée",
+  "@errorCapacityNotIncreasedTitle": {"description": "Titre de l'erreur 422 capacity-not-increased : le nouveau total n'est pas supérieur à la capacité actuelle du trajet"},
+  "errorCapacityNotIncreasedMessage": "La nouvelle capacité doit être supérieure à celle du trajet. Augmentez-la d'au moins un kilo.",
+  "@errorCapacityNotIncreasedMessage": {"description": "Message de l'erreur 422 capacity-not-increased"},
+  "errorCapacityNotIncreasableTitle": "Capacité non modifiable",
+  "@errorCapacityNotIncreasableTitle": {"description": "Titre de l'erreur 409 capacity-not-increasable : kilo libre, bateau au m³ ou trajet hors marché"},
+  "errorCapacityNotIncreasableMessage": "La capacité ne peut être augmentée que sur un trajet actif ou complet vendu au kilo. Refusez cette demande si elle ne tient pas.",
+  "@errorCapacityNotIncreasableMessage": {"description": "Message de l'erreur 409 capacity-not-increasable"},
+  "errorTripCapacityTooHighTitle": "Capacité trop élevée",
+  "@errorTripCapacityTooHighTitle": {"description": "Titre de l'erreur 422 trip-capacity-too-high : le total dépasse le plafond du mode de transport"},
+  "errorTripCapacityTooHighMessage": "Cette capacité dépasse ce que le mode de transport de votre trajet permet. Choisissez un total plus bas ou refusez la demande.",
+  "@errorTripCapacityTooHighMessage": {"description": "Message de l'erreur 422 trip-capacity-too-high"}
 }
