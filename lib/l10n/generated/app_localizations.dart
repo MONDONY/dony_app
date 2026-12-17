@@ -13238,6 +13238,12 @@ abstract class AppLocalizations {
   /// **'Refuser'**
   String get bidDetailDeclineRequestButton;
 
+  /// Bouton sous Refuser / Accepter de TravelerPendingBar (bid_detail_action_bars.dart) : le voyageur ouvre la conversation du colis pour interroger l'expéditeur avant de répondre
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser une question'**
+  String get bidDetailAskQuestionButton;
+
   /// Bouton talon annulation avec restitution en attente, vue expéditeur (billet_talon.dart)
   ///
   /// In fr, this message translates to:

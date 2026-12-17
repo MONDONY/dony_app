@@ -8090,6 +8090,10 @@
   "@bidDetailDeclineRequestButton": {
     "description": "Clé dédiée (Ruling R40) — remplace negotiationThreadRejectButton dans TravelerPendingBar (bid_detail_action_bars.dart), refuser une demande de transport"
   },
+  "bidDetailAskQuestionButton": "Poser une question",
+  "@bidDetailAskQuestionButton": {
+    "description": "Bouton sous Refuser / Accepter de TravelerPendingBar (bid_detail_action_bars.dart) : le voyageur ouvre la conversation du colis pour interroger l'expéditeur avant de répondre"
+  },
   "ticketReturnCodeButton": "Code de retour",
   "@ticketReturnCodeButton": {
     "description": "Bouton talon annulation avec restitution en attente, vue expéditeur (billet_talon.dart)"

@@ -7985,6 +7985,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidDetailDeclineRequestButton => 'Decline';
 
   @override
+  String get bidDetailAskQuestionButton => 'Ask a question';
+
+  @override
   String get ticketReturnCodeButton => 'Return code';
 
   @override

@@ -4066,6 +4066,7 @@
   "bidDetailTrackingLinkCopiedMessage": "Link copied",
   "bidDetailAcceptRequestButton": "Accept",
   "bidDetailDeclineRequestButton": "Decline",
+  "bidDetailAskQuestionButton": "Ask a question",
   "ticketReturnCodeButton": "Return code",
   "ticketConfirmReturnButton": "Confirm the return",
   "ticketParcelReturnedLabel": "Parcel returned",

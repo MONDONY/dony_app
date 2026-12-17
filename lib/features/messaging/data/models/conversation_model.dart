@@ -63,7 +63,8 @@ class ParticipantModel {
   /// où le libellé serait localisé. Un rôle absent (ancien back) n'en est pas un.
   bool get isSenderRole {
     final value = role?.trim().toLowerCase();
-    return value == 'expéditeur' || value == 'expediteur' || value == 'sender';
+    const senderRoles = {'expéditeur', 'expediteur', 'sender'}; // i18n-ignore
+    return senderRoles.contains(value);
   }
 }
 
