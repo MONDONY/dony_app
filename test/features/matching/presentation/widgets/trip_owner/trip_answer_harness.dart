@@ -25,6 +25,9 @@ import 'package:dony/features/matching/data/models/commission_allocation_preview
 import 'package:dony/features/matching/data/models/trip_parcels_summary.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_bid_answer.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/tracking/bloc/tracking_consent_cubit.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -46,6 +49,10 @@ class MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
 class MockBidAcceptanceBloc
     extends MockBloc<ace.BidAcceptanceEvent, acs.BidAcceptanceState>
     implements BidAcceptanceBloc {}
+
+class MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
 
 class MockBidRepository extends Mock implements BidRepository {}
 
@@ -149,6 +156,7 @@ class AnswerHarness {
     screenBids = MockBidBloc();
     answerBids = MockBidBloc();
     acceptance = MockBidAcceptanceBloc();
+    conversationOpen = MockConversationOpenBloc();
     repository = MockBidRepository();
     consent = MockTrackingConsent();
     backend = MockAnalyticsBackend();
@@ -158,6 +166,7 @@ class AnswerHarness {
   late final MockBidBloc screenBids;
   late final MockBidBloc answerBids;
   late final MockBidAcceptanceBloc acceptance;
+  late final MockConversationOpenBloc conversationOpen;
   late final MockBidRepository repository;
   late final MockTrackingConsent consent;
   late final MockAnalyticsBackend backend;
@@ -169,12 +178,15 @@ class AnswerHarness {
   final screenStates = StreamController<BidState>.broadcast();
   final answerStates = StreamController<BidState>.broadcast();
   final acceptanceStates = StreamController<acs.BidAcceptanceState>.broadcast();
+  final conversationOpenStates =
+      StreamController<ConversationOpenState>.broadcast();
 
   /// Événements reçus par chaque bloc simulé, dans l'ordre.
   final screenEvents = <BidEvent>[];
   final annEvents = <AnnouncementEvent>[];
   final answerEvents = <BidEvent>[];
   final acceptanceEvents = <ace.BidAcceptanceEvent>[];
+  final conversationOpenEvents = <ConversationOpenEvent>[];
 
   /// Prépare `getIt` et les fausses réponses, à appeler dans `setUp`.
   Future<void> setUp() async {
@@ -204,6 +216,11 @@ class AnswerHarness {
         i.positionalArguments.first as ace.BidAcceptanceEvent,
       ),
     );
+    when(() => conversationOpen.add(any())).thenAnswer(
+      (i) => conversationOpenEvents.add(
+        i.positionalArguments.first as ConversationOpenEvent,
+      ),
+    );
     DonySnackbar.clearDedup();
   }
 
@@ -212,6 +229,7 @@ class AnswerHarness {
     await screenStates.close();
     await answerStates.close();
     await acceptanceStates.close();
+    await conversationOpenStates.close();
     await getIt.reset();
   }
 
@@ -220,6 +238,7 @@ class AnswerHarness {
     registerFallbackValue(BidListRequested('fallback'));
     registerFallbackValue(AnnouncementDetailRequested('fallback'));
     registerFallbackValue(ace.BidAcceptRequested('fallback'));
+    registerFallbackValue(const PendingBidQuestionOpenRequested('fallback'));
   }
 
   /// Monte [body] sous les blocs de l'écran et le scope de réponse.
@@ -258,6 +277,11 @@ class AnswerHarness {
       acceptanceStates.stream,
       initialState: acs.BidAcceptanceInitial(),
     );
+    whenListen(
+      conversationOpen,
+      conversationOpenStates.stream,
+      initialState: const ConversationOpenInitial(),
+    );
     final pushed = <AnswerPushedRoute>[];
 
     Widget stub(BuildContext context, GoRouterState state) {
@@ -291,6 +315,7 @@ class AnswerHarness {
           tripId: trip.id,
           bidBloc: answerBids,
           acceptanceBloc: acceptance,
+          conversationOpenBloc: conversationOpen,
           child: Scaffold(
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(DonySpacing.lg),
@@ -305,6 +330,7 @@ class AnswerHarness {
       routes: [
         GoRoute(path: '/', builder: (context, _) => screen(context)),
         GoRoute(path: '/bids/:bidId', builder: stub),
+        GoRoute(path: '/conversations/:id', builder: stub),
         GoRoute(path: '/announcements/:id/bids', builder: stub),
         GoRoute(path: '/announcements/:id/external-parcels/new', builder: stub),
         GoRoute(path: '/announcements/:id/trip', builder: stub),
