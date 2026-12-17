@@ -26,6 +26,9 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_up
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_list_chrome.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
@@ -98,6 +101,7 @@ class DemandesScreen extends StatelessWidget {
         BlocProvider.value(value: bloc),
         BlocProvider(create: (_) => getIt<BidBloc>()),
         BlocProvider(create: (_) => getIt<BidAcceptanceBloc>()),
+        BlocProvider(create: (_) => getIt<ConversationOpenBloc>()),
       ],
       child: _DemandesView(focusBidId: focus),
     );
@@ -389,6 +393,19 @@ class _DemandesRecuesBodyState extends State<_DemandesRecuesBody> {
           listener: _onAcceptanceStateChange,
         ),
         BlocListener<BidBloc, BidState>(listener: _onBidStateChange),
+        // « Poser une question » : la conversation du colis s'ouvre.
+        BlocListener<ConversationOpenBloc, ConversationOpenState>(
+          listener: (context, state) {
+            if (state is ConversationOpenSuccess) {
+              context.push(
+                '/conversations/${state.conversation.id}',
+                extra: state.conversation,
+              );
+            } else if (state is ConversationOpenError) {
+              ErrorPresenter.show(context, state.error);
+            }
+          },
+        ),
       ],
       child: BlocBuilder<TravelerBidsBloc, TravelerBidsState>(
         builder: (context, state) => switch (state) {
@@ -503,6 +520,11 @@ class _DemandesRecuesBodyState extends State<_DemandesRecuesBody> {
                             : ErrorCatalog.lookup(refusal, l10n: l).message,
                         onAccept: canAct ? () => _onAccept(bid) : null,
                         onReject: canAct ? () => _onReject(bid.id) : null,
+                        onAskQuestion: canAct
+                            ? () => context.read<ConversationOpenBloc>().add(
+                                PendingBidQuestionOpenRequested(bid.id),
+                              )
+                            : null,
                         onTap: () => _openDetail(bid),
                       );
                     },

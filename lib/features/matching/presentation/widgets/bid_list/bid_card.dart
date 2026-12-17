@@ -26,6 +26,11 @@ class BidCard extends StatelessWidget {
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
 
+  /// « Poser une question » sous Refuser / Accepter, pour une demande en
+  /// attente : ouvre la conversation du colis avant la réponse. `null` : pas
+  /// de bouton (les écrans qui n'ouvrent pas de chat ne changent pas).
+  final VoidCallback? onAskQuestion;
+
   /// Tap sur la carte. Par défaut, ouvre le détail du bid. Surchargé par les
   /// écrans qui doivent rafraîchir leur liste au retour du détail (où le statut
   /// du bid peut changer via accept/refus/scan).
@@ -45,6 +50,7 @@ class BidCard extends StatelessWidget {
     required this.isProcessing,
     this.onAccept,
     this.onReject,
+    this.onAskQuestion,
     this.onTap,
     this.query = '',
     this.acceptBlockedMessage,
@@ -205,6 +211,7 @@ class BidCard extends StatelessWidget {
                     isProcessing: isProcessing,
                     onAccept: acceptBlockedMessage == null ? onAccept : null,
                     onReject: onReject!,
+                    onAskQuestion: onAskQuestion,
                   ),
                 ] else
                   Row(
@@ -320,33 +327,51 @@ class _PendingActions extends StatelessWidget {
   /// `null` : acceptation refusée pour de bon, bouton désactivé.
   final VoidCallback? onAccept;
   final VoidCallback onReject;
+  final VoidCallback? onAskQuestion;
 
   const _PendingActions({
     required this.isProcessing,
     required this.onAccept,
     required this.onReject,
+    required this.onAskQuestion,
   });
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Row(
+    // Refuser | Accepter sur une ligne ; « Poser une question » pleine largeur
+    // dessous : trois libellés ne tiennent pas côte à côte à 360 dp.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: DonyButton(
-            label: l.bidListDeclineButton,
-            variant: DonyButtonVariant.ghost,
-            onPressed: isProcessing ? null : onReject,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: DonyButton(
+                label: l.bidListDeclineButton,
+                variant: DonyButtonVariant.ghost,
+                onPressed: isProcessing ? null : onReject,
+              ),
+            ),
+            const SizedBox(width: DonySpacing.md),
+            Expanded(
+              child: DonyButton(
+                label: l.bidListAcceptButton,
+                isLoading: isProcessing,
+                onPressed: isProcessing ? null : onAccept,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: DonySpacing.md),
-        Expanded(
-          child: DonyButton(
-            label: l.bidListAcceptButton,
-            isLoading: isProcessing,
-            onPressed: isProcessing ? null : onAccept,
+        if (onAskQuestion != null) ...[
+          const SizedBox(height: DonySpacing.sm),
+          DonyButton(
+            label: l.bidDetailAskQuestionButton,
+            iconAsset: 'message-circle',
+            variant: DonyButtonVariant.secondary,
+            onPressed: isProcessing ? null : onAskQuestion,
           ),
-        ),
+        ],
       ],
     );
   }
