@@ -631,6 +631,45 @@ void main() {
       expect(opened, isEmpty);
     });
 
+    // Recette du 17/12 (LIEN-03).
+    testWidgets('texte de partage collé avec un lien : refus pour les '
+        'espaces, pas de recherche de boutique', (tester) async {
+      await pump(tester);
+
+      await type(tester, 'Regarde ça https://zara.com/fr/x');
+
+      expect(_linkError, findsOneWidget);
+      expect(find.text(_messages['hasSpaces']!), findsOneWidget);
+      expect(find.byKey(const Key('shopping-home-empty')), findsNothing);
+      expect(_openLink, findsNothing);
+
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+      expect(find.text(_messages['hasSpaces']!), findsOneWidget);
+      expect(opened, isEmpty);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingMerchantOpened,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    testWidgets('nom avec espace sans lien : recherche de boutique', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await type(tester, 'h m');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await settle(tester);
+
+      expect(find.byKey(const Key('shopping-home-empty')), findsOneWidget);
+      expect(_linkError, findsNothing);
+      expect(_linkPending, findsNothing);
+      expect(opened, isEmpty);
+    });
+
     testWidgets('lien valide tapé : « Ouvrir ce site », aucune ligne neutre', (
       tester,
     ) async {
