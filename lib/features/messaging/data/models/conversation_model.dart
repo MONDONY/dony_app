@@ -57,6 +57,14 @@ class ParticipantModel {
     final value = role?.trim().toLowerCase();
     return value == 'voyageur' || value == 'traveler';
   }
+
+  /// L'interlocuteur est l'expéditeur du colis : le back sert « Expéditeur »
+  /// (en dur) au voyageur d'une conversation du colis. « Sender » est lu au cas
+  /// où le libellé serait localisé. Un rôle absent (ancien back) n'en est pas un.
+  bool get isSenderRole {
+    final value = role?.trim().toLowerCase();
+    return value == 'expéditeur' || value == 'expediteur' || value == 'sender';
+  }
 }
 
 class ConversationModel {
@@ -209,6 +217,18 @@ class ConversationModel {
   /// Plus rien ne peut s'écrire dans ce fil : l'autre partie l'a quitté, ou
   /// ses messages ont été effacés après la livraison.
   bool get isWriteClosed => readOnly || messagesPurged;
+
+  /// Le voyageur n'a pas encore répondu à la demande de cette conversation de
+  /// colis : la barre Accepter / Refuser s'affiche dans le chat. Faux côté
+  /// expéditeur, pour une question avant réservation, la conversation
+  /// destinataire, une négociation de prix (`NEGOTIATING`) ou un fil fermé.
+  /// Un back ancien qui ne sert ni `parcelStatus` ni rôle ne l'allume jamais.
+  bool get awaitsTravelerDecision =>
+      kind == kindSenderTraveler &&
+      bidId != null &&
+      otherParticipant.isSenderRole &&
+      !isWriteClosed &&
+      (parcelStatus == 'PENDING' || parcelStatus == 'PAYMENT_ESCROWED');
 
   /// Conversation séparée voyageur ↔ destinataire : l'expéditeur n'y est pas,
   /// le numéro n'y est jamais révélé.
