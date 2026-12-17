@@ -156,6 +156,7 @@ AnnouncementModel _buildAnnouncement({
   String currency = 'EUR',
   bool negotiable = false,
   String pricingMode = 'PER_KG',
+  double pricePerKg = 8,
   List<AnnouncementGridItemModel> priceGridItems = const [],
   AddressData? pickupAddress,
   AddressData? deliveryAddress,
@@ -183,7 +184,7 @@ AnnouncementModel _buildAnnouncement({
     arrivalTime: arrivalTime,
     availableKg: 12,
     totalKg: 20,
-    pricePerKg: 8,
+    pricePerKg: pricePerKg,
     capacityUnit: capacityUnit,
     currency: currency,
     status: status,
@@ -1925,6 +1926,7 @@ void main() {
       final a = _buildAnnouncement(
         kycVerified: true,
         pricingMode: 'MIXED',
+        pricePerKg: 0,
         priceGridItems: gridItems(6),
       );
       await tester.pumpWidget(_harness(announcement: a));
@@ -1945,6 +1947,7 @@ void main() {
       final a = _buildAnnouncement(
         kycVerified: true,
         pricingMode: 'MIXED',
+        pricePerKg: 0,
         priceGridItems: gridItems(6),
       );
       await tester.pumpWidget(_harness(announcement: a));
@@ -1961,12 +1964,31 @@ void main() {
       expect(find.text('Voir tous les tarifs (6)'), findsNothing);
     });
 
+    testWidgets('MIXED avec prix au kilo → prix au kilo, aucune grille '
+        'par article', (tester) async {
+      final a = _buildAnnouncement(
+        kycVerified: true,
+        pricingMode: 'MIXED',
+        priceGridItems: gridItems(6),
+      );
+      await tester.pumpWidget(_harness(announcement: a));
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Prix par article'), findsNothing);
+      expect(find.textContaining('dès '), findsNothing);
+      expect(find.text('Article 1'), findsNothing);
+      expect(find.textContaining('Voir tous les tarifs'), findsNothing);
+      expect(find.textContaining('8'), findsWidgets);
+    });
+
     testWidgets('grille de 3 articles → liste entière, pas de dépliant', (
       tester,
     ) async {
       final a = _buildAnnouncement(
         kycVerified: true,
         pricingMode: 'MIXED',
+        pricePerKg: 0,
         priceGridItems: gridItems(3),
       );
       await tester.pumpWidget(_harness(announcement: a));

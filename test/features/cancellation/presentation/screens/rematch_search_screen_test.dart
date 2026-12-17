@@ -87,7 +87,9 @@ AnnouncementModel _makeRealAnnouncement() => AnnouncementModel(
   departureDate: DateTime(2024, 2),
   availableKg: 5.0,
   totalKg: 5.0,
-  pricePerKg: 12.0,
+  // Sans prix au kilo : la grille « Prix par article » n'est affichée au détail
+  // que dans ce cas (le prix au kilo prime sinon).
+  pricePerKg: 0,
   status: 'ACTIVE',
   createdAt: DateTime(2024, 1, 15),
   updatedAt: DateTime(2024, 1, 15),

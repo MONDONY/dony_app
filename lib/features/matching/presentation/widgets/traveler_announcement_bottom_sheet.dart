@@ -732,9 +732,14 @@ class _TravelerAnnouncementContent extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     final categories = announcement.acceptedContentTypes ?? [];
+    // Le prix au kilo prime : dès qu'il est défini, le détail n'affiche plus la
+    // grille « prix par article » (même règle que les cards de la liste). La
+    // grille ne reste que pour un trajet sans prix au kilo, sinon la fiche
+    // n'afficherait aucun prix. Le choix des articles se fait à la demande.
     final hasGrid =
         announcement.pricingMode == 'MIXED' &&
-        announcement.priceGridItems.isNotEmpty;
+        announcement.priceGridItems.isNotEmpty &&
+        !announcement.hasKgPrice;
 
     // Une personne qui ne possède pas le trajet peut en partager l'affiche,
     // tant qu'il est ouvert (même règle que l'icône du propriétaire).
