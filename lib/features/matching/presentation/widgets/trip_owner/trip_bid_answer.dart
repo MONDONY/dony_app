@@ -21,11 +21,15 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_accept_follow_ups.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/live_trip.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/tracking/presentation/tracking_consent_prompt.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Réponse en cours à une demande : laquelle, et quel geste.
 enum TripBidAnswerAction { accept, reject }
@@ -90,6 +94,11 @@ abstract interface class TripBidAnswerController {
 
   /// Refuse [bid] après la feuille du motif. [from] : comme [accept].
   void reject(BidModel bid, {BuildContext? from});
+
+  /// Ouvre la conversation du colis [bid] pour interroger l'expéditeur avant
+  /// de répondre. Sans effet tant qu'une réponse ou une feuille est en cours.
+  /// [from] : comme [accept].
+  void askQuestion(BidModel bid, {BuildContext? from});
 }
 
 /// Tient la réponse aux demandes du trajet [tripId] pour tout ce qui est
@@ -139,6 +148,7 @@ class TripBidAnswerScope extends StatefulWidget {
     required this.child,
     this.bidBloc,
     this.acceptanceBloc,
+    this.conversationOpenBloc,
   });
 
   final String tripId;
@@ -152,6 +162,8 @@ class TripBidAnswerScope extends StatefulWidget {
   final BidBloc? bidBloc;
   @visibleForTesting
   final BidAcceptanceBloc? acceptanceBloc;
+  @visibleForTesting
+  final ConversationOpenBloc? conversationOpenBloc;
 
   /// Contrôleur du scope au-dessus de [context], `null` s'il n'y en a pas.
   static TripBidAnswerController? maybeOf(BuildContext context) => context
@@ -193,6 +205,9 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
   /// Blocs de réponse, créés à la première réponse ([_ensureBlocs]).
   BidBloc? _bidsOrNull;
   BidAcceptanceBloc? _acceptanceOrNull;
+
+  /// Ouverture du chat (« Poser une question »), créée à la première question.
+  ConversationOpenBloc? _openOrNull;
 
   /// Suivi des blocs de réponse et des blocs de l'écran.
   final _subscriptions = <StreamSubscription<Object?>>[];
@@ -245,6 +260,21 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
   BidAcceptanceBloc get _acceptance {
     _ensureBlocs();
     return _acceptanceOrNull!;
+  }
+
+  /// Crée (une fois) le bloc d'ouverture du chat et le suit : succès, le chat
+  /// du colis s'ouvre ; échec, le message du serveur.
+  ConversationOpenBloc get _open {
+    final existing = _openOrNull;
+    if (existing != null) return existing;
+    final open = _openOrNull =
+        widget.conversationOpenBloc ?? getIt<ConversationOpenBloc>();
+    _subscriptions.add(
+      open.stream.listen((state) {
+        if (mounted) _onOpenState(state);
+      }),
+    );
+    return open;
   }
 
   @override
@@ -330,6 +360,7 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
     }
     if (widget.bidBloc == null) _bidsOrNull?.close();
     if (widget.acceptanceBloc == null) _acceptanceOrNull?.close();
+    if (widget.conversationOpenBloc == null) _openOrNull?.close();
     _answering.dispose();
     _answered.dispose();
     _refused.dispose();
@@ -360,11 +391,37 @@ class _TripBidAnswerScopeState extends State<TripBidAnswerScope>
     _bids.add(BidRejectRequested(bid.id, reason: reason.code));
   });
 
+  @override
+  void askQuestion(BidModel bid, {BuildContext? from}) {
+    if (_busy) return;
+    _from = from;
+    // analytics `ask_question_before_accept` : tracé par le bloc, à l'appui.
+    _open.add(PendingBidQuestionOpenRequested(bid.id));
+  }
+
   /// Lance [run] si aucune réponse ni feuille n'est en cours.
   void _guarded(Future<void> Function() run) {
     if (_busy) return;
     _choosing = true;
     unawaited(run().whenComplete(() => _choosing = false));
+  }
+
+  void _onOpenState(ConversationOpenState state) {
+    switch (state) {
+      case ConversationOpenSuccess(:final conversation):
+        // Depuis le scope (navigateur racine, stable) : le bouton touché peut
+        // être dans un sheet. Le chat s'ouvre par-dessus, le retour rend le
+        // sheet ou l'écran tels quels.
+        unawaited(
+          GoRouter.of(
+            context,
+          ).push('/conversations/${conversation.id}', extra: conversation),
+        );
+      case ConversationOpenError(:final error):
+        unawaited(ErrorPresenter.show(_messages, error));
+      default:
+        break;
+    }
   }
 
   void _onBidState(BidState state) {

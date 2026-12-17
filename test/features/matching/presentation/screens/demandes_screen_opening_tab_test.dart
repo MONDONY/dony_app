@@ -19,6 +19,9 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/traveler_bids_page.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/matching/presentation/screens/demandes_screen.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_bloc.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
@@ -40,6 +43,10 @@ class _MockBidRepository extends Mock implements BidRepository {}
 class _MockAnalyticsService extends Mock implements AnalyticsService {}
 
 class _MockBidBloc extends MockBloc<BidEvent, BidState> implements BidBloc {}
+
+class _MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
 
 class _MockBidAcceptanceBloc
     extends MockBloc<ace.BidAcceptanceEvent, acs.BidAcceptanceState>
@@ -147,6 +154,11 @@ void main() {
     getIt.registerFactory<BidAcceptanceBloc>(() {
       final b = _MockBidAcceptanceBloc();
       when(() => b.state).thenReturn(acs.BidAcceptanceInitial());
+      return b;
+    });
+    getIt.registerFactory<ConversationOpenBloc>(() {
+      final b = _MockConversationOpenBloc();
+      when(() => b.state).thenReturn(const ConversationOpenInitial());
       return b;
     });
   });

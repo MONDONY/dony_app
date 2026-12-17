@@ -17,6 +17,9 @@ import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/screens/demandes_screen.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/data/datasources/help_center_remote_config_datasource.dart';
 import 'package:dony/features/profile/data/repositories/help_center_repository.dart';
@@ -44,6 +47,10 @@ class _MockAcceptanceBloc
 }
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
+
+class _MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
 
 const _helpJson = '{"schemaVersion": 1, "socialLinks": [], "tutorials": []}';
 
@@ -155,6 +162,10 @@ void main() {
       },
     );
 
+    final conversationOpen = _MockConversationOpenBloc();
+    when(
+      () => conversationOpen.state,
+    ).thenReturn(const ConversationOpenInitial());
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -164,6 +175,7 @@ void main() {
               BlocProvider<TravelerBidsBloc>.value(value: travelerBids),
               BlocProvider<BidBloc>.value(value: bidBloc),
               BlocProvider<BidAcceptanceBloc>.value(value: acceptance),
+              BlocProvider<ConversationOpenBloc>.value(value: conversationOpen),
               BlocProvider<HelpCenterBloc>(
                 create: (_) => HelpCenterBloc(
                   HelpCenterRepository(

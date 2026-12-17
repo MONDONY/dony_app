@@ -14,6 +14,10 @@ import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/screens/demandes_screen.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_bloc.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
@@ -55,6 +59,10 @@ class _MockNegotiationListBloc
     implements NegotiationListBloc {}
 
 class _MockAnalyticsService extends Mock implements AnalyticsService {}
+
+class _MockConversationOpenBloc
+    extends MockBloc<ConversationOpenEvent, ConversationOpenState>
+    implements ConversationOpenBloc {}
 
 BidModel _bid(
   String id,
@@ -100,6 +108,7 @@ Future<_MockPackageRequestBloc> _pump(
   required TravelerBidsState travelerBidsState,
   _MockBidBloc? bidBloc,
   _MockBidAcceptanceBloc? acceptanceBloc,
+  _MockConversationOpenBloc? conversationOpen,
   String? focusBidId,
 }) async {
   tester.view.physicalSize = const Size(900, 1800);
@@ -122,6 +131,13 @@ Future<_MockPackageRequestBloc> _pump(
   when(() => resolvedBidBloc.state).thenReturn(BidListLoaded(const []));
   final resolvedAcceptance = acceptanceBloc ?? _MockBidAcceptanceBloc();
   when(() => resolvedAcceptance.state).thenReturn(acs.BidAcceptanceInitial());
+  final resolvedConversationOpen =
+      conversationOpen ?? _MockConversationOpenBloc();
+  if (conversationOpen == null) {
+    when(
+      () => resolvedConversationOpen.state,
+    ).thenReturn(const ConversationOpenInitial());
+  }
   final packageRequests = _MockPackageRequestBloc();
   when(() => packageRequests.state).thenReturn(PackageRequestState());
   final negotiations = _MockNegotiationListBloc();
@@ -137,6 +153,9 @@ Future<_MockPackageRequestBloc> _pump(
             BlocProvider<TravelerBidsBloc>.value(value: travelerBids),
             BlocProvider<BidBloc>.value(value: resolvedBidBloc),
             BlocProvider<BidAcceptanceBloc>.value(value: resolvedAcceptance),
+            BlocProvider<ConversationOpenBloc>.value(
+              value: resolvedConversationOpen,
+            ),
             BlocProvider<PackageRequestBloc>.value(value: packageRequests),
             BlocProvider<NegotiationListBloc>.value(value: negotiations),
             BlocProvider<HelpCenterBloc>(
@@ -157,6 +176,13 @@ Future<_MockPackageRequestBloc> _pump(
         builder: (_, state) {
           visited.add('/bids/${state.pathParameters['bidId']}');
           return const Scaffold(body: Text('Détail demande'));
+        },
+      ),
+      GoRoute(
+        path: '/conversations/:id',
+        builder: (_, state) {
+          visited.add('/conversations/${state.pathParameters['id']}');
+          return const Scaffold(body: Text('Chat'));
         },
       ),
       GoRoute(
@@ -274,6 +300,72 @@ void main() {
       find.widgetWithText(TextField, 'Expéditeur, n° de suivi…'),
       findsOneWidget,
     );
+  });
+
+  // ── Poser une question — avant de répondre ──────────────────────────────────
+
+  testWidgets('« Poser une question » sur une demande à traiter', (
+    tester,
+  ) async {
+    registerFallbackValue(const PendingBidQuestionOpenRequested('x'));
+    final open = _MockConversationOpenBloc();
+    when(() => open.state).thenReturn(const ConversationOpenInitial());
+    await _pump(
+      tester,
+      conversationOpen: open,
+      travelerBidsState: loaded([_bid('b1', 'PENDING')]),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Poser une question'));
+    await tester.pump();
+
+    verify(
+      () => open.add(
+        any(
+          that: isA<PendingBidQuestionOpenRequested>().having(
+            (e) => e.bidId,
+            'bidId',
+            'b1',
+          ),
+        ),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('demande déjà acceptée : pas de bouton', (tester) async {
+    await _pump(tester, travelerBidsState: loaded([_bid('b1', 'ACCEPTED')]));
+    await tester.pump();
+
+    expect(find.text('Poser une question'), findsNothing);
+  });
+
+  testWidgets('conversation ouverte : le chat du colis s\'ouvre', (
+    tester,
+  ) async {
+    final open = _MockConversationOpenBloc();
+    whenListen(
+      open,
+      Stream<ConversationOpenState>.fromIterable([
+        const ConversationOpenSuccess(
+          ConversationModel(
+            id: 'conv-9',
+            bidId: 'b1',
+            firestoreConversationId: 'conv_b1',
+            otherParticipant: ParticipantModel(id: 'u2', name: 'Awa'),
+          ),
+        ),
+      ]),
+      initialState: const ConversationOpenInitial(),
+    );
+    await _pump(
+      tester,
+      conversationOpen: open,
+      travelerBidsState: loaded([_bid('b1', 'PENDING')]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(visited, contains('/conversations/conv-9'));
   });
 
   // ── Accepter — dispatch selon mode de paiement ──────────────────────────────
@@ -548,7 +640,12 @@ void main() {
       getIt
         ..registerSingleton<TravelerBidsBloc>(travelerBids)
         ..registerFactory<BidBloc>(() => bidBloc)
-        ..registerFactory<BidAcceptanceBloc>(() => acceptance);
+        ..registerFactory<BidAcceptanceBloc>(() => acceptance)
+        ..registerFactory<ConversationOpenBloc>(() {
+          final open = _MockConversationOpenBloc();
+          when(() => open.state).thenReturn(const ConversationOpenInitial());
+          return open;
+        });
 
       await tester.pumpWidget(
         BlocProvider<HelpCenterBloc>(

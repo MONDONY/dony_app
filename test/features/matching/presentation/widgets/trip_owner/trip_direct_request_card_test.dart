@@ -18,6 +18,9 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_bid_answer.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_direct_request_card.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
+import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +80,7 @@ void main() {
 
   Finder card() => find.byKey(const Key('trip-direct-request-card'));
   Finder accept(String id) => find.byKey(Key('trip-request-accept-$id'));
+  Finder ask(String id) => find.byKey(Key('trip-request-ask-$id'));
   Finder reject(String id) => find.byKey(Key('trip-request-reject-$id'));
   DonyButton button(WidgetTester tester, Finder f) =>
       tester.widget<DonyButton>(f);
@@ -1066,5 +1070,112 @@ void main() {
     expect(tripRequestsToAnswer(bids)!.map((b) => b.id), ['p1', 'e1', 'p2']);
     expect(tripRequestsToAnswer(bids, {'e1'})!.map((b) => b.id), ['p1', 'p2']);
     expect(tripRequestsToAnswer(null), isNull);
+  });
+
+  group('« Poser une question » sur la carte', () {
+    testWidgets('un bouton par demande, sous Refuser et Accepter', (
+      tester,
+    ) async {
+      await pumpCard(tester, bids: answerRequests(2));
+      await tester.pump();
+
+      expect(ask('r1'), findsOneWidget);
+      expect(find.text('Poser une question'), findsOneWidget);
+      expect(
+        tester.getTopLeft(ask('r1')).dy,
+        greaterThan(tester.getBottomLeft(accept('r1')).dy),
+      );
+    });
+
+    testWidgets('le tap ouvre la conversation de cette demande', (
+      tester,
+    ) async {
+      await pumpCard(tester, bids: answerRequests(1));
+      await tester.pump();
+
+      await tester.tap(ask('r1'));
+      await tester.pump();
+
+      expect(h.conversationOpenEvents, hasLength(1));
+      final event = h.conversationOpenEvents.single;
+      expect(event, isA<PendingBidQuestionOpenRequested>());
+      expect((event as PendingBidQuestionOpenRequested).bidId, 'r1');
+    });
+
+    testWidgets('conversation ouverte : le chat du colis s\'affiche', (
+      tester,
+    ) async {
+      final pushed = await pumpCard(tester, bids: answerRequests(1));
+      await tester.pump();
+
+      // Le bloc d'ouverture n'est suivi qu'à la première question.
+      await tester.tap(ask('r1'));
+      await tester.pump();
+      h.conversationOpenStates.add(
+        const ConversationOpenSuccess(
+          ConversationModel(
+            id: 'conv-9',
+            bidId: 'r1',
+            firestoreConversationId: 'conv_r1',
+            otherParticipant: ParticipantModel(id: 'u2', name: 'Awa'),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(pushed.map((r) => r.location), contains('/conversations/conv-9'));
+      expect(pushed.last.extra, isA<ConversationModel>());
+    });
+
+    testWidgets('ouverture refusée : message, rien ne s\'ouvre', (
+      tester,
+    ) async {
+      final pushed = await pumpCard(tester, bids: answerRequests(1));
+      await tester.pump();
+
+      await tester.tap(ask('r1'));
+      await tester.pump();
+      h.conversationOpenStates.add(
+        const ConversationOpenError(ForbiddenException('interdit')),
+      );
+      await settle(tester);
+
+      expect(pushed, isEmpty);
+    });
+
+    testWidgets('éteint pendant qu\'une réponse court', (tester) async {
+      await pumpCard(tester, bids: answerRequests(1));
+      await tester.pump();
+
+      await tester.tap(accept('r1'));
+      await settle(tester);
+      await tester.tap(ask('r1'), warnIfMissed: false);
+      await tester.pump();
+
+      expect(
+        h.conversationOpenEvents.whereType<PendingBidQuestionOpenRequested>(),
+        isEmpty,
+      );
+    });
+
+    for (final locale in const [Locale('fr'), Locale('en')]) {
+      testWidgets('360 dp x1,3 en ${locale.languageCode} : une ligne', (
+        tester,
+      ) async {
+        await pumpCard(
+          tester,
+          bids: answerRequests(1),
+          locale: locale,
+          textScale: 1.3,
+          size: const Size(360, 900),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        final button = tester.widget<DonyButton>(ask('r1'));
+        expect(button.label, anyOf('Poser une question', 'Ask a question'));
+        expect(tester.getSize(ask('r1')).height, lessThanOrEqualTo(64));
+      });
+    }
   });
 }

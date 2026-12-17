@@ -1,7 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_list/bid_card.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -60,6 +60,118 @@ Future<void> _pumpCard(WidgetTester tester, BidCard card) async {
 }
 
 void main() {
+  group('BidCard : « Poser une question »', () {
+    BidCard card({
+      VoidCallback? onAskQuestion,
+      bool isProcessing = false,
+      String status = 'PENDING',
+    }) => BidCard(
+      bid: _makeBid(status: status),
+      isProcessing: isProcessing,
+      onAccept: () {},
+      onReject: () {},
+      onAskQuestion: onAskQuestion,
+    );
+
+    testWidgets('callback fourni : bouton sous Refuser / Accepter', (
+      tester,
+    ) async {
+      await _pumpCard(tester, card(onAskQuestion: () {}));
+
+      final ask = find.widgetWithText(DonyButton, 'Poser une question');
+      expect(ask, findsOneWidget);
+      expect(
+        tester.getTopLeft(ask).dy,
+        greaterThan(
+          tester.getBottomLeft(find.widgetWithText(DonyButton, 'Refuser')).dy,
+        ),
+      );
+    });
+
+    testWidgets('sans callback : aucun bouton (autres écrans inchangés)', (
+      tester,
+    ) async {
+      await _pumpCard(tester, card());
+
+      expect(find.text('Poser une question'), findsNothing);
+      expect(find.text('Accepter'), findsOneWidget);
+    });
+
+    testWidgets('le tap appelle le callback une seule fois', (tester) async {
+      var calls = 0;
+      await _pumpCard(tester, card(onAskQuestion: () => calls++));
+
+      await tester.tap(find.widgetWithText(DonyButton, 'Poser une question'));
+      await tester.pump();
+
+      expect(calls, 1);
+    });
+
+    testWidgets('désactivé pendant le traitement de la demande', (
+      tester,
+    ) async {
+      var calls = 0;
+      await _pumpCard(
+        tester,
+        card(onAskQuestion: () => calls++, isProcessing: true),
+      );
+
+      await tester.tap(
+        find.widgetWithText(DonyButton, 'Poser une question'),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+
+      expect(calls, 0);
+    });
+
+    testWidgets('demande déjà acceptée : pas de bouton', (tester) async {
+      await _pumpCard(
+        tester,
+        BidCard(
+          bid: _makeBid(status: 'ACCEPTED'),
+          isProcessing: false,
+          onAskQuestion: () {},
+        ),
+      );
+
+      expect(find.text('Poser une question'), findsNothing);
+    });
+
+    for (final locale in const ['fr', 'en']) {
+      testWidgets('360 dp en $locale : une ligne, sans débordement', (
+        tester,
+      ) async {
+        if (locale == 'en') enableEnglish();
+        await initializeDateFormatting('fr_FR');
+        tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(child: card(onAskQuestion: () {})),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        final ask = find.byWidgetPredicate(
+          (w) =>
+              w is DonyButton &&
+              (w.label == 'Poser une question' || w.label == 'Ask a question'),
+        );
+        expect(ask, findsOneWidget);
+        expect(tester.getSize(ask).height, lessThanOrEqualTo(56));
+      });
+    }
+  });
+
   testWidgets(
     'PENDING cash avec callbacks → bandeau « Paiement en espèces » + Refuser/Accepter',
     (tester) async {

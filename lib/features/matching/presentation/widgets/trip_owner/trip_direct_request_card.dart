@@ -273,6 +273,18 @@ class TripRequestAnswerButtons extends StatelessWidget {
                     ),
                   ],
                 ),
+                // « Poser une question » : pleine largeur dessous, la ligne
+                // Refuser | Accepter garde ses deux parts égales.
+                const SizedBox(height: DonySpacing.sm),
+                DonyButton(
+                  key: Key('trip-request-ask-${bid.id}'),
+                  label: l.bidDetailAskQuestionButton,
+                  iconAsset: 'message-circle',
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: busy
+                      ? null
+                      : () => controller.askQuestion(bid, from: context),
+                ),
               ],
             );
           },
