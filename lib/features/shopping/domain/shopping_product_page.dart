@@ -138,9 +138,11 @@ enum ShoppingPageRefusal {
   /// Panier, caisse, paiement, connexion ou compte : jamais lue (D1).
   sensitive,
 
-  /// Résultats de recherche, liste ou catégorie : aucun article à ajouter
-  /// (recette du 15/12, E1 : la page de recherche de Zara devenait un
-  /// article « Moteur de recherche | ZARA France », sans prix).
+  /// Résultats de recherche, liste, catégorie ou accueil du site : aucun
+  /// article à ajouter (recette du 15/12, E1 : la page de recherche de Zara
+  /// devenait un article « Moteur de recherche | ZARA France », sans prix ;
+  /// recette du 17/12, FICHE-09 : son accueil devenait « ZARA France |
+  /// Nouvelle Collection en ligne »).
   listing,
 }
 
@@ -165,10 +167,13 @@ bool isShoppingProductPageReadable(Uri page) =>
 /// `s`). Un segment suivi d'une extension (`cart.html`) est comparé aussi
 /// sans elle.
 ///
-/// [ShoppingPageRefusal.listing] ensuite : [isShoppingListingPage].
+/// [ShoppingPageRefusal.listing] ensuite : [isShoppingListingPage] ou
+/// [isShoppingHomePage].
 ShoppingPageRefusal? shoppingPageRefusal(Uri page) {
   if (_isSensitivePage(page)) return ShoppingPageRefusal.sensitive;
-  if (isShoppingListingPage(page)) return ShoppingPageRefusal.listing;
+  if (isShoppingListingPage(page) || isShoppingHomePage(page)) {
+    return ShoppingPageRefusal.listing;
+  }
   return null;
 }
 
@@ -355,4 +360,55 @@ bool isShoppingListingPage(Uri page) {
     if (_numberedPage.hasMatch(segments.last)) return false;
   }
   return query.any(_listingQueryKeys.contains);
+}
+
+// ── Accueil d'une boutique (FICHE-09) ───────────────────────────────────────
+
+/// Code de langue ou de pays, seul segment d'un accueil (en minuscules) :
+/// `fr`, `us`, `en-gb`, `fr-fr`, `fr_fr` (H&M).
+final _localeSegment = RegExp(r'^[a-z]{2}(?:[-_][a-z]{2})?$');
+
+/// Page d'index qui peut finir le chemin d'un accueil (`/fr_fr/index.html`
+/// de H&M).
+const _homeIndexNames = {'index.html', 'index.htm'};
+
+/// Paramètres qui désignent un article sur une adresse d'accueil : fiche à
+/// la racine de WooCommerce (`/?product=`), de WordPress (`/?p=`) ou de
+/// PrestaShop (`?id_product=`).
+const _homeProductQueryKeys = {
+  ..._productQueryKeys,
+  'product',
+  'p',
+  'id_product',
+  'item',
+  'item_id',
+  'itemid',
+  'sku',
+};
+
+/// [page] est-elle l'accueil d'une boutique, jamais un article ?
+///
+/// Vrai pour un chemin vide (`/`), ou fait seulement d'un ou deux codes de
+/// langue ou de pays (`/fr/`, `/fr/fr/`, `/fr_fr/`, `/en-gb/`, `/us`), suivis
+/// au plus de `index.html` : l'adresse de départ des boutiques de la
+/// vitrine. Les paramètres de suivi (`?ref_=nav_logo`) n'y changent rien.
+/// Jamais si un segment est un mot de fiche (`dp`, `pd`…) ou si un
+/// paramètre désigne un article ([_homeProductQueryKeys]).
+bool isShoppingHomePage(Uri page) {
+  final segments = [
+    for (final raw in page.pathSegments)
+      if (raw.isNotEmpty) raw.toLowerCase(),
+  ];
+  if (segments.isNotEmpty && _homeIndexNames.contains(segments.last)) {
+    segments.removeLast();
+  }
+  if (segments.length > 2) return false;
+  for (final segment in segments) {
+    if (!_localeSegment.hasMatch(segment) ||
+        _productSegments.contains(segment)) {
+      return false;
+    }
+  }
+  final query = _queryOf(page).keys.map((key) => key.toLowerCase());
+  return !query.any(_homeProductQueryKeys.contains);
 }

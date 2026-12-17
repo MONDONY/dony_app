@@ -436,9 +436,92 @@ void main() {
     ]);
   });
 
-  test('allows home and category pages (no sensitive word)', () {
-    for (final u in [
+  // Recette du 17/12 (FICHE-09) : « Ajouter à ma sélection » sur l'accueil de
+  // Zara ajoutait un article « ZARA France | Nouvelle Collection en ligne ».
+  group('home page of a shop', () {
+    const homes = [
+      // L'adresse exacte de la recette, puis l'adresse de départ de chacune
+      // des 8 boutiques de la vitrine.
       'https://www.zara.com/fr/',
+      'https://www.zara.com/fr/fr/',
+      'https://www.zara.com/',
+      'https://www.zara.com',
+      'https://fr.shein.com/',
+      'https://www.amazon.fr/',
+      'https://www.asos.com/fr/',
+      'https://www2.hm.com/fr_fr/',
+      'https://www.zalando.fr/',
+      'https://www.temu.com/fr',
+      'https://fr.aliexpress.com/',
+      // Codes de langue ou de pays, casse et page index comprises.
+      'https://www2.hm.com/fr_fr/index.html',
+      'https://boutique.example.com/en-gb/',
+      'https://boutique.example.com/fr-fr',
+      'https://boutique.example.com/us/',
+      'https://boutique.example.com/FR/FR/',
+      'https://boutique.example.com/en_GB/index.htm',
+      // Paramètres de suivi : toujours l'accueil.
+      'https://www.amazon.fr/?ref_=nav_logo',
+      'https://www.zara.com/fr/?v1=2&utm_source=x',
+    ];
+
+    test('is never an item : refused like a listing, no script', () {
+      for (final u in homes) {
+        final page = Uri.parse(u);
+        expect(isShoppingHomePage(page), isTrue, reason: u);
+        expect(isShoppingProductPageReadable(page), isFalse, reason: u);
+        expect(
+          shoppingPageRefusal(page),
+          ShoppingPageRefusal.listing,
+          reason: u,
+        );
+      }
+    });
+
+    test('product pages of the 8 shops and of other sites stay readable', () {
+      for (final u in [
+        'https://www.zara.com/fr/fr/t-shirt-p04424802.html',
+        'https://www.zara.com/fr/fr/t-shirt-p04424802.html?v1=622009989',
+        'https://www.amazon.fr/dp/B0C1XYZ123',
+        'https://www.amazon.fr/Robe-Noire/dp/B0C1XYZ123/ref=sr_1_1',
+        'https://fr.shein.com/Robe-noire-p-12345678.html',
+        'https://www.asos.com/fr/marque/robe/prd/123',
+        'https://www2.hm.com/fr_fr/productpage.0123456001.html',
+        'https://www.zalando.fr/vero-moda-robe-dete-black-ve121c2xx-q11.html',
+        'https://www.temu.com/fr/robe-femme-g-601099512345678.html',
+        'https://www.temu.com/goods.html?goods_id=601099512345678',
+        'https://fr.aliexpress.com/item/1005005123456789.html',
+        'https://www.aliexpress.com/item/1.html',
+        'https://boutique.example.com/p/123',
+        'https://boutique.example.com/product/robe-noire',
+        'https://boutique.example.com/fr/product/robe-noire',
+        // Fiche à la racine désignée par un paramètre (WooCommerce,
+        // WordPress, OpenCart).
+        'https://boutique.example.com/?product=robe-noire',
+        'https://boutique.example.com/?p=123',
+        'https://boutique.example.com/index.php?route=product/product'
+            '&product_id=42',
+      ]) {
+        final page = Uri.parse(u);
+        expect(isShoppingHomePage(page), isFalse, reason: u);
+        expect(shoppingPageRefusal(page), isNull, reason: u);
+      }
+    });
+
+    test('a two-letter product segment or a deeper path is not a home', () {
+      for (final u in [
+        'https://boutique.example.com/fr/fr/robe-noire',
+        'https://boutique.example.com/fr/fr/fr',
+        'https://boutique.example.com/dp',
+        'https://boutique.example.com/robe',
+      ]) {
+        expect(isShoppingHomePage(Uri.parse(u)), isFalse, reason: u);
+      }
+    });
+  });
+
+  test('allows product pages without a sensitive word', () {
+    for (final u in [
       'https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html',
       'https://www.amazon.fr/dp/B0C1ABCD23?ref=sr_1_1',
       'https://fr.shein.com/Robe-a-fleurs-p-12345678.html',
