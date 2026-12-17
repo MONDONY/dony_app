@@ -36,6 +36,41 @@ void main() {
 
   group('ConversationOpenBloc', () {
     blocTest<ConversationOpenBloc, ConversationOpenState>(
+      'PendingBidQuestionOpenRequested : mesure l\'intention puis ouvre la conversation du colis',
+      build: () {
+        when(() => repo.getByBidId('bid-abc')).thenAnswer((_) async => conv);
+        return ConversationOpenBloc(repo, analytics);
+      },
+      act: (b) => b.add(const PendingBidQuestionOpenRequested('bid-abc')),
+      expect: () => [
+        const ConversationOpenLoading(),
+        isA<ConversationOpenSuccess>(),
+      ],
+      verify: (_) {
+        verify(() => repo.getByBidId('bid-abc')).called(1);
+        verify(
+          () => analytics.logEvent(AnalyticsEvents.askQuestionBeforeAccept),
+        ).called(1);
+      },
+    );
+
+    blocTest<ConversationOpenBloc, ConversationOpenState>(
+      'PendingBidQuestionOpenRequested : le refus du serveur est aussi une intention mesurée',
+      build: () {
+        when(() => repo.getByBidId(any())).thenThrow(Exception('forbidden'));
+        return ConversationOpenBloc(repo, analytics);
+      },
+      act: (b) => b.add(const PendingBidQuestionOpenRequested('bid-abc')),
+      expect: () => [
+        const ConversationOpenLoading(),
+        isA<ConversationOpenError>(),
+      ],
+      verify: (_) => verify(
+        () => analytics.logEvent(AnalyticsEvents.askQuestionBeforeAccept),
+      ).called(1),
+    );
+
+    blocTest<ConversationOpenBloc, ConversationOpenState>(
       'emits Loading then Success when getByBidId succeeds',
       build: () {
         when(() => repo.getByBidId('bid-abc')).thenAnswer((_) async => conv);

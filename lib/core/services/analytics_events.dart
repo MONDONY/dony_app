@@ -1314,6 +1314,7 @@ abstract final class AnalyticsEvents {
   // qui l'ouvre (`role` : traveler/recipient), jamais d'identité.
   static const recipientConversationOpened = 'recipient_conversation_opened';
   static const recipientMessageTapped = 'recipient_message_tapped';
+  static const askQuestionBeforeAccept = 'ask_question_before_accept';
 
   // Colis à recevoir (lot 2 destinataire). Jamais le nom, le numéro ni le
   // code : seulement des statuts et des comptes.

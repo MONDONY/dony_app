@@ -8036,6 +8036,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidDetailDeclineRequestButton => 'Refuser';
 
   @override
+  String get bidDetailAskQuestionButton => 'Poser une question';
+
+  @override
   String get ticketReturnCodeButton => 'Code de retour';
 
   @override

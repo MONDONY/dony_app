@@ -19,8 +19,18 @@ class ConversationOpenBloc
     on<ConversationOpenRequested>(
       (event, emit) => _open(emit, () => _repository.getByBidId(event.bidId)),
     );
+    on<PendingBidQuestionOpenRequested>(_onPendingBidQuestion);
     on<RecipientConversationOpenRequested>(_onRecipientOpen);
     on<ShoppingThreadChatOpenRequested>(_onShoppingThreadChat);
+  }
+
+  Future<void> _onPendingBidQuestion(
+    PendingBidQuestionOpenRequested event,
+    Emitter<ConversationOpenState> emit,
+  ) async {
+    // À l'appui, avant la réponse : le refus du serveur est aussi une intention.
+    unawaited(_analytics.logEvent(AnalyticsEvents.askQuestionBeforeAccept));
+    await _open(emit, () => _repository.getByBidId(event.bidId));
   }
 
   Future<void> _onShoppingThreadChat(

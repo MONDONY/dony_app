@@ -69,10 +69,15 @@ class TravelerPendingBar extends StatelessWidget {
   final BidModel bid;
   final bool isLoading;
 
+  /// « Poser une question » sous Refuser / Accepter. Faux dans le chat du colis,
+  /// où le voyageur est déjà en train de poser ses questions.
+  final bool showAskQuestion;
+
   const TravelerPendingBar({
     super.key,
     required this.bid,
     required this.isLoading,
+    this.showAskQuestion = true,
   });
 
   @override
@@ -88,37 +93,59 @@ class TravelerPendingBar extends StatelessWidget {
         h,
         MediaQuery.of(context).padding.bottom + DonySpacing.base,
       ),
-      // Refuser (1/3) | Accepter (2/3), deux DonyButton de 52 px sur une ligne.
-      child: Row(
+      // Refuser (1/3) | Accepter (2/3), deux DonyButton de 52 px sur une ligne,
+      // puis « Poser une question » pleine largeur dessous : trois libellés ne
+      // tiennent pas côte à côte à 360 dp, on les empile (principal en haut).
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: DonyButton(
-              label: l.bidDetailDeclineRequestButton,
-              // Sans icône : à 360 dp, 1/3 de la ligne laisse 70 px au contenu
-              // du bouton ; l'icône (22 px) forcerait « Refuser » / « Decline »
-              // à rétrécir dans le FittedBox du DonyButton.
-              variant: DonyButtonVariant.destructiveGhost,
-              onPressed: isLoading ? null : () => _showRejectDialog(context),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: DonyButton(
+                  label: l.bidDetailDeclineRequestButton,
+                  // Sans icône : à 360 dp, 1/3 de la ligne laisse 70 px au contenu
+                  // du bouton ; l'icône (22 px) forcerait « Refuser » / « Decline »
+                  // à rétrécir dans le FittedBox du DonyButton.
+                  variant: DonyButtonVariant.destructiveGhost,
+                  onPressed: isLoading
+                      ? null
+                      : () => _showRejectDialog(context),
+                ),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              Expanded(
+                flex: 2,
+                child: DonyButton(
+                  label: l.bidDetailAcceptRequestButton,
+                  iconAsset: 'check',
+                  variant: DonyButtonVariant.success,
+                  isLoading: isLoading,
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          if (!await confirmBidAccept(context, bid)) {
+                            return;
+                          }
+                          if (context.mounted) dispatchBidAccept(context, bid);
+                        },
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: DonySpacing.md),
-          Expanded(
-            flex: 2,
-            child: DonyButton(
-              label: l.bidDetailAcceptRequestButton,
-              iconAsset: 'check',
-              variant: DonyButtonVariant.success,
-              isLoading: isLoading,
+          if (showAskQuestion) ...[
+            const SizedBox(height: DonySpacing.sm),
+            DonyButton(
+              label: l.bidDetailAskQuestionButton,
+              iconAsset: 'message-circle',
+              variant: DonyButtonVariant.secondary,
               onPressed: isLoading
                   ? null
-                  : () async {
-                      if (!await confirmBidAccept(context, bid)) {
-                        return;
-                      }
-                      if (context.mounted) dispatchBidAccept(context, bid);
-                    },
+                  : () => context.read<ConversationOpenBloc>().add(
+                      PendingBidQuestionOpenRequested(bid.id),
+                    ),
             ),
-          ),
+          ],
         ],
       ),
     );

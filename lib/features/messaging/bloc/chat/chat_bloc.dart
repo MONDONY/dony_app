@@ -177,6 +177,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<_InquirySentChanged>(_onInquirySentChanged);
     on<_InquiryChanged>(_onInquiryChanged);
     on<ChatConversationRefreshRequested>(_onConversationRefresh);
+    on<ChatBidDecided>(_onBidDecided);
     on<ChatInquiryBookingTapped>(_onInquiryBookingTapped);
   }
 
@@ -292,6 +293,32 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         // il reprend ici si ce résultat n'a rien appris.
         add(const ChatConversationRefreshRequested());
       }
+    }
+  }
+
+  /// Décision du voyageur sur la demande (barre Accepter / Refuser du chat) :
+  /// relit la conversation une fois. Indépendant de la mécanique des fils de
+  /// questions : le modèle relu est installé tel quel, et un fil que le back
+  /// rend en lecture seule (demande refusée) ferme le composeur. Un échec laisse
+  /// le chat tel quel (journal).
+  Future<void> _onBidDecided(
+    ChatBidDecided event,
+    Emitter<ChatState> emit,
+  ) async {
+    if (_conversationId.isEmpty) return;
+    try {
+      final fresh = await _conversationRepo.getConversation(_conversationId);
+      if (isClosed) return;
+      final shown = _syncWithThread();
+      _refreshedConversation = fresh;
+      _mediaAllowed = fresh.mediaAllowed;
+      if (fresh.isWriteClosed) _readOnly = true;
+      if (shown) emit(_snapshot());
+    } catch (e) {
+      AppLog.warn(
+        'chat.bid_decision_refresh_failed',
+        data: {'reason': _reasonOf(e)},
+      );
     }
   }
 

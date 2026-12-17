@@ -188,6 +188,13 @@ class ChatConversationRefreshRequested extends ChatEvent {
   const ChatConversationRefreshRequested();
 }
 
+/// Le voyageur vient d'accepter ou de refuser la demande depuis la barre du
+/// chat : relit la conversation. Acceptée, photos, vocaux et appels s'ouvrent ;
+/// refusée, le back rend le fil en lecture seule et le composeur se ferme.
+class ChatBidDecided extends ChatEvent {
+  const ChatBidDecided();
+}
+
 /// Bouton « Faire une demande » d'un fil de questions avant réservation.
 enum InquiryBookingSource {
   /// Carte « Prêt à réserver ? » en bas du fil.

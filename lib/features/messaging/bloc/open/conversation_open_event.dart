@@ -29,3 +29,12 @@ class ShoppingThreadChatOpenRequested extends ConversationOpenEvent {
   final String role;
   const ShoppingThreadChatOpenRequested(this.bidId, {required this.role});
 }
+
+/// « Poser une question » d'une demande encore en attente, côté voyageur : même
+/// conversation du colis que [ConversationOpenRequested]
+/// (`GET /conversations/bid/{bidId}`), mesurée par `ask_question_before_accept`
+/// dès l'appui (un refus du serveur est aussi une intention).
+class PendingBidQuestionOpenRequested extends ConversationOpenEvent {
+  final String bidId;
+  const PendingBidQuestionOpenRequested(this.bidId);
+}
