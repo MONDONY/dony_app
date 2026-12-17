@@ -211,7 +211,6 @@ void main() {
         TripCard(
           announcement: _announcement(
             pricingMode: 'MIXED',
-            pricePerKg: 8,
             priceGridItems: const [
               {
                 'id': 'g1',
