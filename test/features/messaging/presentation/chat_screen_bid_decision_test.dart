@@ -63,7 +63,6 @@ BidModel _bid() => BidModel(
   senderId: 'sender-1',
   weightKg: 5,
   status: 'PENDING',
-  paymentMethod: BidPaymentMethod.stripe,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );
@@ -73,6 +72,7 @@ void main() {
   late _MockConversations conversations;
   late _MockBidBloc bidBloc;
   late _MockAcceptanceBloc accBloc;
+  late StreamController<BidState> bidStates;
 
   final bar = find.byType(ChatBidDecisionBar);
   final composer = find.byType(DonyChatComposer);
@@ -101,9 +101,11 @@ void main() {
     conversations = _MockConversations();
     bidBloc = _MockBidBloc();
     accBloc = _MockAcceptanceBloc();
+    bidStates = StreamController<BidState>.broadcast();
+    addTearDown(bidStates.close);
     whenListen(
       bidBloc,
-      const Stream<BidState>.empty(),
+      bidStates.stream,
       initialState: BidDetailLoaded(_bid()),
     );
     whenListen(
@@ -184,6 +186,24 @@ void main() {
         lessThanOrEqualTo(tester.getTopLeft(composer).dy),
       );
     });
+
+    testWidgets(
+      'décision prise dans la barre : le chat relit sa conversation',
+      (tester) async {
+        when(() => conversations.getConversation('conv-1')).thenAnswer(
+          (_) async => _conversation(parcelStatus: 'REJECTED', readOnly: true),
+        );
+        await pumpScreen(tester, _conversation());
+
+        bidStates.add(BidRejected(_bid()));
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        verify(() => conversations.getConversation('conv-1')).called(1);
+        expect(composer, findsNothing, reason: 'fil en lecture seule');
+      },
+    );
 
     testWidgets('carte autorisée en attente de réponse : barre visible', (
       tester,

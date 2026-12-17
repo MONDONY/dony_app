@@ -40,6 +40,7 @@ class ChatBidDecisionBar extends StatelessWidget {
     this.createBidBloc,
     this.createAcceptanceBloc,
     this.afterAccept,
+    this.onDecided,
   });
 
   final String bidId;
@@ -51,6 +52,9 @@ class ChatBidDecisionBar extends StatelessWidget {
   /// Suite d'une acceptation réussie ; par défaut la proposition de partager
   /// l'avancée du trajet (`askTrackingConsentAfterAccept`).
   final void Function(BuildContext context)? afterAccept;
+
+  /// Le voyageur a accepté ou refusé : le chat relit sa conversation.
+  final VoidCallback? onDecided;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +70,11 @@ class ChatBidDecisionBar extends StatelessWidget {
               createAcceptanceBloc?.call() ?? getIt<BidAcceptanceBloc>(),
         ),
       ],
-      child: _DecisionBody(bidId: bidId, afterAccept: afterAccept),
+      child: _DecisionBody(
+        bidId: bidId,
+        afterAccept: afterAccept,
+        onDecided: onDecided,
+      ),
     );
   }
 }
@@ -76,10 +84,15 @@ bool _awaitsDecision(BidModel bid) =>
     bid.status == 'PENDING' || bid.status == 'PAYMENT_ESCROWED';
 
 class _DecisionBody extends StatelessWidget {
-  const _DecisionBody({required this.bidId, required this.afterAccept});
+  const _DecisionBody({
+    required this.bidId,
+    required this.afterAccept,
+    required this.onDecided,
+  });
 
   final String bidId;
   final void Function(BuildContext context)? afterAccept;
+  final VoidCallback? onDecided;
 
   void _reload(BuildContext context) =>
       context.read<BidBloc>().add(BidDetailRequested(bidId));
@@ -102,6 +115,7 @@ class _DecisionBody extends StatelessWidget {
             if (state is acs.BidAccepted) {
               _acceptedFollowUp(context);
               _reload(context);
+              onDecided?.call();
             } else if (state is acs.BidWalletInsufficient) {
               // Frais de service en espèces : la fiche porte les feuilles
               // « Recharger » / « Payer par carte ».
@@ -124,11 +138,13 @@ class _DecisionBody extends StatelessWidget {
           listener: (context, state) {
             if (state is BidAccepted) {
               _acceptedFollowUp(context);
+              onDecided?.call();
             } else if (state is BidRejected) {
               DonySnackbar.show(
                 context,
                 message: context.l10n.bidListRejectedSnackbar,
               );
+              onDecided?.call();
             } else if (state is BidError) {
               if (isShoppingConsentRequired(state.error)) return;
               ErrorPresenter.show(context, state.error);

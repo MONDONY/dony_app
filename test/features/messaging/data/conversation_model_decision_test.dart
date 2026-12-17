@@ -25,12 +25,15 @@ void main() {
       expect(_model().awaitsTravelerDecision, isTrue);
     });
 
-    test('vrai : voyageur, paiement par carte autorisé en attente de réponse', () {
-      expect(
-        _model(parcelStatus: 'PAYMENT_ESCROWED').awaitsTravelerDecision,
-        isTrue,
-      );
-    });
+    test(
+      'vrai : voyageur, paiement par carte autorisé en attente de réponse',
+      () {
+        expect(
+          _model(parcelStatus: 'PAYMENT_ESCROWED').awaitsTravelerDecision,
+          isTrue,
+        );
+      },
+    );
 
     test('faux : demande déjà acceptée, refusée ou en négociation de prix', () {
       for (final status in ['ACCEPTED', 'REJECTED', 'NEGOTIATING', 'EXPIRED']) {

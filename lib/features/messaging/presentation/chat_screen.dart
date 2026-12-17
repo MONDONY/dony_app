@@ -40,8 +40,8 @@ import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/data/models/message_model.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
-import 'package:dony/features/messaging/presentation/widgets/chat_photo.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_bid_decision_bar.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_photo.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_retention_banner.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_support_line.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_voice.dart';
@@ -1559,7 +1559,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 // Le voyageur n'a pas encore répondu à la demande : il décide ici,
                 // sans quitter la conversation où il vient de poser ses questions.
                 if (conversation.awaitsTravelerDecision && !isReadOnly)
-                  ChatBidDecisionBar(bidId: conversation.bidId!),
+                  ChatBidDecisionBar(
+                    bidId: conversation.bidId!,
+                    onDecided: () =>
+                        context.read<ChatBloc>().add(const ChatBidDecided()),
+                  ),
 
                 _MessagingMuteGate(
                   builder: (mutedUntil) => mutedUntil != null

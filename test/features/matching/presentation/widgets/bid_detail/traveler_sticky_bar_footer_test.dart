@@ -175,10 +175,15 @@ void main() {
   group('V1 : ligne [Refuser | Accepter]', () {
     for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
       testWidgets('$status : deux DonyButton de 54 sur une ligne, Refuser à '
-          'gauche en 1/3, Accepter à droite en 2/3', (tester) async {
+          'gauche en 1/3, Accepter à droite en 2/3, « Poser une question » '
+          'dessous', (tester) async {
         await pumpBar(tester, _bid(status: status));
 
-        expect(find.byType(DonyButton), findsNWidgets(2));
+        // Les deux boutons de décision, plus « Poser une question » empilé
+        // dessous en pleine largeur.
+        expect(find.byType(DonyButton), findsNWidgets(3));
+        final ask = find.widgetWithText(DonyButton, 'Poser une question');
+        expect(ask, findsOneWidget);
         final decline = find.widgetWithText(DonyButton, 'Refuser');
         final accept = find.widgetWithText(DonyButton, 'Accepter');
         expect(decline, findsOneWidget);
@@ -200,8 +205,18 @@ void main() {
         expect(a.height, 54);
         expect(d.right, lessThan(a.left));
         expect(a.width, closeTo(d.width * 2, 0.5));
-        // Aucun OutlinedButton / FilledButton brut dans le footer.
-        expect(find.byType(OutlinedButton), findsNothing);
+        expect(tester.getRect(ask).top, greaterThan(d.bottom));
+        expect(
+          tester.getRect(ask).width,
+          closeTo(d.width * 3 + (a.left - d.right), 0.5),
+        );
+        // Aucun OutlinedButton / FilledButton brut dans le footer : le seul
+        // OutlinedButton est celui que le DonyButton secondaire porte lui-même.
+        expect(find.byType(OutlinedButton), findsOneWidget);
+        expect(
+          find.descendant(of: ask, matching: find.byType(OutlinedButton)),
+          findsOneWidget,
+        );
         expect(find.byType(FilledButton), findsNothing);
       });
     }
@@ -475,6 +490,7 @@ void main() {
           for (final label in [
             l.bidDetailDeclineRequestButton,
             l.bidDetailAcceptRequestButton,
+            l.bidDetailAskQuestionButton,
           ]) {
             expect(
               labelScale(tester, find.widgetWithText(DonyButton, label), label),

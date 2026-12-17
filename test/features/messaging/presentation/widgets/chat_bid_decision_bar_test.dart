@@ -50,10 +50,12 @@ void main() {
   late StreamController<acs.BidAcceptanceState> accStates;
   late GoRouter router;
   var afterAcceptCalls = 0;
+  var decidedCalls = 0;
 
   setUp(() {
     DonySnackbar.clearDedup();
     afterAcceptCalls = 0;
+    decidedCalls = 0;
     bidBloc = _MockBidBloc();
     accBloc = _MockAcceptanceBloc();
     bidStates = StreamController<BidState>.broadcast();
@@ -95,6 +97,7 @@ void main() {
               createBidBloc: () => bidBloc,
               createAcceptanceBloc: () => accBloc,
               afterAccept: (_) => afterAcceptCalls++,
+              onDecided: () => decidedCalls++,
             ),
           ),
         ),
@@ -183,6 +186,8 @@ void main() {
 
       expect(find.text('Demande acceptée !'), findsOneWidget);
       expect(afterAcceptCalls, 1);
+      expect(decidedCalls, 1, reason: 'le chat relit sa conversation');
+      expect(decidedCalls, 1, reason: 'le chat relit sa conversation');
       expect(find.byType(DonyButton), findsNothing);
       verify(
         () => bidBloc.add(any(that: isA<BidDetailRequested>())),
@@ -198,6 +203,7 @@ void main() {
 
       expect(find.text('Demande acceptée !'), findsOneWidget);
       expect(afterAcceptCalls, 1);
+      expect(decidedCalls, 1, reason: 'le chat relit sa conversation');
       expect(find.byType(DonyButton), findsNothing);
     });
 
@@ -209,6 +215,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Demande refusée.'), findsOneWidget);
+      expect(decidedCalls, 1, reason: 'le chat devient lecture seule');
       expect(find.byType(DonyButton), findsNothing);
       expect(router.routerDelegate.currentConfiguration.uri.path, '/chat');
     });
@@ -245,6 +252,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Trajet complet'), findsOneWidget);
+      expect(decidedCalls, 0);
       expect(find.widgetWithText(DonyButton, 'Accepter'), findsOneWidget);
     });
 
