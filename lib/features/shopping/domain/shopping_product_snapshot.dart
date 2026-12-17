@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dony/features/shopping/domain/shopping_currency.dart';
+import 'package:dony/features/shopping/domain/shopping_price_input.dart';
 import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:flutter/foundation.dart';
 
@@ -551,8 +552,8 @@ String? _currency(Object? value) => shoppingIsoCurrency(value);
 
 /// Montant lu dans [value] : un nombre, ou une chaîne comme « 39.95 »,
 /// « 1.299,00 », « 1,299.00 » ou « 1 299,00 € ». Le dernier séparateur est
-/// décimal s'il est suivi d'un ou deux chiffres, de milliers sinon. Hors
-/// ]0 ; 100 000] : nul.
+/// décimal s'il est suivi d'un ou deux chiffres, de milliers sinon
+/// ([shoppingSeparatedAmount]). Hors ]0 ; 100 000] : nul.
 double? _amount(Object? value) {
   double? amount;
   if (value is num) {
@@ -569,29 +570,13 @@ double? _amount(Object? value) {
   return amount;
 }
 
-final _amountBody = RegExp(r'^\d[\d.,]*$');
-
 double? _parseAmount(String text) {
   if (text.contains('-')) return null;
   // `\s` couvre aussi les espaces insécables (U+00A0, U+202F).
   var body = text.replaceAll(_spaces, '');
   // Symbole ou code de devise avant ou après le nombre.
   body = body.replaceAll(RegExp(r'^[^\d]+|[^\d]+$'), '');
-  if (body.isEmpty || !_amountBody.hasMatch(body)) return null;
-  final last = body.lastIndexOf(RegExp('[.,]'));
-  String normalized;
-  if (last < 0) {
-    normalized = body;
-  } else {
-    final decimals = body.length - last - 1;
-    final integer = body.substring(0, last).replaceAll(RegExp('[.,]'), '');
-    if (decimals == 1 || decimals == 2) {
-      normalized = '$integer.${body.substring(last + 1)}';
-    } else {
-      normalized = body.replaceAll(RegExp('[.,]'), '');
-    }
-  }
-  return double.tryParse(normalized);
+  return shoppingSeparatedAmount(body);
 }
 
 /// Lien `https` de l'article tiré de [candidate], résolu sur [page] : sans

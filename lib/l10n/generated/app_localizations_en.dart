@@ -30206,6 +30206,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSelectionManualPrice => 'Price (optional)';
 
   @override
+  String get shoppingItemPriceTooHigh => 'Enter an amount of 100,000 or less.';
+
+  @override
   String get shoppingSelectionManualPhoto => 'Attach a photo';
 
   @override

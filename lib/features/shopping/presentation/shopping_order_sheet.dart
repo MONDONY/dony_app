@@ -15,6 +15,7 @@ import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show isValidShoppingCartUrl, kShoppingCartUrlMaxLength;
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_price_input.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -251,13 +252,10 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
   }
 
   /// Montant saisi, arrondi au centime, ou `null` s'il est vide, illisible
-  /// ou nul.
-  double? get _parsedAmount {
-    final raw = _amount.text.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.');
-    final value = double.tryParse(raw);
-    if (value == null || !value.isFinite || value <= 0) return null;
-    return (value * 100).roundToDouble() / 100;
-  }
+  /// ou nul. Même lecture que le prix d'un article
+  /// ([readShoppingPriceInput]) : « 1.299,00 », « 1,299.00 » et
+  /// « 1 299,00 » valent 1299.
+  double? get _parsedAmount => readShoppingPriceInput(_amount.text).amount;
 
   bool get _trackingInvalid {
     final url = _tracking.text.trim();

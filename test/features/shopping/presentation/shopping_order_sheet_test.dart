@@ -275,6 +275,22 @@ void main() {
               as ShoppingOrderInput;
       expect(sent.amount, 49.9);
     });
+
+    // Recette du 17/12 (SEL-10) : même lecture que le prix d'un article.
+    testWidgets('montant « 1.299,00 » : lu 1299, sans message', (tester) async {
+      await open(tester, bid: shoppingTestBid(parcelValue: null));
+      await tester.enterText(_field('shopping-order-number'), 'A1');
+      await tester.enterText(_field('shopping-order-amount'), '1.299,00');
+      await tester.pump();
+      expect(find.text('Indiquez un montant supérieur à 0.'), findsNothing);
+      expect(enabled(tester), isTrue);
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(() => repository.addOrder(any(), captureAny())).captured.single
+              as ShoppingOrderInput;
+      expect(sent.amount, 1299);
+    });
   });
 
   group('plus de détails', () {

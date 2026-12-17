@@ -14888,6 +14888,7 @@
   "shoppingPageLinesAddAnother": "Add another size",
   "shoppingSelectionManualName": "Item name",
   "shoppingSelectionManualPrice": "Price (optional)",
+  "shoppingItemPriceTooHigh": "Enter an amount of 100,000 or less.",
   "shoppingSelectionManualPhoto": "Attach a photo",
   "shoppingSelectionManualPhotoAttached": "Photo attached",
   "shoppingSelectionItems": "{count, plural, =1{1 item} other{{count} items}}",

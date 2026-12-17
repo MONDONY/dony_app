@@ -10376,6 +10376,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingPageLinesAddAnother': (l) => l.shoppingPageLinesAddAnother,
   'shoppingSelectionManualName': (l) => l.shoppingSelectionManualName,
   'shoppingSelectionManualPrice': (l) => l.shoppingSelectionManualPrice,
+  'shoppingItemPriceTooHigh': (l) => l.shoppingItemPriceTooHigh,
   'shoppingSelectionManualPhoto': (l) => l.shoppingSelectionManualPhoto,
   'shoppingSelectionManualPhotoAttached': (l) =>
       l.shoppingSelectionManualPhotoAttached,
