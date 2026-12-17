@@ -41,29 +41,31 @@ class _MockBidAcceptanceBloc
 
 /// Fil vu par l'expéditeur : en discussion (« En attente de la réponse de
 /// … »), puis accord carte à payer.
-BidNegotiation _thread({String status = 'NEGOTIATING'}) => BidNegotiation(
-  bidId: 'bid1',
-  announcementId: 'ann1',
-  status: status,
-  // Rôle par défaut : l'expéditeur.
-  round: 1,
-  maxRounds: 6,
-  canCounter: true,
-  proposedGrossEur: 11,
-  weightKg: 1,
-  description: 'Robe',
-  counterpartyName: 'user D.',
-  departureCity: 'Paris',
-  arrivalCity: 'Abidjan',
-  messages: const [
-    BidNegotiationMessage(
-      id: 'm1',
-      kind: BidNegotiationMessageKind.proposal,
-      authorId: 'sender-1',
+BidNegotiation _thread({String status = 'NEGOTIATING', bool myTurn = false}) =>
+    BidNegotiation(
+      bidId: 'bid1',
+      announcementId: 'ann1',
+      status: status,
+      myTurn: myTurn,
+      // Rôle par défaut : l'expéditeur.
+      round: 1,
+      maxRounds: 6,
+      canCounter: true,
       proposedGrossEur: 11,
-    ),
-  ],
-);
+      weightKg: 1,
+      description: 'Robe',
+      counterpartyName: 'user D.',
+      departureCity: 'Paris',
+      arrivalCity: 'Abidjan',
+      messages: const [
+        BidNegotiationMessage(
+          id: 'm1',
+          kind: BidNegotiationMessageKind.proposal,
+          authorId: 'sender-1',
+          proposedGrossEur: 11,
+        ),
+      ],
+    );
 
 /// Recette du 15/12 (E2) : après l'accord du voyageur, le fil de
 /// l'expéditeur restait sur « En attente de la réponse de user D. » tant
@@ -277,6 +279,86 @@ void main() {
 
     expect(reads, hasLength(2));
     expect(pay, findsOneWidget);
+  });
+
+  // Recette du 17/12 (F1) : le serveur garde la push d'accord dans le fil
+  // des notifications sans l'envoyer la nuit (22 h à 8 h, heure du pays),
+  // moins de 5 min après une autre push du même trajet, ou au-delà de 10
+  // push dans la journée. Aucune push n'arrive : le fil se relit seul.
+  group('sans push', () {
+    const interval = BidNegotiationThreadScreen.pollInterval;
+
+    testWidgets('en attente de l autre partie : relu toutes les 20 s, puis '
+        'plus rien quand c est à moi de payer', (tester) async {
+      await pump(tester);
+      acceptOnServer();
+
+      await tester.pump(interval - const Duration(seconds: 1));
+      expect(reads, hasLength(1));
+      await tester.pump(const Duration(seconds: 1));
+      await settleWithoutSkeleton(tester);
+      expect(reads, hasLength(2));
+      expect(waiting, findsNothing);
+      expect(pay, findsOneWidget);
+
+      // À l'expéditeur de payer : aucune relecture pendant le paiement.
+      await tester.pump(interval * 3);
+      expect(reads, hasLength(2));
+    });
+
+    testWidgets('à moi de répondre : aucun relevé', (tester) async {
+      when(() => repo.thread('bid1')).thenAnswer((_) async {
+        reads.add('bid1');
+        return _thread(myTurn: true);
+      });
+      await pump(tester);
+
+      await tester.pump(interval * 3);
+      expect(reads, hasLength(1));
+    });
+
+    testWidgets('sous un autre écran : aucun relevé', (tester) async {
+      final router = await pump(tester);
+      unawaited(router.push<void>('/other'));
+      await settle(tester);
+
+      await tester.pump(interval * 3);
+      expect(reads, hasLength(1));
+    });
+
+    testWidgets('dialogue ouvert par-dessus le fil : aucun relevé', (
+      tester,
+    ) async {
+      await pump(tester);
+      final context = tester.element(find.byType(BidNegotiationThreadScreen));
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(content: Text('Annuler ?')),
+        ),
+      );
+      await settle(tester);
+
+      await tester.pump(interval * 3);
+      expect(reads, hasLength(1));
+    });
+
+    testWidgets('application en arrière-plan : aucun relevé', (tester) async {
+      await pump(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+
+      await tester.pump(interval * 3);
+      expect(reads, hasLength(1));
+
+      // Retour au premier plan : relu, comme avant (onShow).
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(reads, hasLength(2));
+    });
   });
 }
 

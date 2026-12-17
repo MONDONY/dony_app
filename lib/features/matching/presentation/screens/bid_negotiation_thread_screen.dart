@@ -93,6 +93,9 @@ class BidNegotiationThreadScreen extends StatefulWidget {
   /// toujours `archived`, la route le transmet pour proposer « Désarchiver ».
   final bool archived;
 
+  /// Délai entre deux relectures du fil quand il attend l'autre partie.
+  static const pollInterval = Duration(seconds: 20);
+
   @override
   State<BidNegotiationThreadScreen> createState() =>
       _BidNegotiationThreadScreenState();
@@ -121,9 +124,20 @@ class _BidNegotiationThreadScreenState
   /// lecture à la fois) au retour au premier plan, à chaque push reçue
   /// application ouverte qui concerne ce colis, et quand l'écran redevient
   /// celui du dessus (conversation, fiche du colis, paiement mobile money
-  /// refermés). Aucun relevé périodique.
+  /// refermés).
+  ///
+  /// Recette du 17/12 (F1) : la push ne suffit pas. Le serveur la garde dans
+  /// le fil des notifications sans l'envoyer la nuit (22 h à 8 h, heure du
+  /// pays), moins de 5 min après une autre push du même trajet, ou au-delà
+  /// de 10 push dans la journée : l'expéditeur restait sur « En attente de
+  /// la réponse » après l'accord du voyageur. Le fil se relit donc aussi
+  /// toutes les [BidNegotiationThreadScreen.pollInterval], seulement s'il
+  /// attend un geste de l'autre partie (`awaitsOtherParty` : jamais pendant
+  /// une saisie ni un paiement du lecteur), écran du dessus sans feuille ni
+  /// dialogue par-dessus, application au premier plan.
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<Map<String, dynamic>>? _pushSub;
+  Timer? _pollTimer;
   late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
     onReturn: _refreshSilently,
   );
@@ -155,6 +169,22 @@ class _BidNegotiationThreadScreenState
         (data) => _refreshSilently(push: data),
       );
     }
+    _pollTimer = Timer.periodic(
+      BidNegotiationThreadScreen.pollInterval,
+      (_) => _pollThread(),
+    );
+  }
+
+  /// Relecture périodique : seulement si personne ne peut être en train
+  /// d'écrire ou de payer, et si le fil est vraiment sous les yeux.
+  void _pollThread() {
+    if (!mounted || !_returns.onTop) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    final thread = _threadOf(context.read<BidNegotiationBloc>().state);
+    if (thread == null || !thread.awaitsOtherParty) return;
+    _refreshSilently();
   }
 
   @override
@@ -173,6 +203,7 @@ class _BidNegotiationThreadScreenState
   @override
   void dispose() {
     _lifecycle.dispose();
+    _pollTimer?.cancel();
     unawaited(_pushSub?.cancel());
     _returns.dispose();
     unawaited(_paymentBloc.close());

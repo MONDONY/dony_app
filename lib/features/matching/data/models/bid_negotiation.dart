@@ -437,6 +437,17 @@ class BidNegotiation {
   bool get needsMyPayment =>
       (isAwaitingCardPayment || isAwaitingMobileMoneyPayment) &&
       !isTravelerView;
+
+  /// Le fil attend un geste de l'autre partie, jamais du lecteur : sa
+  /// réponse pendant la discussion (`!myTurn`), le paiement de l'expéditeur
+  /// vu par le voyageur, la commission du voyageur vue par l'expéditeur.
+  /// Faux pendant une saisie ou un paiement possibles du lecteur, et pour un
+  /// fil terminé. L'écran du fil se relit alors seul (recette du 17/12, F1).
+  bool get awaitsOtherParty {
+    if (isFinished) return false;
+    if (status == 'NEGOTIATING') return !myTurn;
+    return !needsMyPayment && !needsMyCommissionSettlement;
+  }
 }
 
 /// Ligne de la liste « Discussions de prix » côté trajet.
