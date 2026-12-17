@@ -204,6 +204,35 @@ void main() {
     expect(find.textContaining('/ kg'), findsNothing);
   });
 
+  testWidgets('mode MIXED avec prix au kilo : le prix au kilo prime sur la '
+      'grille', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        TripCard(
+          announcement: _announcement(
+            pricingMode: 'MIXED',
+            pricePerKg: 8,
+            priceGridItems: const [
+              {
+                'id': 'g1',
+                'label': '1 valise 23kg',
+                'unitPriceNet': 25.0,
+                'unitPriceDisplay': 28.0,
+              },
+            ],
+          ),
+          onTap: () {},
+          index: 0,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.textContaining('8'), findsWidgets);
+    expect(find.textContaining('dès'), findsNothing);
+    expect(find.text('Prix par article'), findsNothing);
+  });
+
   testWidgets('mode grille sans items : libellé "Prix par article"', (
     tester,
   ) async {
