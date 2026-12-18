@@ -15,8 +15,7 @@ const kShoppingAccountFlag = 'shopping-achat-en-ligne';
 /// courant. Chaque valeur est recopiée dans [setShoppingAccountFlag], que
 /// lisent de façon synchrone le routeur et la tuile de l'accueil.
 ///
-/// Même modèle que le drapeau des messages vocaux (`VoiceMessagesFlagCubit`)
-/// et le groupe du nouvel accueil (`HomeExperienceCubit`) :
+/// Même modèle que le groupe du nouvel accueil (`HomeExperienceCubit`) :
 /// - lu par [FeatureFlagsService.enabled] : sans mesure active (consentement
 ///   analytics refusé ou pas encore donné, build sans clé PostHog), flag
 ///   inconnu, éteint, en erreur ou trop lent, la valeur est fausse et le

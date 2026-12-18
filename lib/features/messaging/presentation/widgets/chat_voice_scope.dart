@@ -5,7 +5,6 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_event.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_state.dart';
-import 'package:dony/features/messaging/bloc/voice_flag/voice_messages_flag_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_recorder/voice_recorder_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_recorder/voice_recorder_state.dart';
@@ -16,8 +15,8 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Messages vocaux d'un fil (YADO-2249) : fournit le lecteur, l'enregistreur et
-/// le drapeau aux écrans de chat, et traite leurs signaux (vocal à envoyer,
+/// Messages vocaux d'un fil (YADO-2249) : fournit le lecteur et l'enregistreur
+/// aux écrans de chat (aucun drapeau : les vocaux sont ouverts à tous), et traite leurs signaux (vocal à envoyer,
 /// micro refusé, enregistrement trop court).
 ///
 /// Chaque cubit n'est fourni que s'il est enregistré dans GetIt : sans eux (tests
@@ -37,10 +36,6 @@ class ChatVoiceScope extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget tree = _VoiceSignals(conversationId: conversationId, child: child);
     var provided = false;
-    if (getIt.isRegistered<VoiceMessagesFlagCubit>()) {
-      provided = true;
-      tree = _provide<VoiceMessagesFlagCubit>(tree);
-    }
     if (getIt.isRegistered<VoiceRecorderCubit>()) {
       provided = true;
       tree = _provide<VoiceRecorderCubit>(tree);
@@ -172,8 +167,8 @@ class _VoiceSignalsState extends State<_VoiceSignals> {
 
 /// Saisie du chat avec micro : la barre d'enregistrement remplace le composeur
 /// tant qu'un vocal s'enregistre ou attend son envoi (durée maximale
-/// atteinte) ; sinon le composeur reçoit le micro si le drapeau est allumé et
-/// que le fil accepte les médias.
+/// atteinte) ; sinon le composeur reçoit le micro dès que le fil accepte les
+/// médias, sans aucun drapeau.
 class ChatVoiceInput extends StatelessWidget {
   const ChatVoiceInput({
     super.key,
@@ -191,46 +186,41 @@ class ChatVoiceInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recorder = maybeVoiceCubit<VoiceRecorderCubit>(context);
-    final flag = maybeVoiceCubit<VoiceMessagesFlagCubit>(context);
-    if (recorder == null || flag == null) return composer(null);
-    return BlocBuilder<VoiceMessagesFlagCubit, bool>(
-      builder: (context, enabled) =>
-          BlocBuilder<VoiceRecorderCubit, VoiceRecorderState>(
-            buildWhen: (_, current) =>
-                current is VoiceRecorderIdle ||
-                current is VoiceRecorderRecording ||
-                current is VoiceRecorderStopped,
-            builder: (context, state) {
-              final cubit = context.read<VoiceRecorderCubit>();
-              if (state is VoiceRecorderRecording) {
-                return VoiceRecordingBar(
-                  showTopBorder: showTopBorder,
-                  elapsed: state.elapsed,
-                  onCancel: () => unawaited(cubit.cancel()),
-                  onSend: () => unawaited(cubit.send()),
-                );
-              }
-              if (state is VoiceRecorderStopped) {
-                return VoiceRecordingBar(
-                  showTopBorder: showTopBorder,
-                  elapsed: kVoiceMaxDuration,
-                  onCancel: () => unawaited(cubit.cancel()),
-                  onSend: () => unawaited(cubit.send()),
-                );
-              }
-              final available =
-                  enabled && attachState != ChatAttachState.hidden;
-              return composer(
-                available
-                    ? DonyComposerMic(
-                        locked: attachState == ChatAttachState.locked,
-                        onTap: () => unawaited(cubit.start()),
-                        onLocked: () => showVoiceLockedSheet(context),
-                      )
-                    : null,
-              );
-            },
-          ),
+    if (recorder == null) return composer(null);
+    return BlocBuilder<VoiceRecorderCubit, VoiceRecorderState>(
+      buildWhen: (_, current) =>
+          current is VoiceRecorderIdle ||
+          current is VoiceRecorderRecording ||
+          current is VoiceRecorderStopped,
+      builder: (context, state) {
+        final cubit = context.read<VoiceRecorderCubit>();
+        if (state is VoiceRecorderRecording) {
+          return VoiceRecordingBar(
+            showTopBorder: showTopBorder,
+            elapsed: state.elapsed,
+            onCancel: () => unawaited(cubit.cancel()),
+            onSend: () => unawaited(cubit.send()),
+          );
+        }
+        if (state is VoiceRecorderStopped) {
+          return VoiceRecordingBar(
+            showTopBorder: showTopBorder,
+            elapsed: kVoiceMaxDuration,
+            onCancel: () => unawaited(cubit.cancel()),
+            onSend: () => unawaited(cubit.send()),
+          );
+        }
+        final available = attachState != ChatAttachState.hidden;
+        return composer(
+          available
+              ? DonyComposerMic(
+                  locked: attachState == ChatAttachState.locked,
+                  onTap: () => unawaited(cubit.start()),
+                  onLocked: () => showVoiceLockedSheet(context),
+                )
+              : null,
+        );
+      },
     );
   }
 }

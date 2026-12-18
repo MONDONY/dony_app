@@ -235,7 +235,6 @@ import 'package:dony/features/messaging/bloc/conversation_list/conversation_list
 import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
 import 'package:dony/features/messaging/bloc/conversation_selection/conversation_selection_cubit.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
-import 'package:dony/features/messaging/bloc/voice_flag/voice_messages_flag_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_recorder/voice_recorder_cubit.dart';
 import 'package:dony/features/messaging/data/chat_draft_store.dart';
@@ -1645,9 +1644,6 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ChatVoiceCache>(),
       getIt<AnalyticsService>(),
     ),
-  );
-  getIt.registerFactory<VoiceMessagesFlagCubit>(
-    () => VoiceMessagesFlagCubit(getIt<FeatureFlagsService>()),
   );
   getIt.registerLazySingleton<FirestoreChatRepository>(
     () => FirestoreChatRepository(FirebaseFirestore.instance),
