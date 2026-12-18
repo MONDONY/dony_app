@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
+import 'package:dony/features/shopping/presentation/shopping_entry_gate.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -27,6 +28,10 @@ import 'package:go_router/go_router.dart';
 /// ([shoppingCashAgreementPending]) : « Prix accepté », il doit confirmer le
 /// colis, ne commandez rien avant (son adresse viendra à sa confirmation).
 /// Ni « Trouver un autre voyageur » (le prix est accepté) ni paiement.
+///
+/// La carte s'affiche toujours (données de l'achat) ; « Trouver un autre
+/// voyageur », point d'entrée d'un nouvel achat, suit la visibilité du
+/// Shopping pour ce compte ([ShoppingEntryGate]).
 class ShoppingWaitingCard extends StatelessWidget {
   const ShoppingWaitingCard({super.key, required this.bid});
 
@@ -89,18 +94,25 @@ class ShoppingWaitingCard extends StatelessWidget {
           const SizedBox(height: DonySpacing.base),
           ShoppingRequestBlock.ofBid(bid, forTraveler: false),
           const SizedBox(height: DonySpacing.base),
-          if (!cashAgreed) ...[
-            ShoppingFindAnotherButton(
-              key: const Key('shopping-waiting-other-trips'),
-              parcelId: bid.id,
-              items: bid.shopping?.items ?? const [],
-              merchantCode: bid.shopping?.merchantCode,
-              merchantName: bid.shopping?.merchantName,
-              iconAsset: 'search',
-              variant: DonyButtonVariant.secondary,
+          if (!cashAgreed)
+            ShoppingEntryGate(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ShoppingFindAnotherButton(
+                    key: const Key('shopping-waiting-other-trips'),
+                    parcelId: bid.id,
+                    items: bid.shopping?.items ?? const [],
+                    merchantCode: bid.shopping?.merchantCode,
+                    merchantName: bid.shopping?.merchantName,
+                    iconAsset: 'search',
+                    variant: DonyButtonVariant.secondary,
+                  ),
+                  const SizedBox(height: DonySpacing.sm),
+                ],
+              ),
             ),
-            const SizedBox(height: DonySpacing.sm),
-          ],
           DonyButton(
             key: const Key('shopping-waiting-home'),
             label: l.shoppingWaitingBackHome,

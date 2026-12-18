@@ -164,12 +164,45 @@ void main() {
     expect(a.toString(), isNot(contains('secret')));
   });
 
+  group('shoppingSiteRouteOpen', () {
+    tearDown(resetShoppingFlagForTest);
+
+    final fromVitrine = ShoppingSiteArgs(
+      startUrl: Uri.parse('https://www.zara.com/'),
+    );
+    final forParcel = ShoppingSiteArgs(
+      startUrl: Uri.parse('https://www.zara.com/'),
+      bidId: 'bid-1',
+    );
+
+    for (final (back, account, vitrine, parcel) in [
+      (true, true, true, true),
+      (true, false, false, true),
+      (false, true, false, false),
+      (false, false, false, false),
+    ]) {
+      test('back=$back, compte=$account : vitrine $vitrine, colis $parcel', () {
+        setShoppingConfig(ShoppingConfig(enabled: back));
+        setShoppingAccountFlag(account);
+
+        expect(shoppingSiteRouteOpen(fromVitrine), vitrine);
+        // Sans `extra` (restauration, lien) : point d'entrée.
+        expect(shoppingSiteRouteOpen(null), vitrine);
+        expect(shoppingSiteRouteOpen(forParcel), parcel);
+      });
+    }
+  });
+
   group('navigation', () {
     late List<String> visited;
 
     setUp(() async {
       visited = [];
       FakeWebViewPlatform.reset();
+      // Compte de la liste du drapeau PostHog `shopping-achat-en-ligne` :
+      // seul l'interrupteur du back décide, sauf dans le groupe « compte
+      // hors de la liste ».
+      setShoppingAccountFlag(true);
       await getIt.reset();
       final analytics = _MockAnalytics();
       when(
@@ -570,6 +603,106 @@ void main() {
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingProposalRoute,
       );
+    });
+
+    group('compte hors de la liste du drapeau PostHog, back allumé', () {
+      setUp(() {
+        setShoppingConfig(const ShoppingConfig(enabled: true));
+        setShoppingAccountFlag(false);
+      });
+
+      testWidgets('/shopping renvoie à l accueil', (tester) async {
+        final router = await pump(tester, '/host');
+        router.go(kShoppingHomeRoute);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShoppingHomeScreen), findsNothing);
+        expect(visited, ['/home']);
+      });
+
+      testWidgets('le site ouvert depuis la vitrine renvoie à l accueil', (
+        tester,
+      ) async {
+        final router = await pump(tester, '/host');
+        router.go(
+          kShoppingSiteRoute,
+          extra: ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShoppingSiteScreen), findsNothing);
+        expect(FakeWebViewPlatform.loadedUrls, isEmpty);
+        expect(visited, ['/home']);
+      });
+
+      testWidgets('/shopping/voyageurs renvoie à l accueil', (tester) async {
+        final router = await pump(tester, '/host');
+        router.go(
+          kShoppingTripsRoute,
+          extra: ShoppingTripsArgs(
+            draft: ShoppingCartDraft(
+              merchantKey: 'zara',
+              merchantCode: 'zara',
+              createdAt: DateTime(2026, 12, 15),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShoppingTripsScreen), findsNothing);
+        expect(visited, ['/home']);
+      });
+
+      testWidgets('/shopping/proposer renvoie à l accueil', (tester) async {
+        final router = await pump(tester, '/host');
+        router.go(kShoppingProposalRoute, extra: _proposalArgs());
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ShoppingProposalScreen), findsNothing);
+        expect(visited, ['/home']);
+      });
+
+      testWidgets('« Commander chez » d un colis déjà créé : le site s ouvre '
+          'quand même, sans « Ma sélection »', (tester) async {
+        final router = await pump(tester, '/host');
+        router.go(
+          kShoppingSiteRoute,
+          extra: ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+            bidId: 'bid-1',
+          ),
+        );
+        await settleSite(tester);
+
+        expect(find.byType(ShoppingSiteScreen), findsOneWidget);
+        expect(visited, isEmpty);
+        expect(FakeWebViewPlatform.loadedUrls, [
+          Uri.parse('https://www.zara.com/fr/'),
+        ]);
+        // Point d'entrée d'un nouvel achat : caché pour ce compte.
+        expect(find.byKey(const Key('shopping-selection-open')), findsNothing);
+      });
+    });
+
+    testWidgets('back éteint : « Commander chez » renvoie aussi à l accueil, '
+        'comme avant', (tester) async {
+      final router = await pump(tester, '/host');
+      router.go(
+        kShoppingSiteRoute,
+        extra: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'bid-1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShoppingSiteScreen), findsNothing);
+      expect(visited, ['/home']);
     });
 
     testWidgets('/shopping/site d un autre site : seul l hôte en titre', (

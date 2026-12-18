@@ -161,6 +161,8 @@ void main() {
       });
     });
     setShoppingConfig(const ShoppingConfig(enabled: true));
+    // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne`.
+    setShoppingAccountFlag(true);
     await getIt.reset();
     // Lu par la feuille « Ma sélection ».
     getIt.registerFactory<ShoppingSelectionCubit>(
@@ -320,6 +322,7 @@ void main() {
       tester,
     ) async {
       resetShoppingFlagForTest();
+      setShoppingAccountFlag(true);
       ShoppingSelectionStore.add(_pick('z1'));
       list(const []);
       await pump(tester);
@@ -328,6 +331,25 @@ void main() {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       await settle(tester);
       expect(_title, findsOneWidget);
+    });
+
+    testWidgets('account not in the PostHog flag (back on): hidden, nothing '
+        'read, and back as soon as the flag says yes', (tester) async {
+      setShoppingAccountFlag(false);
+      ShoppingSelectionStore.add(_pick('z1'));
+      list(const []);
+      await pump(tester);
+      expect(_title, findsNothing);
+      verifyNever(listCall);
+
+      setShoppingAccountFlag(true);
+      await settle(tester);
+      expect(_title, findsOneWidget);
+
+      // Retiré de la liste : la section se replie aussitôt.
+      setShoppingAccountFlag(false);
+      await settle(tester);
+      expect(_title, findsNothing);
     });
 
     testWidgets('a failed read shows no message, the selection stays', (

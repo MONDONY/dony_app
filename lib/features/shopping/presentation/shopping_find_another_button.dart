@@ -13,6 +13,10 @@ import 'package:go_router/go_router.dart';
 /// « Voyageurs pour votre commande » s'ouvre par-dessus (le retour revient
 /// ici). Sans article exploitable : « Refaire ma sélection », vers la vitrine
 /// Shopping.
+///
+/// Point d'entrée d'un nouvel achat : toujours posé sous un
+/// `ShoppingEntryGate` (Shopping visible pour ce compte), sans quoi les
+/// routes qu'il ouvre renverraient à l'accueil.
 class ShoppingFindAnotherButton extends StatelessWidget {
   const ShoppingFindAnotherButton({
     super.key,

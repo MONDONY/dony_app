@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -170,6 +171,36 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  // Le Shopping n'est montré qu'à quelques comptes (drapeau PostHog
+  // `shopping-achat-en-ligne`). Un voyageur hors de cette liste reçoit
+  // pourtant l'achat d'un testeur : il doit pouvoir donner son adresse de
+  // réception, que l'interrupteur du back soit allumé (prod) ou non.
+  group('voyageur hors de la liste du drapeau PostHog', () {
+    tearDown(resetShoppingFlagForTest);
+
+    for (final back in [true, false]) {
+      testWidgets('back ${back ? 'allumé' : 'éteint'} : la feuille s’ouvre '
+          'et l’accord part', (tester) async {
+        setShoppingConfig(ShoppingConfig(enabled: back));
+        setShoppingAccountFlag(false);
+        expect(shoppingVisible(), isFalse);
+
+        await pump(tester, openSheet);
+        expect(_title, findsOneWidget);
+
+        await tapVisible(
+          tester,
+          find.byKey(const Key('shopping-consent-accept')),
+        );
+        await tapVisible(tester, _confirm);
+
+        verify(() => shopping.recordConsent('bid-1', any())).called(1);
+        expect(results, [true]);
+        expect(_title, findsNothing);
+      });
+    }
+  });
 
   group('ensureShoppingConsent', () {
     testWidgets('colis ordinaire : vrai tout de suite, aucune feuille', (

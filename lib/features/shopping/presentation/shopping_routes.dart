@@ -2,6 +2,7 @@
 /// écrans qui les déclarent.
 library;
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:flutter/foundation.dart';
@@ -55,6 +56,19 @@ class ShoppingSiteArgs {
   @override
   String toString() => 'ShoppingSiteArgs(${merchantCode ?? 'other'})';
 }
+
+/// Le site du marchand (`/shopping/site`) peut-il s'ouvrir avec [args] ?
+///
+/// Depuis la vitrine ou « Ma sélection » (point d'entrée, sans colis) : le
+/// Shopping doit être visible pour ce compte ([shoppingVisible] :
+/// interrupteur du back ET drapeau PostHog `shopping-achat-en-ligne`).
+///
+/// Pour un colis déjà créé ([ShoppingSiteArgs.bidId], « Commander chez » de
+/// la fiche) : l'interrupteur du back seul ([shoppingEnabled]), comme le
+/// reste de la fiche. L'expéditeur termine sa commande même s'il est sorti
+/// de la liste du drapeau, ou si PostHog ne répond pas.
+bool shoppingSiteRouteOpen(ShoppingSiteArgs? args) =>
+    args?.bidId != null ? shoppingEnabled() : shoppingVisible();
 
 /// « Voyageurs pour votre commande » : trajets en avion compatibles avec la
 /// livraison du marchand, ouverts par « Trouver un voyageur » de « Ma

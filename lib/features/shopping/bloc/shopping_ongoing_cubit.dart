@@ -88,9 +88,10 @@ class ShoppingOngoingState extends Equatable {
 /// `EnvoisRefreshNotifier`, retours d'écran) en relancent une seule à la fin.
 ///
 /// Échec : la dernière liste reste, sans message, `shopping_ongoing_failed`
-/// est mesuré une fois. Visiteur sans compte ou drapeau éteint
-/// ([available]) : aucun appel, aucune mesure, et une liste déjà affichée est
-/// vidée.
+/// est mesuré une fois. Visiteur sans compte, ou Shopping invisible pour ce
+/// compte (interrupteur du back ou drapeau PostHog `shopping-achat-en-ligne`
+/// éteint, [available]) : aucun appel, aucune mesure, et une liste déjà
+/// affichée est vidée.
 ///
 /// Le back garde sa liste 8 secondes et ne la vide pas quand une commande est
 /// enregistrée : au retour du site ouvert pour un colis, [refresh] relit la
@@ -144,9 +145,10 @@ class ShoppingOngoingCubit extends Cubit<ShoppingOngoingState> {
   /// attend les colis.
   int? _shownItems;
 
-  /// La section a quelque chose à faire ici : fonction allumée et vrai
-  /// compte. Faux : rien à montrer, sélection comprise.
-  bool get available => shoppingEnabled() && _hasRealSession();
+  /// La section a quelque chose à faire ici : Shopping visible pour ce
+  /// compte ([shoppingVisible] : back ET drapeau PostHog) et vrai compte.
+  /// Faux : rien à montrer, sélection comprise.
+  bool get available => shoppingVisible() && _hasRealSession();
 
   /// Lecture à l'ouverture de la vitrine.
   Future<void> load() => _request();

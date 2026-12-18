@@ -348,7 +348,11 @@ void main() {
       ),
     );
 
-    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne`.
+      setShoppingAccountFlag(true);
+    });
 
     testWidgets('nothing to show: the screen is unchanged', (tester) async {
       resetShoppingFlagForTest();
@@ -356,6 +360,7 @@ void main() {
       final before = tester.getTopLeft(find.text('Comment ça marche')).dy;
 
       setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
       await pump(tester);
 
       expect(title, findsNothing);

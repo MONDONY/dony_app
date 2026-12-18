@@ -74,6 +74,8 @@ void main() {
       });
     });
     setShoppingConfig(const ShoppingConfig(enabled: true));
+    // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne`.
+    setShoppingAccountFlag(true);
   });
 
   tearDown(resetShoppingFlagForTest);
@@ -157,6 +159,8 @@ void main() {
     for (final (name, arrange) in [
       ('guest', () => realSession = false),
       ('flag off', resetShoppingFlagForTest),
+      // Back allumé, compte hors de la liste du drapeau PostHog.
+      ('account not in the PostHog flag', () => setShoppingAccountFlag(false)),
     ]) {
       test(name, () async {
         arrange();

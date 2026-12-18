@@ -351,10 +351,17 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                 )
               else ...[
                 // Rien à l'état 1 ; une ligne repliée aux états 2 et 3.
+                // Carte du colis accepté : affichage d'un achat déjà créé,
+                // interrupteur du back seul (`ShoppingSiteCardCubit`).
                 const ShoppingSiteBottomCard(),
-                ValueListenableBuilder<ShoppingConfig>(
-                  valueListenable: shoppingConfigListenable,
-                  builder: (context, config, _) => config.enabled
+                // « Ajouter à ma sélection » et « Ma sélection » (puis
+                // « Trouver un voyageur ») : point d'entrée d'un nouvel
+                // achat, seulement si le Shopping est visible pour ce compte
+                // (back ET drapeau PostHog), même quand le site est ouvert
+                // par « Commander chez ».
+                ListenableBuilder(
+                  listenable: shoppingVisibilityListenable,
+                  builder: (context, _) => shoppingVisible()
                       ? ShoppingSelectionBar(
                           reader: _reader,
                           merchantKey: merchantKey,

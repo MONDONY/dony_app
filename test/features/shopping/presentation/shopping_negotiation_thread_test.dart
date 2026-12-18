@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -118,6 +119,12 @@ void main() {
 
   setUp(() async {
     await getIt.reset();
+    // Comme en prod pour un compte NON testeur : interrupteur du back allumé,
+    // drapeau PostHog `shopping-achat-en-ligne` éteint pour ce compte. Le fil
+    // d'un achat déjà créé (bloc, accord de réception, avis) n'en dépend
+    // jamais ; seul « Trouver un autre voyageur » (point d'entrée) le suit.
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+    setShoppingAccountFlag(false);
     registerNoopErrorReporting();
     DonySnackbar.clearDedup();
     bloc = _MockNegotiationBloc();
@@ -142,7 +149,10 @@ void main() {
     );
   });
 
-  tearDown(() => getIt.reset());
+  tearDown(() async {
+    resetShoppingFlagForTest();
+    await getIt.reset();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -379,6 +389,8 @@ void main() {
         'autre voyageur » rouvre les voyageurs avec les mêmes articles', (
       tester,
     ) async {
+      // Expéditeur testeur : le Shopping lui est visible.
+      setShoppingAccountFlag(true);
       await pump(
         tester,
         BidNegotiationLoaded(
@@ -434,7 +446,12 @@ void main() {
         ),
       );
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
-      // Sans article exploitable, la sélection est à refaire.
+      // Sans article exploitable, la sélection est à refaire (bouton caché :
+      // ce compte n'est pas dans la liste du drapeau).
+      expect(find.text('Refaire ma sélection'), findsNothing);
+
+      setShoppingAccountFlag(true);
+      await tester.pump();
       expect(find.text('Refaire ma sélection'), findsOneWidget);
     });
 

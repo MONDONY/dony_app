@@ -9,7 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   tearDown(resetShoppingFlagForTest);
 
-  void shoppingOn() => setShoppingConfig(const ShoppingConfig(enabled: true));
+  /// Shopping visible : back allumé ET compte dans la liste PostHog.
+  void shoppingOn() {
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+    setShoppingAccountFlag(true);
+  }
 
   group('hubRowServices', () {
     test('mode envoi, drapeau éteint : envoyer en premier, shopping « '
@@ -147,6 +151,20 @@ void main() {
       expect(HubService.shopping.tone, HubServiceTone.terra);
       expect(HubService.shopping.tab, isFalse);
     });
+
+    for (final (label, back, account) in [
+      ('back allumé, compte hors de la liste PostHog', true, false),
+      ('back éteint, compte dans la liste PostHog', false, true),
+    ]) {
+      test('$label : shopping reste « Bientôt », sans écran, en gris', () {
+        setShoppingConfig(ShoppingConfig(enabled: back));
+        setShoppingAccountFlag(account);
+
+        expect(HubService.shopping.soon, isTrue);
+        expect(HubService.shopping.route, isNull);
+        expect(HubService.shopping.tone, HubServiceTone.neutral);
+      });
+    }
 
     test('les autres services ne dépendent pas du drapeau', () {
       final off = {for (final s in HubService.values) s: (s.route, s.tone)};

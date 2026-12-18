@@ -19,10 +19,12 @@ enum HubServiceTone { blue, terra, neutral }
 /// teinte et l'écran qu'il ouvre. `route == null` : service à venir, marqué
 /// « Bientôt », qui n'ouvre rien.
 ///
-/// [shopping] suit le drapeau `GET /config/shopping-enabled`
-/// ([shoppingEnabled]) : allumé, il ouvre la vitrine `/shopping` en terre
-/// cuite ; éteint, il reste « Bientôt », en gris. L'écran qui affiche les
-/// tuiles se reconstruit sur `shoppingConfigListenable`.
+/// [shopping] suit la visibilité du Shopping pour ce compte
+/// ([shoppingVisible] : interrupteur du back `GET /config/shopping-enabled`
+/// ET drapeau PostHog `shopping-achat-en-ligne`) : visible, il ouvre la
+/// vitrine `/shopping` en terre cuite ; sinon, il reste « Bientôt », en
+/// gris. L'écran qui affiche les tuiles se reconstruit sur
+/// `shoppingVisibilityListenable`.
 enum HubService {
   sendParcel(
     'send_parcel',
@@ -88,8 +90,8 @@ enum HubService {
   final HubServiceTone _tone;
   final String? _route;
 
-  /// Service ouvert seulement quand son drapeau est allumé.
-  bool get _closed => this == HubService.shopping && !shoppingEnabled();
+  /// Service ouvert seulement quand il est visible pour ce compte.
+  bool get _closed => this == HubService.shopping && !shoppingVisible();
 
   /// Teinte de la pastille : neutre tant que le service est à venir.
   HubServiceTone get tone => _closed ? HubServiceTone.neutral : _tone;
@@ -127,10 +129,10 @@ enum HubService {
 /// Services de la rangée de l'accueil, dans l'ordre du mode : l'expéditeur
 /// voit d'abord l'envoi, le voyageur la publication et le scan.
 ///
-/// [shopping] : drapeau `shopping-enabled` allumé. En mode « J'envoie »,
-/// Shopping passe alors en 3ᵉ place ; éteint, il reste en dernier, « Bientôt ».
-/// En mode « Je voyage », il garde sa place (dernier) : seule son ouverture
-/// suit le drapeau.
+/// [shopping] : Shopping visible pour ce compte ([shoppingVisible]). En mode
+/// « J'envoie », il passe alors en 3ᵉ place ; sinon, il reste en dernier,
+/// « Bientôt ». En mode « Je voyage », il garde sa place (dernier) : seule son
+/// ouverture suit la visibilité.
 List<HubService> hubRowServices(
   SearchMode mode, {
   required bool flights,
@@ -176,8 +178,9 @@ List<HubService> hubRowServices(
 
 /// Familles de la feuille « Tous les services ».
 ///
-/// [shopping] : drapeau `shopping-enabled` allumé. Shopping quitte alors la
-/// famille « Bientôt » (vide, donc masquée par la feuille) pour « Envoyer ».
+/// [shopping] : Shopping visible pour ce compte ([shoppingVisible]). Il quitte
+/// alors la famille « Bientôt » (vide, donc masquée par la feuille) pour
+/// « Envoyer ».
 List<(String Function(AppLocalizations), List<HubService>)> hubServiceFamilies({
   required bool flights,
   required bool shopping,

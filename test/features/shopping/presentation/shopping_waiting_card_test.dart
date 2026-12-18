@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -40,6 +42,15 @@ void main() {
     await initializeDateFormatting('en');
     await loadAppFonts();
   });
+
+  // Shopping visible pour ce compte (back + drapeau PostHog
+  // `shopping-achat-en-ligne`) : « Trouver un autre voyageur » est un point
+  // d'entrée d'un nouvel achat.
+  setUp(() {
+    setShoppingConfig(const ShoppingConfig(enabled: true));
+    setShoppingAccountFlag(true);
+  });
+  tearDown(resetShoppingFlagForTest);
 
   late Object? searchExtra;
   late String location;
@@ -163,6 +174,33 @@ void main() {
     expect(location, kShoppingHomeRoute);
     expect(searchExtra, isNull);
   });
+
+  for (final (label, back, account) in [
+    ('compte hors de la liste du drapeau PostHog', true, false),
+    ('interrupteur du back éteint', false, true),
+  ]) {
+    testWidgets('$label : la carte reste, sans « Trouver un autre '
+        'voyageur » ni espace laissé vide', (tester) async {
+      setShoppingConfig(ShoppingConfig(enabled: back));
+      setShoppingAccountFlag(account);
+      await pump(tester, _waiting());
+
+      expect(find.text('En attente de Moussa'), findsOneWidget);
+      expect(
+        find.byKey(const Key('shopping-waiting-other-trips')),
+        findsNothing,
+      );
+      expect(find.text('Trouver un autre voyageur'), findsNothing);
+      final home = find.byKey(const Key('shopping-waiting-home'));
+      expect(home, findsOneWidget);
+      // « Retour à l'accueil » suit directement le bloc du panier, comme
+      // pour un prix accepté en espèces.
+      final gap =
+          tester.getTopLeft(home).dy -
+          tester.getBottomLeft(find.byType(ShoppingRequestBlock)).dy;
+      expect(gap, DonySpacing.base);
+    });
+  }
 
   testWidgets('« Retour à l’accueil » ouvre l’accueil', (tester) async {
     await pump(tester, _waiting());

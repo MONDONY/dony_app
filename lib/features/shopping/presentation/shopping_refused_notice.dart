@@ -5,6 +5,7 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/presentation/shopping_entry_gate.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,10 @@ import 'package:flutter/material.dart';
 /// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas
 /// recevoir votre colis. ») ; discussion fermée ([showTitle] faux : le
 /// bandeau de clôture du fil dit déjà ce qui s'est passé).
+///
+/// L'avis s'affiche toujours (données de l'achat) ; seul le bouton, point
+/// d'entrée d'un nouvel achat, suit la visibilité du Shopping pour ce compte
+/// ([ShoppingEntryGate]).
 class ShoppingRefusedNotice extends StatelessWidget {
   const ShoppingRefusedNotice({
     super.key,
@@ -93,23 +98,30 @@ class ShoppingRefusedNotice extends StatelessWidget {
         ),
       ],
     );
-    final button = ShoppingFindAnotherButton(
-      key: const Key('shopping-refused-find-another'),
-      parcelId: parcelId,
-      items: items,
-      merchantCode: merchantCode,
-      merchantName: merchantName,
+    // Bouton et son espace au-dessus : rien du tout quand le Shopping n'est
+    // pas visible pour ce compte.
+    Widget findAnother(double gap) => ShoppingEntryGate(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: gap),
+          ShoppingFindAnotherButton(
+            key: const Key('shopping-refused-find-another'),
+            parcelId: parcelId,
+            items: items,
+            merchantCode: merchantCode,
+            merchantName: merchantName,
+          ),
+        ],
+      ),
     );
     if (!showTitle) {
       return Column(
         key: const Key('shopping-refused-notice'),
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          nothingPaid,
-          const SizedBox(height: DonySpacing.md),
-          button,
-        ],
+        children: [nothingPaid, findAnother(DonySpacing.md)],
       );
     }
     final name = firstNameOf(travelerName);
@@ -153,8 +165,7 @@ class ShoppingRefusedNotice extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.md),
           nothingPaid,
-          const SizedBox(height: DonySpacing.base),
-          button,
+          findAnother(DonySpacing.base),
         ],
       ),
     );

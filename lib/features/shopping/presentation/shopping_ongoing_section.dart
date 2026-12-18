@@ -275,9 +275,11 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
           (cubit) => cubit.state.items,
         );
     return DonyReplayMask(
-      child: ValueListenableBuilder<ShoppingConfig>(
-        valueListenable: shoppingConfigListenable,
-        builder: (context, _, _) {
+      // Back ou drapeau PostHog du compte : la section suit les deux
+      // (`ShoppingOngoingCubit.available`).
+      child: ListenableBuilder(
+        listenable: shoppingVisibilityListenable,
+        builder: (context, _) {
           _visible =
               ongoing.available &&
               (selection.isNotEmpty || !ongoing.state.isEmpty);
