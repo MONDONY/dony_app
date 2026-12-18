@@ -4,6 +4,7 @@
 // « Votre transport » et badge d'évaluation. Chaque section porte une clé
 // (KeyedSubtree) : les tests lisent l'ordre des sections présentes.
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -2078,6 +2079,44 @@ void main() {
   });
 
   group('achat en ligne : bloc de la demande à décider', () {
+    testWidgets('voyageur hors de la liste du drapeau PostHog (back allumé) : '
+        'l’achat reçu s’affiche quand même', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+      addTearDown(resetShoppingFlagForTest);
+      expect(shoppingVisible(), isFalse);
+
+      await _pump(tester, asShoppingBid(_bid('PENDING')));
+
+      expect(_section('shopping-request'), findsOneWidget);
+      expect(
+        _inSection('shopping-request', find.textContaining('Achat en ligne')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('voyageur hors de la liste : carton arrivé après '
+        'l’annulation, « J’ai reçu le carton » reste proposé', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+      addTearDown(resetShoppingFlagForTest);
+      final json = _bid('CANCELLED').toJson()
+        ..['parcelKind'] = 'SHOPPING'
+        ..['shopping'] = ShoppingView(
+          state: ShoppingState.closed,
+          merchantName: 'Zara',
+          merchantCode: 'zara',
+          expectedDeliveryDate: DateTime(2026, 12, 15),
+          consentGiven: true,
+          strayDeclarable: true,
+        ).toJson();
+
+      await _pump(tester, BidModel.fromJson(json));
+
+      expect(_section('shopping-stray'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-stray-cta')), findsOneWidget);
+    });
+
     for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
       testWidgets('$status : bloc sous le billet, avant l’expéditeur', (
         tester,

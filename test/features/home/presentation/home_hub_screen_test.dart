@@ -549,8 +549,11 @@ void main() {
     ).called(1);
   });
 
-  group('Shopping, drapeau allumé', () {
-    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+  group('Shopping visible (back allumé, compte dans la liste PostHog)', () {
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+    });
 
     List<String> rowKeys(WidgetTester tester) => [
       for (final e
@@ -668,6 +671,7 @@ void main() {
 
   testWidgets('drapeau allumé pendant que l accueil est ouvert : la tuile se '
       'reconstruit, puis redevient « Bientôt » s il s éteint', (tester) async {
+    setShoppingAccountFlag(true);
     await pump(tester);
     expect(find.text('Bientôt'), findsOneWidget);
 
@@ -678,6 +682,92 @@ void main() {
     resetShoppingFlagForTest();
     await tester.pump();
     expect(find.text('Bientôt'), findsOneWidget);
+  });
+
+  group('back allumé, compte hors de la liste du drapeau PostHog', () {
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+    });
+
+    testWidgets('la tuile reste « Bientôt », en dernier, et n ouvre rien', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      final keys = [
+        for (final e
+            in find
+                .descendant(
+                  of: find.byKey(const Key('home-hub-services')),
+                  matching: find.byType(HubServiceTile),
+                )
+                .evaluate())
+          (e.widget as HubServiceTile).service.analyticsName,
+      ];
+      expect(keys.last, 'shopping');
+      expect(find.text('Bientôt'), findsOneWidget);
+
+      final tile = find.byKey(const Key('hub-service-shopping'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pump();
+
+      expect(find.text('Bientôt disponible sur Yadony'), findsOneWidget);
+      expect(pushed, isEmpty);
+      verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeHubServiceTapped,
+          properties: {
+            'service': 'shopping',
+            'source': 'row',
+            'soon': true,
+            'mode': 'trips',
+            'experience': 'test',
+          },
+        ),
+      ).called(1);
+    });
+
+    testWidgets('« Tous les services » : Shopping reste dans « Bientôt »', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.tap(find.text('Tout voir').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tous les services'), findsOneWidget);
+      expect(find.byKey(const Key('hub-service-shopping')), findsNWidgets(2));
+      // Dans la feuille, Shopping n'est pas sous « Envoyer » : il reste dans
+      // la famille « Bientôt », après « Voyager ».
+      final sheetTile = find.byKey(const Key('hub-service-shopping')).last;
+      final travel = tester.getTopLeft(find.text('Voyager').last).dy;
+      expect(tester.getTopLeft(sheetTile).dy, greaterThan(travel));
+
+      // La toucher n'ouvre rien.
+      await tester.ensureVisible(sheetTile);
+      await tester.pumpAndSettle();
+      await tester.tap(sheetTile);
+      await tester.pumpAndSettle();
+      expect(pushed, isEmpty);
+    });
+
+    testWidgets('compte ajouté à la liste pendant que l accueil est ouvert '
+        '(rechargement PostHog) : la tuile s ouvre, puis redevient '
+        '« Bientôt » s il en est retiré', (tester) async {
+      await pump(tester);
+      expect(find.text('Bientôt'), findsOneWidget);
+
+      setShoppingAccountFlag(true);
+      await tester.pump();
+      expect(find.text('Bientôt'), findsNothing);
+
+      setShoppingAccountFlag(false);
+      await tester.pump();
+      expect(find.text('Bientôt'), findsOneWidget);
+    });
   });
 
   testWidgets('un service ouvre son écran', (tester) async {

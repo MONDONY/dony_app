@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -1993,6 +1994,14 @@ void main() {
   });
 
   group('achat en ligne refusé par le voyageur', () {
+    // Shopping visible pour ce compte (back + drapeau PostHog) : le bouton
+    // « Trouver un autre voyageur » est un point d'entrée d'un nouvel achat.
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+    });
+    tearDown(resetShoppingFlagForTest);
+
     Future<void> pumpRefused(WidgetTester tester, BidModel bid) async {
       sizeView(tester);
       await tester.pumpWidget(
@@ -2032,6 +2041,40 @@ void main() {
         findsNothing,
       );
     });
+
+    for (final (label, back, account) in [
+      ('compte sorti de la liste du drapeau PostHog', true, false),
+      ('interrupteur du back éteint', false, true),
+    ]) {
+      testWidgets('$label : l’avis reste sur la fiche, sans « Trouver un '
+          'autre voyageur »', (tester) async {
+        setShoppingConfig(ShoppingConfig(enabled: back));
+        setShoppingAccountFlag(account);
+        await pumpRefused(
+          tester,
+          asShoppingBid(
+            _bid(status: 'REJECTED'),
+            shopping: shoppingTestView(
+              receptionAddress: null,
+              items: [shoppingTestItem(imageUrl: null)],
+            ),
+          ),
+        );
+
+        final notice = find.byKey(const ValueKey('info-shopping-refused'));
+        expect(notice, findsOneWidget);
+        expect(
+          find.text('Mamadou ne peut pas recevoir votre colis.'),
+          findsOneWidget,
+        );
+        expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
+        expect(find.text('Trouver un autre voyageur'), findsNothing);
+        expect(
+          find.byKey(const Key('shopping-refused-find-another')),
+          findsNothing,
+        );
+      });
+    }
 
     testWidgets('colis ordinaire refusé, ou achat en ligne accepté : rien', (
       tester,

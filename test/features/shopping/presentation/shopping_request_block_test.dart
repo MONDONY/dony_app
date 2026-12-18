@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -342,6 +343,14 @@ void main() {
   });
 
   group('ShoppingRefusedNotice (expéditeur)', () {
+    // Shopping visible pour ce compte (back + drapeau PostHog
+    // `shopping-achat-en-ligne`) : le bouton est un point d'entrée.
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+    });
+    tearDown(resetShoppingFlagForTest);
+
     Future<List<Object?>> pumpRouted(
       WidgetTester tester,
       Widget child, {
@@ -454,6 +463,43 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    testWidgets('Shopping invisible pour ce compte : l’avis reste, sans '
+        'bouton ni espace laissé vide', (tester) async {
+      setShoppingAccountFlag(false);
+      await pumpRouted(
+        tester,
+        ShoppingRefusedNotice.ofBid(
+          _bid(status: 'REJECTED', items: [shoppingTestItem()]),
+        ),
+      );
+
+      expect(
+        find.text('Moussa ne peut pas recevoir votre colis.'),
+        findsOneWidget,
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
+      expect(find.text('Trouver un autre voyageur'), findsNothing);
+      expect(find.byType(DonyButton), findsNothing);
+      // Le bas de l'avis suit la ligne « Rien n'a été payé », marge
+      // intérieure comprise.
+      final noticeBottom = tester
+          .getBottomLeft(find.byKey(const Key('shopping-refused-notice')))
+          .dy;
+      final lineBottom = tester
+          .getBottomLeft(find.text("Rien n'a été payé ni commandé."))
+          .dy;
+      expect(
+        noticeBottom - lineBottom,
+        lessThanOrEqualTo(DonySpacing.base + 2),
+      );
+
+      // Ajouté à la liste pendant que la fiche est ouverte : le bouton
+      // apparaît sans rouvrir l'écran.
+      setShoppingAccountFlag(true);
+      await tester.pump();
+      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 
     testWidgets('sans titre (discussion fermée) : ligne et bouton seuls', (

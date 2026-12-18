@@ -93,6 +93,10 @@ void main() {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
     ShoppingSelectionStore.clear();
+    // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne` :
+    // l'interrupteur du back décide, sauf dans les tests « compte hors de la
+    // liste ».
+    setShoppingAccountFlag(true);
     searchExtra = null;
     analytics = _MockAnalytics();
     when(
@@ -1053,6 +1057,55 @@ void main() {
         'merchant': 'zara',
         'with_parcel': true,
       });
+    });
+
+    testWidgets('compte hors de la liste du drapeau PostHog (back allumé), '
+        'ouvert par « Commander chez » : la carte du colis accepté et son '
+        'adresse restent, sans « Ma sélection »', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [listed('b', traveler: 'Awa')]);
+      when(
+        () => bids.getBidById('b'),
+      ).thenAnswer((_) async => detailed('b', traveler: 'Awa'));
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      await pageLoaded(tester);
+
+      expect(find.text('Livrer chez Awa'), findsOneWidget);
+      await tester.tap(header);
+      await settle(tester);
+      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      // Point d'entrée d'un nouvel achat : caché pour ce compte.
+      expect(_selectionBar, findsNothing);
+      expect(find.byKey(const Key('shopping-selection-open')), findsNothing);
+    });
+
+    testWidgets('compte ajouté à la liste pendant la visite : « Ma '
+        'sélection » apparaît, puis disparaît s il en est retiré', (
+      tester,
+    ) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(_selectionBar, findsNothing);
+
+      setShoppingAccountFlag(true);
+      await settle(tester);
+      expect(_selectionBar, findsOneWidget);
+
+      setShoppingAccountFlag(false);
+      await settle(tester);
+      expect(_selectionBar, findsNothing);
     });
 
     testWidgets('state 1 shows the 52 dp bar and no card', (tester) async {

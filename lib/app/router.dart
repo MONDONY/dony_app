@@ -2756,21 +2756,30 @@ GoRoute buildShoppingReceptionRoute() => GoRoute(
   builder: (_, state) => ShoppingReceptionScreen(bid: state.extra! as BidModel),
 );
 
-/// Partie Shopping, fermée tant que la fonction est éteinte
-/// (`shoppingEnabled`, renvoi vers l'accueil) : la vitrine `/shopping` et le
-/// site du marchand `/shopping/site`, dont l'adresse arrive en `extra`
+/// Partie Shopping, fermée tant que le Shopping n'est pas visible pour ce
+/// compte (`shoppingVisible` : interrupteur du back ET drapeau PostHog
+/// `shopping-achat-en-ligne`, renvoi vers l'accueil) : la vitrine `/shopping`
+/// et le site du marchand `/shopping/site`, dont l'adresse arrive en `extra`
 /// ([ShoppingSiteArgs], jamais en paramètre d'URL), et « Voyageurs pour
 /// votre commande » `/shopping/voyageurs` (brouillon en `extra`,
 /// [ShoppingTripsArgs]), et « Proposer ma commande » `/shopping/proposer`
 /// ([ShoppingProposalArgs]). Sans `extra` (restauration, lien), le site, les
 /// voyageurs et la proposition renvoient à la vitrine. Toutes nommées par leur chemin.
+///
+/// Exception : le site ouvert pour un colis déjà créé (« Commander chez »,
+/// [ShoppingSiteArgs.bidId]) ne suit que l'interrupteur du back
+/// ([shoppingSiteRouteOpen]) : l'expéditeur finit sa commande même s'il
+/// n'est plus dans la liste du drapeau.
 List<GoRoute> buildShoppingRoutes() => [
   GoRoute(
     path: kShoppingSiteRoute,
     name: kShoppingSiteRoute,
     redirect: (_, state) {
-      if (!shoppingEnabled()) return '/home';
-      return state.extra is ShoppingSiteArgs ? null : kShoppingHomeRoute;
+      final args = state.extra;
+      if (!shoppingSiteRouteOpen(args is ShoppingSiteArgs ? args : null)) {
+        return '/home';
+      }
+      return args is ShoppingSiteArgs ? null : kShoppingHomeRoute;
     },
     builder: (_, state) =>
         ShoppingSiteScreen(args: state.extra! as ShoppingSiteArgs),
@@ -2779,7 +2788,7 @@ List<GoRoute> buildShoppingRoutes() => [
     path: kShoppingTripsRoute,
     name: kShoppingTripsRoute,
     redirect: (_, state) {
-      if (!shoppingEnabled()) return '/home';
+      if (!shoppingVisible()) return '/home';
       return state.extra is ShoppingTripsArgs ? null : kShoppingHomeRoute;
     },
     builder: (_, state) =>
@@ -2789,7 +2798,7 @@ List<GoRoute> buildShoppingRoutes() => [
     path: kShoppingProposalRoute,
     name: kShoppingProposalRoute,
     redirect: (_, state) {
-      if (!shoppingEnabled()) return '/home';
+      if (!shoppingVisible()) return '/home';
       return state.extra is ShoppingProposalArgs ? null : kShoppingHomeRoute;
     },
     builder: (_, state) =>
@@ -2798,7 +2807,7 @@ List<GoRoute> buildShoppingRoutes() => [
   GoRoute(
     path: kShoppingHomeRoute,
     name: kShoppingHomeRoute,
-    redirect: (_, _) => shoppingEnabled() ? null : '/home',
+    redirect: (_, _) => shoppingVisible() ? null : '/home',
     builder: (_, _) => const ShoppingHomeScreen(),
   ),
 ];

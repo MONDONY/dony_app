@@ -183,14 +183,15 @@ class _HomeHubViewState extends State<_HomeHubView> {
                 ),
               ),
               if (_signedIn) const _HubActionsSection(),
-              // La tuile Shopping s'ouvre ou redevient « Bientôt » dès que le
-              // drapeau change, sans redémarrage.
-              ValueListenableBuilder<ShoppingConfig>(
-                valueListenable: shoppingConfigListenable,
-                builder: (context, shopping, _) => _HubServicesSection(
+              // La tuile Shopping s'ouvre ou redevient « Bientôt » dès que
+              // l'interrupteur du back ou le drapeau PostHog du compte
+              // change, sans redémarrage.
+              ListenableBuilder(
+                listenable: shoppingVisibilityListenable,
+                builder: (context, _) => _HubServicesSection(
                   mode: mode,
                   flights: flights,
-                  shopping: shopping.enabled,
+                  shopping: shoppingVisible(),
                 ),
               ),
               _HubResultsSection(mode: mode, onSeeAll: _openSearch),
@@ -513,7 +514,8 @@ class _HubServicesSection extends StatelessWidget {
   final SearchMode mode;
   final bool flights;
 
-  /// Drapeau `shopping-enabled` : place et ouverture de la tuile Shopping.
+  /// Shopping visible pour ce compte (`shoppingVisible`) : place et
+  /// ouverture de la tuile Shopping.
   final bool shopping;
 
   @override
