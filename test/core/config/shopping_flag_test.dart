@@ -46,6 +46,70 @@ void main() {
     expect(off.hashCode, const ShoppingConfig(enabled: false).hashCode);
   });
 
+  group('visibilité par compte (drapeau PostHog shopping-achat-en-ligne)', () {
+    test('par défaut : drapeau du compte éteint, Shopping invisible', () {
+      expect(shoppingAccountFlag(), isFalse);
+      expect(shoppingVisible(), isFalse);
+    });
+
+    test('visible si ET SEULEMENT SI le back annonce enabled ET le drapeau '
+        'du compte est vrai', () {
+      for (final (back, account, visible) in [
+        (true, true, true),
+        (true, false, false),
+        (false, true, false),
+        (false, false, false),
+      ]) {
+        setShoppingConfig(ShoppingConfig(enabled: back));
+        setShoppingAccountFlag(account);
+        expect(
+          shoppingVisible(),
+          visible,
+          reason: 'back=$back, compte=$account',
+        );
+      }
+    });
+
+    test('le drapeau du compte ne change pas l’interrupteur du back', () {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(false);
+      expect(shoppingEnabled(), isTrue);
+      expect(shoppingConfig().enabled, isTrue);
+    });
+
+    test('l’écouteur de visibilité est prévenu par l’un ou l’autre', () {
+      var notified = 0;
+      void listener() => notified++;
+      shoppingVisibilityListenable.addListener(listener);
+      addTearDown(() => shoppingVisibilityListenable.removeListener(listener));
+
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      expect(notified, 1);
+      setShoppingAccountFlag(true);
+      expect(notified, 2);
+      // Même valeur : personne n'est réveillé.
+      setShoppingAccountFlag(true);
+      expect(notified, 2);
+      setShoppingAccountFlag(false);
+      expect(notified, 3);
+    });
+
+    test('un seul écouteur partagé, jamais recréé', () {
+      expect(
+        identical(shoppingVisibilityListenable, shoppingVisibilityListenable),
+        isTrue,
+      );
+    });
+
+    test('reset éteint aussi le drapeau du compte', () {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+      resetShoppingFlagForTest();
+      expect(shoppingAccountFlag(), isFalse);
+      expect(shoppingVisible(), isFalse);
+    });
+  });
+
   test('cashAllowed is off by default and part of equality', () {
     const without = ShoppingConfig(enabled: true);
     const withCash = ShoppingConfig(enabled: true, cashAllowed: true);

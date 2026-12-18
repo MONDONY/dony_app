@@ -375,6 +375,7 @@ import 'package:dony/features/settings/data/repositories/business_prefs_reposito
 import 'package:dony/features/settings/data/repositories/notification_prefs_repository.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
@@ -962,6 +963,18 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   );
   getIt.registerFactory<ShoppingMerchantsCubit>(
     () => ShoppingMerchantsCubit(getIt<IShoppingMerchantsRepository>()),
+  );
+  // Drapeau PostHog `shopping-achat-en-ligne` : comptes qui voient le
+  // Shopping, en plus de l'interrupteur du back. Singleton : le routeur et la
+  // tuile de l'accueil lisent sa valeur de façon synchrone pour toute la
+  // session ; chargé à la connexion, remis à zéro à la déconnexion
+  // (`app.dart`), relu à chaque rechargement des flags et changement de
+  // consentement.
+  getIt.registerLazySingleton<ShoppingAccountFlagCubit>(
+    () => ShoppingAccountFlagCubit(
+      getIt<FeatureFlagsService>(),
+      consentChanges: getIt<AnalyticsService>().consentChanges,
+    ),
   );
   // Vitrine Shopping (`/shopping`) : recherche, filtre et mesures.
   getIt.registerFactory<ShoppingHomeCubit>(

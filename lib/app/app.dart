@@ -72,6 +72,7 @@ import 'package:dony/features/settings/bloc/language_sync_cubit.dart';
 import 'package:dony/features/settings/data/models/user_preferences_model.dart';
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/presentation/widgets/language_sync_gate.dart';
+import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
@@ -631,6 +632,12 @@ class _DonyAppState extends State<DonyApp> {
                     if (getIt.isRegistered<TripWizardExperimentCubit>()) {
                       unawaited(getIt<TripWizardExperimentCubit>().reset());
                     }
+                    // Drapeau PostHog du Shopping : le compte suivant ne
+                    // garde jamais celui du précédent, il relit le sien à
+                    // sa connexion.
+                    if (getIt.isRegistered<ShoppingAccountFlagCubit>()) {
+                      getIt<ShoppingAccountFlagCubit>().reset();
+                    }
                     getIt<TrackingConsentCubit>().onLoggedOut();
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // Achats en ligne : accords de réception retenus, panier
@@ -696,6 +703,13 @@ class _DonyAppState extends State<DonyApp> {
                     // l'identification (rechargement des flags) d'ici là.
                     if (getIt.isRegistered<TripWizardExperimentCubit>()) {
                       unawaited(getIt<TripWizardExperimentCubit>().load());
+                    }
+                    // Shopping visible pour ce compte (drapeau PostHog
+                    // `shopping-achat-en-ligne`, en plus du back) : lu dès
+                    // la connexion, puis relu à chaque rechargement des
+                    // flags (identification comprise).
+                    if (getIt.isRegistered<ShoppingAccountFlagCubit>()) {
+                      unawaited(getIt<ShoppingAccountFlagCubit>().load());
                     }
                     context.read<ActiveRoleCubit>().syncWithRoles(
                       state.user.roles,

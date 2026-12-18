@@ -4,6 +4,21 @@ import 'package:flutter/foundation.dart';
 /// `enabled: true` (`GET /config/shopping-enabled`), tout le parcours reste
 /// invisible. Repli sûr : [ShoppingConfig.off] (404, erreur réseau, corps
 /// invalide ou lecture pas encore terminée).
+///
+/// Deux niveaux :
+/// - l'interrupteur global du back ([shoppingEnabled]) ;
+/// - le drapeau PostHog `shopping-achat-en-ligne` du compte
+///   ([shoppingAccountFlag], posé par `ShoppingAccountFlagCubit`), qui choisit
+///   les comptes qui voient le Shopping en prod.
+///
+/// Les points d'entrée (tuile de l'accueil, vitrine `/shopping`, site
+/// marchand ouvert depuis la vitrine, « Trouver un voyageur », « En cours »,
+/// proposition) lisent [shoppingVisible] : les deux à la fois. Un affichage
+/// piloté par les données d'un achat déjà créé (fiche du colis, fil,
+/// bandeaux, adresse de réception du voyageur, réception, commandes, carton
+/// arrivé, « Commander chez ») ne lit JAMAIS le drapeau du compte : un
+/// voyageur hors de la liste doit pouvoir traiter l'achat qu'un testeur lui
+/// envoie.
 @immutable
 class ShoppingConfig {
   const ShoppingConfig({
@@ -65,9 +80,42 @@ void setShoppingConfig(ShoppingConfig c) {
 
 ShoppingConfig shoppingConfig() => _shoppingConfigNotifier.value;
 
+/// Interrupteur global du back. Seul, il ne suffit pas à montrer un point
+/// d'entrée du Shopping ([shoppingVisible]) ; il garde la main sur les
+/// affichages d'un achat déjà créé.
 bool shoppingEnabled() => _shoppingConfigNotifier.value.enabled;
+
+final ValueNotifier<bool> _shoppingAccountNotifier = ValueNotifier(false);
+
+/// Drapeau PostHog `shopping-achat-en-ligne` du compte courant, posé par
+/// `ShoppingAccountFlagCubit` (seul écrivain hors des tests). Faux par
+/// défaut, et pour une valeur inconnue, un PostHog injoignable ou un
+/// consentement analytics refusé.
+bool shoppingAccountFlag() => _shoppingAccountNotifier.value;
+
+/// Réservé à `ShoppingAccountFlagCubit` (et aux tests).
+void setShoppingAccountFlag(bool on) {
+  _shoppingAccountNotifier.value = on;
+}
+
+/// Shopping visible pour ce compte : le back annonce `enabled` ET le drapeau
+/// PostHog `shopping-achat-en-ligne` est vrai pour lui. Seule lecture des
+/// points d'entrée (tuile, routes de la vitrine, de la sélection et de la
+/// proposition, « En cours », « Trouver un voyageur »).
+bool shoppingVisible() => shoppingEnabled() && shoppingAccountFlag();
+
+final Listenable _shoppingVisibility = Listenable.merge([
+  _shoppingConfigNotifier,
+  _shoppingAccountNotifier,
+]);
+
+/// Prévient dès que [shoppingVisible] peut avoir changé (configuration du
+/// back ou drapeau du compte). Toujours le même objet : un widget qui
+/// l'écoute ne se réabonne pas à chaque reconstruction.
+Listenable get shoppingVisibilityListenable => _shoppingVisibility;
 
 @visibleForTesting
 void resetShoppingFlagForTest() {
   _shoppingConfigNotifier.value = const ShoppingConfig.off();
+  _shoppingAccountNotifier.value = false;
 }
