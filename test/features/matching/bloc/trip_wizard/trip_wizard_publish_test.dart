@@ -29,7 +29,7 @@ void main() {
   final now = DateTime(2026, 12, 11, 10);
 
   group('buildWizardCreateRequest', () {
-    test('sends PLANE, KG_FREE and the default deadline', () {
+    test('sends PLANE, KG_EXACT and the default deadline', () {
       final e = buildWizardCreateRequest(
         completeData(),
         idempotencyKey: 'k1',
@@ -40,7 +40,8 @@ void main() {
         now: now,
       );
       expect(e.transportMode, TransportMode.plane);
-      expect(e.capacityUnit, 'KG_FREE');
+      expect(e.capacityUnit, 'KG_EXACT');
+      expect(e.availableKg, 23);
       expect(e.pricingMode, 'KG');
       expect(e.handoverDeadline, DateTime(2026, 12, 18, 20));
       expect(e.departureTime, '10:05');

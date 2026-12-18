@@ -210,7 +210,7 @@ TripFormDraft wizardDraftFrom(
     departureStoreId: storeIdOf(data.pickup),
     arrivalStoreId: storeIdOf(data.delivery),
     availableKg: data.availableKg,
-    capacityUnit: 'KG_FREE',
+    capacityUnit: 'KG_EXACT',
     pricingMode: data.itemPricesOn ? 'MIXED' : 'KG',
     priceOption: price == null ? -1 : presets.length,
     customPrice: price,

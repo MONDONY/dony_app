@@ -50,8 +50,11 @@ String _hhmm(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
 /// Création d'un trajet depuis la saisie du parcours en étapes : toujours en
-/// avion (`PLANE`), capacité en kilos libres (`KG_FREE`), même corps que
-/// l'ancien formulaire ([buildTripCreateRequest]).
+/// avion (`PLANE`), capacité en kilos exacts (`KG_EXACT`, les kilos saisis à
+/// l'écran des kilos), même corps que l'ancien formulaire
+/// ([buildTripCreateRequest]). Jamais `KG_FREE` : le serveur ne décompte alors
+/// aucun kilo et ne ferme jamais le trajet, alors que l'écran demande « Combien
+/// de kilos emportez-vous ? ».
 ///
 /// La saisie doit être complète (villes, date et heure, adresses) : la
 /// publication le vérifie avant. Une date limite choisie à la main part telle
@@ -100,7 +103,7 @@ AnnouncementCreateRequested buildWizardCreateRequest(
         cardUsable: cardUsable,
         mobileMoney: d.mobileMoney && mobileMoneyUsable,
       ),
-      capacityUnit: CapacityUnit.kgFree,
+      capacityUnit: CapacityUnit.custom,
       pricingMode: wizardPricingMode(
         itemPricesOn: d.itemPricesOn,
         hasGrid: hasGrid,

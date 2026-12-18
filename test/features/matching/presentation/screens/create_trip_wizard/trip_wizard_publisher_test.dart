@@ -140,7 +140,7 @@ void main() {
     }
   });
 
-  testWidgets('publish sends PLANE, KG_FREE and default deadline', (
+  testWidgets('publish sends PLANE, KG_EXACT and default deadline', (
     tester,
   ) async {
     await h.pump(
@@ -155,7 +155,7 @@ void main() {
     expect(sent, hasLength(1));
     final e = sent.single as AnnouncementCreateRequested;
     expect(e.transportMode, TransportMode.plane);
-    expect(e.capacityUnit, 'KG_FREE');
+    expect(e.capacityUnit, 'KG_EXACT');
     expect(e.handoverDeadline, DateTime(2030, 6, 18, 20));
     expect(e.saveAsDraft, isFalse);
     expect(e.acceptedPaymentMethods, ['STRIPE', 'CASH']);
@@ -241,7 +241,7 @@ void main() {
     final e = h.sentEvents().single as AnnouncementTripCreateRequested;
     expect(e.legs, hasLength(1));
     expect(e.first.transportMode, TransportMode.plane);
-    expect(e.first.capacityUnit, 'KG_FREE');
+    expect(e.first.capacityUnit, 'KG_EXACT');
   });
 
   testWidgets('a leg above the price ceiling is not sent', (tester) async {
