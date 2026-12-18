@@ -9,7 +9,6 @@ import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_event.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_state.dart';
-import 'package:dony/features/messaging/bloc/voice_flag/voice_messages_flag_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit.dart';
 import 'package:dony/features/messaging/bloc/voice_recorder/voice_recorder_cubit.dart';
 import 'package:dony/features/messaging/data/chat_voice_cache.dart';
@@ -34,13 +33,11 @@ class _MockChatBloc extends MockBloc<ChatEvent, ChatState>
 
 class _MockConvRepo extends Mock implements ConversationRepository {}
 
-class _FlagBackend implements FeatureFlagBackend {
-  _FlagBackend(this.value);
-  final Object? value;
-
+/// Backend de drapeaux qui lève toujours : prouve que le micro ne lit plus
+/// aucun drapeau.
+class _ThrowingFlagBackend implements FeatureFlagBackend {
   @override
-  Future<Object?> flag(String key) async =>
-      key == kVoiceMessagesFlag ? value : null;
+  Future<Object?> flag(String key) async => throw StateError('PostHog KO');
 }
 
 const _participant = ParticipantModel(id: 'uid-1', name: 'Awa Diallo');
@@ -94,7 +91,6 @@ void main() {
   late FakeVoiceRecorder recorder;
   late FakeVoicePlayer player;
   late AnalyticsService analytics;
-  Object? flagValue = true;
 
   setUpAll(() async {
     await initializeDateFormatting('fr');
@@ -107,7 +103,6 @@ void main() {
   tearDownAll(() => GetIt.instance.reset());
 
   setUp(() async {
-    flagValue = true;
     final previousLocale = Intl.defaultLocale;
     Intl.defaultLocale = 'fr';
     addTearDown(() => Intl.defaultLocale = previousLocale);
@@ -136,11 +131,6 @@ void main() {
     register<VoicePlaybackCubit>(
       () => VoicePlaybackCubit(player, ChatVoiceCache(repo), analytics),
     );
-    register<VoiceMessagesFlagCubit>(
-      () => VoiceMessagesFlagCubit(
-        FeatureFlagsService(analytics, backend: _FlagBackend(flagValue)),
-      ),
-    );
   });
 
   tearDown(() async {
@@ -153,8 +143,8 @@ void main() {
     if (getIt.isRegistered<VoicePlaybackCubit>()) {
       getIt.unregister<VoicePlaybackCubit>();
     }
-    if (getIt.isRegistered<VoiceMessagesFlagCubit>()) {
-      getIt.unregister<VoiceMessagesFlagCubit>();
+    if (getIt.isRegistered<FeatureFlagsService>()) {
+      getIt.unregister<FeatureFlagsService>();
     }
   });
 
@@ -202,25 +192,27 @@ void main() {
   }
 
   group('le micro de la saisie', () {
-    testWidgets('drapeau éteint : pas de micro, l’envoi reste seul', (
+    testWidgets('photos permises : le micro est là, sans aucun drapeau', (
       tester,
     ) async {
-      flagValue = false;
-      stateOf(const ChatLoaded([], mediaAllowed: true));
-      await pump(tester, conversation: _conv());
-
-      expect(mic, findsNothing);
-      expect(send, findsOneWidget);
-    });
-
-    testWidgets('drapeau allumé et photos permises : le micro est là', (
-      tester,
-    ) async {
+      expect(getIt.isRegistered<FeatureFlagsService>(), isFalse);
       stateOf(const ChatLoaded([], mediaAllowed: true));
       await pump(tester, conversation: _conv());
 
       expect(mic, findsOneWidget);
       expect(send, findsNothing);
+    });
+
+    testWidgets('PostHog en erreur : le micro reste là', (tester) async {
+      getIt.registerSingleton<FeatureFlagsService>(
+        FeatureFlagsService(analytics, backend: _ThrowingFlagBackend()),
+      );
+      stateOf(const ChatLoaded([], mediaAllowed: true));
+      await pump(tester, conversation: _conv());
+
+      expect(mic, findsOneWidget);
+      await startRecording(tester);
+      expect(bar, findsOneWidget);
     });
 
     testWidgets(
@@ -468,13 +460,9 @@ void main() {
       expect(find.byKey(const Key('chat-voice-play')), findsOneWidget);
     });
 
-    testWidgets('drapeau éteint : un vocal reçu se lit quand même', (
-      tester,
-    ) async {
-      flagValue = false;
+    testWidgets('un vocal reçu se lit', (tester) async {
       stateOf(ChatLoaded([_voice('v1')], mediaAllowed: true));
       await pump(tester, conversation: _conv());
-      expect(mic, findsNothing);
 
       await tester.tap(find.byKey(const Key('chat-voice-play')));
       await tester.pump();
