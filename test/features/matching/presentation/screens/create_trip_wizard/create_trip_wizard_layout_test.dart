@@ -780,7 +780,7 @@ void main() {
       expect(request.availableKg, 24);
       expect(request.pricePerKg, 9);
       expect(request.transportMode, TransportMode.plane);
-      expect(request.capacityUnit, 'KG_FREE');
+      expect(request.capacityUnit, 'KG_EXACT');
       expect(request.acceptedContentTypes, contains('Livres'));
       expect(request.description, 'Appelez-moi en arrivant');
       expect(request.departureStoreId, isNull);
@@ -882,7 +882,7 @@ void main() {
       expect(request.arrivalStoreId, 'm2');
       expect(request.carrierId, 'a');
       expect(request.transportMode, TransportMode.plane);
-      expect(request.capacityUnit, 'KG_FREE');
+      expect(request.capacityUnit, 'KG_EXACT');
       expect(tester.takeException(), isNull);
     });
   });

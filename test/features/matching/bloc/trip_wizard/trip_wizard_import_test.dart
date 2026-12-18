@@ -124,7 +124,7 @@ void main() {
         fallbackPricePerKg: 8,
       );
       expect(request.transportMode, TransportMode.plane);
-      expect(request.capacityUnit, 'KG_FREE');
+      expect(request.capacityUnit, 'KG_EXACT');
     });
 
     test('suitcase 32 becomes 32 kg', () {
@@ -408,7 +408,7 @@ void main() {
       expect(d.wizard, isTrue);
       expect(d.step, 4);
       expect(d.transportMode, 'PLANE');
-      expect(d.capacityUnit, 'KG_FREE');
+      expect(d.capacityUnit, 'KG_EXACT');
       expect(d.pricingMode, 'MIXED');
       expect(d.customPrice, 8);
       expect(d.customPriceText, '8');
