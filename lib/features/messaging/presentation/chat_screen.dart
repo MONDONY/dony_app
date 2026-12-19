@@ -2692,7 +2692,11 @@ class _SwipeToReplyState extends State<_SwipeToReply>
     _engaged = false;
   }
 
+  // Le chemin d'un pointeur est figé à l'appui : ses événements arrivent
+  // encore ici quand la bulle a quitté l'arbre entre-temps (message retiré,
+  // fil rebâti). Le contrôleur est alors disposé, y toucher fait planter.
   void _onMove(PointerMoveEvent event) {
+    if (!mounted) return;
     if (event.pointer != _pointer) return;
     if (!_engaged) {
       final moved = event.position - _start;
@@ -2716,6 +2720,7 @@ class _SwipeToReplyState extends State<_SwipeToReply>
   }
 
   void _onRelease(PointerEvent event, {required bool cancelled}) {
+    if (!mounted) return;
     if (event.pointer != _pointer) return;
     if (_armed && !cancelled) widget.onReply();
     _pointer = null;

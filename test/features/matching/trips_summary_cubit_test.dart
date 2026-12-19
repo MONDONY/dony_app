@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/features/matching/bloc/stats_period_cubit.dart';
 import 'package:dony/features/matching/bloc/trips_summary_cubit.dart';
@@ -49,6 +51,56 @@ void main() {
       const TripsSummaryState.hidden(),
     ],
   );
+
+  // ─── Cubit fermé pendant la requête (Sentry YADONY-FLUTTER-PROD-3Z / 40) ───
+  //
+  // L'écran qui porte le cubit peut être détruit avant la réponse du serveur
+  // (accueil rebâti au lancement). Émettre alors lève « Cannot emit new states
+  // after calling close », non rattrapée : 376 erreurs fatales en 9 jours.
+  group('fermé avant la réponse', () {
+    test('réponse reçue après close : rien émis, aucune erreur', () async {
+      final reponse = Completer<TripsSummaryModel>();
+      when(
+        () => repository.getTripsSummary(period: any(named: 'period')),
+      ).thenAnswer((_) => reponse.future);
+      final cubit = TripsSummaryCubit(repository);
+
+      final chargement = cubit.load();
+      await cubit.close();
+      reponse.complete(summary);
+
+      await expectLater(chargement, completes);
+      expect(cubit.state, const TripsSummaryState.loading());
+    });
+
+    test('échec reçu après close : rien émis, aucune erreur', () async {
+      final reponse = Completer<TripsSummaryModel>();
+      when(
+        () => repository.getTripsSummary(period: any(named: 'period')),
+      ).thenAnswer((_) => reponse.future);
+      final cubit = TripsSummaryCubit(repository);
+
+      final chargement = cubit.load();
+      await cubit.close();
+      reponse.completeError(Exception('network'));
+
+      await expectLater(chargement, completes);
+      expect(cubit.state, const TripsSummaryState.loading());
+    });
+
+    test(
+      'load appelé après close : aucun appel réseau, aucune erreur',
+      () async {
+        final cubit = TripsSummaryCubit(repository);
+        await cubit.close();
+
+        await expectLater(cubit.load(), completes);
+        verifyNever(
+          () => repository.getTripsSummary(period: any(named: 'period')),
+        );
+      },
+    );
+  });
 
   // ─── « Combien de trajets actifs ? » : trois réponses, pas deux ────────────
   //
