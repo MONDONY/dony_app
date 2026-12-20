@@ -110,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMobileMoneyPaymentExpiredMessage =>
-      'The 30-minute payment window has passed. Make the traveler a new offer.';
+      'The payment deadline has passed. Make the traveler a new offer.';
 
   @override
   String get errorMobileMoneyPaymentNotPendingTitle =>
@@ -5563,7 +5563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bidCreateMobileMoneySuccessSubtitle =>
-      'Mobile money payment: if the traveler accepts, you\'ll get a notification and have 30 minutes to confirm the payment on your phone. The amount is kept safe by Yadony until delivery.';
+      'Mobile money payment: if the traveler accepts, you\'ll get a notification and can pay from your phone whenever you want, before the trip\'s drop-off deadline. The amount is kept safe by Yadony until delivery.';
 
   @override
   String get bidCreateReviewPendingSubtitle =>
@@ -16113,7 +16113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bidDetailTravelerAwaitingPaymentMobileMoneySubtitle =>
-      'The sender has 30 minutes to pay by mobile money. Nothing to do on your side: the request becomes “Accepted” once the payment is received, otherwise it is cancelled automatically.';
+      'The sender still has to pay by mobile money. Nothing to do on your side: the request becomes “Accepted” once the payment is received. Without payment by the drop-off deadline, it is cancelled.';
 
   @override
   String get bidDetailTravelerAwaitingPaymentSubtitle =>

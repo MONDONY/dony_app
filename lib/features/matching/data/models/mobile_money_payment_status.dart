@@ -147,8 +147,9 @@ class MobileMoneyPaymentStatus extends Equatable {
   /// qu'aucun paiement n'a été initié.
   final String? paymentStatus;
 
-  /// Fin de la fenêtre de 30 minutes pour payer. Renvoyée par le backend en
-  /// heure locale UTC sans suffixe de zone.
+  /// Échéance de paiement, nulle quand le paiement n'a pas de délai (colis
+  /// accepté : il ne se ferme qu'à la date limite de dépôt du trajet).
+  /// Renvoyée par le backend en heure locale UTC sans suffixe de zone.
   final DateTime? deadlineAt;
   final double? amount;
   final String currency;

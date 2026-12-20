@@ -832,8 +832,7 @@ void main() {
       ],
       'mobile-money-payment-expired': [
         'Délai dépassé',
-        'Le délai de paiement de 30 minutes est passé. Refaites une offre '
-            'au voyageur.',
+        'Le délai de paiement est passé. Refaites une offre au voyageur.',
       ],
       'mobile-money-payment-not-pending': [
         'Paiement déjà traité',

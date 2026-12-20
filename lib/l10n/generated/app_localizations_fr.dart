@@ -113,7 +113,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorMobileMoneyPaymentExpiredMessage =>
-      'Le délai de paiement de 30 minutes est passé. Refaites une offre au voyageur.';
+      'Le délai de paiement est passé. Refaites une offre au voyageur.';
 
   @override
   String get errorMobileMoneyPaymentNotPendingTitle => 'Paiement déjà traité';
@@ -5592,7 +5592,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bidCreateMobileMoneySuccessSubtitle =>
-      'Paiement mobile money : si le voyageur accepte, vous recevrez une notification et aurez 30 minutes pour valider le paiement sur votre téléphone. Le montant est gardé en sécurité par Yadony jusqu\'à la livraison.';
+      'Paiement mobile money : si le voyageur accepte, vous recevrez une notification et paierez depuis votre téléphone quand vous voulez, avant la date limite de dépôt du trajet. Le montant est gardé en sécurité par Yadony jusqu\'à la livraison.';
 
   @override
   String get bidCreateReviewPendingSubtitle =>
@@ -16224,7 +16224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bidDetailTravelerAwaitingPaymentMobileMoneySubtitle =>
-      'L\'expéditeur a 30 minutes pour payer par mobile money. Rien à faire de votre côté : la demande passera en « Acceptée » dès le paiement reçu, sinon elle sera annulée automatiquement.';
+      'L\'expéditeur doit encore payer par mobile money. Rien à faire de votre côté : la demande passera en « Acceptée » dès le paiement reçu. Sans paiement à la date limite de dépôt, elle sera annulée.';
 
   @override
   String get bidDetailTravelerAwaitingPaymentSubtitle =>

@@ -418,8 +418,9 @@ void main() {
       expect(
         find.textContaining(
           'Paiement mobile money : si le voyageur accepte, vous recevrez une '
-          'notification et aurez 30 minutes pour valider le paiement sur '
-          'votre téléphone. Le montant est gardé en sécurité par Yadony '
+          'notification et paierez depuis votre téléphone quand vous voulez, '
+          'avant la date limite de dépôt du trajet. Le montant est gardé en '
+          'sécurité par Yadony '
           'jusqu\'à la livraison.',
         ),
         findsOneWidget,
