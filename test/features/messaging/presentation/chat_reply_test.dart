@@ -344,6 +344,34 @@ void main() {
       expect((captured.single as ChatReplyStarted).message, m1);
     });
 
+    // Sentry YADONY-FLUTTER-PROD-44 : le relâchement du doigt est encore livré
+    // à une bulle déjà retirée de l'arbre (le chemin du pointeur est figé à
+    // l'appui). Son contrôleur d'animation est disposé : « Null check operator
+    // used on a null value » dans `animateTo`.
+    testWidgets('bulle retirée pendant le balayage : relâcher ne plante pas', (
+      tester,
+    ) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(ChatLoaded([_msg('m1', body: 'Balaye-moi')]));
+      await _pump(tester, bloc);
+
+      final geste = await tester.startGesture(
+        tester.getCenter(find.text('Balaye-moi')),
+      );
+      await geste.moveBy(const Offset(40, 0));
+      await geste.moveBy(const Offset(40, 0));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await geste.moveBy(const Offset(10, 0));
+      await geste.up();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      verifyNever(() => bloc.add(any(that: isA<ChatReplyStarted>())));
+    });
+
     testWidgets('balayage trop court : la bulle revient, aucune réponse', (
       tester,
     ) async {
