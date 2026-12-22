@@ -57,7 +57,6 @@ export 'package:dony/core/design/widgets/dony_operator_tile.dart';
 export 'package:dony/core/design/widgets/dony_page_scaffold.dart';
 export 'package:dony/core/design/widgets/dony_photo_viewer.dart';
 export 'package:dony/core/design/widgets/dony_pressable.dart';
-export 'package:dony/core/design/widgets/dony_price_tag.dart';
 export 'package:dony/core/design/widgets/dony_pulsing_dot.dart';
 export 'package:dony/core/design/widgets/dony_radio_group.dart';
 export 'package:dony/core/design/widgets/dony_replay_mask.dart';

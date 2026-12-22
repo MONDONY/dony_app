@@ -673,7 +673,7 @@ void main() {
   }
 
   testWidgets('négociation : un article hors grille, rien de coché, Suivant '
-      'à l\'écran 2 : écran 3 (le contenu est déjà dit)', (tester) async {
+      'à l\'écran 2 : le contenu est réclamé', (tester) async {
     await open(
       tester,
       announcement: _announcement(negotiable: true),
@@ -684,8 +684,8 @@ void main() {
     expect(find.text('Montrez-nous votre colis'), findsOneWidget);
 
     await next(tester);
-    expect(find.text('Qui reçoit le colis ?'), findsOneWidget);
-    expect(find.text('Touchez au moins un contenu'), findsNothing);
+    expect(find.text('Montrez-nous votre colis'), findsOneWidget);
+    expect(find.text('Touchez au moins un contenu'), findsOneWidget);
   });
 
   group('récapitulatif d\'une proposition de prix', () {
@@ -738,14 +738,16 @@ void main() {
       );
       await addCustomItem(tester);
       await next(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('parcel-content-chip-Vêtements')),
+      );
       await next(tester);
       await fillRecipient(tester);
       await next(tester);
       expect(find.text('Tout est bon ?'), findsOneWidget);
 
       expect(find.text('1 article'), findsOneWidget);
-      expect(find.text('0 article sélectionné'), findsNothing);
-      expect(find.text('0 articles sélectionnés'), findsNothing);
     });
   });
 

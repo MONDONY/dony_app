@@ -1,5 +1,5 @@
 // Messages introduits par la tâche C2 (création d'une offre) : le pluriel
-// `bidCreateSelectedItems` et le disclaimer horodaté `bidCreateDisclaimerSigned`
+// le disclaimer horodaté `bidCreateDisclaimerSigned`
 // — vérifiés en français (identiques à l'ancien rendu) et en anglais — plus
 // un test anglais qui ouvre la feuille de création d'offre et vérifie son
 // titre.
@@ -73,19 +73,6 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting('fr');
     await initializeDateFormatting('en');
-  });
-
-  group('bidCreateSelectedItems', () {
-    test('français : accord singulier/pluriel identique à l\'ancien rendu', () {
-      // Ancien rendu : '$totalSelected article${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''}'
-      expect(fr.bidCreateSelectedItems(1), '1 article sélectionné');
-      expect(fr.bidCreateSelectedItems(3), '3 articles sélectionnés');
-    });
-
-    test('anglais', () {
-      expect(en.bidCreateSelectedItems(1), '1 item selected');
-      expect(en.bidCreateSelectedItems(3), '3 items selected');
-    });
   });
 
   group('bidCreateDisclaimerSigned', () {

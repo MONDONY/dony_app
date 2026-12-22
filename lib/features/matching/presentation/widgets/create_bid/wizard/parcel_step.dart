@@ -4,6 +4,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/money_keyword_warning.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
+import 'package:dony/features/matching/bloc/trip_content_rules.dart';
 import 'package:dony/features/matching/data/bid_content_category.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/photo_section.dart';
@@ -19,6 +20,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// types de [refused] sont retirés (comparaison insensible à la casse) et
 /// l'ordre est conservé. Sans ce filtre, tout le catalogue était proposé,
 /// refus compris, et le choix refusé s'effaçait aussitôt (Sentry FLUTTER-8C).
+///
+/// « Autre » est retiré : l'écran ajoute toujours le sien, qui ouvre le champ
+/// à préciser. Sans cela, deux puces « Autre » se suivaient.
 List<String> acceptedContentLabels({
   required List<String>? accepted,
   required List<String> catalogLabels,
@@ -28,7 +32,19 @@ List<String> acceptedContentLabels({
   final base = (accepted != null && accepted.isNotEmpty)
       ? accepted
       : catalogLabels;
-  return base.where((l) => !refusedLower.contains(l.toLowerCase())).toList();
+  return base
+      .where(
+        (l) => !refusedLower.contains(l.toLowerCase()) && !isOtherContent(l),
+      )
+      .toList();
+}
+
+/// [label] est la catégorie « Autre » du catalogue (ou son ancien pluriel, que
+/// le back range sous « Autre »), sans précision.
+bool isOtherContent(String label) {
+  final key = label.trim().toLowerCase();
+  final other = kOtherContentLabel.toLowerCase();
+  return key == other || key == '${other}s';
 }
 
 /// Écran 2 du parcours « Faire une demande » : la photo et le contenu.
@@ -151,6 +167,8 @@ class ParcelStep extends StatelessWidget {
               ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: DonySpacing.xl),
+            _RequiredTitle(l.bidWizardPhotoTitle),
+            const SizedBox(height: DonySpacing.sm),
             MissingFieldFrame(
               active: h.contains(CreateBidField.photo) || uploading,
               message: uploading
@@ -270,12 +288,7 @@ class _ParcelContentSectionState extends State<ParcelContentSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l.bidWizardContentQuestion,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
+        _RequiredTitle(l.bidWizardContentQuestion),
         const SizedBox(height: DonySpacing.md),
         MissingFieldFrame(
           active: h.contains(CreateBidField.content),
@@ -319,12 +332,14 @@ class _ParcelContentSectionState extends State<ParcelContentSection> {
                 selected: selected.contains(label),
                 onTap: () => _toggleContent(label),
               ),
-            ParcelChoiceChip(
-              key: const Key('parcel-content-chip-other'),
-              label: l.bidWizardOtherChip,
-              selected: widget.otherSelected.value,
-              onTap: _toggleOther,
-            ),
+            // Refusé par le voyageur, « Autre » n'est que barré plus bas.
+            if (!widget.refusedContents.any(isOtherContent))
+              ParcelChoiceChip(
+                key: const Key('parcel-content-chip-other'),
+                label: l.bidWizardOtherChip,
+                selected: widget.otherSelected.value,
+                onTap: _toggleOther,
+              ),
           ],
         );
       },
@@ -382,6 +397,49 @@ class _ParcelContentSectionState extends State<ParcelContentSection> {
             for (final cat in widget.refusedContents)
               RefusedContentChip(label: contentCategoryDisplayName(l, cat)),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Titre d'une partie de l'écran 2, avec sa mention « Obligatoire ».
+class _RequiredTitle extends StatelessWidget {
+  const _RequiredTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(width: DonySpacing.sm),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: DonySpacing.sm + 2,
+            vertical: DonySpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: cs.primaryContainer,
+            borderRadius: BorderRadius.circular(DonyRadius.full),
+          ),
+          child: Text(
+            context.l10n.bidWizardRequired,
+            maxLines: 1,
+            softWrap: false,
+            style: tt.labelMedium?.copyWith(
+              color: cs.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ],
     );

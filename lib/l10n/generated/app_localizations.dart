@@ -9295,12 +9295,6 @@ abstract class AppLocalizations {
   /// **'Voir mon envoi'**
   String get bidCreateSeeMyShipmentButton;
 
-  /// Nombre d'articles sélectionnés dans la carte grille (create_bid_bottom_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{{count} article sélectionné} other{{count} articles sélectionnés}}'**
-  String bidCreateSelectedItems(int count);
-
   /// Libellé du champ nom du destinataire (create_bid_bottom_sheet.dart)
   ///
   /// In fr, this message translates to:
@@ -9607,19 +9601,7 @@ abstract class AppLocalizations {
   /// **'Prix ({symbol})'**
   String bidCreateCustomItemPriceField(String symbol);
 
-  /// Titre de la feuille de sélection des articles de la grille (grid_item_selection_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Articles disponibles'**
-  String get bidCreateGridSheetTitle;
-
-  /// Bouton de confirmation de la feuille de sélection des articles (grid_item_selection_sheet.dart)
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer la sélection'**
-  String get bidCreateGridSheetConfirmButton;
-
-  /// Libellé d'accessibilité d'un article de grille sélectionné (grid_item_selection_sheet.dart)
+  /// Libellé d'accessibilité d'un article de grille sélectionné (grid_item_tiles.dart)
   ///
   /// In fr, this message translates to:
   /// **'{label}, {price} l\'unité, {quantity} sélectionné'**
@@ -9629,19 +9611,19 @@ abstract class AppLocalizations {
     int quantity,
   );
 
-  /// Libellé d'accessibilité d'un article de grille non sélectionné (grid_item_selection_sheet.dart)
+  /// Libellé d'accessibilité d'un article de grille non sélectionné (grid_item_tiles.dart)
   ///
   /// In fr, this message translates to:
   /// **'{label}, {price} l\'unité'**
   String bidCreateGridItemSemanticUnit(String label, String price);
 
-  /// Libellé d'accessibilité du bouton moins d'un article de grille (grid_item_selection_sheet.dart)
+  /// Libellé d'accessibilité du bouton moins d'un article de grille (grid_item_tiles.dart)
   ///
   /// In fr, this message translates to:
   /// **'Retirer un {label}'**
   String bidCreateGridItemRemoveSemantic(String label);
 
-  /// Libellé d'accessibilité du bouton plus d'un article de grille (grid_item_selection_sheet.dart)
+  /// Libellé d'accessibilité du bouton plus d'un article de grille (grid_item_tiles.dart)
   ///
   /// In fr, this message translates to:
   /// **'Ajouter un {label}'**
@@ -35527,12 +35509,6 @@ abstract class AppLocalizations {
   /// **'Frais de service'**
   String get bidCreateServiceFeeLineLabel;
 
-  /// Mention à côté du total de la feuille de choix des articles de grille, sous grille de commission : le total affiché comprend les frais de service, alors que les prix des articles sont au net (grid_item_selection_sheet.dart).
-  ///
-  /// In fr, this message translates to:
-  /// **'Frais de service inclus'**
-  String get bidCreateGridSheetServiceFeeIncluded;
-
   /// Réponse FAQ payments/commission quand une grille de commission est en vigueur (faq_screen.dart). Jamais le minimum (YADONY-FLUTTER-PROD-1J).
   ///
   /// In fr, this message translates to:
@@ -44104,11 +44080,59 @@ abstract class AppLocalizations {
   /// **'{price} / kg, frais de service inclus'**
   String bidWizardPricePerKgIncl(String price);
 
-  /// Titre de la liste d'articles sous le poids, sur un trajet mixte kilo et grille (weight_step.dart)
+  /// Titre de l'écran 1 sur un trajet au kilo avec prix par article (weight_step.dart)
   ///
   /// In fr, this message translates to:
-  /// **'Ou choisissez des articles'**
-  String get bidWizardOrChooseItems;
+  /// **'Composez votre colis'**
+  String get bidWizardComposeTitle;
+
+  /// Titre des tuiles d'articles sous la bande des kilos (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles à prix fixe'**
+  String get bidWizardFixedPriceItems;
+
+  /// Titre de la bande des kilos (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Au kilo'**
+  String get bidWizardByKilo;
+
+  /// Sous-titre de la bande des kilos : prix et kilos restants (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} / kg · reste {kg} kg'**
+  String bidWizardKgPriceAndLeft(String price, String kg);
+
+  /// Sous-titre de la bande des kilos sans kilos restants à annoncer (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} / kg'**
+  String bidWizardKgPrice(String price);
+
+  /// Au-dessus de Suivant, à gauche du total : 5 kg + 2 articles, frais inclus (weight_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'{selection}, frais inclus'**
+  String bidWizardSelectionFeesIncluded(String selection);
+
+  /// Mention à droite d'un titre de l'écran 2 (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire'**
+  String get bidWizardRequired;
+
+  /// Titre de la partie photo de l'écran 2 (parcel_step.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du colis'**
+  String get bidWizardPhotoTitle;
+
+  /// Sous « Ajouter une photo » d'une demande sur un trajet (photo_section.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 1 photo'**
+  String get bidWizardPhotoMinimum;
 
   /// Message orange sous le poids quand « Suivant » est refusé faute de poids (weight_step.dart)
   ///
