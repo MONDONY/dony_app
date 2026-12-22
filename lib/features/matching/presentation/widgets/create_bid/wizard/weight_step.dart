@@ -1,12 +1,13 @@
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/create_bid_missing_fields.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/grid_item_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
-import 'package:dony/features/matching/presentation/widgets/grid_item_selection_sheet.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,8 +44,9 @@ class WeightInputFormatter extends TextInputFormatter {
 /// Écran 1 du parcours « Faire une demande » : le poids.
 ///
 /// Selon le trajet : un gros chiffre entre « − » et « + » avec des raccourcis
-/// (trajet au kilo), les compteurs d'articles de la grille à la place du poids
-/// (grille seule) ou à la suite du poids (mixte). En proposition de prix
+/// (trajet au kilo) ; avec des prix par article, une bande compacte pour les
+/// kilos puis les tuiles d'articles (mixte), ou les tuiles seules (ancien
+/// trajet sans prix au kilo). En proposition de prix
 /// ([negotiation]), le champ « Votre prix » et les articles hors grille
 /// complètent l'écran.
 ///
@@ -109,6 +111,9 @@ class _WeightStepState extends State<WeightStep> {
   bool get _hasKgPricing => (_a.pricePerKg ?? 0) > 0;
   bool get _hasGrid => _a.priceGridItems.isNotEmpty;
   bool get _gridOnly => _hasGrid && !_hasKgPricing;
+
+  /// Prix au kilo et prix par article : le poids laisse la place aux tuiles.
+  bool get _mixed => _hasGrid && _hasKgPricing;
   bool get _kgFree => _a.isKgFree;
 
   /// Trajet au kilo sans kilos restants (hors kilo libre). La demande reste
@@ -240,7 +245,11 @@ class _WeightStepState extends State<WeightStep> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          _gridOnly ? l.bidWizardItemsTitle : l.bidWizardWeightTitle,
+          _gridOnly
+              ? l.bidWizardItemsTitle
+              : _mixed
+              ? l.bidWizardComposeTitle
+              : l.bidWizardWeightTitle,
           style: TextStyle(
             fontFamily: DonyTypography.fontDisplay,
             fontSize: 30,
@@ -250,20 +259,22 @@ class _WeightStepState extends State<WeightStep> {
           ),
         ),
         if (_hasKgPricing) ...[
-          const SizedBox(height: DonySpacing.sm),
-          Text(
-            _kgFree
-                ? l.bidCreateFreeKgHint
-                : _noCapacity
-                ? l.bidWizardNoKgLeft
-                : l.bidWizardKgLeft(
-                    formatWeightValue(l.localeName, _a.availableKg),
-                  ),
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(height: DonySpacing.xl),
+          if (!_mixed) ...[
+            const SizedBox(height: DonySpacing.sm),
+            Text(
+              _kgFree
+                  ? l.bidCreateFreeKgHint
+                  : _noCapacity
+                  ? l.bidWizardNoKgLeft
+                  : l.bidWizardKgLeft(
+                      formatWeightValue(l.localeName, _a.availableKg),
+                    ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ],
+          SizedBox(height: _mixed ? DonySpacing.base : DonySpacing.xl),
           MissingFieldFrame(
             active: widget.highlighted.contains(CreateBidField.weight),
             // Trajet mixte : un article suffit aussi, le message le dit.
@@ -274,11 +285,12 @@ class _WeightStepState extends State<WeightStep> {
             scrollTarget: first == CreateBidField.weight,
             focusNode: _weightFocus,
             radius: BorderRadius.circular(DonyRadius.card),
-            child: _buildWeightCard(context),
+            child: _mixed
+                ? _buildWeightBand(context)
+                : _buildWeightCard(context),
           ),
-          if (label != null)
-            // Carte au kilo : seulement avec un poids. En mixte, des articles
-            // de grille seuls ne l'affichent pas.
+          // En mixte, le total est dans la barre du bas, articles compris.
+          if (label != null && !_mixed)
             ValueListenableBuilder<double>(
               valueListenable: widget.weight,
               builder: (context, kg, _) => kg > 0
@@ -291,24 +303,25 @@ class _WeightStepState extends State<WeightStep> {
         ] else
           const SizedBox(height: DonySpacing.xl),
         if (_hasGrid) ...[
-          SizedBox(height: _hasKgPricing ? DonySpacing.xl : 0),
-          if (_hasKgPricing) ...[
+          if (_mixed) ...[
+            const SizedBox(height: DonySpacing.base),
             Text(
-              l.bidWizardOrChooseItems,
+              l.bidWizardFixedPriceItems,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: DonySpacing.md),
+            const SizedBox(height: DonySpacing.sm + 2),
           ],
           MissingFieldFrame(
             active: widget.highlighted.contains(CreateBidField.gridItems),
             message: l.bidWizardMissingItems,
             attempt: widget.attempt,
             scrollTarget: first == CreateBidField.gridItems,
-            child: GridItemSelectionContent(
+            radius: BorderRadius.circular(DonyRadius.xl),
+            child: GridItemTiles(
               items: _a.priceGridItems,
-              quantitiesNotifier: widget.gridQuantities,
+              quantities: widget.gridQuantities,
               currency: _a.currency,
             ),
           ),
@@ -364,6 +377,137 @@ class _WeightStepState extends State<WeightStep> {
         ],
         const SizedBox(height: DonySpacing.base),
       ],
+    );
+  }
+
+  /// Trajet mixte : prix au kilo et reste à gauche, − / + à droite, raccourcis
+  /// dessous. Deux fois moins haut que la carte du trajet au kilo, pour
+  /// laisser voir les articles.
+  Widget _buildWeightBand(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final price = formatPriceIn(_a.senderPricePerKg ?? 0, _a.currency);
+    final note = _kgFree
+        ? l.bidCreateFreeKgHint
+        : _noCapacity
+        ? l.bidWizardNoKgLeft
+        : null;
+    // Texte très agrandi : les raccourcis passent à la ligne au lieu de
+    // rétrécir.
+    final wrapChips = MediaQuery.textScalerOf(context).scale(14) > 17;
+    return Container(
+      key: const Key('weight-band'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DonySpacing.md + 2,
+        vertical: DonySpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(DonyRadius.card),
+      ),
+      child: ValueListenableBuilder<double>(
+        valueListenable: widget.weight,
+        builder: (context, kg, _) {
+          final chips = [
+            for (final shortcut in kWeightShortcuts)
+              if (shortcut <= _maxKg)
+                _WeightChip(
+                  key: Key('weight-chip-$shortcut'),
+                  label: formatWeightKg(l, shortcut.toDouble()),
+                  selected: kg == shortcut,
+                  compact: true,
+                  onTap: () => _set(shortcut.toDouble()),
+                ),
+          ];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.bidWizardByKilo,
+                          style: tt.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          note == null
+                              ? l.bidWizardKgPriceAndLeft(
+                                  price,
+                                  formatWeightValue(
+                                    l.localeName,
+                                    _a.availableKg,
+                                  ),
+                                )
+                              : l.bidWizardKgPrice(price),
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: DonySpacing.sm),
+                  RoundStepButton(
+                    key: const Key('weight-decrement'),
+                    iconAsset: 'minus',
+                    semanticLabel: l.bidWizardWeightLess,
+                    filled: false,
+                    onPressed: kg > 0 ? () => _set(kg - kWeightStep) : null,
+                    size: kDonyMinTapTarget,
+                  ),
+                  SizedBox(
+                    width: 74,
+                    child: Center(
+                      child: _buildNumber(context, fontSize: 24, unitSize: 16),
+                    ),
+                  ),
+                  RoundStepButton(
+                    key: const Key('weight-increment'),
+                    iconAsset: 'plus',
+                    semanticLabel: l.bidWizardWeightMore,
+                    filled: true,
+                    onPressed: kg < _maxKg
+                        ? () => _set(kg + kWeightStep)
+                        : null,
+                    size: kDonyMinTapTarget,
+                  ),
+                ],
+              ),
+              if (chips.isNotEmpty) ...[
+                const SizedBox(height: DonySpacing.sm + 2),
+                if (wrapChips)
+                  Wrap(
+                    spacing: DonySpacing.xs + 2,
+                    runSpacing: DonySpacing.xs + 2,
+                    children: chips,
+                  )
+                else
+                  Row(
+                    children: [
+                      for (final (i, chip) in chips.indexed) ...[
+                        if (i > 0) const SizedBox(width: DonySpacing.xs + 2),
+                        Expanded(child: chip),
+                      ],
+                    ],
+                  ),
+              ],
+              if (note != null) ...[
+                const SizedBox(height: DonySpacing.sm),
+                Text(
+                  note,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -466,11 +610,15 @@ class _WeightStepState extends State<WeightStep> {
 
   /// Gros chiffre : c'est un champ de saisie, toucher le nombre ouvre le
   /// clavier décimal. Réduit seulement dans les cas extrêmes (« 999,99 »).
-  Widget _buildNumber(BuildContext context) {
+  Widget _buildNumber(
+    BuildContext context, {
+    double fontSize = 68,
+    double unitSize = 24,
+  }) {
     final cs = Theme.of(context).colorScheme;
     final numberStyle = TextStyle(
       fontFamily: DonyTypography.fontDisplay,
-      fontSize: 68,
+      fontSize: fontSize,
       fontWeight: FontWeight.w800,
       height: 1,
       color: cs.onSurface,
@@ -483,7 +631,7 @@ class _WeightStepState extends State<WeightStep> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40),
+            constraints: BoxConstraints(minWidth: fontSize * 0.6),
             child: IntrinsicWidth(
               child: Semantics(
                 label: context.l10n.bidCreateWeightLabel,
@@ -501,6 +649,8 @@ class _WeightStepState extends State<WeightStep> {
                     style: numberStyle,
                     cursorColor: cs.primary,
                     decoration: const InputDecoration(
+                      // Pas de fond du thème : il se voyait sur la bande bleue.
+                      filled: false,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
                       border: InputBorder.none,
@@ -514,12 +664,12 @@ class _WeightStepState extends State<WeightStep> {
           ),
           const SizedBox(width: DonySpacing.xs),
           Padding(
-            padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+            padding: EdgeInsets.only(bottom: fontSize * 0.11),
             child: Text(
               'kg',
               style: TextStyle(
                 fontFamily: DonyTypography.fontDisplay,
-                fontSize: 24,
+                fontSize: unitSize,
                 fontWeight: FontWeight.w700,
                 color: cs.onSurfaceVariant,
               ),
@@ -539,10 +689,15 @@ class _WeightChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.compact = false,
   });
 
   final String label;
   final bool selected;
+
+  /// Dans la bande bleue du trajet mixte : fond blanc et marges réduites, pour
+  /// tenir à cinq sur une ligne.
+  final bool compact;
   final VoidCallback onTap;
 
   @override
@@ -556,7 +711,11 @@ class _WeightChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(DonyRadius.full),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? cs.inverseSurface : cs.surfaceContainerHighest,
+            color: selected
+                ? cs.inverseSurface
+                : compact
+                ? cs.surface
+                : cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(DonyRadius.full),
             border: context.a11y.highContrast && !selected
                 ? Border.all(color: cs.outline, width: 1.5)
@@ -568,7 +727,9 @@ class _WeightChip extends StatelessWidget {
               minWidth: kDonyMinTapTarget,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? DonySpacing.xs : DonySpacing.base,
+              ),
               child: Center(
                 widthFactor: 1,
                 child: Text(
@@ -636,6 +797,52 @@ class _PriceCard extends StatelessWidget {
             style: TextStyle(
               fontFamily: DonyTypography.fontDisplay,
               fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Total de l'écran 1 au-dessus de « Suivant » : ce qui est choisi et le prix,
+/// frais de service inclus.
+class SelectionTotalRow extends StatelessWidget {
+  const SelectionTotalRow({
+    super.key,
+    required this.selection,
+    required this.total,
+  });
+
+  final String selection;
+  final String total;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.l10n.bidWizardSelectionFeesIncluded(selection),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+          const SizedBox(width: DonySpacing.md),
+          Text(
+            total,
+            key: const Key('selection-total'),
+            style: TextStyle(
+              fontFamily: DonyTypography.fontDisplay,
+              fontSize: 22,
               fontWeight: FontWeight.w800,
               color: cs.onSurface,
               fontFeatures: const [FontFeature.tabularFigures()],

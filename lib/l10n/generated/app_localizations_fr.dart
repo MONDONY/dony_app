@@ -5602,17 +5602,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateSeeMyShipmentButton => 'Voir mon envoi';
 
   @override
-  String bidCreateSelectedItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count articles sélectionnés',
-      one: '$count article sélectionné',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get bidCreateRecipientNameLabel => 'Prénom et nom du destinataire';
 
   @override
@@ -5784,12 +5773,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String bidCreateCustomItemPriceField(String symbol) {
     return 'Prix ($symbol)';
   }
-
-  @override
-  String get bidCreateGridSheetTitle => 'Articles disponibles';
-
-  @override
-  String get bidCreateGridSheetConfirmButton => 'Confirmer la sélection';
 
   @override
   String bidCreateGridItemSemanticSelected(
@@ -22007,9 +21990,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bidCreateServiceFeeLineLabel => 'Frais de service';
 
   @override
-  String get bidCreateGridSheetServiceFeeIncluded => 'Frais de service inclus';
-
-  @override
   String get faqPaymentsCommissionAGrid =>
       'Les frais de service couvrent les frais de paiement, le support, la prévention de la fraude et le développement de la plateforme. Ils dépendent du prix du transport et sont payés par l\'expéditeur. En espèces, le voyageur les avance sur son solde Yadony et l\'expéditeur les lui rembourse dans le paiement. Le montant exact est affiché avant de confirmer.';
 
@@ -27693,7 +27673,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get bidWizardOrChooseItems => 'Ou choisissez des articles';
+  String get bidWizardComposeTitle => 'Composez votre colis';
+
+  @override
+  String get bidWizardFixedPriceItems => 'Articles à prix fixe';
+
+  @override
+  String get bidWizardByKilo => 'Au kilo';
+
+  @override
+  String bidWizardKgPriceAndLeft(String price, String kg) {
+    return '$price / kg · reste $kg kg';
+  }
+
+  @override
+  String bidWizardKgPrice(String price) {
+    return '$price / kg';
+  }
+
+  @override
+  String bidWizardSelectionFeesIncluded(String selection) {
+    return '$selection, frais inclus';
+  }
+
+  @override
+  String get bidWizardRequired => 'Obligatoire';
+
+  @override
+  String get bidWizardPhotoTitle => 'Photo du colis';
+
+  @override
+  String get bidWizardPhotoMinimum => 'Au moins 1 photo';
 
   @override
   String get bidWizardMissingWeight =>

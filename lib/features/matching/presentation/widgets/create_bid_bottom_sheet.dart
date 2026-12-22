@@ -453,18 +453,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   }
 
   /// Description envoyée au voyageur : contenus cochés puis texte de
-  /// « Autre ». Sans rien de coché alors que des articles de grille sont
-  /// choisis, elle reprend les articles (« 2 × Valise ») : le back l'exige
-  /// (`@NotBlank`), et le voyageur lit ainsi ce que contient le colis.
-  String get _descriptionValue {
-    final declared = [..._categoriesNotifier.value, ?_otherText].join(', ');
-    if (declared.isNotEmpty || !_hasGridItemsSelected) return declared;
-    final q = _gridQuantitiesNotifier.value;
-    return [
-      for (final item in widget.announcement.priceGridItems)
-        if ((q[item.id] ?? 0) > 0) '${q[item.id]} × ${item.label}',
-    ].join(', ');
-  }
+  /// « Autre ». Jamais vide : l'écran 2 exige un contenu.
+  String get _descriptionValue =>
+      [..._categoriesNotifier.value, ?_otherText].join(', ');
 
   /// Catalogue proposé à l'expéditeur, sans jamais un type refusé par le
   /// voyageur : sans liste d'acceptés, tout le catalogue était proposé, refus
@@ -1597,6 +1588,8 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
               ),
               bottom: step == CreateBidStep.summary
                   ? _buildSummaryBottom(context)
+                  : step == CreateBidStep.weight
+                  ? _buildWeightBottom(state)
                   : CreateBidNavBar(
                       step: step,
                       onNext: _onNext,
@@ -1766,8 +1759,9 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     ),
   );
 
-  /// Tuiles du récapitulatif : poids, colis et photos, destinataire, valeur.
-  List<SummaryTile> _summaryTiles(AppLocalizations l) {
+  /// Ce qui est choisi à l'écran 1 : « 5 kg », « 2 articles », « 5 kg + 2
+  /// articles ».
+  String _selectionLabel(AppLocalizations l) {
     final kg = _weightNotifier.value;
     // Articles de grille, et en proposition de prix ceux hors grille.
     final items =
@@ -1779,11 +1773,54 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
               )
             : 0);
     final kgLabel = '${formatWeightValue(l.localeName, kg)} kg';
-    final weightValue = kg > 0 && items > 0
+    return kg > 0 && items > 0
         ? l.bidWizardTileWeightAndItems(kgLabel, l.bidWizardTileItems(items))
         : kg > 0
         ? kgLabel
         : l.bidWizardTileItems(items);
+  }
+
+  /// Bas de l'écran 1 : avec des prix par article, le total frais inclus reste
+  /// visible au-dessus de « Suivant » pendant qu'on fait défiler les tuiles.
+  /// Pas en proposition de prix : « Votre prix » porte déjà le montant.
+  Widget _buildWeightBottom(CreateBidWizardState state) {
+    final bar = CreateBidNavBar(
+      step: CreateBidStep.weight,
+      onNext: _onNext,
+      onPrevious: _previous,
+      showMissingHint: state.highlighted.isNotEmpty,
+    );
+    if (widget.negotiation || widget.announcement.priceGridItems.isEmpty) {
+      return bar;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListenableBuilder(
+          listenable: Listenable.merge([
+            _weightNotifier,
+            _gridQuantitiesNotifier,
+            _quoteNotifier,
+          ]),
+          builder: (context, _) {
+            final total = _priceLabel;
+            if (total == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: DonySpacing.sm),
+              child: SelectionTotalRow(
+                selection: _selectionLabel(context.l10n),
+                total: total,
+              ),
+            );
+          },
+        ),
+        bar,
+      ],
+    );
+  }
+
+  /// Tuiles du récapitulatif : poids, colis et photos, destinataire, valeur.
+  List<SummaryTile> _summaryTiles(AppLocalizations l) {
     final contents = [
       for (final c in _categoriesNotifier.value)
         contentCategoryDisplayName(l, c),
@@ -1794,15 +1831,13 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     return [
       SummaryTile(
         label: l.bidWizardTileWeight,
-        value: weightValue,
+        value: _selectionLabel(l),
         step: CreateBidStep.weight,
       ),
       SummaryTile(
         label: l.bidWizardTileParcel,
         value: l.bidWizardTileParcelValue(
-          contents.isNotEmpty
-              ? contents.join(', ')
-              : l.bidCreateSelectedItems(items),
+          contents.join(', '),
           l.bidWizardTilePhotos(_photosCubit.readyKeys.length),
         ),
         step: CreateBidStep.parcel,

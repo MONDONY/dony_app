@@ -1940,8 +1940,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.bidCreateMobileMoneySuccessSubtitle,
   'bidCreateReviewPendingSubtitle': (l) => l.bidCreateReviewPendingSubtitle,
   'bidCreateSeeMyShipmentButton': (l) => l.bidCreateSeeMyShipmentButton,
-  'bidCreateSelectedItems': (l) =>
-      l.bidCreateSelectedItems(intPlaceholderValue),
   'bidCreateRecipientNameLabel': (l) => l.bidCreateRecipientNameLabel,
   'bidCreateRecipientNameHint': (l) => l.bidCreateRecipientNameHint,
   'bidCreateRecipientPhoneLabel': (l) => l.bidCreateRecipientPhoneLabel,
@@ -2001,8 +1999,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateCustomItemQuantityField': (l) => l.bidCreateCustomItemQuantityField,
   'bidCreateCustomItemPriceField': (l) =>
       l.bidCreateCustomItemPriceField(placeholderMarker('symbol')),
-  'bidCreateGridSheetTitle': (l) => l.bidCreateGridSheetTitle,
-  'bidCreateGridSheetConfirmButton': (l) => l.bidCreateGridSheetConfirmButton,
   'bidCreateGridItemSemanticSelected': (l) =>
       l.bidCreateGridItemSemanticSelected(
         placeholderMarker('label'),
@@ -7572,8 +7568,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'promoIneffectiveCommissionMinimum': (l) =>
       l.promoIneffectiveCommissionMinimum,
   'bidCreateServiceFeeLineLabel': (l) => l.bidCreateServiceFeeLineLabel,
-  'bidCreateGridSheetServiceFeeIncluded': (l) =>
-      l.bidCreateGridSheetServiceFeeIncluded,
   'faqPaymentsCommissionAGrid': (l) => l.faqPaymentsCommissionAGrid,
   'bidNegotiationGridLineServiceFee': (l) =>
       l.bidNegotiationGridLineServiceFee(placeholderMarker('line')),
@@ -9458,7 +9452,19 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardPriceForWeight': (l) => l.bidWizardPriceForWeight,
   'bidWizardPricePerKgIncl': (l) =>
       l.bidWizardPricePerKgIncl(placeholderMarker('price')),
-  'bidWizardOrChooseItems': (l) => l.bidWizardOrChooseItems,
+  'bidWizardComposeTitle': (l) => l.bidWizardComposeTitle,
+  'bidWizardFixedPriceItems': (l) => l.bidWizardFixedPriceItems,
+  'bidWizardByKilo': (l) => l.bidWizardByKilo,
+  'bidWizardKgPriceAndLeft': (l) => l.bidWizardKgPriceAndLeft(
+    placeholderMarker('price'),
+    placeholderMarker('kg'),
+  ),
+  'bidWizardKgPrice': (l) => l.bidWizardKgPrice(placeholderMarker('price')),
+  'bidWizardSelectionFeesIncluded': (l) =>
+      l.bidWizardSelectionFeesIncluded(placeholderMarker('selection')),
+  'bidWizardRequired': (l) => l.bidWizardRequired,
+  'bidWizardPhotoTitle': (l) => l.bidWizardPhotoTitle,
+  'bidWizardPhotoMinimum': (l) => l.bidWizardPhotoMinimum,
   'bidWizardMissingWeight': (l) => l.bidWizardMissingWeight,
   'bidWizardMissingItems': (l) => l.bidWizardMissingItems,
   'bidWizardMissingProposal': (l) => l.bidWizardMissingProposal,
@@ -11534,6 +11540,9 @@ const textParameters = <String, List<String>>{
   'parcelDeclarationWaitingSenderNoAuto': ['name'],
   'bidWizardKgLeft': ['kg'],
   'bidWizardPricePerKgIncl': ['price'],
+  'bidWizardKgPriceAndLeft': ['price', 'kg'],
+  'bidWizardKgPrice': ['price'],
+  'bidWizardSelectionFeesIncluded': ['selection'],
   'bidWizardYourPrice': ['symbol'],
   'bidWizardEditTile': ['label'],
   'bidWizardPayButton': ['amount'],

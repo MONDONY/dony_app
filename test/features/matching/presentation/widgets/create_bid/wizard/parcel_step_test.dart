@@ -357,7 +357,10 @@ void main() {
         step(suggestions: const [_suggestion], onDismiss: (i) => dismissed = i),
       );
 
-      await tester.tap(find.text("Mon colis n'en contient pas"));
+      final no = find.text("Mon colis n'en contient pas");
+      await tester.ensureVisible(no);
+      await tester.pump();
+      await tester.tap(no);
       await tester.pump();
 
       expect(dismissed, _suggestion);
@@ -570,7 +573,66 @@ void main() {
     });
   });
 
+  group('obligatoire et « Autre » unique', () {
+    testWidgets('photo et contenu marqués « Obligatoire »', (tester) async {
+      await pump(tester, step());
+
+      expect(find.text('Obligatoire'), findsNWidgets(2));
+      expect(find.text('Photo du colis'), findsOneWidget);
+      expect(find.text('Au moins 1 photo'), findsOneWidget);
+      expect(find.textContaining('recommandé'), findsNothing);
+    });
+
+    testWidgets('« Autre » refusé par le voyageur : seulement barré', (
+      tester,
+    ) async {
+      await pump(tester, step(refused: ['Autre']));
+
+      expect(otherChip, findsNothing);
+      expect(find.text('Autre'), findsOneWidget);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp sans débordement, ${locale.languageCode}', (
+        tester,
+      ) async {
+        await pump(tester, step(locale: locale));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   group('acceptedContentLabels', () {
+    test('« Autre » du voyageur ou du catalogue retiré, casse ignorée', () {
+      expect(
+        acceptedContentLabels(
+          accepted: const ['Livres', 'autre ', 'Autres'],
+          catalogLabels: const [],
+          refused: const [],
+        ),
+        ['Livres'],
+      );
+      expect(
+        acceptedContentLabels(
+          accepted: null,
+          catalogLabels: const ['Livres', 'Autre'],
+          refused: const [],
+        ),
+        ['Livres'],
+      );
+    });
+
+    test('« Autre » précisé par le voyageur (« Autres tissus ») gardé', () {
+      expect(
+        acceptedContentLabels(
+          accepted: const ['Autres tissus'],
+          catalogLabels: const [],
+          refused: const [],
+        ),
+        ['Autres tissus'],
+      );
+    });
+
     const catalog = ['Documents', 'Vêtements & tissus', 'Hi-fi'];
 
     test('liste d\'acceptés fournie : renvoyée sans les refusés, casse '

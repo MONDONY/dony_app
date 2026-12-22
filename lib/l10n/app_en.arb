@@ -1643,15 +1643,6 @@
   "@bidCreateSeeMyShipmentButton": {
     "description": "CTA de l'écran de succès vers le détail de l'envoi (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateSelectedItems": "{count, plural, =1{{count} item selected} other{{count} items selected}}",
-  "@bidCreateSelectedItems": {
-    "description": "Nombre d'articles sélectionnés dans la carte grille (create_bid_bottom_sheet.dart)",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "bidCreateRecipientNameLabel": "Recipient's first and last name",
   "@bidCreateRecipientNameLabel": {
     "description": "Libellé du champ nom du destinataire (create_bid_bottom_sheet.dart)"
@@ -1872,17 +1863,9 @@
       }
     }
   },
-  "bidCreateGridSheetTitle": "Available items",
-  "@bidCreateGridSheetTitle": {
-    "description": "Titre de la feuille de sélection des articles de la grille (grid_item_selection_sheet.dart)"
-  },
-  "bidCreateGridSheetConfirmButton": "Confirm selection",
-  "@bidCreateGridSheetConfirmButton": {
-    "description": "Bouton de confirmation de la feuille de sélection des articles (grid_item_selection_sheet.dart)"
-  },
   "bidCreateGridItemSemanticSelected": "{label}, {price} per unit, {quantity} selected",
   "@bidCreateGridItemSemanticSelected": {
-    "description": "Libellé d'accessibilité d'un article de grille sélectionné (grid_item_selection_sheet.dart)",
+    "description": "Libellé d'accessibilité d'un article de grille sélectionné (grid_item_tiles.dart)",
     "placeholders": {
       "label": {
         "type": "String"
@@ -1897,7 +1880,7 @@
   },
   "bidCreateGridItemSemanticUnit": "{label}, {price} per unit",
   "@bidCreateGridItemSemanticUnit": {
-    "description": "Libellé d'accessibilité d'un article de grille non sélectionné (grid_item_selection_sheet.dart)",
+    "description": "Libellé d'accessibilité d'un article de grille non sélectionné (grid_item_tiles.dart)",
     "placeholders": {
       "label": {
         "type": "String"
@@ -1909,7 +1892,7 @@
   },
   "bidCreateGridItemRemoveSemantic": "Remove one {label}",
   "@bidCreateGridItemRemoveSemantic": {
-    "description": "Libellé d'accessibilité du bouton moins d'un article de grille (grid_item_selection_sheet.dart)",
+    "description": "Libellé d'accessibilité du bouton moins d'un article de grille (grid_item_tiles.dart)",
     "placeholders": {
       "label": {
         "type": "String"
@@ -1918,7 +1901,7 @@
   },
   "bidCreateGridItemAddSemantic": "Add one {label}",
   "@bidCreateGridItemAddSemantic": {
-    "description": "Libellé d'accessibilité du bouton plus d'un article de grille (grid_item_selection_sheet.dart)",
+    "description": "Libellé d'accessibilité du bouton plus d'un article de grille (grid_item_tiles.dart)",
     "placeholders": {
       "label": {
         "type": "String"
@@ -11014,7 +10997,6 @@
   "@priceGridSenderWillPayMessageGrid": {"placeholders": {"paid": {"type": "String"}, "fee": {"type": "String"}}},
   "promoIneffectiveCommissionMinimum": "This code does not change this amount",
   "bidCreateServiceFeeLineLabel": "Service fee",
-  "bidCreateGridSheetServiceFeeIncluded": "Service fee included",
   "faqPaymentsCommissionAGrid": "The service fee covers payment costs, support, fraud prevention and the development of the platform. It depends on the transport price and is paid by the sender. For cash, the traveler advances it from their Yadony balance and the sender pays it back in the payment. The exact amount is shown before you confirm.",
   "bidNegotiationGridLineServiceFee": "{line} + service fee",
   "@bidNegotiationGridLineServiceFee": {"placeholders": {"line": {"type": "String"}}},
@@ -13641,8 +13623,60 @@
       }
     }
   },
-  "bidWizardOrChooseItems": "Or choose items",
-  "@bidWizardOrChooseItems": {},
+  "bidWizardComposeTitle": "Build your parcel",
+  "@bidWizardComposeTitle": {
+    "description": "Titre de l'écran 1 sur un trajet au kilo avec prix par article (weight_step.dart)"
+  },
+  "bidWizardFixedPriceItems": "Fixed-price items",
+  "@bidWizardFixedPriceItems": {
+    "description": "Titre des tuiles d'articles sous la bande des kilos (weight_step.dart)"
+  },
+  "bidWizardByKilo": "By the kilo",
+  "@bidWizardByKilo": {
+    "description": "Titre de la bande des kilos (weight_step.dart)"
+  },
+  "bidWizardKgPriceAndLeft": "{price} / kg · {kg} kg left",
+  "@bidWizardKgPriceAndLeft": {
+    "description": "Sous-titre de la bande des kilos : prix et kilos restants (weight_step.dart)",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardKgPrice": "{price} / kg",
+  "@bidWizardKgPrice": {
+    "description": "Sous-titre de la bande des kilos sans kilos restants à annoncer (weight_step.dart)",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardSelectionFeesIncluded": "{selection}, fees included",
+  "@bidWizardSelectionFeesIncluded": {
+    "description": "Au-dessus de Suivant, à gauche du total : 5 kg + 2 articles, frais inclus (weight_step.dart)",
+    "placeholders": {
+      "selection": {
+        "type": "String"
+      }
+    }
+  },
+  "bidWizardRequired": "Required",
+  "@bidWizardRequired": {
+    "description": "Mention à droite d'un titre de l'écran 2 (parcel_step.dart)"
+  },
+  "bidWizardPhotoTitle": "Parcel photo",
+  "@bidWizardPhotoTitle": {
+    "description": "Titre de la partie photo de l'écran 2 (parcel_step.dart)"
+  },
+  "bidWizardPhotoMinimum": "At least 1 photo",
+  "@bidWizardPhotoMinimum": {
+    "description": "Sous « Ajouter une photo » d'une demande sur un trajet (photo_section.dart)"
+  },
   "bidWizardMissingWeight": "Choose the weight with + or a shortcut",
   "@bidWizardMissingWeight": {},
   "bidWizardMissingItems": "Choose at least one item",

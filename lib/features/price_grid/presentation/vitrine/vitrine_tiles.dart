@@ -40,6 +40,20 @@ List<AppLocalizations> vitrineMatchLocales() => [
   lookupAppLocalizations(const Locale('en')),
 ];
 
+/// Objet de la vitrine dont [label] est le nom, en français ou en anglais.
+/// `null` pour un article libre : il s'affiche avec le colis générique.
+PriceItemKind? priceItemKindForLabel(String label) {
+  final key = normalizePriceLabel(label);
+  if (key.isEmpty) return null;
+  final locales = vitrineMatchLocales();
+  for (final kind in PriceItemKind.values) {
+    if (locales.any((l) => normalizePriceLabel(kind.label(l)) == key)) {
+      return kind;
+    }
+  }
+  return null;
+}
+
 /// Construit les cartes : les sept objets dans l'ordre, puis les articles
 /// enregistrés non rattachés (ordre de la grille), puis les prix de route sans
 /// correspondance.

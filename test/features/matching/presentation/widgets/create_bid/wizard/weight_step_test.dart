@@ -4,6 +4,8 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/weight_step.dart';
 import 'package:dony/features/matching/presentation/widgets/custom_items_section.dart';
+import 'package:dony/features/price_grid/presentation/vitrine/price_item_art.dart';
+import 'package:dony/features/price_grid/presentation/vitrine/price_item_catalog.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -508,28 +510,6 @@ void main() {
       expect(find.textContaining('/ kg'), findsNothing);
     });
 
-    testWidgets('poids à 0 : pas de carte, même avec un total (articles de '
-        'grille seuls en mixte)', (tester) async {
-      grid.value = {'phone': 1};
-      await pump(
-        tester,
-        step(
-          announcement: _announcement(grid: _gridItems),
-          priceLabel: '10,50 €',
-          perKgLabel: '12,60 €',
-        ),
-      );
-
-      expect(find.text('Prix pour ce poids'), findsNothing);
-      expect(find.text('10,50 €'), findsNothing);
-
-      weight.value = 1;
-      await tester.pump();
-
-      expect(find.text('Prix pour ce poids'), findsOneWidget);
-      expect(find.text('10,50 €'), findsOneWidget);
-    });
-
     testWidgets('le champ du poids a un libellé pour le lecteur d\'écran', (
       tester,
     ) async {
@@ -578,7 +558,7 @@ void main() {
         expect(find.byKey(const Key('weight-chip-1')), findsNothing);
         expect(find.text('Téléphone'), findsOneWidget);
         expect(find.text('Chaussures'), findsOneWidget);
-        expect(find.text('Ou choisissez des articles'), findsNothing);
+        expect(find.text('Articles à prix fixe'), findsNothing);
       },
     );
 
@@ -604,17 +584,99 @@ void main() {
       expect(grid.value, {'phone': 2});
     });
 
-    testWidgets('trajet mixte : le poids, puis « Ou choisissez des '
-        'articles »', (tester) async {
+    testWidgets('trajet mixte : bande des kilos compacte, puis les tuiles', (
+      tester,
+    ) async {
+      weight.value = 5;
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(grid: _gridItems),
+          priceLabel: '70,00 €',
+        ),
+      );
+
+      expect(find.text('Composez votre colis'), findsOneWidget);
+      expect(find.text('Combien de kilos voulez-vous envoyer ?'), findsNothing);
+      expect(find.byKey(const Key('weight-band')), findsOneWidget);
+      expect(find.textContaining('reste 10 kg'), findsOneWidget);
+      expect(find.text('Articles à prix fixe'), findsOneWidget);
+      // Le total vit dans la barre du bas, plus dans une carte.
+      expect(find.byKey(const Key('weight-price-card')), findsNothing);
+      // Deux tuiles sur la même ligne.
+      expect(
+        tester.getTopLeft(find.byKey(const Key('grid-tile-phone'))).dy,
+        tester.getTopLeft(find.byKey(const Key('grid-tile-shoes'))).dy,
+      );
+    });
+
+    testWidgets('le chiffre du poids n\'a pas de fond sur la bande bleue', (
+      tester,
+    ) async {
       await pump(tester, step(announcement: _announcement(grid: _gridItems)));
 
-      expect(
-        find.text('Combien de kilos voulez-vous envoyer ?'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('weight-increment')), findsOneWidget);
-      expect(find.text('Ou choisissez des articles'), findsOneWidget);
-      expect(find.text('Téléphone'), findsOneWidget);
+      final decoration = tester
+          .widget<TextField>(find.byKey(const Key('weight-field')))
+          .decoration!;
+      expect(decoration.filled, isFalse);
+    });
+
+    testWidgets('trajet mixte : raccourcis et − / + règlent le poids', (
+      tester,
+    ) async {
+      await pump(tester, step(announcement: _announcement(grid: _gridItems)));
+
+      await tester.tap(find.byKey(const Key('weight-chip-5')));
+      await tester.pump();
+      expect(weight.value, 5);
+      await tapPlus(tester);
+      expect(weight.value, 5.5);
+      expect(field(tester), '5,5');
+      expect(find.byKey(const Key('weight-chip-23')), findsNothing);
+    });
+
+    testWidgets('retirer n\'apparaît que sur un article choisi ; toucher la '
+        'tuile ajoute le premier', (tester) async {
+      await pump(tester, step(announcement: _announcement(grid: _gridItems)));
+      expect(find.byKey(const Key('grid-item-remove-phone')), findsNothing);
+
+      await tester.tap(find.text('Téléphone'));
+      await tester.pump();
+      expect(grid.value, {'phone': 1});
+      expect(find.byKey(const Key('grid-item-remove-phone')), findsOneWidget);
+
+      // Déjà choisi : seuls − et + changent la quantité.
+      await tester.tap(find.text('Téléphone'));
+      await tester.pump();
+      expect(grid.value, {'phone': 1});
+    });
+
+    testWidgets('dessin de « Mes prix par article », colis pour un article '
+        'libre', (tester) async {
+      await pump(tester, step(announcement: _announcement(grid: _gridItems)));
+
+      final kinds = tester
+          .widgetList<PriceItemArt>(find.byType(PriceItemArt))
+          .map((a) => a.kind)
+          .toList();
+      expect(kinds, [PriceItemKind.phone, null]);
+    });
+
+    testWidgets('− et + d\'une tuile : 44 px, nommés par article', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      grid.value = {'phone': 1};
+      await pump(tester, step(announcement: _announcement(grid: _gridItems)));
+
+      for (final key in ['grid-item-add-phone', 'grid-item-remove-phone']) {
+        final size = tester.getSize(find.byKey(Key(key)));
+        expect(size.width, greaterThanOrEqualTo(44));
+        expect(size.height, greaterThanOrEqualTo(44));
+      }
+      expect(find.bySemanticsLabel('Ajouter un Téléphone'), findsOneWidget);
+      expect(find.bySemanticsLabel('Retirer un Téléphone'), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('trajet au kilo seul : pas de liste d\'articles', (
@@ -622,7 +684,7 @@ void main() {
     ) async {
       await pump(tester, step());
 
-      expect(find.text('Ou choisissez des articles'), findsNothing);
+      expect(find.text('Articles à prix fixe'), findsNothing);
       expect(find.byKey(const Key('grid-item-add-phone')), findsNothing);
     });
   });
@@ -847,6 +909,32 @@ void main() {
       });
     }
 
+    testWidgets('mixte : grands prix, 5 raccourcis, libellé long, sans '
+        'débordement', (tester) async {
+      weight.value = 999.99;
+      grid.value = {'long': 12};
+      await pump(
+        tester,
+        step(
+          announcement: _announcement(
+            availableKg: 1000,
+            capacityUnit: 'KG_FREE',
+            grid: const [
+              AnnouncementGridItemModel(
+                id: 'long',
+                label: 'Ordinateur portable professionnel avec sa sacoche',
+                unitPriceNet: 1234567,
+                unitPriceDisplay: 1234567,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('weight-chip-32')), findsOneWidget);
+    });
+
     testWidgets('le plus grand poids saisissable tient sur une ligne', (
       tester,
     ) async {
@@ -958,7 +1046,7 @@ void main() {
       );
 
       expect(find.textContaining('Plus de kilos libres'), findsOneWidget);
-      expect(find.text('Ou choisissez des articles'), findsOneWidget);
+      expect(find.text('Articles à prix fixe'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('grid-item-add-phone')));
       await tester.tap(find.byKey(const Key('grid-item-add-phone')));
       await tester.pump();

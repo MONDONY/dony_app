@@ -220,17 +220,12 @@ List<CreateBidField> missingFieldsFor(CreateBidStep step, CreateBidSnapshot s) {
         if (s.readyPhotos == 0 && s.uploadingPhotos == 0) CreateBidField.photo,
         if (s.readyPhotos == 0 && s.uploadingPhotos > 0)
           CreateBidField.photoUploading,
-        // Des articles de grille, ou hors grille en proposition de prix,
-        // disent déjà ce que contient le colis.
-        if (s.contents.isEmpty &&
-            !s.otherSelected &&
-            !s.hasGridItems &&
-            !s.hasCustomItems)
-          CreateBidField.content,
-        if ((s.contents.isEmpty &&
-                s.otherSelected &&
-                s.otherText.trim().isEmpty) ||
-            (s.otherSelected && s.otherRefused))
+        // Toujours exigé, même avec des articles choisis (demande du
+        // propriétaire, revient sur FLUTTER-B7).
+        if (s.contents.isEmpty && !s.otherSelected) CreateBidField.content,
+        // « Autre » coché sans texte : il disparaissait de la demande sans
+        // prévenir quand un autre contenu était coché.
+        if (s.otherSelected && (s.otherText.trim().isEmpty || s.otherRefused))
           CreateBidField.otherContent,
         if (s.pendingGridSuggestion) CreateBidField.gridSuggestion,
       ];

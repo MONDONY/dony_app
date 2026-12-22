@@ -626,12 +626,12 @@ void main() {
   // ── 5. Mode MIXED — poids ou articles ─────────────────────────────────────
 
   group('Mode MIXED — poids ou articles', () {
-    testWidgets('annonce MIXED → le poids, puis « Ou choisissez des '
-        'articles »', (tester) async {
+    testWidgets('annonce MIXED → le poids, puis « Articles à prix '
+        'fixe »', (tester) async {
       await _openSheet(tester, _mixedAnnouncement());
 
       expect(find.byKey(const Key('weight-field')), findsOneWidget);
-      expect(find.text('Ou choisissez des articles'), findsOneWidget);
+      expect(find.text('Articles à prix fixe'), findsOneWidget);
       expect(find.byKey(const Key('grid-item-add-item-1')), findsOneWidget);
     });
 
@@ -641,7 +641,7 @@ void main() {
       await _openSheet(tester, _announcement());
 
       expect(find.byKey(const Key('weight-field')), findsOneWidget);
-      expect(find.text('Ou choisissez des articles'), findsNothing);
+      expect(find.text('Articles à prix fixe'), findsNothing);
       expect(find.byKey(const Key('grid-item-add-item-1')), findsNothing);
     });
 
@@ -995,29 +995,12 @@ void main() {
       expect(find.byType(WeightStep), findsOneWidget);
     });
 
-    testWidgets('grille pure : un article suffit, aucun contenu à cocher à '
-        'l\'écran 2 (déduit des articles)', (tester) async {
+    testWidgets('grille pure : l\'article choisi part avec le contenu coché', (
+      tester,
+    ) async {
       await _openSheet(tester, _mixedGridOnlyAnnouncement());
       await addGridItem(tester);
-      await goToStep(
-        tester,
-        CreateBidStep.recipient,
-        weightKg: null,
-        fillParcel: (_) async {},
-      );
-
-      expect(find.text('Touchez au moins un contenu'), findsNothing);
-    });
-
-    testWidgets('grille pure : un article choisi, envoi sans catégorie '
-        'manuelle (déduite)', (tester) async {
-      await _openSheet(tester, _mixedGridOnlyAnnouncement());
-      await addGridItem(tester);
-      await _goToPaymentPicker(
-        tester,
-        weightKg: null,
-        fillParcel: (_) async {},
-      );
+      await _goToPaymentPicker(tester, weightKg: null);
       await wizardPay(tester);
 
       final event =
@@ -1027,46 +1010,64 @@ void main() {
                 ),
               ).captured.single
               as BidCheckoutRequested;
-      expect(event.contentCategory, 'Valise cabine');
+      expect(event.contentCategory, contains('Valise cabine'));
+      expect(event.contentCategory, contains(event.description));
+      expect(event.description, isNotEmpty);
       expect(event.gridItems, hasLength(1));
     });
 
-    testWidgets('trajet mixte, articles de grille seuls : aucun contenu '
-        'réclamé (FLUTTER-B7)', (tester) async {
+    testWidgets('articles de grille seuls : un contenu reste exigé', (
+      tester,
+    ) async {
       await _openSheet(tester, _mixedAnnouncement());
       await addGridItem(tester);
-      await goToStep(
-        tester,
-        CreateBidStep.recipient,
-        weightKg: null,
-        fillParcel: (_) async {},
-      );
+      await goToStep(tester, CreateBidStep.parcel, weightKg: null);
 
-      expect(find.text('Touchez au moins un contenu'), findsNothing);
+      await wizardNext(tester);
+
+      expect(find.text('Touchez au moins un contenu'), findsOneWidget);
+      expect(find.byType(ParcelStep), findsOneWidget);
+    });
+
+    testWidgets('total frais inclus au-dessus de « Suivant », dès le premier '
+        'choix', (tester) async {
+      await _openSheet(tester, _mixedAnnouncement());
+      expect(find.byKey(const Key('selection-total')), findsNothing);
+
+      await addGridItem(tester);
+      expect(find.text('1 article, frais inclus'), findsOneWidget);
+
+      await enterWeight(tester, 5);
+      expect(find.text('5 kg + 1 article, frais inclus'), findsOneWidget);
+      expect(find.byKey(const Key('selection-total')), findsOneWidget);
+    });
+
+    testWidgets('trajet au kilo seul : pas de total dans la barre du bas', (
+      tester,
+    ) async {
+      await _openSheet(tester, _announcement());
+      await enterWeight(tester, 5);
+
+      expect(find.byKey(const Key('selection-total')), findsNothing);
+      expect(find.byKey(const Key('weight-price-card')), findsOneWidget);
+    });
+
+    testWidgets('« Autre » du catalogue : une seule puce', (tester) async {
+      await _openSheet(tester, _mixedAnnouncement());
+      await goToStep(tester, CreateBidStep.parcel);
+
+      expect(find.text('Autre'), findsOneWidget);
     });
 
     // FLUTTER-ET : en mixte, des articles de grille cochés avec un poids
     // comptent comme contenu.
     group('poids + articles de grille (FLUTTER-ET)', () {
-      testWidgets('poids + article coché, sans catégorie → écran 2 complet', (
+      testWidgets('contenu coché et article → les deux partent en contenu', (
         tester,
       ) async {
         await _openSheet(tester, _mixedAnnouncement());
         await addGridItem(tester);
-        await goToStep(
-          tester,
-          CreateBidStep.recipient,
-          fillParcel: (_) async {},
-        );
-
-        expect(find.text('Touchez au moins un contenu'), findsNothing);
-      });
-
-      testWidgets('envoi sans contenu coché → articles en description et '
-          'contenu', (tester) async {
-        await _openSheet(tester, _mixedAnnouncement());
-        await addGridItem(tester);
-        await _goToPaymentPicker(tester, fillParcel: (_) async {});
+        await _goToPaymentPicker(tester);
         await wizardPay(tester);
 
         final event =
@@ -1076,8 +1077,9 @@ void main() {
                   ),
                 ).captured.single
                 as BidCheckoutRequested;
-        expect(event.description, '1 × Téléphone');
-        expect(event.contentCategory, 'Téléphone');
+        expect(event.description, isNotEmpty);
+        expect(event.contentCategory, contains(event.description));
+        expect(event.contentCategory, contains('Téléphone'));
         expect(event.weightKg, 5);
       });
 

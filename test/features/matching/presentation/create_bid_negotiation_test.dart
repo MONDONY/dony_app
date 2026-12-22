@@ -439,19 +439,14 @@ void main() {
   ) async {
     await openBid(tester, negotiation: true, gridOnly: true);
 
-    // Écran 1 : l'article hors grille tient lieu de poids ; écran 2 : il dit
-    // déjà le contenu, rien à cocher.
+    // Écran 1 : l'article hors grille tient lieu de poids ; écran 2 : un
+    // contenu reste à cocher.
     await addCustomItem(tester);
-    await goToStep(
-      tester,
-      CreateBidStep.summary,
-      weightKg: null,
-      fillParcel: (_) async {},
-    );
+    await goToStep(tester, CreateBidStep.summary, weightKg: null);
 
     final captured = await submitProposal(tester);
     expect(captured, hasLength(1));
-    expect(captured.single.contentCategory, 'Sac de riz');
+    expect(captured.single.contentCategory, contains('Sac de riz'));
     expect(captured.single.customItems, hasLength(1));
   });
 

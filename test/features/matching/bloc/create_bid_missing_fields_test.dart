@@ -138,18 +138,18 @@ void main() {
       );
     });
 
-    test('écran colis : article de grille tient lieu de contenu', () {
+    test('écran colis : un article de grille ne dispense pas du contenu', () {
       expect(
         missingFieldsFor(
           CreateBidStep.parcel,
           base.copyWith(contents: {}, hasGridItems: true),
         ),
-        isEmpty,
+        [CreateBidField.content],
       );
     });
 
     test(
-      'rien de coché mais des articles hors grille (négociation) → rien',
+      'rien de coché mais des articles hors grille (négociation) → content',
       () {
         expect(
           missingFieldsFor(
@@ -160,7 +160,7 @@ void main() {
               hasCustomItems: true,
             ),
           ),
-          isEmpty,
+          [CreateBidField.content],
         );
       },
     );
@@ -200,13 +200,13 @@ void main() {
       );
     });
 
-    test('« Autre » vide mais Vêtements coché → rien', () {
+    test('« Autre » vide avec Vêtements coché → otherContent', () {
       expect(
         missingFieldsFor(
           CreateBidStep.parcel,
           base.copyWith(otherSelected: true, otherText: ''),
         ),
-        isEmpty,
+        [CreateBidField.otherContent],
       );
     });
 
