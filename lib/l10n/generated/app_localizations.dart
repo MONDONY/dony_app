@@ -25112,8 +25112,8 @@ abstract class AppLocalizations {
   /// Texte de l'étape 3 de « Comment ça marche », montant déjà formaté avec sa devise (referral_screen.dart).
   ///
   /// In fr, this message translates to:
-  /// **'{amount} sur votre solde Yadony, ou un code de -{percent} % sur votre prochain envoi (valable 6 mois).'**
-  String referralStepChooseBody(String amount, int percent);
+  /// **'{amount} sur votre solde Yadony, ou un code de -{percent} % sur votre prochain envoi (valable {months, plural, =1{1 mois} other{{months} mois}}).'**
+  String referralStepChooseBody(String amount, int percent, int months);
 
   /// Lien en bas de l'écran Parrainage, ouvre la saisie d'un code parrain ; masqué si le compte a déjà été parrainé (referral_screen.dart).
   ///
@@ -25160,8 +25160,8 @@ abstract class AppLocalizations {
   /// Description de l'option « code de réduction » (referral_reward_sheets.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Un code personnel à saisir au paiement. Valable 6 mois, une fois.'**
-  String get referralChoiceCodeBody;
+  /// **'Un code personnel à saisir au paiement. Valable {months, plural, =1{1 mois} other{{months} mois}}, une fois.'**
+  String referralChoiceCodeBody(int months);
 
   /// Pastille de l'option « code de réduction » (referral_reward_sheets.dart).
   ///
@@ -25210,6 +25210,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le montant apparaît dans votre Portefeuille. Il sert à régler les frais de service Yadony de vos demandes payées en espèces.'**
   String get referralWalletCreditedBody;
+
+  /// Titre de la carte bleue de l'écran Parrainage quand la récompense « code » est une remise sur les frais Yadony (rewardFeeDiscountPercent présent) : toujours « jusqu'à », jamais « sur votre envoi » (referral_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à -{percent} % sur vos frais ou {amount} de solde'**
+  String referralHeroFeeTitle(int percent, String amount);
+
+  /// Étape 3 de « Comment ça marche » en remise sur les frais ; validité servie par le back (6 mois sans valeur).
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} sur votre solde Yadony, ou un code jusqu\'à -{percent} % sur vos frais (valable {months, plural, =1{1 mois} other{{months} mois}}).'**
+  String referralStepChooseFeeBody(String amount, int percent, int months);
+
+  /// Option « code » de la feuille de choix, remise sur les frais Yadony (conditions figées du filleul).
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à -{percent} % sur mes frais'**
+  String referralChoiceFeeCodeTitle(int percent);
+
+  /// Détail de l'option « code » en remise sur les frais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour envoyer un colis. Un code personnel, valable {months, plural, =1{1 mois} other{{months} mois}}, une fois. Des frais minimum s\'appliquent.'**
+  String referralChoiceFeeCodeBody(int months);
+
+  /// Détail de l'option « solde » quand la récompense code est en remise sur les frais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les voyageurs : sert à régler les frais des colis payés en espèces. Non retirable.'**
+  String get referralChoiceFeeWalletBody;
+
+  /// Bouton de la feuille de choix, option code en remise sur les frais (le pourcentage est déjà dans l'option).
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir mon code'**
+  String get referralChoiceFeeCodeCta;
+
+  /// Confirmation après le choix d'un code en remise sur les frais (DiscountCode.feePercent présent).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code est prêt : jusqu\'à -{percent} % sur vos frais'**
+  String referralCodeReadyFeeTitle(int percent);
+
+  /// Corps de la confirmation d'un code en remise sur les frais.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez-le au paiement d\'un colis. Il est réservé à votre compte. Des frais minimum s\'appliquent.'**
+  String get referralCodeReadyFeeBody;
+
+  /// Titre de la section de l'écran Parrainage qui annonce le code de bienvenue du filleul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre proche gagne aussi'**
+  String get referralWelcomeTitle;
+
+  /// Offre de bienvenue du filleul en remise sur les frais (welcomeFeeDiscountPercent).
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à -{percent} % sur les frais de son premier envoi'**
+  String referralWelcomeFeeOffer(int percent);
+
+  /// Offre de bienvenue du filleul en remise sur le prix (welcomeDiscountPercent, sans remise sur les frais).
+  ///
+  /// In fr, this message translates to:
+  /// **'-{percent} % sur son premier envoi'**
+  String referralWelcomePriceOffer(int percent);
+
+  /// Sous-titre de l'offre de bienvenue du filleul.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code personnel, dès que votre code parrain est saisi.'**
+  String get referralWelcomeOfferBody;
+
+  /// Pastille d'un filleul dont le premier envoi est livré mais dont le parrain a atteint son plafond de récompenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maximum atteint'**
+  String get referralBadgeCapped;
+
+  /// Ligne d'un filleul au plafond, avec le plafond servi par le back (maxRewardedReferees).
+  ///
+  /// In fr, this message translates to:
+  /// **'Maximum de {max} filleuls récompensés atteint'**
+  String referralRefereeCappedNote(int max);
+
+  /// Même ligne quand le back ne publie pas le plafond.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre maximum de récompenses atteint'**
+  String get referralRefereeCappedNoteNoMax;
 
   /// Titre du refus 422 `reason-not-applicable` (ReportService.java, error_catalog.dart) : le motif choisi ne s'applique pas au type de cible signalée.
   ///

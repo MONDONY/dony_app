@@ -15110,8 +15110,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get referralStepChooseTitle => 'You choose';
 
   @override
-  String referralStepChooseBody(String amount, int percent) {
-    return '$amount on your Yadony balance, or a $percent% off code for your next shipment (valid for 6 months).';
+  String referralStepChooseBody(String amount, int percent, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$amount on your Yadony balance, or a $percent% off code for your next shipment (valid for $_temp0).';
   }
 
   @override
@@ -15144,8 +15150,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get referralChoiceCodeBody =>
-      'A personal code to enter at checkout. Valid for 6 months, single use.';
+  String referralChoiceCodeBody(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return 'A personal code to enter at checkout. Valid for $_temp0, single use.';
+  }
 
   @override
   String referralPercentBadge(int percent) {
@@ -15181,6 +15194,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referralWalletCreditedBody =>
       'The amount shows in your Wallet. Use it to pay the Yadony service fee on your cash-paid requests.';
+
+  @override
+  String referralHeroFeeTitle(int percent, String amount) {
+    return 'Up to $percent% off your fees or $amount balance credit';
+  }
+
+  @override
+  String referralStepChooseFeeBody(String amount, int percent, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$amount on your Yadony balance, or a code for up to $percent% off your fees (valid for $_temp0).';
+  }
+
+  @override
+  String referralChoiceFeeCodeTitle(int percent) {
+    return 'Up to $percent% off my fees';
+  }
+
+  @override
+  String referralChoiceFeeCodeBody(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return 'To send a parcel. A personal code, valid for $_temp0, single use. A minimum fee applies.';
+  }
+
+  @override
+  String get referralChoiceFeeWalletBody =>
+      'For travelers: pays the fees on parcels paid in cash. Can\'t be withdrawn.';
+
+  @override
+  String get referralChoiceFeeCodeCta => 'Get my code';
+
+  @override
+  String referralCodeReadyFeeTitle(int percent) {
+    return 'Your code is ready: up to $percent% off your fees';
+  }
+
+  @override
+  String get referralCodeReadyFeeBody =>
+      'Enter it when you pay for a parcel. It\'s reserved for your account. A minimum fee applies.';
+
+  @override
+  String get referralWelcomeTitle => 'Your friend gets a reward too';
+
+  @override
+  String referralWelcomeFeeOffer(int percent) {
+    return 'Up to $percent% off the fees on their first shipment';
+  }
+
+  @override
+  String referralWelcomePriceOffer(int percent) {
+    return '$percent% off their first shipment';
+  }
+
+  @override
+  String get referralWelcomeOfferBody =>
+      'A personal code, as soon as your referral code is entered.';
+
+  @override
+  String get referralBadgeCapped => 'Limit reached';
+
+  @override
+  String referralRefereeCappedNote(int max) {
+    return 'Limit of $max rewarded referrals reached';
+  }
+
+  @override
+  String get referralRefereeCappedNoteNoMax =>
+      'Maximum number of rewards reached';
 
   @override
   String get errorReportReasonNotApplicableTitle => 'Invalid reason';

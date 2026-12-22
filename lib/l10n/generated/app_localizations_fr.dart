@@ -15217,8 +15217,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get referralStepChooseTitle => 'Vous choisissez';
 
   @override
-  String referralStepChooseBody(String amount, int percent) {
-    return '$amount sur votre solde Yadony, ou un code de -$percent % sur votre prochain envoi (valable 6 mois).';
+  String referralStepChooseBody(String amount, int percent, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '1 mois',
+    );
+    return '$amount sur votre solde Yadony, ou un code de -$percent % sur votre prochain envoi (valable $_temp0).';
   }
 
   @override
@@ -15251,8 +15257,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get referralChoiceCodeBody =>
-      'Un code personnel à saisir au paiement. Valable 6 mois, une fois.';
+  String referralChoiceCodeBody(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '1 mois',
+    );
+    return 'Un code personnel à saisir au paiement. Valable $_temp0, une fois.';
+  }
 
   @override
   String referralPercentBadge(int percent) {
@@ -15288,6 +15301,83 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get referralWalletCreditedBody =>
       'Le montant apparaît dans votre Portefeuille. Il sert à régler les frais de service Yadony de vos demandes payées en espèces.';
+
+  @override
+  String referralHeroFeeTitle(int percent, String amount) {
+    return 'Jusqu\'à -$percent % sur vos frais ou $amount de solde';
+  }
+
+  @override
+  String referralStepChooseFeeBody(String amount, int percent, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '1 mois',
+    );
+    return '$amount sur votre solde Yadony, ou un code jusqu\'à -$percent % sur vos frais (valable $_temp0).';
+  }
+
+  @override
+  String referralChoiceFeeCodeTitle(int percent) {
+    return 'Jusqu\'à -$percent % sur mes frais';
+  }
+
+  @override
+  String referralChoiceFeeCodeBody(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months mois',
+      one: '1 mois',
+    );
+    return 'Pour envoyer un colis. Un code personnel, valable $_temp0, une fois. Des frais minimum s\'appliquent.';
+  }
+
+  @override
+  String get referralChoiceFeeWalletBody =>
+      'Pour les voyageurs : sert à régler les frais des colis payés en espèces. Non retirable.';
+
+  @override
+  String get referralChoiceFeeCodeCta => 'Recevoir mon code';
+
+  @override
+  String referralCodeReadyFeeTitle(int percent) {
+    return 'Votre code est prêt : jusqu\'à -$percent % sur vos frais';
+  }
+
+  @override
+  String get referralCodeReadyFeeBody =>
+      'Saisissez-le au paiement d\'un colis. Il est réservé à votre compte. Des frais minimum s\'appliquent.';
+
+  @override
+  String get referralWelcomeTitle => 'Votre proche gagne aussi';
+
+  @override
+  String referralWelcomeFeeOffer(int percent) {
+    return 'Jusqu\'à -$percent % sur les frais de son premier envoi';
+  }
+
+  @override
+  String referralWelcomePriceOffer(int percent) {
+    return '-$percent % sur son premier envoi';
+  }
+
+  @override
+  String get referralWelcomeOfferBody =>
+      'Un code personnel, dès que votre code parrain est saisi.';
+
+  @override
+  String get referralBadgeCapped => 'Maximum atteint';
+
+  @override
+  String referralRefereeCappedNote(int max) {
+    return 'Maximum de $max filleuls récompensés atteint';
+  }
+
+  @override
+  String get referralRefereeCappedNoteNoMax =>
+      'Nombre maximum de récompenses atteint';
 
   @override
   String get errorReportReasonNotApplicableTitle => 'Motif invalide';

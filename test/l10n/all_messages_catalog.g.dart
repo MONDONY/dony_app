@@ -5343,6 +5343,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'referralStepChooseBody': (l) => l.referralStepChooseBody(
     placeholderMarker('amount'),
     intPlaceholderValue,
+    intPlaceholderValue,
   ),
   'referralHaveCodeLink': (l) => l.referralHaveCodeLink,
   'referralChoiceTitle': (l) => l.referralChoiceTitle,
@@ -5354,7 +5355,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'referralChoiceWalletBody': (l) => l.referralChoiceWalletBody,
   'referralChoiceCodeTitle': (l) =>
       l.referralChoiceCodeTitle(intPlaceholderValue),
-  'referralChoiceCodeBody': (l) => l.referralChoiceCodeBody,
+  'referralChoiceCodeBody': (l) =>
+      l.referralChoiceCodeBody(intPlaceholderValue),
   'referralPercentBadge': (l) => l.referralPercentBadge(intPlaceholderValue),
   'referralChoiceWalletNote': (l) => l.referralChoiceWalletNote,
   'referralChoiceWalletCta': (l) =>
@@ -5365,6 +5367,32 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'referralCodeReadyBody': (l) => l.referralCodeReadyBody,
   'referralCodeSingleUse': (l) => l.referralCodeSingleUse,
   'referralWalletCreditedBody': (l) => l.referralWalletCreditedBody,
+  'referralHeroFeeTitle': (l) =>
+      l.referralHeroFeeTitle(intPlaceholderValue, placeholderMarker('amount')),
+  'referralStepChooseFeeBody': (l) => l.referralStepChooseFeeBody(
+    placeholderMarker('amount'),
+    intPlaceholderValue,
+    intPlaceholderValue,
+  ),
+  'referralChoiceFeeCodeTitle': (l) =>
+      l.referralChoiceFeeCodeTitle(intPlaceholderValue),
+  'referralChoiceFeeCodeBody': (l) =>
+      l.referralChoiceFeeCodeBody(intPlaceholderValue),
+  'referralChoiceFeeWalletBody': (l) => l.referralChoiceFeeWalletBody,
+  'referralChoiceFeeCodeCta': (l) => l.referralChoiceFeeCodeCta,
+  'referralCodeReadyFeeTitle': (l) =>
+      l.referralCodeReadyFeeTitle(intPlaceholderValue),
+  'referralCodeReadyFeeBody': (l) => l.referralCodeReadyFeeBody,
+  'referralWelcomeTitle': (l) => l.referralWelcomeTitle,
+  'referralWelcomeFeeOffer': (l) =>
+      l.referralWelcomeFeeOffer(intPlaceholderValue),
+  'referralWelcomePriceOffer': (l) =>
+      l.referralWelcomePriceOffer(intPlaceholderValue),
+  'referralWelcomeOfferBody': (l) => l.referralWelcomeOfferBody,
+  'referralBadgeCapped': (l) => l.referralBadgeCapped,
+  'referralRefereeCappedNote': (l) =>
+      l.referralRefereeCappedNote(intPlaceholderValue),
+  'referralRefereeCappedNoteNoMax': (l) => l.referralRefereeCappedNoteNoMax,
   'errorReportReasonNotApplicableTitle': (l) =>
       l.errorReportReasonNotApplicableTitle,
   'errorReportReasonNotApplicableMessage': (l) =>
@@ -11084,6 +11112,8 @@ const textParameters = <String, List<String>>{
   'referralChoiceSubtitle': ['name'],
   'referralChoiceWalletTitle': ['amount'],
   'referralChoiceWalletCta': ['amount'],
+  'referralHeroFeeTitle': ['amount'],
+  'referralStepChooseFeeBody': ['amount'],
   'currencySelectorConfirm': ['code'],
   'currencyCardAndCashAvailable': ['currency'],
   'currencyMobileMoneyAndCashAvailable': ['currency'],
