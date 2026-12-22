@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
@@ -7,12 +8,14 @@ import 'package:dony/features/referral/data/models/referral_info.dart';
 import 'package:dony/features/referral/data/referral_repository.dart';
 import 'package:dony/features/referral/presentation/screens/referral_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/l10n_test_helpers.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 
@@ -93,6 +96,15 @@ const _feeInfo = ReferralInfo(
   codeValidityMonths: 6,
 );
 
+/// Nombre de lignes d'un texte rendu (une boîte de sélection par ligne).
+int _lineCount(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final length = tester.widget<Text>(text).data!.length;
+  return paragraph
+      .getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length))
+      .length;
+}
+
 Finder _normalized(String text) => find.byWidgetPredicate(
   (w) => w is Text && w.data?.replaceAll(RegExp(r'\s'), ' ') == text,
 );
@@ -116,23 +128,27 @@ void main() {
     addTearDown(view.reset);
   });
 
-  Widget wrap({String? prefillCode, bool hasPublishedTrip = false}) =>
-      BlocProvider<ReferralBloc>.value(
-        value: bloc,
-        child: MaterialApp.router(
-          routerConfig: GoRouter(
-            routes: [
-              GoRoute(
-                path: '/',
-                builder: (_, _) => ReferralScreen(
-                  prefillCode: prefillCode,
-                  hasPublishedTrip: hasPublishedTrip,
-                ),
-              ),
-            ],
+  Widget wrap({
+    String? prefillCode,
+    bool hasCompletedTrip = false,
+    ThemeData? theme,
+  }) => BlocProvider<ReferralBloc>.value(
+    value: bloc,
+    child: MaterialApp.router(
+      theme: theme,
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => ReferralScreen(
+              prefillCode: prefillCode,
+              hasCompletedTrip: hasCompletedTrip,
+            ),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   ReferralLoaded loaded({
     ReferralInfo info = _info,
@@ -580,7 +596,7 @@ void main() {
           'présélectionné', (tester) async {
         when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
 
-        await tester.pumpWidget(wrap(hasPublishedTrip: published));
+        await tester.pumpWidget(wrap(hasCompletedTrip: published));
         await tester.pump(const Duration(milliseconds: 800));
         await tester.tap(find.text('Choisir ma récompense'));
         await tester.pumpAndSettle();
@@ -668,6 +684,7 @@ void main() {
       testWidgets('${english ? 'EN' : 'FR'} : aucun débordement', (
         tester,
       ) async {
+        await loadAppFonts();
         if (english) useEnglish();
         final view = TestWidgetsFlutterBinding.ensureInitialized()
             .platformDispatcher
@@ -693,16 +710,23 @@ void main() {
         );
 
         // Référence : largeur confortable.
-        await tester.pumpWidget(wrap());
+        await tester.pumpWidget(wrap(theme: AppTheme.light()));
         await tester.pump(const Duration(milliseconds: 800));
         final reference = tester.getSize(button).height;
 
         view.physicalSize = const Size(360 * 3, 9000);
-        await tester.pumpWidget(wrap());
+        await tester.pumpWidget(wrap(theme: AppTheme.light()));
         await tester.pump(const Duration(milliseconds: 800));
 
         expect(tester.takeException(), isNull);
         expect(tester.getSize(button).height, reference);
+        // Libellé sur une ligne et dans la largeur du bouton.
+        final label = find.descendant(of: button, matching: find.byType(Text));
+        expect(_lineCount(tester, label), 1);
+        expect(
+          tester.getSize(label).width,
+          lessThanOrEqualTo(tester.getSize(button).width),
+        );
       });
     }
   });

@@ -8,10 +8,12 @@ import 'package:dony/features/referral/data/models/referee.dart';
 import 'package:dony/features/referral/data/models/referral_info.dart';
 import 'package:dony/features/referral/presentation/widgets/referral_reward_sheets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/l10n_test_helpers.dart';
 
 class _MockReferralBloc extends MockBloc<ReferralEvent, ReferralState>
@@ -64,6 +66,15 @@ const _frozenFeeReferee = Referee(
   offeredValidityMonths: 6,
 );
 
+/// Nombre de lignes d'un texte rendu (une boîte de sélection par ligne).
+int _lineCount(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final length = tester.widget<Text>(text).data!.length;
+  return paragraph
+      .getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length))
+      .length;
+}
+
 Finder _normalized(String text) => find.byWidgetPredicate(
   (w) => w is Text && w.data?.replaceAll(RegExp(r'\s'), ' ') == text,
 );
@@ -95,11 +106,13 @@ void main() {
     WidgetTester tester, {
     Referee referee = _referee,
     ReferralInfo info = _info,
-    bool hasPublishedTrip = false,
+    bool hasCompletedTrip = false,
+    ThemeData? theme,
   }) async {
     Referee? result;
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -110,7 +123,7 @@ void main() {
                     bloc: bloc,
                     referee: referee,
                     info: info,
-                    hasPublishedTrip: hasPublishedTrip,
+                    hasCompletedTrip: hasCompletedTrip,
                   );
                 },
                 child: const Text('open'),
@@ -290,7 +303,7 @@ void main() {
         tester,
         referee: _frozenFeeReferee,
         info: _feeInfo,
-        hasPublishedTrip: true,
+        hasCompletedTrip: true,
       );
 
       expect(_normalized('Recevoir 5 €'), findsOneWidget);
@@ -356,23 +369,83 @@ void main() {
     });
 
     for (final english in [false, true]) {
-      testWidgets('${english ? 'EN' : 'FR'} à 360 dp : aucun débordement, '
-          'bouton de même hauteur', (tester) async {
+      testWidgets('${english ? 'EN' : 'FR'} à 360 dp : libellés du bouton à '
+          'leur taille normale, sur une ligne', (tester) async {
+        await loadAppFonts();
         if (english) useEnglish();
         tester.view.physicalSize = const Size(360 * 3, 800 * 3);
         tester.view.devicePixelRatio = 3;
         addTearDown(tester.view.reset);
-        await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+        // Valeurs les plus longues : 100 % des frais, 1 000 € de solde.
+        await openChoice(
+          tester,
+          referee: const Referee(
+            invitationId: 'inv-1',
+            status: RefereeStatus.firstDelivery,
+            rewardStatus: RewardStatus.available,
+            offeredFeeDiscountPercent: 100,
+            offeredWalletAmount: 1000,
+            offeredDiscountPercent: 4,
+            offeredValidityMonths: 12,
+          ),
+          info: _feeInfo,
+          theme: AppTheme.light(),
+        );
 
-        final codeButton = find.byType(DonyButton);
-        final codeHeight = tester.getSize(codeButton).height;
+        // DonyButton rétrécit un libellé trop long (FittedBox scaleDown) au
+        // lieu de déborder : le texte doit tenir à sa taille naturelle.
+        void expectLabelNotShrunk() {
+          final button = find.byType(DonyButton);
+          final fitted = find.descendant(
+            of: button,
+            matching: find.byType(FittedBox),
+          );
+          final label = find.descendant(
+            of: fitted,
+            matching: find.byType(Text),
+          );
+          expect(
+            tester.getSize(label).width,
+            lessThanOrEqualTo(tester.getSize(fitted).width + 0.01),
+            reason: 'libellé rétréci par le FittedBox',
+          );
+          expect(_lineCount(tester, label), 1);
+        }
+
+        expectLabelNotShrunk(); // code présélectionné
+        final codeHeight = tester.getSize(find.byType(DonyButton)).height;
         await tester.tap(find.byKey(const ValueKey('referral-choice-wallet')));
         await tester.pumpAndSettle();
+        expectLabelNotShrunk(); // solde
 
         expect(tester.takeException(), isNull);
         expect(tester.getSize(find.byType(DonyButton)).height, codeHeight);
       });
     }
+
+    testWidgets('mode frais : le code est au-dessus du solde', (tester) async {
+      await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+      final code = tester.getTopLeft(
+        find.byKey(const ValueKey('referral-choice-code')),
+      );
+      final wallet = tester.getTopLeft(
+        find.byKey(const ValueKey('referral-choice-wallet')),
+      );
+      expect(code.dy, lessThan(wallet.dy));
+    });
+
+    testWidgets('mode prix : le solde reste au-dessus du code', (tester) async {
+      await openChoice(tester);
+
+      final code = tester.getTopLeft(
+        find.byKey(const ValueKey('referral-choice-code')),
+      );
+      final wallet = tester.getTopLeft(
+        find.byKey(const ValueKey('referral-choice-wallet')),
+      );
+      expect(wallet.dy, lessThan(code.dy));
+    });
   });
 
   group('confirmation', () {
@@ -451,6 +524,54 @@ void main() {
       );
       expect(find.textContaining('prochain envoi'), findsNothing);
       expect(find.text('MERCI-ABOU-7K2F'), findsOneWidget);
+    });
+
+    testWidgets('sans code renvoyé : conditions promises au filleul', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ReferralRewardConfirmation(
+              referee: Referee(
+                invitationId: 'inv-1',
+                rewardStatus: RewardStatus.chosen,
+                rewardChoice: RewardChoice.discountCode,
+              ),
+              offeredReferee: _frozenFeeReferee,
+              // Barème courant : 60 %, pas celui promis.
+              info: _feeInfo,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        _normalized('Votre code est prêt : jusqu\'à -80 % sur vos frais'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans montant renvoyé : crédit promis, pas le barème', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ReferralRewardConfirmation(
+              referee: Referee(
+                invitationId: 'inv-1',
+                rewardStatus: RewardStatus.chosen,
+                rewardChoice: RewardChoice.walletCredit,
+              ),
+              offeredReferee: _frozenFeeReferee,
+              info: _feeInfo,
+            ),
+          ),
+        ),
+      );
+
+      expect(_normalized('5 € ajoutés à votre solde'), findsOneWidget);
     });
   });
 }

@@ -22,7 +22,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Les conditions annoncées sont celles figées du filleul ([RewardOffer]),
 /// jamais le barème courant qui a pu changer depuis.
 abstract final class ReferralRewardChoiceSheet {
-  /// [hasPublishedTrip] : la personne a déjà fait un trajet. En remise sur
+  /// [hasCompletedTrip] : la personne a déjà fait un trajet. En remise sur
   /// les frais, le solde (utile aux voyageurs) est alors présélectionné, sinon
   /// le code. En remise sur le prix, le solde reste présélectionné.
   static Future<Referee?> show(
@@ -30,14 +30,14 @@ abstract final class ReferralRewardChoiceSheet {
     required ReferralBloc bloc,
     required Referee referee,
     required ReferralInfo info,
-    bool hasPublishedTrip = false,
+    bool hasCompletedTrip = false,
   }) {
     final l = context.l10n;
     final offer = RewardOffer.of(referee, info);
     // Seuls les taps sur les options écrivent dans ce notifier : il peut
     // être libéré au `whenComplete`.
     final selected = ValueNotifier<RewardChoice>(
-      offer.discountsFees && !hasPublishedTrip
+      offer.discountsFees && !hasCompletedTrip
           ? RewardChoice.discountCode
           : RewardChoice.walletCredit,
     );
@@ -121,52 +121,57 @@ class _ChoiceOptions extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final amount = _offerAmount(l, offer);
-    final percent = offer.discountPercent;
     final feePercent = offer.feePercent;
     return ValueListenableBuilder<RewardChoice>(
       valueListenable: selected,
-      builder: (context, choice, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _ChoiceOption(
-            key: const ValueKey('referral-choice-wallet'),
-            badge: amount,
-            badgeIcon: feePercent == null ? null : 'wallet',
-            title: l.referralChoiceWalletTitle(amount),
-            body: feePercent == null
-                ? l.referralChoiceWalletBody
-                : l.referralChoiceFeeWalletBody,
-            selected: choice == RewardChoice.walletCredit,
-            onTap: () => selected.value = RewardChoice.walletCredit,
-          ),
-          const SizedBox(height: DonySpacing.sm + 2),
-          _ChoiceOption(
-            key: const ValueKey('referral-choice-code'),
-            badge: l.referralPercentBadge(feePercent ?? percent),
-            badgeIcon: feePercent == null ? null : 'tag',
-            title: feePercent == null
-                ? l.referralChoiceCodeTitle(percent)
-                : l.referralChoiceFeeCodeTitle(feePercent),
-            body: feePercent == null
-                ? l.referralChoiceCodeBody(offer.validityMonths)
-                : l.referralChoiceFeeCodeBody(offer.validityMonths),
-            selected: choice == RewardChoice.discountCode,
-            onTap: () => selected.value = RewardChoice.discountCode,
-          ),
-          // En remise sur les frais, le détail de l'option « solde » dit déjà
-          // à quoi il sert : la mention ne ferait que le répéter.
-          if (feePercent == null) ...[
-            const SizedBox(height: DonySpacing.md + 2),
-            Text(
-              l.referralChoiceWalletNote,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
+      builder: (context, choice, _) {
+        final wallet = _ChoiceOption(
+          key: const ValueKey('referral-choice-wallet'),
+          badge: amount,
+          badgeIcon: offer.discountsFees ? 'wallet' : null,
+          title: l.referralChoiceWalletTitle(amount),
+          body: offer.discountsFees
+              ? l.referralChoiceFeeWalletBody
+              : l.referralChoiceWalletBody,
+          selected: choice == RewardChoice.walletCredit,
+          onTap: () => selected.value = RewardChoice.walletCredit,
+        );
+        final code = _ChoiceOption(
+          key: const ValueKey('referral-choice-code'),
+          badge: l.referralPercentBadge(feePercent ?? offer.discountPercent),
+          badgeIcon: offer.discountsFees ? 'tag' : null,
+          title: feePercent == null
+              ? l.referralChoiceCodeTitle(offer.discountPercent)
+              : l.referralChoiceFeeCodeTitle(feePercent),
+          body: feePercent == null
+              ? l.referralChoiceCodeBody(offer.validityMonths)
+              : l.referralChoiceFeeCodeBody(offer.validityMonths),
+          selected: choice == RewardChoice.discountCode,
+          onTap: () => selected.value = RewardChoice.discountCode,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Remise sur les frais : le code d'abord, comme la maquette ; en
+            // remise sur le prix, l'ordre d'avant (solde puis code).
+            if (offer.discountsFees) code else wallet,
+            const SizedBox(height: DonySpacing.sm + 2),
+            if (offer.discountsFees) wallet else code,
+            // En remise sur les frais, le détail de l'option « solde » dit
+            // déjà à quoi il sert : la mention ne ferait que le répéter.
+            if (!offer.discountsFees) ...[
+              const SizedBox(height: DonySpacing.md + 2),
+              Text(
+                l.referralChoiceWalletNote,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+            const SizedBox(height: DonySpacing.sm),
           ],
-          const SizedBox(height: DonySpacing.sm),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -295,10 +300,14 @@ class _ChoiceOption extends StatelessWidget {
 /// Confirmation après le choix : le code de réduction à copier, ou le
 /// crédit ajouté au solde.
 abstract final class ReferralRewardConfirmationSheet {
+  /// [offeredReferee] : le filleul tel qu'il était avant le choix, porteur des
+  /// conditions figées promises ; sert de repli quand le serveur ne renvoie
+  /// pas le code ou le montant.
   static Future<void> show(
     BuildContext context, {
     required Referee referee,
     required ReferralInfo info,
+    Referee? offeredReferee,
   }) {
     final l = context.l10n;
     return DonyBottomSheet.show<void>(
@@ -309,7 +318,11 @@ abstract final class ReferralRewardConfirmationSheet {
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
       ),
-      child: ReferralRewardConfirmation(referee: referee, info: info),
+      child: ReferralRewardConfirmation(
+        referee: referee,
+        info: info,
+        offeredReferee: offeredReferee,
+      ),
     );
   }
 }
@@ -320,24 +333,28 @@ class ReferralRewardConfirmation extends StatelessWidget {
     super.key,
     required this.referee,
     required this.info,
+    this.offeredReferee,
   });
 
   final Referee referee;
   final ReferralInfo info;
+
+  /// Le filleul avant le choix (conditions figées promises), repli quand la
+  /// réponse du serveur ne porte pas le code ou le montant.
+  final Referee? offeredReferee;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final offer = RewardOffer.of(offeredReferee ?? referee, info);
     final isCode = referee.rewardChoice == RewardChoice.discountCode;
     final code = referee.discountCode;
     // Code en remise sur les frais : « jusqu'à -X % sur vos frais ». Sans
-    // code reçu, le barème courant dit le mode.
-    final feePercent = code != null
-        ? code.feePercent
-        : info.rewardFeeDiscountPercent;
-    final percent = code?.percent ?? info.effectiveRewardDiscountPercent;
+    // code reçu, les conditions promises au filleul disent le mode.
+    final feePercent = code != null ? code.feePercent : offer.feePercent;
+    final percent = code?.percent ?? offer.discountPercent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -361,7 +378,11 @@ class ReferralRewardConfirmation extends StatelessWidget {
                     ? l.referralCodeReadyTitle(percent)
                     : l.referralCodeReadyFeeTitle(feePercent))
               : l.referralWalletCredited(
-                  formatRefereeWalletAmount(l, referee, info),
+                  formatReferralAmount(
+                    l,
+                    referee.walletAmount ?? offer.walletAmount,
+                    referee.walletCurrency ?? offer.walletCurrency,
+                  ),
                 ),
           textAlign: TextAlign.center,
           style: tt.displaySmall?.copyWith(

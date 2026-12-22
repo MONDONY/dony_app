@@ -25280,7 +25280,7 @@ abstract class AppLocalizations {
   /// Sous-titre de l'offre de bienvenue du filleul.
   ///
   /// In fr, this message translates to:
-  /// **'Un code personnel, dès l\'inscription.'**
+  /// **'Un code personnel, dès que votre code parrain est saisi.'**
   String get referralWelcomeOfferBody;
 
   /// Pastille d'un filleul dont le premier envoi est livré mais dont le parrain a atteint son plafond de récompenses.

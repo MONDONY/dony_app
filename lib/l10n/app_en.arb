@@ -8053,7 +8053,7 @@
   "referralWelcomeTitle": "Your friend gets a reward too",
   "referralWelcomeFeeOffer": "Up to {percent}% off the fees on their first shipment",
   "referralWelcomePriceOffer": "{percent}% off their first shipment",
-  "referralWelcomeOfferBody": "A personal code, right from sign-up.",
+  "referralWelcomeOfferBody": "A personal code, as soon as your referral code is entered.",
   "referralBadgeCapped": "Limit reached",
   "referralRefereeCappedNote": "Limit of {max} rewarded referrals reached",
   "referralRefereeCappedNoteNoMax": "Maximum number of rewards reached",

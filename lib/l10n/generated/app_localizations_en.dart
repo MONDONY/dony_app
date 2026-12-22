@@ -15257,7 +15257,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get referralWelcomeOfferBody => 'A personal code, right from sign-up.';
+  String get referralWelcomeOfferBody =>
+      'A personal code, as soon as your referral code is entered.';
 
   @override
   String get referralBadgeCapped => 'Limit reached';

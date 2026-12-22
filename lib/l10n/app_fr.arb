@@ -17022,7 +17022,7 @@
       }
     }
   },
-  "referralWelcomeOfferBody": "Un code personnel, dès l'inscription.",
+  "referralWelcomeOfferBody": "Un code personnel, dès que votre code parrain est saisi.",
   "@referralWelcomeOfferBody": {
     "description": "Sous-titre de l'offre de bienvenue du filleul."
   },

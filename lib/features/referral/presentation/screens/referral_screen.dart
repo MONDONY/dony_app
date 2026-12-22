@@ -29,13 +29,13 @@ class ReferralScreen extends StatefulWidget {
     super.key,
     this.prefillCode,
     this.pendingCodeStore,
-    this.hasPublishedTrip = false,
+    this.hasCompletedTrip = false,
   });
 
   /// La personne a déjà fait un trajet : la feuille de choix présélectionne
   /// alors le solde plutôt que le code (remise sur les frais seulement).
   /// Lu sur le compte déjà en mémoire (`UserModel.totalTrips`), sans appel.
-  final bool hasPublishedTrip;
+  final bool hasCompletedTrip;
 
   /// Code venu d'un lien d'invitation (`yadony://referral?code=…`) : si le
   /// compte n'a pas encore de parrain, la saisie du code s'ouvre pré-remplie.
@@ -105,7 +105,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
       return _LoadedBody(
         state: state,
         onRedeemTap: () => _openRedeem(context),
-        hasPublishedTrip: widget.hasPublishedTrip,
+        hasCompletedTrip: widget.hasCompletedTrip,
       );
     }
     return const DonyDetailSkeleton();
@@ -150,12 +150,12 @@ class _LoadedBody extends StatelessWidget {
   const _LoadedBody({
     required this.state,
     required this.onRedeemTap,
-    required this.hasPublishedTrip,
+    required this.hasCompletedTrip,
   });
 
   final ReferralLoaded state;
   final VoidCallback onRedeemTap;
-  final bool hasPublishedTrip;
+  final bool hasCompletedTrip;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +171,7 @@ class _LoadedBody extends StatelessWidget {
           info: info,
           loading: state.choosingInvitationId == referee.invitationId,
           enabled: !state.isChoosingReward,
-          hasPublishedTrip: hasPublishedTrip,
+          hasCompletedTrip: hasCompletedTrip,
         ),
       _StatsRow(state: state),
       if (info.hasWelcomeOffer) _WelcomeOfferCard(info: info),
@@ -426,14 +426,14 @@ class _RewardAvailableCard extends StatelessWidget {
     required this.info,
     required this.loading,
     required this.enabled,
-    required this.hasPublishedTrip,
+    required this.hasCompletedTrip,
   });
 
   final Referee referee;
   final ReferralInfo info;
   final bool loading;
   final bool enabled;
-  final bool hasPublishedTrip;
+  final bool hasCompletedTrip;
 
   Future<void> _choose(BuildContext context) async {
     final bloc = context.read<ReferralBloc>();
@@ -442,13 +442,14 @@ class _RewardAvailableCard extends StatelessWidget {
       bloc: bloc,
       referee: referee,
       info: info,
-      hasPublishedTrip: hasPublishedTrip,
+      hasCompletedTrip: hasCompletedTrip,
     );
     if (result == null || !context.mounted) return;
     await ReferralRewardConfirmationSheet.show(
       context,
       referee: result,
       info: info,
+      offeredReferee: referee,
     );
   }
 

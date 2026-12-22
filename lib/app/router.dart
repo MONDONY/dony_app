@@ -2014,7 +2014,7 @@ final GoRouter appRouter = GoRouter(
             state.uri.queryParameters['code'],
           ),
           pendingCodeStore: getIt<PendingReferralCodeStore>(),
-          hasPublishedTrip:
+          hasCompletedTrip:
               (context.read<AuthBloc>().state.currentUser?.totalTrips ?? 0) > 0,
         ),
       ),

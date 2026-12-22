@@ -15365,7 +15365,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get referralWelcomeOfferBody =>
-      'Un code personnel, dès l\'inscription.';
+      'Un code personnel, dès que votre code parrain est saisi.';
 
   @override
   String get referralBadgeCapped => 'Maximum atteint';
