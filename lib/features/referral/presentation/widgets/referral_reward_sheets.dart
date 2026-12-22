@@ -5,6 +5,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
 import 'package:dony/features/referral/data/models/referee.dart';
 import 'package:dony/features/referral/data/models/referral_info.dart';
+import 'package:dony/features/referral/data/models/reward_offer.dart';
 import 'package:dony/features/referral/presentation/referral_format.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,17 +18,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// Partage le [ReferralBloc] de l'écran Parrainage (pattern C : l'écran se
 /// met à jour tout seul).
+///
+/// Les conditions annoncées sont celles figées du filleul ([RewardOffer]),
+/// jamais le barème courant qui a pu changer depuis.
 abstract final class ReferralRewardChoiceSheet {
+  /// [hasPublishedTrip] : la personne a déjà fait un trajet. En remise sur
+  /// les frais, le solde (utile aux voyageurs) est alors présélectionné, sinon
+  /// le code. En remise sur le prix, le solde reste présélectionné.
   static Future<Referee?> show(
     BuildContext context, {
     required ReferralBloc bloc,
     required Referee referee,
     required ReferralInfo info,
+    bool hasPublishedTrip = false,
   }) {
     final l = context.l10n;
+    final offer = RewardOffer.of(referee, info);
     // Seuls les taps sur les options écrivent dans ce notifier : il peut
     // être libéré au `whenComplete`.
-    final selected = ValueNotifier<RewardChoice>(RewardChoice.walletCredit);
+    final selected = ValueNotifier<RewardChoice>(
+      offer.discountsFees && !hasPublishedTrip
+          ? RewardChoice.discountCode
+          : RewardChoice.walletCredit,
+    );
     final name = referee.displayName;
     return DonyBottomSheet.show<Referee>(
       context,
@@ -50,13 +63,14 @@ abstract final class ReferralRewardChoiceSheet {
                     state is ReferralLoaded &&
                     state.choosingInvitationId == referee.invitationId;
                 return DonyButton(
-                  label: choice == RewardChoice.discountCode
-                      ? l.referralChoiceCodeCta(
-                          info.effectiveRewardDiscountPercent,
-                        )
-                      : l.referralChoiceWalletCta(
-                          formatRewardWalletAmount(l, info),
-                        ),
+                  label: switch (choice) {
+                    RewardChoice.discountCode when offer.discountsFees =>
+                      l.referralChoiceFeeCodeCta,
+                    RewardChoice.discountCode => l.referralChoiceCodeCta(
+                      offer.discountPercent,
+                    ),
+                    _ => l.referralChoiceWalletCta(_offerAmount(l, offer)),
+                  },
                   isLoading: loading,
                   onPressed: loading
                       ? null
@@ -87,24 +101,28 @@ abstract final class ReferralRewardChoiceSheet {
             Navigator.of(context, rootNavigator: true).pop();
           }
         },
-        child: _ChoiceOptions(selected: selected, info: info),
+        child: _ChoiceOptions(selected: selected, offer: offer),
       ),
     ).whenComplete(selected.dispose);
   }
 }
 
+String _offerAmount(AppLocalizations l, RewardOffer offer) =>
+    formatReferralAmount(l, offer.walletAmount, offer.walletCurrency);
+
 class _ChoiceOptions extends StatelessWidget {
-  const _ChoiceOptions({required this.selected, required this.info});
+  const _ChoiceOptions({required this.selected, required this.offer});
 
   final ValueNotifier<RewardChoice> selected;
-  final ReferralInfo info;
+  final RewardOffer offer;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final amount = formatRewardWalletAmount(l, info);
-    final percent = info.effectiveRewardDiscountPercent;
+    final amount = _offerAmount(l, offer);
+    final percent = offer.discountPercent;
+    final feePercent = offer.feePercent;
     return ValueListenableBuilder<RewardChoice>(
       valueListenable: selected,
       builder: (context, choice, _) => Column(
@@ -113,27 +131,39 @@ class _ChoiceOptions extends StatelessWidget {
           _ChoiceOption(
             key: const ValueKey('referral-choice-wallet'),
             badge: amount,
+            badgeIcon: feePercent == null ? null : 'wallet',
             title: l.referralChoiceWalletTitle(amount),
-            body: l.referralChoiceWalletBody,
+            body: feePercent == null
+                ? l.referralChoiceWalletBody
+                : l.referralChoiceFeeWalletBody,
             selected: choice == RewardChoice.walletCredit,
             onTap: () => selected.value = RewardChoice.walletCredit,
           ),
           const SizedBox(height: DonySpacing.sm + 2),
           _ChoiceOption(
             key: const ValueKey('referral-choice-code'),
-            badge: l.referralPercentBadge(percent),
-            title: l.referralChoiceCodeTitle(percent),
-            body: l.referralChoiceCodeBody,
+            badge: l.referralPercentBadge(feePercent ?? percent),
+            badgeIcon: feePercent == null ? null : 'tag',
+            title: feePercent == null
+                ? l.referralChoiceCodeTitle(percent)
+                : l.referralChoiceFeeCodeTitle(feePercent),
+            body: feePercent == null
+                ? l.referralChoiceCodeBody(offer.validityMonths)
+                : l.referralChoiceFeeCodeBody(offer.validityMonths),
             selected: choice == RewardChoice.discountCode,
             onTap: () => selected.value = RewardChoice.discountCode,
           ),
-          const SizedBox(height: DonySpacing.md + 2),
-          Text(
-            l.referralChoiceWalletNote,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
+          // En remise sur les frais, le détail de l'option « solde » dit déjà
+          // à quoi il sert : la mention ne ferait que le répéter.
+          if (feePercent == null) ...[
+            const SizedBox(height: DonySpacing.md + 2),
+            Text(
+              l.referralChoiceWalletNote,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ],
           const SizedBox(height: DonySpacing.sm),
         ],
       ),
@@ -147,6 +177,7 @@ class _ChoiceOption extends StatelessWidget {
   const _ChoiceOption({
     super.key,
     required this.badge,
+    this.badgeIcon,
     required this.title,
     required this.body,
     required this.selected,
@@ -154,6 +185,10 @@ class _ChoiceOption extends StatelessWidget {
   });
 
   final String badge;
+
+  /// Icône à la place du [badge] texte : un pourcentage « jusqu'à » ne tient
+  /// pas dans la pastille de 48 pt sans laisser croire à un taux ferme.
+  final String? badgeIcon;
   final String title;
   final String body;
   final bool selected;
@@ -196,15 +231,21 @@ class _ChoiceOption extends StatelessWidget {
                   color: selected ? cs.primary : cs.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(DonyRadius.lg),
                 ),
-                child: Text(
-                  badge,
-                  maxLines: 1,
-                  style: tt.titleLarge?.copyWith(
-                    color: selected ? cs.onPrimary : cs.onSurface,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+                child: badgeIcon != null
+                    ? DonyIcon(
+                        badgeIcon!,
+                        size: 22,
+                        color: selected ? cs.onPrimary : cs.onSurface,
+                      )
+                    : Text(
+                        badge,
+                        maxLines: 1,
+                        style: tt.titleLarge?.copyWith(
+                          color: selected ? cs.onPrimary : cs.onSurface,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
               ),
               const SizedBox(width: DonySpacing.md + 2),
               Expanded(
@@ -291,6 +332,11 @@ class ReferralRewardConfirmation extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final isCode = referee.rewardChoice == RewardChoice.discountCode;
     final code = referee.discountCode;
+    // Code en remise sur les frais : « jusqu'à -X % sur vos frais ». Sans
+    // code reçu, le barème courant dit le mode.
+    final feePercent = code != null
+        ? code.feePercent
+        : info.rewardFeeDiscountPercent;
     final percent = code?.percent ?? info.effectiveRewardDiscountPercent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,7 +357,9 @@ class ReferralRewardConfirmation extends StatelessWidget {
         const SizedBox(height: DonySpacing.md),
         Text(
           isCode
-              ? l.referralCodeReadyTitle(percent)
+              ? (feePercent == null
+                    ? l.referralCodeReadyTitle(percent)
+                    : l.referralCodeReadyFeeTitle(feePercent))
               : l.referralWalletCredited(
                   formatRefereeWalletAmount(l, referee, info),
                 ),
@@ -324,7 +372,11 @@ class ReferralRewardConfirmation extends StatelessWidget {
         ),
         const SizedBox(height: DonySpacing.sm + 2),
         Text(
-          isCode ? l.referralCodeReadyBody : l.referralWalletCreditedBody,
+          !isCode
+              ? l.referralWalletCreditedBody
+              : (feePercent == null
+                    ? l.referralCodeReadyBody
+                    : l.referralCodeReadyFeeBody),
           textAlign: TextAlign.center,
           style: tt.bodyMedium?.copyWith(
             height: 1.45,

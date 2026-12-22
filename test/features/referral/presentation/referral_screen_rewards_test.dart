@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/l10n_test_helpers.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 
 class _MockReferralBloc extends MockBloc<ReferralEvent, ReferralState>
@@ -72,6 +73,26 @@ final _referees = [
   ),
 ];
 
+const _feeInfo = ReferralInfo(
+  code: 'JEAN1234',
+  shareUrl: 'https://yadony.com/r/JEAN1234',
+  totalInvited: 3,
+  signedUp: 3,
+  rewarded: 1,
+  hasBeenReferred: false,
+  activeVoucherCount: 0,
+  firstDelivery: 2,
+  pendingRewardCount: 1,
+  rewardWalletAmount: 5,
+  rewardWalletCurrency: 'EUR',
+  rewardDiscountPercent: 3,
+  rewardFeeDiscountPercent: 80,
+  welcomeFeeDiscountPercent: 100,
+  welcomeDiscountPercent: 4,
+  maxRewardedReferees: 50,
+  codeValidityMonths: 6,
+);
+
 Finder _normalized(String text) => find.byWidgetPredicate(
   (w) => w is Text && w.data?.replaceAll(RegExp(r'\s'), ' ') == text,
 );
@@ -95,19 +116,23 @@ void main() {
     addTearDown(view.reset);
   });
 
-  Widget wrap({String? prefillCode}) => BlocProvider<ReferralBloc>.value(
-    value: bloc,
-    child: MaterialApp.router(
-      routerConfig: GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (_, _) => ReferralScreen(prefillCode: prefillCode),
+  Widget wrap({String? prefillCode, bool hasPublishedTrip = false}) =>
+      BlocProvider<ReferralBloc>.value(
+        value: bloc,
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => ReferralScreen(
+                  prefillCode: prefillCode,
+                  hasPublishedTrip: hasPublishedTrip,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   ReferralLoaded loaded({
     ReferralInfo info = _info,
@@ -395,5 +420,290 @@ void main() {
 
       expect(find.text('Entrer un code parrain'), findsNothing);
     });
+  });
+
+  group('remise sur les frais', () {
+    testWidgets('titre en mode frais, jamais « sur votre prochain envoi »', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(
+        _normalized('Jusqu\'à -80 % sur vos frais ou 5 € de solde'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('sur votre prochain envoi', findRichText: true),
+        findsNothing,
+      );
+      expect(find.textContaining('-5 %'), findsNothing);
+    });
+
+    testWidgets('étape « Vous choisissez » : jusqu\'à, durée du back', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(
+        find.textContaining(
+          'un code jusqu\'à -80 % sur vos frais (valable 6 mois)',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('mode prix : titre inchangé, durée tirée du back', (
+      tester,
+    ) async {
+      const priceInfo = ReferralInfo(
+        code: 'ABOU1890',
+        shareUrl: 'https://yadony.com/r/ABOU1890',
+        totalInvited: 0,
+        signedUp: 0,
+        rewarded: 0,
+        hasBeenReferred: false,
+        activeVoucherCount: 0,
+        rewardDiscountPercent: 5,
+        codeValidityMonths: 3,
+      );
+      when(() => bloc.state).thenReturn(loaded(info: priceInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(
+        _normalized('5 € offerts ou -5 % sur votre prochain envoi'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('(valable 3 mois)'), findsOneWidget);
+    });
+
+    testWidgets('un seul mois : « 1 mois », sans pluriel', (tester) async {
+      when(() => bloc.state).thenReturn(
+        loaded(
+          info: const ReferralInfo(
+            code: 'A',
+            shareUrl: 'https://yadony.com/r/A',
+            totalInvited: 0,
+            signedUp: 0,
+            rewarded: 0,
+            hasBeenReferred: false,
+            activeVoucherCount: 0,
+            codeValidityMonths: 1,
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.textContaining('(valable 1 mois)'), findsOneWidget);
+    });
+
+    testWidgets('en anglais : titre, durée et pluriel', (tester) async {
+      useEnglish();
+      when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(
+        _normalized('Up to 80% off your fees or €5 balance credit'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('up to 80% off your fees (valid for 6 months)'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Votre proche gagne aussi » : frais de son premier envoi', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Votre proche gagne aussi'), findsOneWidget);
+      expect(
+        _normalized('Jusqu\'à -100 % sur les frais de son premier envoi'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('bienvenue en mode prix : -X % sur son premier envoi', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(
+        loaded(
+          info: const ReferralInfo(
+            code: 'A',
+            shareUrl: 'https://yadony.com/r/A',
+            totalInvited: 0,
+            signedUp: 0,
+            rewarded: 0,
+            hasBeenReferred: false,
+            activeVoucherCount: 0,
+            welcomeDiscountPercent: 5,
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Votre proche gagne aussi'), findsOneWidget);
+      expect(_normalized('-5 % sur son premier envoi'), findsOneWidget);
+    });
+
+    testWidgets('back sans offre de bienvenue : section absente', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(loaded());
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Votre proche gagne aussi'), findsNothing);
+    });
+
+    for (final published in [false, true]) {
+      testWidgets('feuille de choix ouverte de l\'écran : '
+          '${published ? 'trajet publié, solde' : 'aucun trajet, code'} '
+          'présélectionné', (tester) async {
+        when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+        await tester.pumpWidget(wrap(hasPublishedTrip: published));
+        await tester.pump(const Duration(milliseconds: 800));
+        await tester.tap(find.text('Choisir ma récompense'));
+        await tester.pumpAndSettle();
+
+        expect(
+          _normalized(published ? 'Recevoir 5 €' : 'Recevoir mon code'),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('rien sur la roue, nulle part', (tester) async {
+      when(() => bloc.state).thenReturn(loaded(info: _feeInfo));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.textContaining('roue'), findsNothing);
+    });
+  });
+
+  group('plafond de filleuls atteint', () {
+    const capped = Referee(
+      invitationId: 'inv-capped',
+      displayName: 'Binta C.',
+      status: RefereeStatus.firstDelivery,
+      capped: true,
+    );
+
+    testWidgets('pastille et phrase avec le plafond du back', (tester) async {
+      when(
+        () => bloc.state,
+      ).thenReturn(loaded(info: _feeInfo, referees: const [capped]));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Maximum atteint'), findsOneWidget);
+      expect(
+        find.text('Maximum de 50 filleuls récompensés atteint'),
+        findsOneWidget,
+      );
+      expect(find.text('Pas encore d\'envoi'), findsNothing);
+      expect(find.text('À choisir'), findsNothing);
+      expect(find.text('Récompense disponible'), findsNothing);
+    });
+
+    testWidgets('sans plafond publié : phrase générique', (tester) async {
+      when(() => bloc.state).thenReturn(loaded(referees: const [capped]));
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Maximum atteint'), findsOneWidget);
+      expect(
+        find.text('Nombre maximum de récompenses atteint'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('premier envoi livré sans plafond : ligne d\'avant', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(
+        loaded(
+          referees: const [
+            Referee(
+              invitationId: 'inv-x',
+              displayName: 'Cheick T.',
+              status: RefereeStatus.firstDelivery,
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(wrap());
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('Maximum atteint'), findsNothing);
+    });
+  });
+
+  group('360 dp, boutons sur une ligne', () {
+    for (final english in [false, true]) {
+      testWidgets('${english ? 'EN' : 'FR'} : aucun débordement', (
+        tester,
+      ) async {
+        if (english) useEnglish();
+        final view = TestWidgetsFlutterBinding.ensureInitialized()
+            .platformDispatcher
+            .views
+            .first;
+        when(() => bloc.state).thenReturn(
+          loaded(
+            info: _feeInfo,
+            referees: [
+              ..._referees,
+              const Referee(
+                invitationId: 'inv-capped',
+                displayName: 'Binta C.',
+                status: RefereeStatus.firstDelivery,
+                capped: true,
+              ),
+            ],
+          ),
+        );
+        final button = find.widgetWithText(
+          FilledButton,
+          english ? 'Choose my reward' : 'Choisir ma récompense',
+        );
+
+        // Référence : largeur confortable.
+        await tester.pumpWidget(wrap());
+        await tester.pump(const Duration(milliseconds: 800));
+        final reference = tester.getSize(button).height;
+
+        view.physicalSize = const Size(360 * 3, 9000);
+        await tester.pumpWidget(wrap());
+        await tester.pump(const Duration(milliseconds: 800));
+
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(button).height, reference);
+      });
+    }
   });
 }

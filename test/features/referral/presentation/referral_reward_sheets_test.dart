@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
 import 'package:dony/features/referral/data/models/referee.dart';
@@ -35,6 +36,34 @@ const _referee = Referee(
   rewardStatus: RewardStatus.available,
 );
 
+const _feeInfo = ReferralInfo(
+  code: 'JEAN1234',
+  shareUrl: 'https://yadony.com/r/JEAN1234',
+  totalInvited: 1,
+  signedUp: 1,
+  rewarded: 0,
+  hasBeenReferred: false,
+  activeVoucherCount: 0,
+  rewardWalletAmount: 7,
+  rewardWalletCurrency: 'EUR',
+  rewardDiscountPercent: 2,
+  rewardFeeDiscountPercent: 60,
+  codeValidityMonths: 2,
+);
+
+// Conditions figées au premier envoi livré : 80 % des frais, 5 €, 6 mois,
+// alors que le barème courant dit 60 %, 7 € et 2 mois.
+const _frozenFeeReferee = Referee(
+  invitationId: 'inv-1',
+  displayName: 'Fatou D.',
+  status: RefereeStatus.firstDelivery,
+  rewardStatus: RewardStatus.available,
+  offeredFeeDiscountPercent: 80,
+  offeredWalletAmount: 5,
+  offeredDiscountPercent: 3,
+  offeredValidityMonths: 6,
+);
+
 Finder _normalized(String text) => find.byWidgetPredicate(
   (w) => w is Text && w.data?.replaceAll(RegExp(r'\s'), ' ') == text,
 );
@@ -62,7 +91,12 @@ void main() {
 
   Future<Referee?> Function()? opener;
 
-  Future<void> openChoice(WidgetTester tester) async {
+  Future<void> openChoice(
+    WidgetTester tester, {
+    Referee referee = _referee,
+    ReferralInfo info = _info,
+    bool hasPublishedTrip = false,
+  }) async {
     Referee? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -74,8 +108,9 @@ void main() {
                   result = await ReferralRewardChoiceSheet.show(
                     context,
                     bloc: bloc,
-                    referee: _referee,
-                    info: _info,
+                    referee: referee,
+                    info: info,
+                    hasPublishedTrip: hasPublishedTrip,
                   );
                 },
                 child: const Text('open'),
@@ -212,6 +247,134 @@ void main() {
     });
   });
 
+  group('remise sur les frais', () {
+    testWidgets('valeurs figées du filleul, pas le barème courant', (
+      tester,
+    ) async {
+      await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+      expect(_normalized('Jusqu\'à -80 % sur mes frais'), findsOneWidget);
+      expect(_normalized('5 € sur mon solde'), findsOneWidget);
+      expect(
+        find.text(
+          'Pour envoyer un colis. Un code personnel, valable 6 mois, une '
+          'fois. Des frais minimum s\'appliquent.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Pour les voyageurs : sert à régler les frais des colis payés en '
+          'espèces. Non retirable.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('60'), findsNothing);
+      expect(find.textContaining('7 €'), findsNothing);
+      expect(find.textContaining('prochain envoi'), findsNothing);
+    });
+
+    testWidgets('sans trajet publié : le code est présélectionné', (
+      tester,
+    ) async {
+      await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+      expect(_normalized('Recevoir mon code'), findsOneWidget);
+      expect(_normalized('Recevoir 5 €'), findsNothing);
+    });
+
+    testWidgets('trajet déjà publié : le solde est présélectionné', (
+      tester,
+    ) async {
+      await openChoice(
+        tester,
+        referee: _frozenFeeReferee,
+        info: _feeInfo,
+        hasPublishedTrip: true,
+      );
+
+      expect(_normalized('Recevoir 5 €'), findsOneWidget);
+      expect(_normalized('Recevoir mon code'), findsNothing);
+    });
+
+    testWidgets('le bouton envoie le choix touché', (tester) async {
+      await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+      await tester.tap(find.byKey(const ValueKey('referral-choice-wallet')));
+      await tester.pumpAndSettle();
+      await tester.tap(_normalized('Recevoir 5 €'));
+      await tester.pump();
+
+      final event =
+          verify(
+                () => bloc.add(captureAny(that: isA<ReferralRewardChosen>())),
+              ).captured.single
+              as ReferralRewardChosen;
+      expect(event.choice, RewardChoice.walletCredit);
+    });
+
+    testWidgets('ligne figée en mode prix : texte d\'avant, durée figée', (
+      tester,
+    ) async {
+      await openChoice(
+        tester,
+        referee: const Referee(
+          invitationId: 'inv-1',
+          status: RefereeStatus.firstDelivery,
+          rewardStatus: RewardStatus.available,
+          offeredWalletAmount: 5,
+          offeredDiscountPercent: 5,
+          offeredValidityMonths: 1,
+        ),
+        info: _feeInfo,
+      );
+
+      expect(_normalized('-5 % sur mon prochain envoi'), findsOneWidget);
+      expect(
+        find.text(
+          'Un code personnel à saisir au paiement. Valable 1 mois, une fois.',
+        ),
+        findsOneWidget,
+      );
+      // Mode prix : le solde reste présélectionné, comme avant.
+      expect(_normalized('Recevoir 5 €'), findsOneWidget);
+    });
+
+    testWidgets('en anglais : textes et pluriel', (tester) async {
+      useEnglish();
+      await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+      expect(_normalized('Up to 80% off my fees'), findsOneWidget);
+      expect(
+        find.text(
+          'To send a parcel. A personal code, valid for 6 months, single '
+          'use. A minimum fee applies.',
+        ),
+        findsOneWidget,
+      );
+      expect(_normalized('Get my code'), findsOneWidget);
+    });
+
+    for (final english in [false, true]) {
+      testWidgets('${english ? 'EN' : 'FR'} à 360 dp : aucun débordement, '
+          'bouton de même hauteur', (tester) async {
+        if (english) useEnglish();
+        tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await openChoice(tester, referee: _frozenFeeReferee, info: _feeInfo);
+
+        final codeButton = find.byType(DonyButton);
+        final codeHeight = tester.getSize(codeButton).height;
+        await tester.tap(find.byKey(const ValueKey('referral-choice-wallet')));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(DonyButton)).height, codeHeight);
+      });
+    }
+  });
+
   group('confirmation', () {
     Future<void> pumpConfirmation(WidgetTester tester, Referee referee) =>
         tester.pumpWidget(
@@ -263,6 +426,31 @@ void main() {
       expect(_normalized('5 € ajoutés à votre solde'), findsOneWidget);
       expect(find.text('1 utilisation'), findsNothing);
       expect(find.text('Copier'), findsNothing);
+    });
+
+    testWidgets('code en remise sur les frais : jusqu\'à -X % sur vos frais', (
+      tester,
+    ) async {
+      await pumpConfirmation(
+        tester,
+        const Referee(
+          invitationId: 'inv-1',
+          rewardStatus: RewardStatus.chosen,
+          rewardChoice: RewardChoice.discountCode,
+          discountCode: RefereeDiscountCode(
+            code: 'MERCI-ABOU-7K2F',
+            percent: 3,
+            feePercent: 80,
+          ),
+        ),
+      );
+
+      expect(
+        _normalized('Votre code est prêt : jusqu\'à -80 % sur vos frais'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('prochain envoi'), findsNothing);
+      expect(find.text('MERCI-ABOU-7K2F'), findsOneWidget);
     });
   });
 }

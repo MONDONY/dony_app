@@ -1,5 +1,6 @@
 import 'package:dony/features/referral/data/models/referee.dart';
 import 'package:dony/features/referral/data/models/referral_info.dart';
+import 'package:dony/features/referral/data/models/reward_offer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -43,6 +44,56 @@ void main() {
       expect(info.effectiveRewardWalletAmount, 7.5);
       expect(info.effectiveRewardWalletCurrency, 'XOF');
       expect(info.effectiveRewardDiscountPercent, 10);
+    });
+  });
+
+  group('ReferralInfo : remise sur les frais', () {
+    const base = <String, dynamic>{
+      'code': 'JEAN1234',
+      'shareUrl': 'https://yadony.com/r/JEAN1234',
+    };
+
+    test('sans les champs frais : mode prix, affichage actuel conservé', () {
+      final info = ReferralInfo.fromJson(base);
+
+      expect(info.discountsFees, isFalse);
+      expect(info.rewardFeeDiscountPercent, isNull);
+      expect(info.welcomeFeeDiscountPercent, isNull);
+      expect(info.welcomeDiscountPercent, isNull);
+      expect(info.maxRewardedReferees, isNull);
+      expect(info.codeValidityMonths, isNull);
+      expect(info.effectiveCodeValidityMonths, 6);
+      expect(info.hasWelcomeOffer, isFalse);
+    });
+
+    test('avec rewardFeeDiscountPercent 80 : mode frais', () {
+      final info = ReferralInfo.fromJson({
+        ...base,
+        'rewardDiscountPercent': 3,
+        'rewardFeeDiscountPercent': 80,
+        'welcomeFeeDiscountPercent': 100,
+        'welcomeDiscountPercent': 4,
+        'maxRewardedReferees': 50,
+        'codeValidityMonths': 3,
+      });
+
+      expect(info.discountsFees, isTrue);
+      expect(info.rewardFeeDiscountPercent, 80);
+      expect(info.welcomeFeeDiscountPercent, 100);
+      expect(info.welcomeDiscountPercent, 4);
+      expect(info.maxRewardedReferees, 50);
+      expect(info.effectiveCodeValidityMonths, 3);
+      expect(info.hasWelcomeOffer, isTrue);
+    });
+
+    test('mode prix avec bienvenue : l offre du filleul est connue', () {
+      final info = ReferralInfo.fromJson({
+        ...base,
+        'welcomeDiscountPercent': 5,
+      });
+
+      expect(info.discountsFees, isFalse);
+      expect(info.hasWelcomeOffer, isTrue);
     });
   });
 
@@ -114,6 +165,87 @@ void main() {
       expect(referee.isRewardAvailable, isFalse);
     });
 
+    test('ligne figée en mode frais : valeurs offertes lues', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-5',
+        'status': 'FIRST_DELIVERY',
+        'rewardStatus': 'AVAILABLE',
+        'offeredFeeDiscountPercent': 80,
+        'offeredWalletAmount': 5.00,
+        'capped': false,
+        'offeredDiscountPercent': 3,
+        'offeredValidityMonths': 6,
+      });
+
+      expect(referee.offeredFeeDiscountPercent, 80);
+      expect(referee.offeredWalletAmount, 5.0);
+      expect(referee.offeredDiscountPercent, 3);
+      expect(referee.offeredValidityMonths, 6);
+      expect(referee.capped, isFalse);
+      expect(referee.isCapped, isFalse);
+    });
+
+    test('ancien back : aucune valeur offerte, capped faux', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-6',
+        'status': 'FIRST_DELIVERY',
+        'rewardStatus': 'AVAILABLE',
+      });
+
+      expect(referee.offeredFeeDiscountPercent, isNull);
+      expect(referee.offeredWalletAmount, isNull);
+      expect(referee.offeredDiscountPercent, isNull);
+      expect(referee.offeredValidityMonths, isNull);
+      expect(referee.capped, isFalse);
+    });
+
+    test('plafond atteint : FIRST_DELIVERY, NONE et capped', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-7',
+        'status': 'FIRST_DELIVERY',
+        'rewardStatus': 'NONE',
+        'capped': true,
+      });
+
+      expect(referee.capped, isTrue);
+      expect(referee.isCapped, isTrue);
+      expect(referee.isRewardAvailable, isFalse);
+    });
+
+    test('capped sans FIRST_DELIVERY + NONE n est pas un plafond', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-8',
+        'status': 'REWARDED',
+        'rewardStatus': 'CHOSEN',
+        'capped': true,
+      });
+
+      expect(referee.isCapped, isFalse);
+    });
+
+    test('code obtenu en remise sur les frais : feePercent lu', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-9',
+        'status': 'REWARDED',
+        'rewardStatus': 'CHOSEN',
+        'rewardChoice': 'DISCOUNT_CODE',
+        'discountCode': {'code': 'MERCI-X', 'percent': 3, 'feePercent': 80},
+      });
+
+      expect(referee.discountCode?.feePercent, 80);
+      expect(referee.discountCode?.percent, 3);
+    });
+
+    test('code sans feePercent : ancien affichage', () {
+      final referee = Referee.fromJson({
+        'invitationId': 'inv-10',
+        'rewardChoice': 'DISCOUNT_CODE',
+        'discountCode': {'code': 'MERCI-Y', 'percent': 5},
+      });
+
+      expect(referee.discountCode?.feePercent, isNull);
+    });
+
     test('récompense disponible', () {
       final referee = Referee.fromJson({
         'invitationId': 'inv-4',
@@ -152,5 +284,110 @@ void main() {
       RewardChoice.commissionVoucher,
     );
     expect(RewardChoice.fromWire(null), isNull);
+  });
+
+  group('RewardOffer.of', () {
+    const priceInfo = ReferralInfo(
+      code: 'A',
+      shareUrl: 'u',
+      totalInvited: 0,
+      signedUp: 0,
+      rewarded: 0,
+      hasBeenReferred: false,
+      activeVoucherCount: 0,
+      rewardWalletAmount: 7,
+      rewardWalletCurrency: 'EUR',
+      rewardDiscountPercent: 10,
+      codeValidityMonths: 2,
+    );
+    const feeInfo = ReferralInfo(
+      code: 'A',
+      shareUrl: 'u',
+      totalInvited: 0,
+      signedUp: 0,
+      rewarded: 0,
+      hasBeenReferred: false,
+      activeVoucherCount: 0,
+      rewardWalletAmount: 7,
+      rewardWalletCurrency: 'EUR',
+      rewardDiscountPercent: 3,
+      rewardFeeDiscountPercent: 60,
+      codeValidityMonths: 2,
+    );
+    const frozenFee = Referee(
+      invitationId: 'i',
+      status: RefereeStatus.firstDelivery,
+      rewardStatus: RewardStatus.available,
+      offeredFeeDiscountPercent: 80,
+      offeredWalletAmount: 5,
+      offeredDiscountPercent: 3,
+      offeredValidityMonths: 6,
+    );
+    const frozenPrice = Referee(
+      invitationId: 'i',
+      status: RefereeStatus.firstDelivery,
+      rewardStatus: RewardStatus.available,
+      offeredWalletAmount: 5,
+      offeredDiscountPercent: 5,
+      offeredValidityMonths: 6,
+    );
+    const bare = Referee(
+      invitationId: 'i',
+      status: RefereeStatus.firstDelivery,
+      rewardStatus: RewardStatus.available,
+    );
+
+    test('conditions figées du filleul avant le barème courant', () {
+      final offer = RewardOffer.of(frozenFee, feeInfo);
+
+      expect(offer.feePercent, 80);
+      expect(offer.discountsFees, isTrue);
+      expect(offer.discountPercent, 3);
+      expect(offer.walletAmount, 5);
+      expect(offer.walletCurrency, 'EUR');
+      expect(offer.validityMonths, 6);
+    });
+
+    test(
+      'figé en mode prix : reste en mode prix malgré un barème en frais',
+      () {
+        final offer = RewardOffer.of(frozenPrice, feeInfo);
+
+        expect(offer.discountsFees, isFalse);
+        expect(offer.discountPercent, 5);
+        expect(offer.validityMonths, 6);
+      },
+    );
+
+    test('rien de figé : barème courant', () {
+      final fee = RewardOffer.of(bare, feeInfo);
+      expect(fee.feePercent, 60);
+      expect(fee.discountPercent, 3);
+      expect(fee.walletAmount, 7);
+      expect(fee.validityMonths, 2);
+
+      final price = RewardOffer.of(bare, priceInfo);
+      expect(price.discountsFees, isFalse);
+      expect(price.discountPercent, 10);
+    });
+
+    test('ni figé ni barème : valeurs d aujourd hui', () {
+      const old = ReferralInfo(
+        code: 'A',
+        shareUrl: 'u',
+        totalInvited: 0,
+        signedUp: 0,
+        rewarded: 0,
+        hasBeenReferred: false,
+        activeVoucherCount: 0,
+      );
+      final offer = RewardOffer.of(bare, old);
+
+      expect(offer.discountsFees, isFalse);
+      expect(offer.discountPercent, 5);
+      expect(offer.walletAmount, 5);
+      expect(offer.walletCurrency, 'EUR');
+      expect(offer.validityMonths, 6);
+    });
   });
 }

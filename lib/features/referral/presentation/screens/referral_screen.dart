@@ -25,7 +25,17 @@ const _tabularFigures = [FontFeature.tabularFigures()];
 /// Écran Parrainage : le lien à partager, les récompenses à choisir, les
 /// filleuls et leur avancement.
 class ReferralScreen extends StatefulWidget {
-  const ReferralScreen({super.key, this.prefillCode, this.pendingCodeStore});
+  const ReferralScreen({
+    super.key,
+    this.prefillCode,
+    this.pendingCodeStore,
+    this.hasPublishedTrip = false,
+  });
+
+  /// La personne a déjà fait un trajet : la feuille de choix présélectionne
+  /// alors le solde plutôt que le code (remise sur les frais seulement).
+  /// Lu sur le compte déjà en mémoire (`UserModel.totalTrips`), sans appel.
+  final bool hasPublishedTrip;
 
   /// Code venu d'un lien d'invitation (`yadony://referral?code=…`) : si le
   /// compte n'a pas encore de parrain, la saisie du code s'ouvre pré-remplie.
@@ -92,7 +102,11 @@ class _ReferralScreenState extends State<ReferralScreen> {
       );
     }
     if (state is ReferralLoaded) {
-      return _LoadedBody(state: state, onRedeemTap: () => _openRedeem(context));
+      return _LoadedBody(
+        state: state,
+        onRedeemTap: () => _openRedeem(context),
+        hasPublishedTrip: widget.hasPublishedTrip,
+      );
     }
     return const DonyDetailSkeleton();
   }
@@ -133,10 +147,15 @@ class _ReferralScreenState extends State<ReferralScreen> {
 // ─── Loaded body ─────────────────────────────────────────────────────────────
 
 class _LoadedBody extends StatelessWidget {
-  const _LoadedBody({required this.state, required this.onRedeemTap});
+  const _LoadedBody({
+    required this.state,
+    required this.onRedeemTap,
+    required this.hasPublishedTrip,
+  });
 
   final ReferralLoaded state;
   final VoidCallback onRedeemTap;
+  final bool hasPublishedTrip;
 
   @override
   Widget build(BuildContext context) {
@@ -152,8 +171,10 @@ class _LoadedBody extends StatelessWidget {
           info: info,
           loading: state.choosingInvitationId == referee.invitationId,
           enabled: !state.isChoosingReward,
+          hasPublishedTrip: hasPublishedTrip,
         ),
       _StatsRow(state: state),
+      if (info.hasWelcomeOffer) _WelcomeOfferCard(info: info),
       if (info.activeVoucherCount > 0) _LegacyVouchersNote(info: info),
       if (state.refereesStatus != RefereesStatus.idle &&
           state.refereesStatus != RefereesStatus.unavailable)
@@ -233,10 +254,15 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: DonySpacing.sm + 2),
           Text(
-            l.referralHeroRewardTitle(
-              formatRewardWalletAmount(l, info),
-              info.effectiveRewardDiscountPercent,
-            ),
+            info.discountsFees
+                ? l.referralHeroFeeTitle(
+                    info.rewardFeeDiscountPercent!,
+                    formatRewardWalletAmount(l, info),
+                  )
+                : l.referralHeroRewardTitle(
+                    formatRewardWalletAmount(l, info),
+                    info.effectiveRewardDiscountPercent,
+                  ),
             style: tt.displayMedium?.copyWith(
               color: DonyColors.textOnBrand,
               height: 1.2,
@@ -400,12 +426,14 @@ class _RewardAvailableCard extends StatelessWidget {
     required this.info,
     required this.loading,
     required this.enabled,
+    required this.hasPublishedTrip,
   });
 
   final Referee referee;
   final ReferralInfo info;
   final bool loading;
   final bool enabled;
+  final bool hasPublishedTrip;
 
   Future<void> _choose(BuildContext context) async {
     final bloc = context.read<ReferralBloc>();
@@ -414,6 +442,7 @@ class _RewardAvailableCard extends StatelessWidget {
       bloc: bloc,
       referee: referee,
       info: info,
+      hasPublishedTrip: hasPublishedTrip,
     );
     if (result == null || !context.mounted) return;
     await ReferralRewardConfirmationSheet.show(
@@ -577,6 +606,65 @@ class _StatBox extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ─── Offre de bienvenue du filleul ───────────────────────────────────────────
+
+class _WelcomeOfferCard extends StatelessWidget {
+  const _WelcomeOfferCard({required this.info});
+  final ReferralInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final feePercent = info.welcomeFeeDiscountPercent;
+    final title = feePercent != null
+        ? l.referralWelcomeFeeOffer(feePercent)
+        : l.referralWelcomePriceOffer(info.welcomeDiscountPercent!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionTitle(l.referralWelcomeTitle),
+        const SizedBox(height: DonySpacing.sm + 2),
+        _Card(
+          padding: const EdgeInsets.all(DonySpacing.base),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: DonyIcon('tag', size: 20, color: cs.onPrimaryContainer),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: tt.titleLarge?.copyWith(color: cs.onSurface),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.referralWelcomeOfferBody,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -831,6 +919,12 @@ class _RefereeRow extends StatelessWidget {
     if (referee.status == RefereeStatus.rewarded) {
       return l.referralRefereeVoucherObtained;
     }
+    if (referee.isCapped) {
+      final max = info.maxRewardedReferees;
+      return max == null
+          ? l.referralRefereeCappedNoteNoMax
+          : l.referralRefereeCappedNote(max);
+    }
     final signedUpAt = referee.signedUpAt;
     return signedUpAt == null
         ? null
@@ -848,6 +942,11 @@ class _RefereeRow extends StatelessWidget {
         l.referralBadgeObtained,
         cs.successLight,
         cs.success,
+      ),
+      _ when referee.isCapped => (
+        l.referralBadgeCapped,
+        cs.surfaceContainerHighest,
+        cs.onSurfaceVariant,
       ),
       _ when referee.status == RefereeStatus.firstDelivery => (
         l.referralStatFirstDelivery,
@@ -952,10 +1051,17 @@ class _HowItWorksSection extends StatelessWidget {
       (l.referralStepShipTitle, l.referralStepShipBody),
       (
         l.referralStepChooseTitle,
-        l.referralStepChooseBody(
-          formatRewardWalletAmount(l, info),
-          info.effectiveRewardDiscountPercent,
-        ),
+        info.discountsFees
+            ? l.referralStepChooseFeeBody(
+                formatRewardWalletAmount(l, info),
+                info.rewardFeeDiscountPercent!,
+                info.effectiveCodeValidityMonths,
+              )
+            : l.referralStepChooseBody(
+                formatRewardWalletAmount(l, info),
+                info.effectiveRewardDiscountPercent,
+                info.effectiveCodeValidityMonths,
+              ),
       ),
     ];
     return Column(
