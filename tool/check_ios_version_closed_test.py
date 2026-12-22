@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 import unittest
 
 import check_ios_version_closed as c
@@ -31,6 +34,19 @@ class CheckIosVersionClosedTest(unittest.TestCase):
 
     def test_une_ancienne_version_fermee_parmi_d_autres_suffit(self):
         self.assertEqual(c.closed_state([v("PREPARE_FOR_SUBMISSION"), v("READY_FOR_SALE")]), "READY_FOR_SALE")
+
+    def test_se_lance_en_mode_isole_comme_dans_le_workflow(self):
+        # `python3 -I` retire le dossier du script de sys.path : l'import de
+        # next_build_number échouait et iOS partait toujours pour rien.
+        here = os.path.dirname(os.path.abspath(__file__))
+        env = {k: x for k, x in os.environ.items() if not k.startswith("ASC_")}
+        r = subprocess.run(
+            [sys.executable, "-I", os.path.join(here, "check_ios_version_closed.py"),
+             os.path.join(here, "..", "pubspec.yaml")],
+            capture_output=True, text=True, env=env, check=False,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("closed=false", r.stdout)
 
 
 if __name__ == "__main__":

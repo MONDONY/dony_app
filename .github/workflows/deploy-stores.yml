@@ -104,6 +104,8 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_APP_ID: "6797821239"
         run: |
+          # Sans pipefail, `tee` masquait un script en erreur.
+          set -o pipefail
           python3 -I tool/check_ios_version_closed.py pubspec.yaml | tee -a "$GITHUB_OUTPUT"
           REASON=$(grep '^reason=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2- || true)
           if [ -n "$REASON" ]; then
