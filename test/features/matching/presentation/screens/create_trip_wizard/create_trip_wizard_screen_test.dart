@@ -739,7 +739,11 @@ void main() {
       await pumpScreen(
         tester,
         args: CreateTripArgs(
-          resumeDraft: wizardDraft(completeWizardData(), TripWizardStep.kilos),
+          // Départ loin devant : passé, l'écran rouvrirait sur la date.
+          resumeDraft: wizardDraft(
+            completeWizardData().copyWith(departureDate: DateTime(2030, 6, 19)),
+            TripWizardStep.kilos,
+          ),
           fromKycGate: true,
         ),
       );
@@ -780,7 +784,7 @@ void main() {
         'departureCountryCode': 'FR',
         'arrivalCity': 'Abidjan',
         'arrivalCountryCode': 'CI',
-        'departureDate': '2026-12-19',
+        'departureDate': '2030-06-19',
         'departureTime': '15:00',
         'transportMode': 'BOAT',
         'availableKg': 23,
