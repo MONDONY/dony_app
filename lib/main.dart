@@ -27,6 +27,7 @@ import 'package:dony/features/app_update/data/services/app_update_service.dart';
 import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/maintenance/bloc/maintenance_cubit.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
+import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/tracking/data/offline_sync_service.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -272,12 +273,14 @@ Future<void> _loadPaymentMethods() async {
   }
 }
 
-// Images de la sélection laissées par une session arrêtée sans déconnexion :
-// vidées pendant la lecture du drapeau, et le drapeau n'est allumé qu'après
-// (attente bornée à 2 s), donc avant tout ajout d'article de cette session.
+// Liste d'articles gardée sur le téléphone : relue, et les photos que plus
+// aucun article n'utilise effacées, pendant la lecture du drapeau. Le drapeau
+// n'est allumé qu'après (attente bornée à 2 s), donc avant tout ajout
+// d'article de cette session.
 // Repli sur ShoppingConfig.off() en cas d'échec — non bloquant.
 Future<void> _loadShoppingConfig() => loadShoppingConfigAtLaunch(
   () => getIt<IConfigRepository>().getShoppingConfig(),
+  vault: getIt<ShoppingSelectionVault>(),
 );
 
 Future<void> _loadFlightsEnabled() async {

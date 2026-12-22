@@ -410,4 +410,98 @@ void main() {
     expect(detailed.copyWith(options: () => null).options, isNull);
     expect(detailed, isNot(original));
   });
+
+  group('article gardé sur le téléphone', () {
+    final full = item(
+      'a',
+      quantity: 2,
+      options: 'M',
+    ).copyWith(localImagePath: '/data/app/shopping_selection/a.jpg');
+
+    ShoppingSelectionItem? read(Object? json) =>
+        ShoppingSelectionItem.fromJsonOrNull(json, imageDirectory: '/neuf');
+
+    test(
+      'aller et retour : tout revient, la photo dans le dossier du jour',
+      () {
+        expect(
+          read(full.toJson()),
+          full.copyWith(localImagePath: '/neuf/a.jpg'),
+        );
+        final bare = ShoppingSelectionItem(
+          localId: 'b',
+          merchantKey: 'shop.example.com',
+          merchantCode: null,
+          merchantName: 'shop.example.com',
+          name: 'Bracelet',
+          priceAmount: null,
+          priceCurrency: null,
+          productUrl: Uri.parse('https://shop.example.com/b'),
+          imageSourceUrl: null,
+          source: ShoppingItemSource.title,
+          addedAt: DateTime(2026, 12, 14, 10),
+        );
+        expect(read(bare.toJson()), bare);
+      },
+    );
+
+    test('la photo se garde par son nom de fichier, jamais son chemin', () {
+      expect(full.toJson()['image'], 'a.jpg');
+    });
+
+    test('champ obligatoire absent ou lien non sûr : article refusé', () {
+      for (final key in [
+        'localId',
+        'merchantKey',
+        'merchantName',
+        'name',
+        'productUrl',
+        'source',
+        'addedAt',
+      ]) {
+        expect(read({...full.toJson()}..remove(key)), isNull, reason: key);
+        expect(read({...full.toJson(), key: ''}), isNull, reason: '$key vide');
+      }
+      for (final url in [
+        'http://www.zara.com/robe',
+        'https://moi@zara.com/robe',
+        'javascript:alert(1)',
+      ]) {
+        expect(read({...full.toJson(), 'productUrl': url}), isNull);
+      }
+      expect(read({...full.toJson(), 'source': 'parcel'}), isNull);
+      expect(read('robe'), isNull);
+      expect(read(null), isNull);
+    });
+
+    test('valeurs hors bornes : ramenées ou écartées, l’article reste', () {
+      ShoppingSelectionItem? withValue(String key, Object? value) =>
+          read({...full.toJson(), key: value});
+
+      expect(withValue('quantity', 0)?.quantity, 1);
+      expect(withValue('quantity', 500)?.quantity, 99);
+      expect(withValue('quantity', 'deux')?.quantity, 1);
+      expect(withValue('options', 'x' * 300)?.options?.length, 120);
+      expect(withValue('options', '  ')?.options, isNull);
+      // Prix et devise vont ensemble.
+      expect(withValue('priceAmount', -3)?.priceAmount, isNull);
+      expect(withValue('priceAmount', -3)?.priceCurrency, isNull);
+      expect(withValue('priceCurrency', null)?.priceAmount, isNull);
+      expect(
+        withValue('imageSourceUrl', 'http://x.fr/a.jpg')?.imageSourceUrl,
+        isNull,
+      );
+      // Un nom de fichier ne sort jamais du dossier des photos.
+      expect(withValue('image', '../../secret')?.localImagePath, isNull);
+      expect(withValue('image', '/etc/passwd')?.localImagePath, isNull);
+    });
+  });
+
+  test('restore remplace la liste, 20 articles au plus', () {
+    ShoppingSelectionStore.restore([
+      for (var i = 0; i < 25; i++)
+        item('$i', url: 'https://www.zara.com/fr/fr/robe-p$i.html'),
+    ]);
+    expect(ShoppingSelectionStore.items, hasLength(20));
+  });
 }
