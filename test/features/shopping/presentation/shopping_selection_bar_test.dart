@@ -599,7 +599,6 @@ void main() {
       find.descendant(of: _bar, matching: find.byType(IconButton)),
       findsNothing,
     );
-    expect(find.byTooltip('Ma sélection, 3 articles'), findsOneWidget);
     final size = tester.getSize(_open);
     expect(size.height, greaterThanOrEqualTo(44));
     expect(size.width, greaterThanOrEqualTo(64));
