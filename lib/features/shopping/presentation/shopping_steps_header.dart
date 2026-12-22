@@ -144,7 +144,7 @@ class _Step extends StatelessWidget {
           key: Key('shopping-step-bar-$index'),
           height: 5,
           decoration: BoxDecoration(
-            color: current || done ? cs.primary : cs.outlineVariant,
+            color: current || done ? cs.primary : cs.outline,
             borderRadius: BorderRadius.circular(DonyRadius.full),
           ),
         ),
