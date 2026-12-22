@@ -28,6 +28,7 @@ import 'package:dony/features/recipients/presentation/widgets/recipient_section.
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show ShoppingItem;
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_price.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
@@ -35,6 +36,7 @@ import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -436,95 +438,119 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final h = DonyLayout.hPadding(context);
+    // Lu au-dessus du Scaffold : son corps ne voit plus le clavier.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return BlocListener<ShoppingProposalCubit, ShoppingProposalState>(
       listener: _onState,
       child: Scaffold(
         appBar: DonyAppBar(title: l.shoppingProposalTitle),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(h, DonySpacing.base, h, DonySpacing.xl),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _OrderCard(args: widget.args, items: _items),
-            const SizedBox(height: DonySpacing.md),
-            _TripCard(args: widget.args),
-            const SizedBox(height: DonySpacing.xl),
-            BidWeightField(
-              weight: _weight,
-              maxKg: _maxKg,
-              label: l.shoppingProposalWeightLabel,
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            _SectionTitle(l.shoppingProposalValueTitle),
-            ValueListenableBuilder<double?>(
-              valueListenable: _parcelValue,
-              builder: (context, _, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            if (!keyboardOpen)
+              const ShoppingStepsBar(step: ShoppingJourneyStep.reserve),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  h,
+                  DonySpacing.base,
+                  h,
+                  DonySpacing.xl,
+                ),
                 children: [
-                  BidParcelValueField(
-                    controller: _valueCtrl,
-                    currency: _currency,
-                    highValue: _highValue,
-                    fieldKey: const Key('shopping-proposal-value-field'),
-                  ),
+                  _OrderCard(args: widget.args, items: _items),
                   const SizedBox(height: DonySpacing.md),
-                  BidDisclaimerCheck(
-                    accepted: _customs,
-                    currency: _currency,
-                    highValue: _highValue,
+                  _TripCard(args: widget.args),
+                  const SizedBox(height: DonySpacing.xl),
+                  BidWeightField(
+                    weight: _weight,
+                    maxKg: _maxKg,
+                    label: l.shoppingProposalWeightLabel,
+                  ),
+                  const SizedBox(height: DonySpacing.xl),
+                  _SectionTitle(l.shoppingProposalValueTitle),
+                  ValueListenableBuilder<double?>(
+                    valueListenable: _parcelValue,
+                    builder: (context, _, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BidParcelValueField(
+                          controller: _valueCtrl,
+                          currency: _currency,
+                          highValue: _highValue,
+                          fieldKey: const Key('shopping-proposal-value-field'),
+                        ),
+                        const SizedBox(height: DonySpacing.md),
+                        BidDisclaimerCheck(
+                          accepted: _customs,
+                          currency: _currency,
+                          highValue: _highValue,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.xl),
+                  _SectionTitle(l.shoppingProposalRecipientTitle),
+                  BidRecipientSection(
+                    recipient: _recipient,
+                    nameCtrl: _nameCtrl,
+                    phoneCtrl: _phoneCtrl,
+                    yadonyAccount: _yadonyAccount,
+                    fallbackCity: _trip.arrivalCity,
+                    fallbackCountry: _trip.arrivalCountryCode,
+                    onPhoneFocusLost: _formatPhone,
+                    // ignore: invalid_use_of_visible_for_testing_member
+                    createRecipientBloc: widget.createRecipientBloc,
+                  ),
+                  const SizedBox(height: DonySpacing.xl),
+                  _SectionTitle(l.shoppingProposalMethodTitle),
+                  ValueListenableBuilder<List<BidPaymentMethod>>(
+                    valueListenable: _methods,
+                    builder: (context, methods, _) =>
+                        _MethodChoice(methods: methods, method: _method),
+                  ),
+                  const SizedBox(height: DonySpacing.xl),
+                  _SectionTitle(l.shoppingProposalPriceTitle),
+                  DonyTextField(
+                    key: const Key('shopping-proposal-price-field'),
+                    controller: _priceCtrl,
+                    label: l.bidWizardYourPrice(
+                      SupportedCurrency.symbolOf(_trip.currency),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
+                  ValueListenableBuilder<double>(
+                    valueListenable: _weight,
+                    builder: (context, _, _) {
+                      final price = shoppingProposalPricePerKg(
+                        _trip,
+                        _weight.value,
+                      );
+                      if (price == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: DonySpacing.xs),
+                        child: Text(
+                          l.shoppingProposalTravelerPrice(
+                            formatPriceIn(price, _trip.currency),
+                          ),
+                          key: const Key('shopping-proposal-traveler-price'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            _SectionTitle(l.shoppingProposalRecipientTitle),
-            BidRecipientSection(
-              recipient: _recipient,
-              nameCtrl: _nameCtrl,
-              phoneCtrl: _phoneCtrl,
-              yadonyAccount: _yadonyAccount,
-              fallbackCity: _trip.arrivalCity,
-              fallbackCountry: _trip.arrivalCountryCode,
-              onPhoneFocusLost: _formatPhone,
-              // ignore: invalid_use_of_visible_for_testing_member
-              createRecipientBloc: widget.createRecipientBloc,
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            _SectionTitle(l.shoppingProposalMethodTitle),
-            ValueListenableBuilder<List<BidPaymentMethod>>(
-              valueListenable: _methods,
-              builder: (context, methods, _) =>
-                  _MethodChoice(methods: methods, method: _method),
-            ),
-            const SizedBox(height: DonySpacing.xl),
-            _SectionTitle(l.shoppingProposalPriceTitle),
-            DonyTextField(
-              key: const Key('shopping-proposal-price-field'),
-              controller: _priceCtrl,
-              label: l.bidWizardYourPrice(
-                SupportedCurrency.symbolOf(_trip.currency),
-              ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-            ),
-            ValueListenableBuilder<double>(
-              valueListenable: _weight,
-              builder: (context, _, _) {
-                final price = shoppingProposalPricePerKg(_trip, _weight.value);
-                if (price == null) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: DonySpacing.xs),
-                  child: Text(
-                    l.shoppingProposalTravelerPrice(
-                      formatPriceIn(price, _trip.currency),
-                    ),
-                    key: const Key('shopping-proposal-traveler-price'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                );
-              },
             ),
           ],
         ),

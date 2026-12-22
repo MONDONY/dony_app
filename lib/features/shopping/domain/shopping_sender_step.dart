@@ -3,17 +3,10 @@ import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 
-/// Nombre d'étapes du parcours d'un achat en ligne vu par l'expéditeur :
-/// Votre panier, Le voyageur répond, Commandez chez le marchand, Commande
-/// enregistrée, Reçu par le voyageur, En route.
-const int kShoppingSenderSteps = 6;
-
-/// Titre de l'en-tête d'étapes d'un achat en ligne : celui de l'étape, ou
-/// l'état du colis quand il dit mieux où l'on en est (« Reporté »,
-/// « Problème signalé », « À vous de régler le transport », « Le voyageur
-/// confirme » pour un prix accepté en espèces à la livraison).
+/// Où en est un achat en ligne, dit sous les trois étapes de l'en-tête de la
+/// fiche (`ShoppingStepsHeader`) : « Le voyageur répond », « À vous de régler
+/// le transport », « Reporté », « Problème signalé »…
 enum ShoppingSenderTitle {
-  cart,
   travelerReplies,
   travelerConfirms,
   payTransport,
@@ -23,30 +16,22 @@ enum ShoppingSenderTitle {
   deferred,
   received,
   onTheWayToYou,
-  onTheWayToRecipient;
-
-  /// Titre habituel de [step] (de 1 à [kShoppingSenderSteps]).
-  static ShoppingSenderTitle forStep(int step) => switch (step) {
-    1 => cart,
-    2 => travelerReplies,
-    3 => orderAtStore,
-    4 => orderSaved,
-    5 => received,
-    _ => onTheWayToRecipient,
-  };
+  onTheWayToRecipient,
 }
 
-/// Étape (de 2 à [kShoppingSenderSteps]) et titre de l'en-tête.
+/// Cran du colis (de 2 à 6, l'échelle ci-dessous) et titre de l'en-tête.
+/// L'en-tête affiché n'a que trois étapes : `shoppingJourneyOf` les en
+/// déduit.
 typedef ShoppingSenderProgress = ({int step, ShoppingSenderTitle title});
 
 /// Statuts où la demande attend encore la réponse du voyageur.
 const _awaitingTraveler = {'NEGOTIATING', 'PENDING', 'PAYMENT_ESCROWED'};
 
-/// En-tête d'étapes d'un achat en ligne vu par l'expéditeur, ou `null` (pas
+/// Cran d'un achat en ligne vu par l'expéditeur, ou `null` (pas
 /// d'en-tête) : colis ordinaire, statut hors du parcours (annulé, refusé,
 /// expiré…), ou colis arrivé ou livré.
 ///
-/// L'en-tête suit la frise du billet (`shoppingParcelStepFor`) avec deux
+/// Le cran suit la frise du billet (`shoppingParcelStepFor`) avec deux
 /// crans d'avance, le panier et la réponse du voyageur : 3 ↔ « À commander »,
 /// 4 ↔ « Commandé », 5 ↔ « Reçu », 6 ↔ « En route ».
 ///
@@ -67,7 +52,7 @@ const _awaitingTraveler = {'NEGOTIATING', 'PENDING', 'PAYMENT_ESCROWED'};
 ///
 /// Arrivé, livré ou clos (`ARRIVED`, `COMPLETED`, `DELIVERED`) : pas
 /// d'en-tête, la frise du billet dit déjà « Arrivé » ou « Livraison » ; un
-/// « Étape 6 sur 6 : en route » au-dessus la contredirait.
+/// « en route » au-dessus la contredirait.
 ///
 /// Colis reporté (`DEFERRED` / `RECEIVED_DEFERRED`) : même étape que la
 /// frise (3 sans commande, 4 avec, 5 reçu), titre « Reporté » comme le tampon
@@ -126,7 +111,7 @@ ShoppingSenderProgress? shoppingSenderProgress(BidModel bid) {
   }
 }
 
-/// Étape de l'en-tête ([shoppingSenderProgress]), ou `0` sans en-tête.
+/// Cran du colis ([shoppingSenderProgress]), ou `0` sans en-tête.
 int shoppingSenderStep(BidModel bid) => shoppingSenderProgress(bid)?.step ?? 0;
 
 /// Achat en ligne qui attend sa commande chez le marchand : accepté par le

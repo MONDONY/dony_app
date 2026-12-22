@@ -210,6 +210,38 @@ void main() {
         analytics.logEvent(event, properties: captureAny(named: 'properties')),
   ).captured.cast<Map<String, Object>>();
 
+  group('étapes', () {
+    testWidgets('Choisir ; Commander quand le site s’ouvre pour un colis', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(find.bySemanticsLabel('Étape 1 sur 3 : Choisir'), findsOneWidget);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Étape 3 sur 3 : Commander'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('effacées clavier ouvert', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsNothing);
+    });
+  });
+
   group('barre du haut', () {
     testWidgets('boutique connue : son nom ; sur son propre site, pas de '
         'ligne d hôte', (tester) async {
@@ -1595,6 +1627,11 @@ void main() {
   });
 
   group('hauteur de la page à 360×640', () {
+    // Les étapes et « Réserver » toujours visible (Shopping en 3 étapes,
+    // lot 1) prennent de la place à la page : elle garde au moins 45 % de
+    // l'écran, carte du colis repliée.
+    const minPage = 640 * 0.45;
+
     /// Colis accepté à commander : liste sans adresse, fiche avec.
     void oneParcel() {
       when(
@@ -1622,19 +1659,19 @@ void main() {
     // Avant le lot 2c (même mesure, commit eeec8db72) : état 1 271 dp avec
     // le rappel déplié (295 replié), état 2 99 dp carte dépliée (385
     // repliée), clavier ouvert (280 dp) 223 dp.
-    testWidgets('page keeps at least 450 dp at 360x640 in states 1 and 2', (
+    testWidgets('page keeps at least 45 % of 360x640 in states 1 and 2', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       memory.markSeen();
 
       final state1 = await pageHeight(tester);
-      expect(state1, greaterThanOrEqualTo(450), reason: 'état 1 : $state1');
+      expect(state1, greaterThanOrEqualTo(minPage), reason: 'état 1 : $state1');
 
       oneParcel();
       final state2 = await pageHeight(tester);
       expect(find.text('Livrer chez Moussa'), findsOneWidget);
-      expect(state2, greaterThanOrEqualTo(450), reason: 'état 2 : $state2');
+      expect(state2, greaterThanOrEqualTo(minPage), reason: 'état 2 : $state2');
     });
 
     testWidgets('first visit : the reminder costs its height once', (
@@ -1647,7 +1684,7 @@ void main() {
       expect(_reminder, findsNothing);
       expect(
         withReminder,
-        greaterThanOrEqualTo(450),
+        greaterThanOrEqualTo(minPage),
         reason: 'état 1, rappel affiché : $withReminder',
       );
       expect(seen, greaterThan(withReminder));

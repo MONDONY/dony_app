@@ -10697,14 +10697,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingStrayNoticeHidden': (l) => l.shoppingStrayNoticeHidden,
   'shoppingStrayWriteTraveler': (l) => l.shoppingStrayWriteTraveler,
   'shoppingStrayNoticeExpired': (l) => l.shoppingStrayNoticeExpired,
-  'shoppingProgressStep': (l) =>
-      l.shoppingProgressStep(intPlaceholderValue, intPlaceholderValue),
-  'shoppingProgressSemantics': (l) => l.shoppingProgressSemantics(
-    intPlaceholderValue,
+  'shoppingJourneyChoose': (l) => l.shoppingJourneyChoose,
+  'shoppingJourneyReserve': (l) => l.shoppingJourneyReserve,
+  'shoppingJourneyOrder': (l) => l.shoppingJourneyOrder,
+  'shoppingJourneySemantics': (l) => l.shoppingJourneySemantics(
     intPlaceholderValue,
     placeholderMarker('title'),
   ),
-  'shoppingProgressCart': (l) => l.shoppingProgressCart,
+  'shoppingJourneyDone': (l) => l.shoppingJourneyDone,
   'shoppingProgressTravelerReplies': (l) => l.shoppingProgressTravelerReplies,
   'shoppingProgressTravelerConfirms': (l) => l.shoppingProgressTravelerConfirms,
   'shoppingProgressOrderAtStore': (l) => l.shoppingProgressOrderAtStore,
@@ -11722,7 +11722,7 @@ const textParameters = <String, List<String>>{
   'shoppingStrayDoneSnack': ['sender'],
   'shoppingStrayNoticeTitle': ['traveler'],
   'shoppingStrayNoticeBody': ['date'],
-  'shoppingProgressSemantics': ['title'],
+  'shoppingJourneySemantics': ['title'],
   'shoppingWaitingTitle': ['traveler'],
   'shoppingWaitingBody': ['traveler'],
   'shoppingWaitingCashBody': ['traveler'],

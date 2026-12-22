@@ -31122,17 +31122,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.';
 
   @override
-  String shoppingProgressStep(int step, int total) {
-    return 'Step $step of $total';
+  String get shoppingJourneyChoose => 'Choose';
+
+  @override
+  String get shoppingJourneyReserve => 'Book';
+
+  @override
+  String get shoppingJourneyOrder => 'Order';
+
+  @override
+  String shoppingJourneySemantics(int step, String title) {
+    return 'Step $step of 3: $title';
   }
 
   @override
-  String shoppingProgressSemantics(int step, int total, String title) {
-    return 'Step $step of $total: $title';
-  }
-
-  @override
-  String get shoppingProgressCart => 'Your cart';
+  String get shoppingJourneyDone => 'All 3 steps are done';
 
   @override
   String get shoppingProgressTravelerReplies => 'The traveler replies';

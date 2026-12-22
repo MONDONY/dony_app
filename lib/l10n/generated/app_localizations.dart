@@ -49720,23 +49720,35 @@ abstract class AppLocalizations {
   /// **'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.'**
   String get shoppingStrayNoticeExpired;
 
-  /// Achat en ligne, en-tête d'étapes : numéro de l'étape. {step} = étape en cours, {total} = nombre d'étapes (6).
+  /// Achat en ligne, en-tête en trois étapes, le même sur tous les écrans du Shopping : étape 1 (choisir ses articles). Un mot, il tient dans un tiers de l'écran.
   ///
   /// In fr, this message translates to:
-  /// **'Étape {step} sur {total}'**
-  String shoppingProgressStep(int step, int total);
+  /// **'Choisir'**
+  String get shoppingJourneyChoose;
 
-  /// Achat en ligne, en-tête d'étapes : texte complet lu par le lecteur d'écran. {title} = titre de l'étape.
+  /// Achat en ligne, en-tête en trois étapes : étape 2 (réserver un voyageur : demande, réponse, paiement du transport). Un mot.
   ///
   /// In fr, this message translates to:
-  /// **'Étape {step} sur {total} : {title}'**
-  String shoppingProgressSemantics(int step, int total, String title);
+  /// **'Réserver'**
+  String get shoppingJourneyReserve;
 
-  /// Achat en ligne, en-tête d'étapes : titre de l'étape 1 (création de la demande).
+  /// Achat en ligne, en-tête en trois étapes : étape 3 (commander chez le marchand). Un mot.
   ///
   /// In fr, this message translates to:
-  /// **'Votre panier'**
-  String get shoppingProgressCart;
+  /// **'Commander'**
+  String get shoppingJourneyOrder;
+
+  /// Achat en ligne, en-tête en trois étapes : texte lu par le lecteur d'écran. {step} = étape en cours (1 à 3), {title} = son nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur 3 : {title}'**
+  String shoppingJourneySemantics(int step, String title);
+
+  /// Achat en ligne, en-tête en trois étapes : texte lu par le lecteur d'écran quand le voyageur a reçu le colis (tout est coché).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 3 étapes sont faites'**
+  String get shoppingJourneyDone;
 
   /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 (demande envoyée, le voyageur n'a pas encore accepté).
   ///

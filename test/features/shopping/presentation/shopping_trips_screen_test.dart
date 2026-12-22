@@ -191,6 +191,13 @@ void main() {
     }
   }
 
+  testWidgets('étape en cours : Réserver', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+    expect(find.bySemanticsLabel('Étape 2 sur 3 : Réserver'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('fast shop shows the estimate and no way to change it', (
     tester,
   ) async {

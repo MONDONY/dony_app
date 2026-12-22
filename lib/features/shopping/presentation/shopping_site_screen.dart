@@ -11,6 +11,7 @@ import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
@@ -20,6 +21,7 @@ import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart'
 import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,12 +33,13 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// constant du lecteur de fiche produit, au tap sur « Ajouter à ma
 /// sélection » (`ShoppingSiteController.runReaderScript`).
 ///
-/// La page prend toute la place possible (lot 2c). De haut en bas : la barre
+/// De haut en bas : la barre
 /// (croix de sortie, nom de la boutique ou hôte seul d'un « Autre site »,
 /// bouton « Aide »), avec dessous la ligne « acs.banque.fr dans Yadony » au
 /// cadenas seulement quand la page quitte le site ouvert (banque du 3-D
 /// Secure, autre site : `shoppingIsSameSite` pour une boutique de la
-/// vitrine, hôte lié seulement pour un « Autre site ») ; le rappel de paiement
+/// vitrine, hôte lié seulement pour un « Autre site ») ; les trois étapes du parcours
+/// (`ShoppingStepsBar`) ; le rappel de paiement
 /// (« Vous payez Zara directement, avec votre carte… »), à la première
 /// visite seulement et fermable (`ShoppingSiteBannerMemory`, ensuite dans
 /// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
@@ -288,6 +291,14 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Les trois étapes ; clavier ouvert, elles rendent leur place au
+              // formulaire du marchand.
+              if (!keyboardOpen)
+                ShoppingStepsBar(
+                  step: widget.args.bidId == null
+                      ? ShoppingJourneyStep.choose
+                      : ShoppingJourneyStep.order,
+                ),
               // Première visite seulement ; clavier ouvert, il s'efface
               // pour que le champ du marchand reste visible au-dessus de la
               // barre de copie.

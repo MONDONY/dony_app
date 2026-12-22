@@ -31328,17 +31328,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.';
 
   @override
-  String shoppingProgressStep(int step, int total) {
-    return 'Étape $step sur $total';
+  String get shoppingJourneyChoose => 'Choisir';
+
+  @override
+  String get shoppingJourneyReserve => 'Réserver';
+
+  @override
+  String get shoppingJourneyOrder => 'Commander';
+
+  @override
+  String shoppingJourneySemantics(int step, String title) {
+    return 'Étape $step sur 3 : $title';
   }
 
   @override
-  String shoppingProgressSemantics(int step, int total, String title) {
-    return 'Étape $step sur $total : $title';
-  }
-
-  @override
-  String get shoppingProgressCart => 'Votre panier';
+  String get shoppingJourneyDone => 'Les 3 étapes sont faites';
 
   @override
   String get shoppingProgressTravelerReplies => 'Le voyageur répond';
