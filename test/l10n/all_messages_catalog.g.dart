@@ -10407,6 +10407,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingItemDetailsSkip': (l) => l.shoppingItemDetailsSkip,
   'shoppingSelectionMerged': (l) => l.shoppingSelectionMerged,
   'shoppingSelectionAlready': (l) => l.shoppingSelectionAlready,
+  'shoppingSelectionReserve': (l) => l.shoppingSelectionReserve,
   'shoppingPageLinesTitle': (l) => l.shoppingPageLinesTitle,
   'shoppingPageLinesAddAnother': (l) => l.shoppingPageLinesAddAnother,
   'shoppingSelectionManualName': (l) => l.shoppingSelectionManualName,

@@ -32,8 +32,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 /// Site d'un marchand affiché dans l'app (`/shopping/site`), sous un bandeau
 /// Yadony. La page n'est jamais modifiée ; elle n'est lue que par le script
-/// constant du lecteur de fiche produit, au tap sur « Ajouter à ma
-/// sélection » (`ShoppingSiteController.runReaderScript`).
+/// constant du lecteur de fiche produit, au tap sur « Ajouter » (`ShoppingSiteController.runReaderScript`).
 ///
 /// De haut en bas : la barre
 /// (croix de sortie, nom de la boutique ou hôte seul d'un « Autre site »,
@@ -47,10 +46,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
 /// rien tant qu'aucun colis n'attend sa commande, sinon une ligne « Livrer
 /// chez Moussa » qui se déplie sur l'adresse et « J'ai passé commande ») ;
-/// enfin, drapeau Shopping allumé, la barre de 52 dp
-/// (`ShoppingSelectionBar` : « Ajouter à ma sélection » et le bouton « Ma
-/// sélection », qui ouvre `ShoppingSelectionSheet`, où vit « Trouver un
-/// voyageur »). Sur le site d'une boutique de la vitrine, seuls les colis de
+/// enfin, drapeau Shopping allumé, la barre du bas (`ShoppingSelectionBar` :
+/// la ligne « Ma liste », qui ouvre `ShoppingSelectionSheet`, puis
+/// « Ajouter » et « Réserver », qui ouvre les voyageurs). Sur le site d'une boutique de la vitrine, seuls les colis de
 /// cette boutique sont proposés. Ouvert par « Commander chez » d'un colis
 /// ([ShoppingSiteArgs.bidId]), ce colis est choisi d'office. Clavier ouvert
 /// (champ du formulaire du marchand), le rappel, la carte et la barre
@@ -189,7 +187,6 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
 
   Future<void> _showPayGuard() async {
     final site = context.read<ShoppingSiteCubit>();
-    final selection = context.read<ShoppingSelectionCubit>();
     final choice = await ShoppingPayGuardSheet.show(
       context,
       hasItems: ShoppingSelectionStore.forMerchant(_merchantKey).isNotEmpty,
@@ -198,21 +195,32 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     if (!mounted) return;
     switch (choice) {
       case ShoppingPayGuardChoice.findTraveler:
-        final draft = selection.findTraveler(
-          _merchantKey,
-          surface: 'pay_guard',
-        );
-        unawaited(
-          context.push<Object?>(
-            kShoppingTripsRoute,
-            extra: ShoppingTripsArgs(draft: draft),
-          ),
-        );
+        unawaited(_openTrips(surface: 'pay_guard'));
       case ShoppingPayGuardChoice.makeList:
         unawaited(_site.goToStart());
       case ShoppingPayGuardChoice.payAnyway || null:
         break;
     }
+  }
+
+  /// Voyageurs déjà en train de s'ouvrir : un second appui n'ouvre et ne
+  /// mesure rien.
+  bool _openingTrips = false;
+
+  /// Les voyageurs qui peuvent recevoir les articles de cette boutique,
+  /// par-dessus le site : le retour y ramène.
+  Future<void> _openTrips({required String surface}) async {
+    if (_openingTrips || !mounted) return;
+    _openingTrips = true;
+    final draft = context.read<ShoppingSelectionCubit>().findTraveler(
+      _merchantKey,
+      surface: surface,
+    );
+    await context.push<Object?>(
+      kShoppingTripsRoute,
+      extra: ShoppingTripsArgs(draft: draft),
+    );
+    _openingTrips = false;
   }
 
   /// Boutique des articles de la liste : code de la vitrine, sinon hôte
@@ -427,8 +435,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   // Carte du colis accepté : affichage d'un achat déjà créé,
                   // interrupteur du back seul (`ShoppingSiteCardCubit`).
                   const ShoppingSiteBottomCard(),
-                  // « Ajouter à ma sélection » et « Ma sélection » (puis
-                  // « Trouver un voyageur ») : point d'entrée d'un nouvel
+                  // « Ma liste », « Ajouter » et « Réserver » : point d'entrée d'un nouvel
                   // achat, seulement si le Shopping est visible pour ce compte
                   // (back ET drapeau PostHog), même quand le site est ouvert
                   // par « Commander chez ».
@@ -444,6 +451,8 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                             // ouvert (lien suivi vers une autre boutique)
                             // devient un « Autre site » sous son hôte.
                             siteHost: widget.args.startUrl.host,
+                            onReserve: () =>
+                                unawaited(_openTrips(surface: 'site_bar')),
                             onOpenSelection: () => unawaited(
                               ShoppingSelectionSheet.show(
                                 context,

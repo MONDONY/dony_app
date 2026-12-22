@@ -30397,16 +30397,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Chargement de votre colis';
 
   @override
-  String get shoppingSelectionAdd => 'Ajouter à ma sélection';
+  String get shoppingSelectionAdd => 'Ajouter';
 
   @override
   String shoppingSelectionOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ma sélection, $count articles',
-      one: 'Ma sélection, 1 article',
-      zero: 'Ma sélection, aucun article',
+      other: 'Ma liste : $count articles',
+      one: 'Ma liste : 1 article',
+      zero: 'Ma liste : aucun article',
     );
     return '$_temp0';
   }
@@ -30493,7 +30493,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Même article, mêmes précisions : la quantité est mise à jour';
 
   @override
-  String get shoppingSelectionAlready => 'Déjà ajouté';
+  String get shoppingSelectionAlready => 'Ajouté';
+
+  @override
+  String get shoppingSelectionReserve => 'Réserver';
 
   @override
   String get shoppingPageLinesTitle => 'Dans votre sélection';

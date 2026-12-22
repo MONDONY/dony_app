@@ -29,17 +29,17 @@ final _add = find.byKey(const Key('shopping-selection-add'));
 final _open = find.byKey(const Key('shopping-selection-open'));
 final _hint = find.byKey(const Key('shopping-selection-hint'));
 final _already = find.byKey(const Key('shopping-selection-already'));
-final _remove = find.byKey(const Key('shopping-selection-remove'));
+final _reserve = find.byKey(const Key('shopping-selection-reserve'));
 final _skip = find.byKey(const Key('shopping-details-skip'));
 
 const _notProductFr =
     "Ouvrez la page d'un article pour l'ajouter. Le panier, la caisse et "
     'votre compte ne sont jamais lus.';
 
-/// Barre « Ajouter à ma sélection » du site marchand : bouton qui lit la
-/// fiche produit au tap puis ouvre ses précisions, « Déjà ajouté » et
-/// « Retirer » sur une page déjà dans la sélection, sac avec le nombre
-/// d'articles, grisée hors fiche, effacée clavier ouvert.
+/// Barre du bas du site marchand : bouton qui lit la
+/// fiche produit au tap puis ouvre ses précisions, « Ajouté » sur une page
+/// déjà dans la liste, ligne « Ma liste : N articles » et « Réserver »
+/// toujours visibles, effacée clavier ouvert.
 void main() {
   late _MockAnalytics analytics;
   late ShoppingSiteCubit site;
@@ -124,6 +124,8 @@ void main() {
     Uri? shown,
     bool resizeForKeyboard = true,
     VoidCallback? onOpenSelection,
+    VoidCallback? onReserve,
+    double textScale = 1,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -140,6 +142,12 @@ void main() {
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: app!,
+        ),
         home: MultiBlocProvider(
           providers: [
             BlocProvider<ShoppingSiteCubit>.value(value: site),
@@ -155,6 +163,7 @@ void main() {
                   merchantCode: 'zara',
                   merchantName: 'Zara',
                   onOpenSelection: onOpenSelection,
+                  onReserve: onReserve,
                 ),
                 const Expanded(child: SizedBox.expand()),
               ],
@@ -191,19 +200,23 @@ void main() {
         await pump(tester, locale: locale, size: const Size(360, 640));
         expect(tester.takeException(), isNull);
         expectDonyButtonLabelsFit(tester, _bar);
-        final label = locale == AppL10n.fr
-            ? 'Ajouter à ma sélection'
-            : 'Add to my selection';
-        expectPaintedAtIntrinsicWidth(tester, find.text(label));
-        expect(tester.getSize(find.byType(DonyButton)).height, 44);
-        expect(tester.getSize(_bar).height, 52);
+        for (final label
+            in locale == AppL10n.fr
+                ? ['Ajouter', 'Réserver']
+                : ['Add', 'Book']) {
+          expectPaintedAtIntrinsicWidth(tester, find.text(label));
+        }
+        expect(tester.getSize(_add).height, 44);
+        expect(tester.getSize(_open).height, greaterThanOrEqualTo(44));
+        final height = tester.getSize(_bar).height;
+        expect(height, lessThanOrEqualTo(108));
 
         // Grisée hors fiche : aucun indice sous la barre, même hauteur.
         site.pageShown(_cart);
         await settle(tester);
         expect(tester.takeException(), isNull);
         expect(_hint, findsNothing);
-        expect(tester.getSize(_bar).height, 52);
+        expect(tester.getSize(_bar).height, height);
         expectDonyButtonLabelsFit(tester, _bar);
       });
     }
@@ -218,10 +231,7 @@ void main() {
   testWidgets('Ajouter opens the details sheet titled Ajouté à votre '
       'sélection', (tester) async {
     await pump(tester);
-    expect(
-      find.bySemanticsLabel('Ma sélection, aucun article'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Ma liste : aucun article'), findsOneWidget);
     expect(_hint, findsNothing);
 
     await tester.tap(_add);
@@ -241,16 +251,10 @@ void main() {
     await skipDetails(tester);
     expect(find.text('Ajouté à votre sélection'), findsNothing);
     expect(ShoppingSelectionStore.items, hasLength(1));
-    expect(
-      find.descendant(of: _open, matching: find.text('1')),
-      findsOneWidget,
-    );
-    expect(find.bySemanticsLabel('Ma sélection, 1 article'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ma liste : 1 article'), findsOneWidget);
   });
 
-  testWidgets('page already in the selection shows Déjà ajouté', (
-    tester,
-  ) async {
+  testWidgets('page already in the selection shows Ajouté', (tester) async {
     await pump(tester);
     expect(_already, findsNothing);
     await tester.tap(_add);
@@ -259,10 +263,10 @@ void main() {
 
     expect(_add, findsNothing);
     expect(_already, findsOneWidget);
-    expect(find.text('Déjà ajouté'), findsOneWidget);
-    expect(_remove, findsOneWidget);
+    expect(find.text('Ajouté'), findsOneWidget);
+    expect(_reserve, findsOneWidget);
 
-    // Une autre page : de nouveau « Ajouter à ma sélection ».
+    // Une autre page : de nouveau « Ajouter ».
     site.pageShown(Uri.parse('https://www.zara.com/fr/fr/jupe-p2.html'));
     await settle(tester);
     expect(_already, findsNothing);
@@ -368,48 +372,22 @@ void main() {
     tester.view.resetViewInsets();
   });
 
-  testWidgets('Retirer of the bar removes the only line of the page', (
-    tester,
-  ) async {
+  testWidgets('« Ajouté » ouvre les lignes de la page, où « Retirer » '
+      'marche', (tester) async {
     await pump(tester);
     await tester.tap(_add);
     await settle(tester);
     await skipDetails(tester);
 
-    await tester.tap(_remove);
-    await settle(tester);
+    await tester.tap(_already);
+    await tester.pumpAndSettle();
+    final id = ShoppingSelectionStore.items.single.localId;
+    await tester.tap(find.byKey(Key('shopping-page-lines-remove-$id')));
+    await tester.pumpAndSettle();
+
     expect(ShoppingSelectionStore.items, isEmpty);
     expect(_add, findsOneWidget);
     expect(_already, findsNothing);
-  });
-
-  testWidgets('Retirer with several lines of the page opens Dans votre '
-      'sélection', (tester) async {
-    await pump(tester);
-    await tester.tap(_add);
-    await settle(tester);
-    await tester.enterText(
-      find.byKey(const Key('shopping-details-options')),
-      'M',
-    );
-    await tester.tap(find.byKey(const Key('shopping-details-save')));
-    await tester.pumpAndSettle();
-    await tester.tap(_already);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('shopping-page-lines-add-another')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('shopping-details-options')),
-      'L',
-    );
-    await tester.tap(find.byKey(const Key('shopping-details-save')));
-    await tester.pumpAndSettle();
-    expect(ShoppingSelectionStore.items, hasLength(2));
-
-    await tester.tap(_remove);
-    await tester.pumpAndSettle();
-    expect(find.text('Dans votre sélection'), findsOneWidget);
-    expect(ShoppingSelectionStore.items, hasLength(2));
   });
 
   group('already state fits at 360 dp', () {
@@ -425,31 +403,15 @@ void main() {
           tester,
           find.ancestor(of: _already, matching: find.byType(Expanded)).first,
         );
-        final remove = find.descendant(
-          of: _remove,
-          matching: find.text(locale == AppL10n.fr ? 'Retirer' : 'Remove'),
-        );
-        expect(
-          tester.renderObject<RenderParagraph>(remove).didExceedMaxLines,
-          isFalse,
-        );
-        expect(
-          tester.getSize(remove).width,
-          lessThanOrEqualTo(tester.getSize(_remove).width),
-        );
         expect(tester.getSize(_already).height, 44);
-        expect(tester.getSize(_remove).height, 44);
-        expect(tester.getSize(_bar).height, 52);
+        expect(tester.getSize(_already).width, tester.getSize(_reserve).width);
         expectPaintedAtIntrinsicWidth(
           tester,
           find.descendant(
             of: _already,
-            matching: find.text(
-              locale == AppL10n.fr ? 'Déjà ajouté' : 'Already added',
-            ),
+            matching: find.text(locale == AppL10n.fr ? 'Ajouté' : 'Added'),
           ),
         );
-        expectPaintedAtIntrinsicWidth(tester, remove);
       });
     }
   });
@@ -588,12 +550,10 @@ void main() {
 
   testWidgets('english semantics of the bag', (tester) async {
     await pump(tester, locale: AppL10n.en);
-    expect(find.bySemanticsLabel('My selection, no items'), findsOneWidget);
+    expect(find.bySemanticsLabel('My list: no items'), findsOneWidget);
   });
 
-  testWidgets('selection button reads Ma sélection, 3 articles', (
-    tester,
-  ) async {
+  testWidgets('list line reads Ma liste : 3 articles', (tester) async {
     for (final id in ['a', 'b', 'c']) {
       ShoppingSelectionStore.add(
         ShoppingSelectionItem(
@@ -614,11 +574,11 @@ void main() {
     var opened = 0;
     await pump(tester, onOpenSelection: () => opened++);
     final handle = tester.ensureSemantics();
-    expect(find.bySemanticsLabel('Ma sélection, 3 articles'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ma liste : 3 articles'), findsOneWidget);
     expect(
       tester.getSemantics(_open),
       matchesSemantics(
-        label: 'Ma sélection, 3 articles',
+        label: 'Ma liste : 3 articles',
         isButton: true,
         isEnabled: true,
         hasEnabledState: true,
@@ -626,7 +586,10 @@ void main() {
       ),
     );
     // Le nombre se voit, en chiffres tabulaires ; aucun IconButton.
-    final count = find.descendant(of: _open, matching: find.text('3'));
+    final count = find.descendant(
+      of: _open,
+      matching: find.text('Ma liste : 3 articles'),
+    );
     expect(count, findsOneWidget);
     expect(
       tester.widget<Text>(count).style?.fontFeatures,
@@ -644,5 +607,66 @@ void main() {
     await settle(tester);
     expect(opened, 1);
     handle.dispose();
+  });
+
+  group('Réserver', () {
+    void addItem(String id, {String merchant = 'zara'}) =>
+        ShoppingSelectionStore.add(
+          ShoppingSelectionItem(
+            localId: id,
+            merchantKey: merchant,
+            merchantCode: merchant,
+            merchantName: merchant,
+            name: 'Article $id',
+            priceAmount: null,
+            priceCurrency: null,
+            productUrl: Uri.parse('https://www.$merchant.com/fr/a-$id.html'),
+            imageSourceUrl: null,
+            source: ShoppingItemSource.page,
+            addedAt: DateTime(2026, 12, 15),
+          ),
+        );
+
+    bool enabled(WidgetTester tester) =>
+        tester.widget<DonyButton>(_reserve).onPressed != null;
+
+    testWidgets('grisé tant que la liste de cette boutique est vide, même si '
+        'une autre boutique en a', (tester) async {
+      addItem('x', merchant: 'amazon');
+      var reserved = 0;
+      await pump(tester, onReserve: () => reserved++);
+      expect(find.text('Ma liste : 1 article'), findsOneWidget);
+      expect(enabled(tester), isFalse);
+
+      addItem('z');
+      await settle(tester);
+      expect(enabled(tester), isTrue);
+      await tester.tap(_reserve);
+      expect(reserved, 1);
+
+      ShoppingSelectionStore.remove('z');
+      await settle(tester);
+      expect(enabled(tester), isFalse);
+    });
+
+    testWidgets('même largeur que « Ajouter »', (tester) async {
+      await pump(tester, size: const Size(360, 640));
+      expect(tester.getSize(_reserve).width, tester.getSize(_add).width);
+      expect(tester.getSize(_reserve).height, 44);
+    });
+
+    testWidgets('texte à 200 % : aucun débordement', (tester) async {
+      addItem('z');
+      for (final locale in [AppL10n.fr, AppL10n.en]) {
+        await pump(
+          tester,
+          locale: locale,
+          size: const Size(360, 640),
+          textScale: 2,
+          onReserve: () {},
+        );
+        expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
   });
 }

@@ -2303,7 +2303,7 @@ abstract final class AnalyticsEvents {
   /// pour un autre site), `items` (articles de la boutique dans le
   /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
   /// « Ma sélection », `home` : « En cours », `pay_guard` : feuille « Attendez
-  /// avant de payer »). Jamais l'adresse de la page ni l'hôte.
+  /// avant de payer », `site_bar` : « Réserver » sous le site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec

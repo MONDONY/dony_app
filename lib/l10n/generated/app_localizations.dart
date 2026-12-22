@@ -48301,13 +48301,13 @@ abstract class AppLocalizations {
   /// Site d'un marchand dans l'app : bouton de la barre sous le rappel de paiement. Lit la fiche produit affichée (nom, prix, lien, image) et l'ajoute à la sélection Yadony. Une ligne à 360 dp, à côté du bouton du sac.
   ///
   /// In fr, this message translates to:
-  /// **'Ajouter à ma sélection'**
+  /// **'Ajouter'**
   String get shoppingSelectionAdd;
 
   /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter à ma sélection ». {count} = articles de la sélection.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{Ma sélection, aucun article} =1{Ma sélection, 1 article} other{Ma sélection, {count} articles}}'**
+  /// **'{count, plural, =0{Ma liste : aucun article} =1{Ma liste : 1 article} other{Ma liste : {count} articles}}'**
   String shoppingSelectionOpen(int count);
 
   /// Feuille de précisions d'un article (site d'un marchand) : titre juste après « Ajouter à ma sélection » quand l'article vient d'entrer dans la sélection. Sert de confirmation de l'ajout.
@@ -48457,8 +48457,14 @@ abstract class AppLocalizations {
   /// Site d'un marchand : bouton de la barre à la place de « Ajouter à ma sélection » quand la page affichée est déjà dans la sélection (icône coche). Ouvre « Dans votre sélection ». Court : tient avec « Retirer » et le sac à 360 dp.
   ///
   /// In fr, this message translates to:
-  /// **'Déjà ajouté'**
+  /// **'Ajouté'**
   String get shoppingSelectionAlready;
+
+  /// Barre du bas du site d'un marchand, à côté de « Ajouter » : ouvre les voyageurs qui peuvent recevoir les articles de cette boutique. Un seul mot, il tient dans une demi-largeur à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver'**
+  String get shoppingSelectionReserve;
 
   /// Feuille ouverte par « Déjà ajouté » : titre. Liste les lignes de la sélection pour la page affichée (une par taille ou couleur), chacune avec « Retirer ».
   ///

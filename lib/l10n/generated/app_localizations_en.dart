@@ -30200,16 +30200,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Loading your parcel';
 
   @override
-  String get shoppingSelectionAdd => 'Add to my selection';
+  String get shoppingSelectionAdd => 'Add';
 
   @override
   String shoppingSelectionOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'My selection, $count items',
-      one: 'My selection, 1 item',
-      zero: 'My selection, no items',
+      other: 'My list: $count items',
+      one: 'My list: 1 item',
+      zero: 'My list: no items',
     );
     return '$_temp0';
   }
@@ -30295,7 +30295,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Same item, same details: the quantity has been updated';
 
   @override
-  String get shoppingSelectionAlready => 'Already added';
+  String get shoppingSelectionAlready => 'Added';
+
+  @override
+  String get shoppingSelectionReserve => 'Book';
 
   @override
   String get shoppingPageLinesTitle => 'In your selection';

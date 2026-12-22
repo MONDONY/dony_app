@@ -910,7 +910,44 @@ void main() {
 
     setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
 
-    testWidgets('jamais sous la page : seulement dans « Ma sélection »', (
+    testWidgets('« Réserver » : les voyageurs avec les seuls articles de la '
+        'boutique, une fois même en double appui', (tester) async {
+      ShoppingSelectionStore.add(item('z1'));
+      ShoppingSelectionStore.add(item('o1', key: 'shop.example.com'));
+      await pump(tester);
+      await pageLoaded(tester);
+
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await tester.tap(reserve, warnIfMissed: false);
+      await settle(tester);
+
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.merchantKey, 'zara');
+      expect(draft.items.map((i) => i.localId), ['z1']);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped), [
+        {'merchant': 'zara', 'items': 1, 'surface': 'site_bar'},
+      ]);
+    });
+
+    testWidgets('« Réserver » au retour des voyageurs : marche de nouveau', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(item('z1'));
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await settle(tester);
+      router.pop();
+      await settle(tester);
+      await tester.tap(reserve);
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+    });
+
+    testWidgets('« Trouver un voyageur » : seulement dans « Ma liste »', (
       tester,
     ) async {
       await pump(tester);
@@ -1158,14 +1195,16 @@ void main() {
       expect(_selectionBar, findsNothing);
     });
 
-    testWidgets('state 1 shows the 52 dp bar and no card', (tester) async {
+    testWidgets('state 1 shows the bar at the bottom and no card', (
+      tester,
+    ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       await pump(tester);
       await pageLoaded(tester);
 
       expect(card, findsNothing);
       expect(_selectionBar, findsOneWidget);
-      expect(tester.getSize(_selectionBar).height, 52);
+      expect(tester.getSize(_selectionBar).height, lessThanOrEqualTo(108));
       // La barre est tout en bas, sous la page.
       expect(
         tester.getTopLeft(_selectionBar).dy,
