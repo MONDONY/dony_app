@@ -21,7 +21,10 @@ import sys
 import time
 import urllib.parse
 
-import next_build_number as n
+# `python3 -I` (workflow) n'ajoute pas le dossier du script à sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import next_build_number as n  # noqa: E402
 
 # États où Apple n'accepte plus de nouveau build pour cette version.
 CLOSED_STATES = {
