@@ -58,8 +58,12 @@ class ShoppingSelectionVault {
   Timer? _timer;
 
   /// Accès au trousseau, un par un : un effacement ne double jamais une
-  /// écriture lancée avant lui.
+  /// lecture ni une écriture lancée avant lui.
   Future<void> _last = Future.value();
+
+  /// Avance à chaque [forget] : une relecture commencée avant ne rend plus
+  /// rien.
+  int _generation = 0;
 
   /// Remet la liste gardée dans [ShoppingSelectionStore]. Rien si la
   /// session a déjà des articles, si la liste est celle d'un autre compte,
@@ -67,8 +71,19 @@ class ShoppingSelectionVault {
   ///
   /// Rend faux si le trousseau n'a pas répondu : la liste gardée existe
   /// peut-être encore, ses photos ne doivent pas être effacées.
+  ///
+  /// Une déconnexion ou un changement de compte pendant la relecture la rend
+  /// sans effet : la liste du compte parti ne revient jamais.
   Future<bool> restore() async {
+    var readable = true;
+    await _enqueue(() async => readable = await _restore());
+    return readable;
+  }
+
+  Future<bool> _restore() async {
     if (ShoppingSelectionStore.items.isNotEmpty) return true;
+    final uid = _uid();
+    final generation = _generation;
     try {
       final raw = await _storage.read(_key);
       if (raw == null) return true;
@@ -77,7 +92,12 @@ class ShoppingSelectionVault {
         await _storage.delete(_key);
         return true;
       }
-      if (ShoppingSelectionStore.items.isNotEmpty) return true;
+      // Dernier contrôle, sans attente avant de rendre les articles.
+      if (generation != _generation ||
+          uid != _uid() ||
+          ShoppingSelectionStore.items.isNotEmpty) {
+        return true;
+      }
       _restoring = true;
       try {
         ShoppingSelectionStore.restore(items);
@@ -163,6 +183,7 @@ class ShoppingSelectionVault {
   /// Efface la liste gardée (déconnexion, changement de compte), sans
   /// attendre qu'un changement la vide. Ne lève jamais.
   Future<void> forget() {
+    _generation++;
     _timer?.cancel();
     _timer = null;
     return _enqueue(() => _storage.delete(_key));

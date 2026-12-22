@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -290,6 +291,49 @@ void main() {
     uid = 'uid-2';
     await written();
     expect(storage.values, isEmpty);
+  });
+
+  group('compte qui part pendant la relecture au lancement', () {
+    late Completer<Directory> directory;
+    String? uid;
+
+    /// Relecture arrêtée juste avant de rendre les articles.
+    Future<({ShoppingSelectionVault vault, Future<bool> restored})>
+    restoring() async {
+      storage.values[key] = saved(at: now);
+      uid = 'uid-1';
+      directory = Completer();
+      final v = ShoppingSelectionVault(
+        storage: storage,
+        currentUid: () => uid,
+        imageDirectory: () => directory.future,
+        clock: () => now,
+        writeDelay: delay,
+      );
+      vaults.add(v);
+      final restored = v.restore();
+      await pumpEventQueue();
+      return (vault: v, restored: restored);
+    }
+
+    test('déconnexion : sa liste ne revient jamais', () async {
+      final (:vault, :restored) = await restoring();
+      final forgotten = vault.forget();
+      ShoppingSelectionStore.clear();
+      directory.complete(images);
+      await restored;
+      await forgotten;
+      expect(ShoppingSelectionStore.items, isEmpty);
+      expect(storage.values, isEmpty);
+    });
+
+    test('changement de compte : rien n’est rendu au suivant', () async {
+      final (vault: _, :restored) = await restoring();
+      uid = 'uid-2';
+      directory.complete(images);
+      await restored;
+      expect(ShoppingSelectionStore.items, isEmpty);
+    });
   });
 
   test(
