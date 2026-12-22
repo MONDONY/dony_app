@@ -139,6 +139,10 @@ const _paymentSegments = {
   'commander',
 };
 
+/// Panier : pas encore la caisse, même sous `/checkout/cart/` (Magento). Seul
+/// le dernier segment compte : `/cart/checkout` est la caisse.
+const _cartSegments = {'cart', 'panier', 'basket', 'bag', 'warenkorb'};
+
 /// Connexion ou compte : jamais une page de paiement, même sur un hôte
 /// `secure.` (la connexion d'ASOS) ou sous une commande passée
 /// (`/mon-compte/commande/123`).
@@ -155,7 +159,21 @@ const _accountSegments = {
   'my-account',
   'mon-compte',
   'compte',
+  'user',
+  'users',
+  'logon',
 };
+
+/// Débuts de segment d'une connexion (`authentification`, `login-form`,
+/// `mot-de-passe-oublie`).
+const _accountSegmentPrefixes = [
+  'auth',
+  'login',
+  'signin',
+  'password',
+  'mot-de-passe',
+  'motdepasse',
+];
 
 /// [page] est-elle la caisse d'un marchand (choix de la livraison ou
 /// paiement) ? Ni le panier, ni la connexion, ni le compte.
@@ -168,7 +186,15 @@ bool isShoppingPaymentPage(Uri page) {
     for (final raw in page.pathSegments)
       if (raw.isNotEmpty) _stem(raw.toLowerCase()),
   ];
-  if (segments.any(_accountSegments.contains)) return false;
+  if (segments.any(
+    (s) =>
+        _accountSegments.contains(s) ||
+        _accountSegmentPrefixes.any(s.startsWith),
+  )) {
+    return false;
+  }
+  final last = segments.where((s) => s != 'index').lastOrNull;
+  if (_cartSegments.contains(last)) return false;
   final host = page.host.toLowerCase();
   return _paymentHostPrefixes.any(host.startsWith) ||
       segments.any(_paymentSegments.contains);

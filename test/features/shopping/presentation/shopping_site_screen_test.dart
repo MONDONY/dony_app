@@ -1687,10 +1687,11 @@ void main() {
     final guard = find.text('Attendez avant de payer');
 
     /// Le site passe à la page de paiement sans recharger la page.
-    Future<void> toCheckout(WidgetTester tester, {String host = 'zara'}) async {
-      FakeWebViewPlatform.onUrlChange!(
-        UrlChange(url: 'https://www.$host.com/fr/checkout'),
-      );
+    Future<void> toCheckout(
+      WidgetTester tester, {
+      String url = 'https://www.zara.com/fr/checkout',
+    }) async {
+      FakeWebViewPlatform.onUrlChange!(UrlChange(url: url));
       await settle(tester);
     }
 
@@ -1748,7 +1749,7 @@ void main() {
           startUrl: Uri.parse('https://www.amazon.fr/'),
         ),
       );
-      await toCheckout(tester, host: 'amazon');
+      await toCheckout(tester, url: 'https://www.amazon.fr/gp/buy/spc');
       expect(guard, findsOneWidget);
     });
 
@@ -1797,6 +1798,32 @@ void main() {
       await toArticle(tester);
       await toCheckout(tester);
       expect(guard, findsNothing);
+    });
+
+    testWidgets('page de la banque (3-D Secure) : jamais, la validation '
+        'n’est pas coupée', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester, url: 'https://secure.banque.fr/payment/3ds');
+      expect(guard, findsNothing);
+      // L'alerte n'a pas été consommée : la vraie caisse prévient.
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('un autre écran est devant : rien, et l’alerte reste '
+        'disponible', (tester) async {
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      unawaited(router.push<Object?>(kShoppingTripsRoute));
+      await settle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      router.pop();
+      await settle(tester);
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
     });
 
     testWidgets('compte hors du drapeau : rien', (tester) async {

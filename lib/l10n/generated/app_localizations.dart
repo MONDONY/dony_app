@@ -48298,13 +48298,13 @@ abstract class AppLocalizations {
   /// **'Chargement de votre colis'**
   String get shoppingSiteCardLoading;
 
-  /// Site d'un marchand dans l'app : bouton de la barre sous le rappel de paiement. Lit la fiche produit affichée (nom, prix, lien, image) et l'ajoute à la sélection Yadony. Une ligne à 360 dp, à côté du bouton du sac.
+  /// Site d'un marchand dans l'app : bouton de la barre sous le rappel de paiement. Lit la fiche produit affichée (nom, prix, lien, image) et l'ajoute à la sélection Yadony. Une ligne à 360 dp, à côté de « Réserver ».
   ///
   /// In fr, this message translates to:
   /// **'Ajouter'**
   String get shoppingSelectionAdd;
 
-  /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter ». {count} = articles de la sélection.
+  /// Site d'un marchand dans l'app : ligne au-dessus de « Ajouter » et « Réserver », qui ouvre la liste. {count} = articles de la sélection.
   ///
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Ma liste : aucun article} =1{Ma liste : 1 article} other{Ma liste : {count} articles}}'**
@@ -48454,7 +48454,7 @@ abstract class AppLocalizations {
   /// **'Même article, mêmes précisions : la quantité est mise à jour'**
   String get shoppingSelectionMerged;
 
-  /// Site d'un marchand : bouton de la barre à la place de « Ajouter » quand la page affichée est déjà dans la sélection (icône coche). Ouvre « Dans votre liste ». Court : tient avec « Retirer » et le sac à 360 dp.
+  /// Site d'un marchand : bouton de la barre à la place de « Ajouter » quand la page affichée est déjà dans la sélection (icône coche). Ouvre « Dans votre liste ». Court : tient à côté de « Réserver » à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Ajouté'**

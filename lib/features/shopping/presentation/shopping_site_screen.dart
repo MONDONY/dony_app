@@ -170,19 +170,29 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   }
 
   /// Page de paiement sans l'adresse d'un voyageur : prévient une fois par
-  /// ouverture du site. Rien pour un site ouvert par « Commander chez », ni
-  /// tant que les colis ne sont pas lus
-  /// ([ShoppingSiteCardState.noParcelToOrder]).
-  void _guardPayment(BuildContext context) {
-    final site = context.read<ShoppingSiteCubit>();
-    if (widget.args.bidId != null ||
-        !site.state.paymentPage ||
-        !context.read<ShoppingSiteCardCubit>().state.noParcelToOrder ||
-        !shoppingVisible() ||
-        !site.takePayGuard()) {
-      return;
-    }
-    unawaited(_showPayGuard());
+  /// ouverture du site.
+  Future<void> _guardPayment() async {
+    if (!_shouldGuardPayment()) return;
+    final cards = context.read<ShoppingSiteCardCubit>();
+    if (!await cards.confirmNoParcelToOrder()) return;
+    // La page ou l'écran a pu changer pendant la relecture des colis.
+    if (!mounted || !_shouldGuardPayment()) return;
+    if (!context.read<ShoppingSiteCubit>().takePayGuard()) return;
+    await _showPayGuard();
+  }
+
+  /// Rien pour un site ouvert par « Commander chez », ni tant que les colis
+  /// ne sont pas lus ([ShoppingSiteCardState.noParcelToOrder]), ni hors du
+  /// site ouvert (page de la banque : la validation 3-D Secure ne se coupe
+  /// pas), ni sous un autre écran.
+  bool _shouldGuardPayment() {
+    final site = context.read<ShoppingSiteCubit>().state;
+    return widget.args.bidId == null &&
+        site.paymentPage &&
+        _onOpenSite(site.host) &&
+        context.read<ShoppingSiteCardCubit>().state.noParcelToOrder &&
+        shoppingVisible() &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
   }
 
   Future<void> _showPayGuard() async {
@@ -322,12 +332,14 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     return MultiBlocListener(
       listeners: [
         BlocListener<ShoppingSiteCubit, ShoppingSiteState>(
-          listenWhen: (a, b) => !a.paymentPage && b.paymentPage,
-          listener: (context, _) => _guardPayment(context),
+          // Chaque page de paiement affichée : après celle de la banque, la
+          // caisse du marchand prévient encore.
+          listenWhen: (a, b) => b.paymentPage && a.pageSerial != b.pageSerial,
+          listener: (_, _) => unawaited(_guardPayment()),
         ),
         BlocListener<ShoppingSiteCardCubit, ShoppingSiteCardState>(
           listenWhen: (a, b) => !a.noParcelToOrder && b.noParcelToOrder,
-          listener: (context, _) => _guardPayment(context),
+          listener: (_, _) => unawaited(_guardPayment()),
         ),
       ],
       child: PopScope(

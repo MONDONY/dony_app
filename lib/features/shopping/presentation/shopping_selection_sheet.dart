@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Feuille « Ma liste », ouverte par le sac de la barre du site d'un
+/// Feuille « Ma liste », ouverte par la ligne du même nom sous le site d'un
 /// marchand ou par « Modifier » de la vitrine (« En cours ») : les articles
 /// de la sélection Yadony, boutique par boutique.
 ///

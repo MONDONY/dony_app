@@ -543,6 +543,8 @@ void main() {
       'https://boutique.exemple.fr/paiement',
       'https://boutique.exemple.fr/fr/commande',
       'https://boutique.exemple.fr/commander/',
+      // Le panier est derrière, la caisse est ouverte.
+      'https://boutique.exemple.fr/cart/checkout',
     ]) {
       expect(isShoppingPaymentPage(Uri.parse(url)), isTrue, reason: url);
     }
@@ -551,6 +553,14 @@ void main() {
       'https://www.asos.com/fr/bag',
       'https://www.amazon.fr/ap/signin',
       'https://secure.asos.com/fr/identity/login',
+      // Panier de Magento, ou panier et connexion sur un hôte sécurisé.
+      'https://boutique.exemple.fr/checkout/cart/',
+      'https://boutique.exemple.fr/checkout/cart/index.html',
+      'https://secure.exemple.com/panier',
+      'https://secure.exemple.com/authentification',
+      'https://secure.exemple.com/fr/logon',
+      'https://secure.exemple.com/user/password',
+      'https://secure.exemple.com/mot-de-passe-oublie',
       'https://www.zalando.fr/myaccount',
       'https://boutique.exemple.fr/mon-compte/commande/123',
       'https://www.zara.com/fr/fr/robe-p07827777.html',

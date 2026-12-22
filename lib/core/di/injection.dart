@@ -1019,7 +1019,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
   // Images des articles de la sélection : un Dio nu (sans jeton ni
-  // intercepteur de l'app), borné, fichiers dans le dossier temporaire
+  // intercepteur de l'app), borné, fichiers dans le dossier de l'app,
   // `shopping_selection`.
   getIt.registerLazySingleton<ShoppingImageFetcher>(ShoppingImageFetcher.new);
   // Liste d'articles gardée 7 jours sur le téléphone, chiffrée, par compte
