@@ -255,7 +255,7 @@ void main() {
       verify(() => bids.add(any())).called(1);
     });
 
-    /// « Ma sélection » du site remplace l'écran du site par celui d'une
+    /// « Ma liste » du site remplace l'écran du site par celui d'une
     /// autre boutique : le `push` d'origine ne se termine alors jamais.
     Future<void> switchShop(WidgetTester tester) async {
       unawaited(

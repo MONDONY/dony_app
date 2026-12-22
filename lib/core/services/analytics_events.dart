@@ -2294,7 +2294,7 @@ abstract final class AnalyticsEvents {
   /// `pay_anyway` ou `dismissed` (fermée au geste).
   static const shoppingPayGuardChoice = 'shopping_pay_guard_choice';
 
-  /// « Trouver un voyageur » touché dans « Ma sélection » ou dans « En
+  /// « Trouver un voyageur » touché dans « Ma liste » ou dans « En
   /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
   /// jamais de lien de panier) et « Voyageurs pour votre commande »
@@ -2302,7 +2302,7 @@ abstract final class AnalyticsEvents {
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site), `items` (articles de la boutique dans le
   /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
-  /// « Ma sélection », `home` : « En cours », `pay_guard` : feuille « Attendez
+  /// « Ma liste », `home` : « En cours », `pay_guard` : feuille « Attendez
   /// avant de payer », `site_bar` : « Réserver » sous le site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
@@ -2380,7 +2380,7 @@ abstract final class AnalyticsEvents {
   /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
   static const shoppingSiteCardFailed = 'shopping_site_card_failed';
 
-  /// « Ajouter à ma sélection » sur le site d'un marchand : une nouvelle
+  /// « Ajouter » sur le site d'un marchand : une nouvelle
   /// ligne entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
   /// rien pour une page déjà dans la sélection, simplement mise à jour).
   /// L'ajout réussit toujours sur une page d'article (lot 2c). Propriétés
@@ -2393,7 +2393,7 @@ abstract final class AnalyticsEvents {
   /// l'hôte.
   static const shoppingSelectionItemAdded = 'shopping_selection_item_added';
 
-  /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
+  /// « Ajouter » sans ajout (`ShoppingSelectionCubit`).
   /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
   /// paiement, connexion ou compte, aucun script lancé), `listingPage`
   /// (résultats de recherche, liste, catégorie ou accueil du site, aucun
@@ -2431,19 +2431,19 @@ abstract final class AnalyticsEvents {
   /// Jamais l'adresse de l'image ni l'hôte.
   static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';
 
-  /// « Ma sélection » ouverte par le sac de la barre du site marchand
+  /// « Ma liste » ouverte par le sac de la barre du site marchand
   /// (`ShoppingSelectionCubit.selectionOpened`). Propriétés `count`
   /// (articles de la sélection) et `merchants` (nombre de boutiques).
   /// Jamais un nom de boutique, d'article ni un hôte.
   static const shoppingSelectionOpened = 'shopping_selection_opened';
 
-  /// « Retirer » touché sur un article de « Ma sélection »
+  /// « Retirer » touché sur un article de « Ma liste »
   /// (`ShoppingSelectionCubit.remove`, image supprimée du téléphone).
   /// Propriétés `merchant` (même règle) et `count` (articles restants dans
   /// la sélection). Jamais le nom de l'article ni son lien.
   static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
 
-  /// Boutique touchée dans « Continuer vos achats » de « Ma sélection »
+  /// Boutique touchée dans « Continuer vos achats » de « Ma liste »
   /// (`ShoppingSelectionCubit.merchantSwitched`) : le site de cette boutique
   /// remplace celui d'où la feuille a été ouverte, la sélection reste.
   /// Propriétés `merchant` (code de la boutique de la vitrine touchée,

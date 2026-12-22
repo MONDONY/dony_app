@@ -205,7 +205,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
-    expect(find.text('Livraison estimée vers le 22 déc.'), findsOneWidget);
+    expect(find.text('Chez le voyageur vers le 22 déc.'), findsOneWidget);
     expect(
       find.text('Zara annonce 3 à 7 jours : nous retenons la fin du délai'),
       findsOneWidget,
@@ -291,7 +291,7 @@ void main() {
     serve(_page(slow: true));
     await pump(tester, draft: _other);
 
-    expect(find.text('Livraison estimée vers le 9 janv.'), findsOneWidget);
+    expect(find.text('Chez le voyageur vers le 9 janv.'), findsOneWidget);
     expect(find.text('Livraison lente'), findsOneWidget);
     expect(
       find.text('Les colis de cette boutique arrivent souvent en retard'),

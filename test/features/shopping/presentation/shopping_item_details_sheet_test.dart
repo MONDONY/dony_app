@@ -150,7 +150,7 @@ void main() {
     seed(source: ShoppingItemSource.title);
     await pump(tester, localId: 'l1', justAdded: true);
 
-    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    expect(find.text('Ajouté à votre liste'), findsOneWidget);
     expect(
       find.text('https://www.zara.com/fr/fr/robe-p1.html?v1=2'),
       findsOneWidget,
@@ -181,7 +181,7 @@ void main() {
     seed();
     await pump(tester, localId: 'l1');
     expect(find.text("Précisions de l'article"), findsOneWidget);
-    expect(find.text('Ajouté à votre sélection'), findsNothing);
+    expect(find.text('Ajouté à votre liste'), findsNothing);
   });
 
   testWidgets('quantity stays within 1 and 99', (tester) async {

@@ -164,7 +164,7 @@ void main() {
     // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne`.
     setShoppingAccountFlag(true);
     await getIt.reset();
-    // Lu par la feuille « Ma sélection ».
+    // Lu par la feuille « Ma liste ».
     getIt.registerFactory<ShoppingSelectionCubit>(
       () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
     );
@@ -378,7 +378,7 @@ void main() {
         _title,
         find.text('À commander chez Zara'),
         find.text('Transport à payer pour Zara'),
-        find.text('Votre sélection chez Zara'),
+        find.text('Votre liste chez Zara'),
         find.text('En discussion avec Awa'),
         find.text('suite de la vitrine'),
       ])
@@ -814,7 +814,7 @@ void main() {
       ]);
     });
 
-    testWidgets('Modifier and the more link open Ma sélection on that shop', (
+    testWidgets('Modifier and the more link open Ma liste on that shop', (
       tester,
     ) async {
       for (var i = 1; i <= 6; i++) {
@@ -834,7 +834,7 @@ void main() {
       expect(find.text('Pièce 6'), findsNothing);
 
       await tap(tester, find.text('+ 1 autre article'));
-      expect(find.text('Ma sélection'), findsOneWidget);
+      expect(find.text('Ma liste'), findsOneWidget);
       expect(find.text('Pièce 6'), findsOneWidget);
       expect(tapped(), isEmpty);
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
@@ -897,7 +897,7 @@ void main() {
       expect(opened.last.$1, kShoppingSiteRoute);
     });
 
-    // « Ma sélection » du site remplace l'écran du site par celui d'une autre
+    // « Ma liste » du site remplace l'écran du site par celui d'une autre
     // boutique : l'ouverture d'origine ne se termine alors jamais.
     testWidgets('the shop was switched on the way: back home, the parcel is '
         'read and the buttons still work', (tester) async {
@@ -948,9 +948,7 @@ void main() {
       expect(_title, findsNothing);
     });
 
-    testWidgets('closing Ma sélection leaves the section usable', (
-      tester,
-    ) async {
+    testWidgets('closing Ma liste leaves the section usable', (tester) async {
       list(const []);
       ShoppingSelectionStore.add(_pick('z1'));
       await pump(tester);

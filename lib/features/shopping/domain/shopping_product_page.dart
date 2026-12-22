@@ -187,7 +187,7 @@ bool _isOrderSegment(String segment) {
   return _orderBoundaries.contains(segment[_orderPrefix.length]);
 }
 
-/// Pourquoi « Ajouter à ma sélection » ne lit pas une page.
+/// Pourquoi « Ajouter » ne lit pas une page.
 enum ShoppingPageRefusal {
   /// Panier, caisse, paiement, connexion ou compte : jamais lue (D1).
   sensitive,

@@ -29946,7 +29946,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingOngoingSelectionTitle(String merchant) {
-    return 'Votre sélection chez $merchant';
+    return 'Votre liste chez $merchant';
   }
 
   @override
@@ -30078,7 +30078,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingTripsDeliveryDate(String date) {
-    return 'Livraison estimée vers le $date';
+    return 'Chez le voyageur vers le $date';
   }
 
   @override
@@ -30210,7 +30210,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingProposalNoItems =>
-      'Aucun article de cette boutique dans votre sélection. Ajoutez-en un pour proposer votre commande.';
+      'Aucun article de cette boutique dans votre liste. Ajoutez-en un pour réserver.';
 
   @override
   String get shoppingProposalSentMessage =>
@@ -30412,11 +30412,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shoppingSelectionAdded => 'Ajouté à votre sélection';
+  String get shoppingSelectionAdded => 'Ajouté à votre liste';
 
   @override
   String get shoppingSelectionFull =>
-      'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.';
+      'Votre liste compte déjà 20 articles. Retirez-en un pour en ajouter un autre.';
 
   @override
   String get shoppingSelectionNotProductPage =>
@@ -30435,18 +30435,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de lire cette page. Réessayez.';
 
   @override
-  String get shoppingSelectionTitle => 'Ma sélection';
+  String get shoppingSelectionTitle => 'Ma liste';
 
   @override
   String get shoppingSelectionEmpty =>
-      'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.';
+      'Votre liste est vide. Ouvrez la page d\'un article et touchez Ajouter.';
 
   @override
   String get shoppingSelectionSwitchTitle => 'Continuer vos achats';
 
   @override
   String get shoppingSelectionSwitchHint =>
-      'Changez de boutique sans perdre votre sélection';
+      'Changez de boutique sans perdre votre liste';
 
   @override
   String get shoppingSiteHelpTitle => 'Acheter avec Yadony';
@@ -30499,7 +30499,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSelectionReserve => 'Réserver';
 
   @override
-  String get shoppingPageLinesTitle => 'Dans votre sélection';
+  String get shoppingPageLinesTitle => 'Dans votre liste';
 
   @override
   String get shoppingPageLinesAddAnother => 'Ajouter une autre taille';
@@ -30537,11 +30537,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'yes': 'd\'',
       'other': 'de ',
     });
-    return 'Sélection $_temp0$name';
+    return 'Liste $_temp0$name';
   }
 
   @override
-  String get shoppingItemsYours => 'Votre sélection';
+  String get shoppingItemsYours => 'Votre liste';
 
   @override
   String get shoppingItemOpen => 'Voir l\'article';
@@ -30725,7 +30725,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingFindAnother => 'Trouver un autre voyageur';
 
   @override
-  String get shoppingRedoSelection => 'Refaire ma sélection';
+  String get shoppingRedoSelection => 'Refaire ma liste';
 
   @override
   String shoppingDeliverTo(String traveler) {
@@ -31404,7 +31404,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingWaitingBody(String traveler) {
-    return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
+    return '$traveler regarde votre liste. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
   }
 
   @override

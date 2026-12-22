@@ -20,7 +20,7 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 final _addAnother = find.byKey(const Key('shopping-page-lines-add-another'));
 final _footer = find.byKey(const Key('donyBottomSheetFooter'));
 
-/// Feuille « Dans votre sélection » : les lignes de la page affichée,
+/// Feuille « Dans votre liste » : les lignes de la page affichée,
 /// chacune avec « Retirer », et « Ajouter une autre taille ».
 void main() {
   late FakeShoppingImages images;
@@ -122,7 +122,7 @@ void main() {
     seed('jupe', url: 'https://www.zara.com/fr/fr/jupe-p2.html', name: 'Jupe');
     await pump(tester);
 
-    expect(find.text('Dans votre sélection'), findsOneWidget);
+    expect(find.text('Dans votre liste'), findsOneWidget);
     expect(row('m'), findsOneWidget);
     expect(row('l'), findsOneWidget);
     expect(row('jupe'), findsNothing);
@@ -135,7 +135,7 @@ void main() {
     expect(row('l'), findsOneWidget);
     expect(ShoppingSelectionStore.items.map((i) => i.localId), ['l', 'jupe']);
     expect(images.discarded, ['/selection/m.jpg']);
-    expect(find.text('Dans votre sélection'), findsOneWidget);
+    expect(find.text('Dans votre liste'), findsOneWidget);
     expect(addAnother, 0);
   });
 
@@ -149,7 +149,7 @@ void main() {
     await tester.tap(_addAnother, warnIfMissed: false);
     await tester.pumpAndSettle();
 
-    expect(find.text('Dans votre sélection'), findsNothing);
+    expect(find.text('Dans votre liste'), findsNothing);
     expect(addAnother, 1);
     expect(ShoppingSelectionStore.items, hasLength(1));
   });
@@ -161,7 +161,7 @@ void main() {
     await tester.tap(remove('m'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dans votre sélection'), findsNothing);
+    expect(find.text('Dans votre liste'), findsNothing);
     expect(ShoppingSelectionStore.items, isEmpty);
     expect(addAnother, 0);
     expect(tester.takeException(), isNull);

@@ -97,7 +97,7 @@ class ShoppingSelectionBar extends StatelessWidget {
     );
   }
 
-  /// « Dans votre sélection » pour la page [page] ; « Ajouter une autre
+  /// « Dans votre liste » pour la page [page] ; « Ajouter une autre
   /// taille » ajoute une nouvelle ligne une fois la feuille fermée.
   Future<void> _openLines(BuildContext context, Uri page) =>
       ShoppingPageLinesSheet.show(

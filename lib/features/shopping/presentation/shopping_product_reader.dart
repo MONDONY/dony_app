@@ -6,7 +6,7 @@ import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 
 /// Seul script que l'app lance dans la page d'un marchand (décision D1 du
 /// propriétaire, écart assumé à la règle « aucun script » du lot 2), au tap
-/// sur « Ajouter à ma sélection » seulement, par
+/// sur « Ajouter » seulement, par
 /// `ShoppingSiteController.runReaderScript`. Copie exacte du plan : ne pas
 /// le modifier sans relire la spec (`2026-12-14-shopping-selection-
 /// discussion-design.md`, D1 et C1).

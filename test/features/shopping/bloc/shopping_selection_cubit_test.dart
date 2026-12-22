@@ -14,7 +14,7 @@ import '../../../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
-/// « Ajouter à ma sélection » : ce qu'une lecture de fiche produit devient
+/// « Ajouter » : ce qu'une lecture de fiche produit devient
 /// (article ajouté, au titre de la page, remplacé, sélection pleine, refus),
 /// les précisions de chaque ligne (quantité, taille, fusion), le message
 /// affiché et les mesures, qui ne portent jamais un nom, des précisions ni

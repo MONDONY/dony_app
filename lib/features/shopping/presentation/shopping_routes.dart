@@ -59,7 +59,7 @@ class ShoppingSiteArgs {
 
 /// Le site du marchand (`/shopping/site`) peut-il s'ouvrir avec [args] ?
 ///
-/// Depuis la vitrine ou « Ma sélection » (point d'entrée, sans colis) : le
+/// Depuis la vitrine ou « Ma liste » (point d'entrée, sans colis) : le
 /// Shopping doit être visible pour ce compte ([shoppingVisible] :
 /// interrupteur du back ET drapeau PostHog `shopping-achat-en-ligne`).
 ///

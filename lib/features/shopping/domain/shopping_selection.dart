@@ -13,7 +13,7 @@ const int kShoppingItemOptionsMaxChars = 120;
 
 /// D'où vient un article de la sélection.
 enum ShoppingItemSource {
-  /// Lu sur la fiche produit (« Ajouter à ma sélection »).
+  /// Lu sur la fiche produit (« Ajouter »).
   page,
 
   /// Ajouté au titre de la page : la fiche ne donnait pas ses informations

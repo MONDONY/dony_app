@@ -66,7 +66,7 @@ void main() {
     paymentFrame = false;
     pageTitle = null;
     noProductData = false;
-    // Feuilles de précisions et « Dans votre sélection » : leur propre
+    // Feuilles de précisions et « Dans votre liste » : leur propre
     // cubit.
     await getIt.reset();
     getIt.registerFactory<ShoppingSelectionCubit>(
@@ -240,7 +240,7 @@ void main() {
     expect(scripts, [kShoppingProductReaderScript]);
     expect(ShoppingSelectionStore.items, hasLength(1));
     // Le titre de la feuille sert de confirmation : aucun message en bas.
-    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    expect(find.text('Ajouté à votre liste'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
     // Le lien affiché est celui de l'article, déjà nettoyé.
     expect(
@@ -249,7 +249,7 @@ void main() {
     );
 
     await skipDetails(tester);
-    expect(find.text('Ajouté à votre sélection'), findsNothing);
+    expect(find.text('Ajouté à votre liste'), findsNothing);
     expect(ShoppingSelectionStore.items, hasLength(1));
     expect(find.bySemanticsLabel('Ma liste : 1 article'), findsOneWidget);
   });
@@ -293,7 +293,7 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Dans votre sélection'), findsOneWidget);
+    expect(find.text('Dans votre liste'), findsOneWidget);
     expect(
       find.byKey(
         Key(
@@ -323,7 +323,7 @@ void main() {
 
     // Nouvelle ligne, puis ses précisions.
     expect(ShoppingSelectionStore.items, hasLength(2));
-    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    expect(find.text('Ajouté à votre liste'), findsOneWidget);
     await skipDetails(tester);
 
     expect(ShoppingSelectionStore.items, hasLength(1));
@@ -460,7 +460,7 @@ void main() {
     expect(pageReads, 1);
     expect(scripts, [kShoppingProductReaderScript]);
     expect(ShoppingSelectionStore.items, hasLength(1));
-    expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+    expect(find.text('Ajouté à votre liste'), findsOneWidget);
   });
 
   testWidgets('hidden when the keyboard is open', (tester) async {
@@ -507,7 +507,7 @@ void main() {
       final item = ShoppingSelectionStore.items.single;
       expect(item.source, ShoppingItemSource.title);
       expect(item.name, 'Robe midi satinée | ZARA');
-      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.text('Ajouté à votre liste'), findsOneWidget);
       // Nom et prix à compléter dans la feuille.
       expect(find.byKey(const Key('shopping-details-name')), findsOneWidget);
       expect(find.byKey(const Key('shopping-details-price')), findsOneWidget);
@@ -522,7 +522,7 @@ void main() {
       await settle(tester);
       // Sans titre : le nom de la boutique.
       expect(ShoppingSelectionStore.items.single.name, 'Zara');
-      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.text('Ajouté à votre liste'), findsOneWidget);
       expect(find.textContaining(manualFr), findsNothing);
     });
 

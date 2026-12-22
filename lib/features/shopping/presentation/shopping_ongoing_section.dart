@@ -38,8 +38,8 @@ const int _kMaxItems = 5;
 ///    au-dessus du clavier, panier du marchand, « J'ai passé commande ») et
 ///    « Voir mon colis ». Seul bloc qui invite à payer un marchand.
 /// 2. **Transport à payer** : « Payer le transport », qui ouvre le fil.
-/// 3. **Votre sélection**, une carte par boutique : articles, « Modifier »
-///    (feuille « Ma sélection »), « Trouver un voyageur », « Reprendre chez
+/// 3. **Votre liste**, une carte par boutique : articles, « Modifier »
+///    (feuille « Ma liste »), « Trouver un voyageur », « Reprendre chez
 ///    [boutique] ».
 /// 4. **En discussion** : une ligne par proposition, qui ouvre le fil.
 ///
@@ -198,7 +198,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
     DonySnackbar.show(context, message: failure, type: DonySnackbarType.error);
   }
 
-  /// Feuille « Ma sélection » sur la boutique [merchantKey]. Un écran qu'elle
+  /// Feuille « Ma liste » sur la boutique [merchantKey]. Un écran qu'elle
   /// ouvre en se fermant passe par le routeur, comme les autres.
   Future<void> _openSelection(String merchantKey) async {
     await ShoppingSelectionSheet.show(

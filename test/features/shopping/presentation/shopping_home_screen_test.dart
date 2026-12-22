@@ -401,7 +401,7 @@ void main() {
           find.textContaining('Commandez sur vos sites préférés'),
           title,
           find.text('À commander chez Zara'),
-          find.text('Votre sélection chez Zara'),
+          find.text('Votre liste chez Zara'),
           find.text('Comment ça marche'),
         ])
           tester.getTopLeft(finder).dy,

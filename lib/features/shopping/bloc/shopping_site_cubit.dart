@@ -107,7 +107,7 @@ class ShoppingSiteState extends Equatable {
   /// fermeture.
   final bool reminderVisible;
 
-  /// La page affichée peut être lue par « Ajouter à ma sélection »
+  /// La page affichée peut être lue par « Ajouter »
   /// ([isShoppingProductPageReadable] : ni panier, ni caisse, ni paiement,
   /// ni connexion, ni compte). Faux : le bouton est grisé, avec l'indice ;
   /// son appui relit quand même la page (cet état peut avoir un temps de
@@ -230,7 +230,7 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
 
   /// Adresse `https` de la page affichée (changement d'adresse de la
   /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit, et
-  /// le bouton « Ajouter à ma sélection » se grise hors d'une page lisible
+  /// le bouton « Ajouter » se grise hors d'une page lisible
   /// ([ShoppingSiteState.productPage]) ; l'adresse est gardée en privé
   /// ([shownPage]) et [ShoppingSiteState.pageSerial] avance.
   void pageShown(Uri page) {

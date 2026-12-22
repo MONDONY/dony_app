@@ -133,7 +133,7 @@ void main() {
         ),
       );
 
-      expect(find.text("Sélection d'Awa · 2 articles"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 2 articles"), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
       expect(find.text('Sac cabas'), findsOneWidget);
       expect(find.text("Panier d'Awa"), findsNothing);
@@ -158,7 +158,7 @@ void main() {
         ShoppingRequestBlock.ofBid(_bid(items: [shoppingTestItem()])),
       );
 
-      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 1 article"), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-request-cart-capture')),
@@ -179,7 +179,7 @@ void main() {
       expect(find.text('Articles demandés · 1 article'), findsOneWidget);
     });
 
-    testWidgets('sender sees Votre sélection', (tester) async {
+    testWidgets('sender sees Votre liste', (tester) async {
       await pump(
         tester,
         ShoppingRequestBlock.ofBid(
@@ -187,7 +187,7 @@ void main() {
           forTraveler: false,
         ),
       );
-      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Votre liste'), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
     });
 
@@ -284,11 +284,11 @@ void main() {
           ),
         ),
       );
-      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 1 article"), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
     });
 
-    testWidgets('sender reads an estimated delivery, « Votre sélection », '
+    testWidgets('sender reads an estimated delivery, « Votre liste », '
         'pas de consigne de vérification', (tester) async {
       await pump(
         tester,
@@ -311,7 +311,7 @@ void main() {
         find.text('Livraison estimée chez le voyageur vers le 15 déc.'),
         findsOneWidget,
       );
-      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Votre liste'), findsOneWidget);
       expect(find.text('Ouvrir le panier'), findsNothing);
       expect(find.textContaining('vérifiez le contenu'), findsNothing);
     });
@@ -433,14 +433,14 @@ void main() {
       expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 
-    testWidgets('colis sans article : « Refaire ma sélection » vers la '
+    testWidgets('colis sans article : « Refaire ma liste » vers la '
         'vitrine', (tester) async {
       final opened = await pumpRouted(
         tester,
         ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
       );
       expect(find.text('Trouver un autre voyageur'), findsNothing);
-      await tester.tap(find.text('Refaire ma sélection'));
+      await tester.tap(find.text('Refaire ma liste'));
       await tester.pumpAndSettle();
       expect(find.text('vitrine'), findsOneWidget);
       expect(opened.single, isNull);

@@ -49,7 +49,7 @@ String shoppingRequestTitleText(
 /// répondre (discussion, fiche de la demande, carte de réponse directe de
 /// l'écran du trajet) : boutique et valeur, livraison chez lui vers la date
 /// prévue, vérification du contenu à la réception, et le panier de
-/// l'expéditeur : sa sélection d'articles (« Sélection d'Awa · 3 articles »,
+/// l'expéditeur : sa sélection d'articles (« Liste d'Awa · 3 articles »,
 /// [ShoppingItemsList] : photo, nom, prix, lien « Voir l'article » ouvert hors
 /// de l'app) et la vignette de la capture de son panier. Le lien du panier n'est
 /// plus montré, même servi (anciennes demandes) : il menait à l'accueil du site.
@@ -235,8 +235,8 @@ class ShoppingRequestBlock extends StatelessWidget {
     );
   }
 
-  /// « Sélection d'Awa · 3 articles » (voyageur ; sans prénom, « Articles
-  /// demandés ») ou « Votre sélection » (expéditeur).
+  /// « Liste d'Awa · 3 articles » (voyageur ; sans prénom, « Articles
+  /// demandés ») ou « Votre liste » (expéditeur).
   String _itemsTitle(AppLocalizations l) {
     if (!forTraveler) return l.shoppingItemsYours;
     final first = firstNameOf(senderName);

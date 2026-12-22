@@ -47653,7 +47653,7 @@ abstract class AppLocalizations {
   /// Vitrine Shopping, section « En cours » : titre de la carte des articles de la sélection d'une boutique. {merchant} = boutique, ou hôte d'un autre site.
   ///
   /// In fr, this message translates to:
-  /// **'Votre sélection chez {merchant}'**
+  /// **'Votre liste chez {merchant}'**
   String shoppingOngoingSelectionTitle(String merchant);
 
   /// Vitrine Shopping, section « En cours » : note sous les articles de la sélection, au-dessus de « Trouver un voyageur ». {merchant} = boutique.
@@ -47668,7 +47668,7 @@ abstract class AppLocalizations {
   /// **'Reprendre chez {merchant}'**
   String shoppingOngoingResume(String merchant);
 
-  /// Vitrine Shopping, section « En cours » : lien d'en-tête de la carte de sélection, ouvre la feuille « Ma sélection ». Une ligne.
+  /// Vitrine Shopping, section « En cours » : lien d'en-tête de la carte de sélection, ouvre la feuille « Ma liste ». Une ligne.
   ///
   /// In fr, this message translates to:
   /// **'Modifier'**
@@ -47836,13 +47836,13 @@ abstract class AppLocalizations {
   /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
   String get shoppingSiteBrowserNote;
 
-  /// Bouton du pied collant de « Ma sélection » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
+  /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
 
-  /// Titre de l'écran « Voyageurs pour votre commande » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma sélection » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
+  /// Titre de l'écran « Voyageurs pour votre commande » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma liste » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
   ///
   /// In fr, this message translates to:
   /// **'Voyageurs pour votre commande'**
@@ -47851,7 +47851,7 @@ abstract class AppLocalizations {
   /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
-  /// **'Livraison estimée vers le {date}'**
+  /// **'Chez le voyageur vers le {date}'**
   String shoppingTripsDeliveryDate(String date);
 
   /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
@@ -48043,7 +48043,7 @@ abstract class AppLocalizations {
   /// Proposer ma commande : bandeau quand le brouillon n'a aucun article envoyable (le back exige au moins un article).
   ///
   /// In fr, this message translates to:
-  /// **'Aucun article de cette boutique dans votre sélection. Ajoutez-en un pour proposer votre commande.'**
+  /// **'Aucun article de cette boutique dans votre liste. Ajoutez-en un pour réserver.'**
   String get shoppingProposalNoItems;
 
   /// Proposer ma commande : message de succès, à l'ouverture du fil de négociation.
@@ -48244,13 +48244,13 @@ abstract class AppLocalizations {
   /// **'Voir les propositions'**
   String get shoppingChatBannerLink;
 
-  /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma sélection ».
+  /// Titre « Avant de payer, trouvez un voyageur » de l'aide « ? » du site d'un marchand (feuille « Acheter avec Yadony », ShoppingCardRefusedSheet). La carte du bas du site n'a plus d'état 1 visible (lot 2c) : « Trouver un voyageur » est dans « Ma liste ».
   ///
   /// In fr, this message translates to:
   /// **'Avant de payer, trouvez un voyageur'**
   String get shoppingSiteCardFindTitle;
 
-  /// Rappel « rien à payer avant l'accord d'un voyageur » (le transport n'est payé qu'une fois la demande acceptée), sous la liste de « Ma sélection » (ShoppingSelectionSheet, au-dessus de « Trouver un voyageur ») et dans l'aide « ? » du site d'un marchand (ShoppingCardRefusedSheet).
+  /// Rappel « rien à payer avant l'accord d'un voyageur » (le transport n'est payé qu'une fois la demande acceptée), sous la liste de « Ma liste » (ShoppingSelectionSheet, au-dessus de « Trouver un voyageur ») et dans l'aide « ? » du site d'un marchand (ShoppingCardRefusedSheet).
   ///
   /// In fr, this message translates to:
   /// **'Vous ne payez rien tant qu\'un voyageur n\'a pas accepté.'**
@@ -48304,70 +48304,70 @@ abstract class AppLocalizations {
   /// **'Ajouter'**
   String get shoppingSelectionAdd;
 
-  /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter à ma sélection ». {count} = articles de la sélection.
+  /// Site d'un marchand dans l'app : texte lu par le lecteur d'écran sur le bouton du sac, à droite de « Ajouter ». {count} = articles de la sélection.
   ///
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Ma liste : aucun article} =1{Ma liste : 1 article} other{Ma liste : {count} articles}}'**
   String shoppingSelectionOpen(int count);
 
-  /// Feuille de précisions d'un article (site d'un marchand) : titre juste après « Ajouter à ma sélection » quand l'article vient d'entrer dans la sélection. Sert de confirmation de l'ajout.
+  /// Feuille de précisions d'un article (site d'un marchand) : titre juste après « Ajouter » quand l'article vient d'entrer dans la sélection. Sert de confirmation de l'ajout.
   ///
   /// In fr, this message translates to:
-  /// **'Ajouté à votre sélection'**
+  /// **'Ajouté à votre liste'**
   String get shoppingSelectionAdded;
 
-  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la sélection a atteint son maximum (20 articles).
+  /// Site d'un marchand dans l'app : message après « Ajouter » quand la sélection a atteint son maximum (20 articles).
   ///
   /// In fr, this message translates to:
-  /// **'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.'**
+  /// **'Votre liste compte déjà 20 articles. Retirez-en un pour en ajouter un autre.'**
   String get shoppingSelectionFull;
 
-  /// Site d'un marchand dans l'app : indice sous « Ajouter à ma sélection » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page).
+  /// Site d'un marchand dans l'app : indice sous « Ajouter » grisé, et message après un appui, sur un panier, une caisse, un paiement, une connexion ou un compte (aucune lecture de la page).
   ///
   /// In fr, this message translates to:
   /// **'Ouvrez la page d\'un article pour l\'ajouter. Le panier, la caisse et votre compte ne sont jamais lus.'**
   String get shoppingSelectionNotProductPage;
 
-  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » (bouton grisé) sur des résultats de recherche, une liste ou une catégorie (ShoppingSelectionNotice.listingPage, recette du 15/12) : rien n'est ajouté.
+  /// Site d'un marchand dans l'app : message après « Ajouter » (bouton grisé) sur des résultats de recherche, une liste ou une catégorie (ShoppingSelectionNotice.listingPage, recette du 15/12) : rien n'est ajouté.
   ///
   /// In fr, this message translates to:
   /// **'Ouvrez la fiche d\'un article pour l\'ajouter.'**
   String get shoppingSelectionListingPage;
 
-  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand la page a changé pendant la lecture.
+  /// Site d'un marchand dans l'app : message après « Ajouter » quand la page a changé pendant la lecture.
   ///
   /// In fr, this message translates to:
   /// **'La page vient de changer. Touchez de nouveau le bouton.'**
   String get shoppingSelectionPageChanged;
 
-  /// Site d'un marchand dans l'app : message après « Ajouter à ma sélection » quand l'adresse de la page ne se lit pas (rien n'est ajouté).
+  /// Site d'un marchand dans l'app : message après « Ajouter » quand l'adresse de la page ne se lit pas (rien n'est ajouté).
   ///
   /// In fr, this message translates to:
   /// **'Impossible de lire cette page. Réessayez.'**
   String get shoppingSelectionReadFailed;
 
-  /// Feuille « Ma sélection » (sac de la barre du site d'un marchand) : titre.
+  /// Feuille « Ma liste » (sac de la barre du site d'un marchand) : titre.
   ///
   /// In fr, this message translates to:
-  /// **'Ma sélection'**
+  /// **'Ma liste'**
   String get shoppingSelectionTitle;
 
-  /// Feuille « Ma sélection » : texte quand aucun article n'a encore été ajouté.
+  /// Feuille « Ma liste » : texte quand aucun article n'a encore été ajouté.
   ///
   /// In fr, this message translates to:
-  /// **'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.'**
+  /// **'Votre liste est vide. Ouvrez la page d\'un article et touchez Ajouter.'**
   String get shoppingSelectionEmpty;
 
-  /// Feuille « Ma sélection » : titre de la rangée des boutiques de la vitrine, qui remplacent le site ouvert. Court : une ligne à 360 dp.
+  /// Feuille « Ma liste » : titre de la rangée des boutiques de la vitrine, qui remplacent le site ouvert. Court : une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Continuer vos achats'**
   String get shoppingSelectionSwitchTitle;
 
-  /// Feuille « Ma sélection » : indice sous « Continuer vos achats ».
+  /// Feuille « Ma liste » : indice sous « Continuer vos achats ».
   ///
   /// In fr, this message translates to:
-  /// **'Changez de boutique sans perdre votre sélection'**
+  /// **'Changez de boutique sans perdre votre liste'**
   String get shoppingSelectionSwitchHint;
 
   /// Site d'un marchand dans l'app : titre de la feuille d'aide du bouton « ? ».
@@ -48382,25 +48382,25 @@ abstract class AppLocalizations {
   /// **'Le panier du marchand reste à vous : il servira à payer après l\'accord du voyageur.'**
   String get shoppingSiteHelpMerchantCart;
 
-  /// Feuille « Ma sélection » : lien texte d'une ligne d'article, qui la retire de la sélection (et efface son image du téléphone). Court : une ligne à 360 dp.
+  /// Feuille « Ma liste » : lien texte d'une ligne d'article, qui la retire de la sélection (et efface son image du téléphone). Court : une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Retirer'**
   String get shoppingSelectionRemove;
 
-  /// Feuille « Ma sélection » : à la place du prix d'un article dont la page ne donnait pas de prix.
+  /// Feuille « Ma liste » : à la place du prix d'un article dont la page ne donnait pas de prix.
   ///
   /// In fr, this message translates to:
   /// **'Prix non lu'**
   String get shoppingSelectionNoPrice;
 
-  /// Feuille « Ma sélection » : indice lu par le lecteur d'écran sur la zone touchable d'une ligne d'article (nom, prix, vignette), qui ouvre la feuille de précisions (quantité, taille, couleur).
+  /// Feuille « Ma liste » : indice lu par le lecteur d'écran sur la zone touchable d'une ligne d'article (nom, prix, vignette), qui ouvre la feuille de précisions (quantité, taille, couleur).
   ///
   /// In fr, this message translates to:
   /// **'Modifier les précisions'**
   String get shoppingSelectionEditHint;
 
-  /// Feuille de précisions d'un article de la sélection (site d'un marchand) : titre quand elle s'ouvre sur un article déjà présent (« Ajouter à ma sélection » sur une page déjà dans la sélection). Après un nouvel ajout, le titre est « Ajouté à votre sélection ».
+  /// Feuille de précisions d'un article de la sélection (site d'un marchand) : titre quand elle s'ouvre sur un article déjà présent (« Ajouter » sur une page déjà dans la sélection). Après un nouvel ajout, le titre est « Ajouté à votre liste ».
   ///
   /// In fr, this message translates to:
   /// **'Précisions de l\'article'**
@@ -48454,7 +48454,7 @@ abstract class AppLocalizations {
   /// **'Même article, mêmes précisions : la quantité est mise à jour'**
   String get shoppingSelectionMerged;
 
-  /// Site d'un marchand : bouton de la barre à la place de « Ajouter à ma sélection » quand la page affichée est déjà dans la sélection (icône coche). Ouvre « Dans votre sélection ». Court : tient avec « Retirer » et le sac à 360 dp.
+  /// Site d'un marchand : bouton de la barre à la place de « Ajouter » quand la page affichée est déjà dans la sélection (icône coche). Ouvre « Dans votre liste ». Court : tient avec « Retirer » et le sac à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Ajouté'**
@@ -48466,13 +48466,13 @@ abstract class AppLocalizations {
   /// **'Réserver'**
   String get shoppingSelectionReserve;
 
-  /// Feuille ouverte par « Déjà ajouté » : titre. Liste les lignes de la sélection pour la page affichée (une par taille ou couleur), chacune avec « Retirer ».
+  /// Feuille ouverte par « Ajouté » : titre. Liste les lignes de la sélection pour la page affichée (une par taille ou couleur), chacune avec « Retirer ».
   ///
   /// In fr, this message translates to:
-  /// **'Dans votre sélection'**
+  /// **'Dans votre liste'**
   String get shoppingPageLinesTitle;
 
-  /// Feuille « Dans votre sélection » : bouton du pied collant qui ajoute une nouvelle ligne pour le même article (autre taille, autre couleur), puis ouvre ses précisions. Une ligne à 360 dp.
+  /// Feuille « Dans votre liste » : bouton du pied collant qui ajoute une nouvelle ligne pour le même article (autre taille, autre couleur), puis ouvre ses précisions. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Ajouter une autre taille'**
@@ -48508,7 +48508,7 @@ abstract class AppLocalizations {
   /// **'Photo jointe'**
   String get shoppingSelectionManualPhotoAttached;
 
-  /// Feuille « Ma sélection » : nombre d'articles de la boutique choisie, au-dessus de la liste. {count} = articles.
+  /// Feuille « Ma liste » : nombre d'articles de la boutique choisie, au-dessus de la liste. {count} = articles.
   ///
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 article} other{{count} articles}}'**
@@ -48517,13 +48517,13 @@ abstract class AppLocalizations {
   /// Bloc d'une demande achat en ligne, vue voyageur : titre de la liste des articles choisis par l'expéditeur, suivi du nombre d'articles. {elide} : yes si le prénom commence par une voyelle ou un h (d'Awa), sinon de (de Moussa). {name} = prénom de l'expéditeur.
   ///
   /// In fr, this message translates to:
-  /// **'Sélection {elide, select, yes{d\'} other{de }}{name}'**
+  /// **'Liste {elide, select, yes{d\'} other{de }}{name}'**
   String shoppingItemsOf(String elide, String name);
 
   /// Bloc d'une demande achat en ligne, vue expéditeur : titre de la liste des articles qu'il a choisis.
   ///
   /// In fr, this message translates to:
-  /// **'Votre sélection'**
+  /// **'Votre liste'**
   String get shoppingItemsYours;
 
   /// Ligne d'un article d'une demande achat en ligne : lien texte qui ouvre la page de l'article dans le navigateur du téléphone. Une ligne à 360 dp, icône et texte ensemble.
@@ -48799,7 +48799,7 @@ abstract class AppLocalizations {
   /// Même bouton quand les articles du colis ne peuvent pas être repris : ouvre la vitrine Shopping.
   ///
   /// In fr, this message translates to:
-  /// **'Refaire ma sélection'**
+  /// **'Refaire ma liste'**
   String get shoppingRedoSelection;
 
   /// Fiche colis expéditeur, achat en ligne accepté : titre de la carte de l'adresse de réception. {traveler} = prénom du voyageur (ou « le voyageur »).
@@ -49861,7 +49861,7 @@ abstract class AppLocalizations {
   /// Fiche de l'expéditeur, carte d'attente. {traveler} = prénom du voyageur, ou « Le voyageur » en début de phrase.
   ///
   /// In fr, this message translates to:
-  /// **'{traveler} regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
+  /// **'{traveler} regarde votre liste. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.'**
   String shoppingWaitingBody(String traveler);
 
   /// Fiche de l'expéditeur, carte d'attente d'une commande en ligne payée en espèces à la livraison : le voyageur a accepté le prix et doit encore confirmer le colis.

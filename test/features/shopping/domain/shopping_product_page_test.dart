@@ -436,7 +436,7 @@ void main() {
     ]);
   });
 
-  // Recette du 17/12 (FICHE-09) : « Ajouter à ma sélection » sur l'accueil de
+  // Recette du 17/12 (FICHE-09) : « Ajouter » sur l'accueil de
   // Zara ajoutait un article « ZARA France | Nouvelle Collection en ligne ».
   group('home page of a shop', () {
     const homes = [

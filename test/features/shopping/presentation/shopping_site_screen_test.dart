@@ -960,7 +960,7 @@ void main() {
       expect(findTraveler, findsOneWidget);
     });
 
-    testWidgets('dans « Ma sélection » : garde les articles de la boutique, '
+    testWidgets('dans « Ma liste » : garde les articles de la boutique, '
         'ne lit pas l adresse de la page, ouvre les voyageurs de la commande', (
       tester,
     ) async {
@@ -1148,7 +1148,7 @@ void main() {
 
     testWidgets('compte hors de la liste du drapeau PostHog (back allumé), '
         'ouvert par « Commander chez » : la carte du colis accepté et son '
-        'adresse restent, sans « Ma sélection »', (tester) async {
+        'adresse restent, sans « Ma liste »', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       setShoppingAccountFlag(false);
       when(
@@ -1497,7 +1497,7 @@ void main() {
       expect(item.merchantName, 'Zara');
       expect(item.name, 'Robe midi satinée');
       // La feuille de précisions s'ouvre : son titre confirme l'ajout.
-      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.text('Ajouté à votre liste'), findsOneWidget);
       expect(
         emitted(AnalyticsEvents.shoppingSelectionItemAdded).single['merchant'],
         'zara',
@@ -1555,14 +1555,14 @@ void main() {
         find.text("Ouvrez la fiche d'un article pour l'ajouter."),
         findsOneWidget,
       );
-      expect(find.text('Ajouté à votre sélection'), findsNothing);
+      expect(find.text('Ajouté à votre liste'), findsNothing);
       expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
         'merchant': 'zara',
         'reason': 'listingPage',
       });
     });
 
-    testWidgets('le sac ouvre « Ma sélection » sur la boutique du site', (
+    testWidgets('le sac ouvre « Ma liste » sur la boutique du site', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
@@ -1587,7 +1587,7 @@ void main() {
       await tester.tap(find.byKey(const Key('shopping-selection-open')));
       await settle(tester);
 
-      expect(find.text('Ma sélection'), findsOneWidget);
+      expect(find.text('Ma liste'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-selection-item-z1')),
         findsOneWidget,

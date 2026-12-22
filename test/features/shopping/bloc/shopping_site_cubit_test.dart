@@ -131,7 +131,7 @@ void main() {
 
     test(
       'productPage : faux avant l ouverture, suit la page affichée (accueil, '
-      'panier et caisse grisent « Ajouter à ma sélection »)',
+      'panier et caisse grisent « Ajouter »)',
       () {
         final c = cubit();
         expect(c.state.productPage, isFalse);

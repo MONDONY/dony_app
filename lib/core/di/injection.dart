@@ -1034,7 +1034,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       imageDirectory: shoppingSelectionDirectory,
     ),
   );
-  // « Ajouter à ma sélection » du site marchand : sélection de la session
+  // « Ajouter » du site marchand : sélection de la session
   // (`ShoppingSelectionStore`), images et mesures.
   getIt.registerFactory<ShoppingSelectionCubit>(
     () => ShoppingSelectionCubit(

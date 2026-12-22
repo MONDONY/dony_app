@@ -18,14 +18,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Message à montrer après un geste sur la sélection.
 enum ShoppingSelectionNotice {
   /// Nouvel article : la feuille de précisions s'ouvre, titrée « Ajouté à
-  /// votre sélection » (aucun message en bas, caché sous la feuille).
+  /// votre liste » (aucun message en bas, caché sous la feuille).
   added,
 
   /// L'article était déjà dans la sélection, il est mis à jour : la feuille
   /// de précisions s'ouvre, titrée « Précisions de l'article ».
   replaced,
 
-  /// « Votre sélection compte déjà 20 articles… ».
+  /// « Votre liste compte déjà 20 articles… ».
   full,
 
   /// Panier, caisse, paiement, connexion ou compte : « Ouvrez la page d'un
@@ -538,7 +538,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
   /// fermée sans « Valider », photo remplacée) : effacée.
   Future<void> discardPhoto(String path) => _images.discard(path);
 
-  /// « Ma sélection » ouverte : nombre d'articles et de boutiques, jamais
+  /// « Ma liste » ouverte : nombre d'articles et de boutiques, jamais
   /// leurs noms.
   void selectionOpened() {
     unawaited(
@@ -568,7 +568,7 @@ class ShoppingSelectionCubit extends Cubit<ShoppingSelectionState> {
     );
   }
 
-  /// « Trouver un voyageur » de « Ma sélection » ([surface] `sheet`) ou de
+  /// « Trouver un voyageur » de « Ma liste » ([surface] `sheet`) ou de
   /// « En cours » de la vitrine (`home`) : l'achat est mis en brouillon avec
   /// les articles de la boutique [merchantKey], puis le geste est mesuré
   /// (`merchant`, `items`, `surface`). Le code et le nom de la

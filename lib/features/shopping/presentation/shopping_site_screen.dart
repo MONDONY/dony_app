@@ -288,7 +288,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
   /// sous le même domaine parent : sur un hébergeur
   /// (`maboutique.myshopify.com`), `autre.myshopify.com` est un autre
   /// marchand et la ligne au cadenas doit le dire. Même prédicat que le
-  /// rangement d'un article dans « Ma sélection » (`shoppingIsOnOpenSite`).
+  /// rangement d'un article dans « Ma liste » (`shoppingIsOnOpenSite`).
   bool _onOpenSite(String host) => shoppingIsOnOpenSite(
     host,
     widget.args.startUrl.host,

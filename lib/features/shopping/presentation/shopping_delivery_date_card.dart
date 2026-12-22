@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// En-tête de « Voyageurs pour votre commande » : la date de livraison de
 /// la commande chez le voyageur et d'où elle vient.
 ///
-/// « Livraison estimée vers le {date} » : toujours la fin du délai de la
+/// « Chez le voyageur vers le {date} » : toujours la fin du délai de la
 /// boutique, jamais un jour choisi ici (c'est elle qui livre), donc sans jour
 /// de la semaine. Dessous, d'où vient cette date : le délai annoncé par la
 /// boutique ([merchantName] nul : « Autre site ») et « nous retenons la fin du
