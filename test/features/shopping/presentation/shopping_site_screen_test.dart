@@ -205,6 +205,24 @@ void main() {
     await settle(tester);
   }
 
+  ShoppingSelectionItem article(
+    String id, {
+    String merchant = 'zara',
+    String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  }) => ShoppingSelectionItem(
+    localId: id,
+    merchantKey: merchant,
+    merchantCode: merchant,
+    merchantName: merchant,
+    name: 'Article $id',
+    priceAmount: 39.95,
+    priceCurrency: 'EUR',
+    productUrl: Uri.parse(url),
+    imageSourceUrl: null,
+    source: ShoppingItemSource.page,
+    addedAt: DateTime(2026, 12, 14, 10),
+  );
+
   List<Map<String, Object>> emitted(String event) => verify(
     () =>
         analytics.logEvent(event, properties: captureAny(named: 'properties')),
@@ -1624,6 +1642,163 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('alerte avant de payer sans voyageur', () {
+    final guard = find.text('Attendez avant de payer');
+
+    /// Le site passe à la page de paiement sans recharger la page.
+    Future<void> toCheckout(WidgetTester tester, {String host = 'zara'}) async {
+      FakeWebViewPlatform.onUrlChange!(
+        UrlChange(url: 'https://www.$host.com/fr/checkout'),
+      );
+      await settle(tester);
+    }
+
+    Future<void> toArticle(WidgetTester tester) async {
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://www.zara.com/fr/robe-p1.html'),
+      );
+      await settle(tester);
+    }
+
+    BidModel parcel({bool address = false}) => shoppingTestBid(
+      id: 'a',
+      shopping: address
+          ? shoppingTestView()
+          : shoppingTestView(receptionAddress: null),
+    );
+
+    void acceptedAtZara() {
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [parcel()]);
+      when(
+        () => bids.getBidById('a'),
+      ).thenAnswer((_) async => parcel(address: true));
+    }
+
+    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+
+    testWidgets('aucun colis accepté : la feuille s’ouvre, mesurée une fois', (
+      tester,
+    ) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(guard, findsNothing);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+      expect(emitted(AnalyticsEvents.shoppingPayGuardShown), [
+        {'merchant': 'zara'},
+      ]);
+    });
+
+    testWidgets('colis Zara accepté : rien chez Zara, la feuille chez Amazon', (
+      tester,
+    ) async {
+      acceptedAtZara();
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'amazon',
+          startUrl: Uri.parse('https://www.amazon.fr/'),
+        ),
+      );
+      await toCheckout(tester, host: 'amazon');
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('site ouvert par « Commander chez » : rien', (tester) async {
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'a',
+        ),
+      );
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('colis encore en lecture : la feuille attend la réponse', (
+      tester,
+    ) async {
+      final listed = Completer<List<BidModel>>();
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) => listed.future);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      listed.complete(const []);
+      await settle(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('« Payer sans Yadony » : elle ne revient pas pendant cette '
+        'visite', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.byKey(const Key('shopping-pay-guard-pay')));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(
+        emitted(AnalyticsEvents.shoppingPayGuardChoice).single['choice'],
+        'pay_anyway',
+      );
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('compte hors du drapeau : rien', (tester) async {
+      setShoppingAccountFlag(false);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('« Trouver un voyageur » : les voyageurs, avec les articles '
+        'de la boutique', (tester) async {
+      ShoppingSelectionStore.add(article('a'));
+      ShoppingSelectionStore.add(
+        article('b', merchant: 'amazon', url: 'https://www.amazon.fr/dp/B1'),
+      );
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.text('Trouver un voyageur'));
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.items.map((i) => i.localId), ['a']);
+      expect(
+        emitted(AnalyticsEvents.shoppingFindTravelerTapped).single['surface'],
+        'pay_guard',
+      );
+    });
+
+    testWidgets('liste vide : « Faire ma liste » ramène à l’entrée de la '
+        'boutique', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      FakeWebViewPlatform.loadedUrls.clear();
+      await tester.tap(find.text('Faire ma liste'));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(FakeWebViewPlatform.loadedUrls, [_zaraArgs.startUrl]);
+    });
   });
 
   group('hauteur de la page à 360×640', () {

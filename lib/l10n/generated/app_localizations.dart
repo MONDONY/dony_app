@@ -49750,6 +49750,48 @@ abstract class AppLocalizations {
   /// **'Les 3 étapes sont faites'**
   String get shoppingJourneyDone;
 
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendez avant de payer'**
+  String get shoppingPayGuardTitle;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas encore l\'adresse d\'un voyageur. Sans elle, votre commande n\'arrivera pas.'**
+  String get shoppingPayGuardBody;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : ligne 1 sur 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservez un voyageur, sans rien payer.'**
+  String get shoppingPayGuardStep1;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : ligne 2 sur 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il accepte et vous donne son adresse.'**
+  String get shoppingPayGuardStep2;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : ligne 3 sur 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous revenez payer ici.'**
+  String get shoppingPayGuardStep3;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : bouton principal quand aucun article de cette boutique n'est dans la liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire ma liste'**
+  String get shoppingPayGuardMakeList;
+
+  /// Feuille « Attendez avant de payer », ouverte sur la page de paiement d'un marchand quand aucun voyageur n'a encore donné son adresse : bouton discret, la personne reste sur la page de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer sans Yadony'**
+  String get shoppingPayGuardPay;
+
   /// Achat en ligne, en-tête d'étapes : titre de l'étape 2 (demande envoyée, le voyageur n'a pas encore accepté).
   ///
   /// In fr, this message translates to:

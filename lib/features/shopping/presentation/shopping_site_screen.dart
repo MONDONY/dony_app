@@ -13,8 +13,10 @@ import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
+import 'package:dony/features/shopping/presentation/shopping_pay_guard_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_bar.dart';
@@ -55,6 +57,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// s'effacent, et la barre de copie (`ShoppingCopyBar`, 52 dp, juste
 /// au-dessus du clavier) s'affiche quand un colis est affiché avec son
 /// adresse : elle reste copiable au moment où le marchand la demande.
+///
+/// Page de paiement affichée sans l'adresse d'un voyageur : la feuille
+/// « Attendez avant de payer » ([ShoppingPayGuardSheet]) prévient, une fois.
 ///
 /// Retour du téléphone : la page précédente du site, puis la sortie. La
 /// croix sort aussitôt. Sortie : l'écran d'où le site a été ouvert, la
@@ -166,6 +171,56 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     _leave();
   }
 
+  /// Page de paiement sans l'adresse d'un voyageur : prévient une fois par
+  /// ouverture du site. Rien pour un site ouvert par « Commander chez », ni
+  /// tant que les colis ne sont pas lus
+  /// ([ShoppingSiteCardState.noParcelToOrder]).
+  void _guardPayment(BuildContext context) {
+    final site = context.read<ShoppingSiteCubit>();
+    if (widget.args.bidId != null ||
+        !site.state.paymentPage ||
+        !context.read<ShoppingSiteCardCubit>().state.noParcelToOrder ||
+        !shoppingVisible() ||
+        !site.takePayGuard()) {
+      return;
+    }
+    unawaited(_showPayGuard());
+  }
+
+  Future<void> _showPayGuard() async {
+    final site = context.read<ShoppingSiteCubit>();
+    final selection = context.read<ShoppingSelectionCubit>();
+    final choice = await ShoppingPayGuardSheet.show(
+      context,
+      hasItems: ShoppingSelectionStore.forMerchant(_merchantKey).isNotEmpty,
+    );
+    site.payGuardAnswered(choice);
+    if (!mounted) return;
+    switch (choice) {
+      case ShoppingPayGuardChoice.findTraveler:
+        final draft = selection.findTraveler(
+          _merchantKey,
+          surface: 'pay_guard',
+        );
+        unawaited(
+          context.push<Object?>(
+            kShoppingTripsRoute,
+            extra: ShoppingTripsArgs(draft: draft),
+          ),
+        );
+      case ShoppingPayGuardChoice.makeList:
+        unawaited(_site.goToStart());
+      case ShoppingPayGuardChoice.payAnyway || null:
+        break;
+    }
+  }
+
+  /// Boutique des articles de la liste : code de la vitrine, sinon hôte
+  /// affiché (une demande porte une seule boutique).
+  String get _merchantKey =>
+      widget.args.merchantCode ??
+      shoppingSiteDisplayHost(widget.args.startUrl.host);
+
   void _openHelp() {
     context.read<ShoppingSiteCubit>().helpOpened();
     // Nom de la boutique de la vitrine seulement : un autre site reçoit le
@@ -242,11 +297,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // peut porter un jeton de session.
     final title =
         merchant?.name ?? shoppingSiteDisplayHost(widget.args.startUrl.host);
-    // Boutique des articles de la sélection : code de la vitrine, sinon hôte
-    // affiché (une demande porte une seule boutique).
-    final merchantKey =
-        widget.args.merchantCode ??
-        shoppingSiteDisplayHost(widget.args.startUrl.host);
+    final merchantKey = _merchantKey;
     // Lu au-dessus du Scaffold : son corps ne voit plus le clavier
     // (`resizeToAvoidBottomInset`). Aussi sous la feuille de commande : la
     // carte a lu son cubit avant de l'ouvrir, son retrait ne gêne rien.
@@ -260,144 +311,156 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
       merchantCode: widget.args.merchantCode,
       merchantName: merchant?.name,
     );
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: _onSystemBack,
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: DonyAppBar(
-          title: title,
-          // Croix : quitter le site. Le retour du téléphone, lui, recule
-          // d'abord dans le site.
-          leadingIcon: Icons.close_rounded,
-          leadingIconAsset: 'x',
-          onBack: _leave,
-          showFeedback: false,
-          actions: [
-            IconButton(
-              key: const Key('shopping-site-help'),
-              tooltip: l.shoppingSiteHelp,
-              icon: DonyIcon('circle-help', color: cs.onSurface),
-              onPressed: _openHelp,
-            ),
-          ],
-          bottom: offSite ? const _SiteHostLine() : null,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ShoppingSiteCubit, ShoppingSiteState>(
+          listenWhen: (a, b) => !a.paymentPage && b.paymentPage,
+          listener: (context, _) => _guardPayment(context),
         ),
-        body: SafeArea(
-          top: false,
-          // Android 15 impose l'edge-to-edge : sans cette marge, le bas de la
-          // page (bouton « Payer » de la caisse) passe sous la barre de
-          // navigation.
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Les trois étapes ; clavier ouvert, elles rendent leur place au
-              // formulaire du marchand.
-              if (!keyboardOpen)
-                ShoppingStepsBar(
-                  step: widget.args.bidId == null
-                      ? ShoppingJourneyStep.choose
-                      : ShoppingJourneyStep.order,
-                ),
-              // Première visite seulement ; clavier ouvert, il s'efface
-              // pour que le champ du marchand reste visible au-dessus de la
-              // barre de copie.
-              if (!keyboardOpen)
-                BlocSelector<ShoppingSiteCubit, ShoppingSiteState, bool>(
-                  selector: (state) => state.reminderVisible,
-                  builder: (context, visible) => visible
-                      ? _PaymentReminder(merchantName: merchant?.name)
-                      : const SizedBox.shrink(),
-                ),
-              Expanded(
-                key: const Key('shopping-site-page'),
-                // La page occupe toute la place sous le rappel ; la vue
-                // d'erreur la recouvre sans la démonter (la WebView garde
-                // son historique pour « Réessayer » et le retour).
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    WebViewWidget(controller: _site.webView),
-                    BlocBuilder<ShoppingSiteCubit, ShoppingSiteState>(
-                      buildWhen: (a, b) =>
-                          a.loading != b.loading || a.failed != b.failed,
-                      builder: (context, state) {
-                        if (state.failed) {
-                          return _SiteErrorView(
-                            onRetry: _retry,
-                            onOpenInBrowser: () =>
-                                unawaited(_openInBrowser(surface: 'error')),
-                          );
-                        }
-                        if (!state.loading) return const SizedBox.shrink();
-                        return const Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          child: LinearProgressIndicator(minHeight: 2),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+        BlocListener<ShoppingSiteCardCubit, ShoppingSiteCardState>(
+          listenWhen: (a, b) => !a.noParcelToOrder && b.noParcelToOrder,
+          listener: (context, _) => _guardPayment(context),
+        ),
+      ],
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: _onSystemBack,
+        child: Scaffold(
+          resizeToAvoidBottomInset: true,
+          appBar: DonyAppBar(
+            title: title,
+            // Croix : quitter le site. Le retour du téléphone, lui, recule
+            // d'abord dans le site.
+            leadingIcon: Icons.close_rounded,
+            leadingIconAsset: 'x',
+            onBack: _leave,
+            showFeedback: false,
+            actions: [
+              IconButton(
+                key: const Key('shopping-site-help'),
+                tooltip: l.shoppingSiteHelp,
+                icon: DonyIcon('circle-help', color: cs.onSurface),
+                onPressed: _openHelp,
               ),
-              // Clavier ouvert (champ du marchand) : la carte et la barre
-              // laissent place à la barre de copie quand un colis est affiché
-              // avec son adresse, pour la coller au moment où le marchand la
-              // demande ; rien sinon. Le Scaffold se redimensionne : la barre
-              // reste juste au-dessus du clavier.
-              if (keyboardOpen)
-                BlocSelector<
-                  ShoppingSiteCardCubit,
-                  ShoppingSiteCardState,
-                  BidModel?
-                >(
-                  selector: shoppingCopyBarBid,
-                  // Clé du colis : un autre colis (commande enregistrée,
-                  // colis suivant) repart d'une barre neuve, jamais avec le
-                  // numéro ni le « Copié » du précédent.
-                  builder: (context, bid) => bid == null
-                      ? const SizedBox.shrink()
-                      : ShoppingCopyBar(key: ValueKey(bid.id), bid: bid),
-                )
-              else ...[
-                // Rien à l'état 1 ; une ligne repliée aux états 2 et 3.
-                // Carte du colis accepté : affichage d'un achat déjà créé,
-                // interrupteur du back seul (`ShoppingSiteCardCubit`).
-                const ShoppingSiteBottomCard(),
-                // « Ajouter à ma sélection » et « Ma sélection » (puis
-                // « Trouver un voyageur ») : point d'entrée d'un nouvel
-                // achat, seulement si le Shopping est visible pour ce compte
-                // (back ET drapeau PostHog), même quand le site est ouvert
-                // par « Commander chez ».
-                ListenableBuilder(
-                  listenable: shoppingVisibilityListenable,
-                  builder: (context, _) => shoppingVisible()
-                      ? ShoppingSelectionBar(
-                          reader: _reader,
-                          merchantKey: merchantKey,
-                          merchantCode: widget.args.merchantCode,
-                          merchantName: title,
-                          // Un article lu sur un autre site que celui
-                          // ouvert (lien suivi vers une autre boutique)
-                          // devient un « Autre site » sous son hôte.
-                          siteHost: widget.args.startUrl.host,
-                          onOpenSelection: () => unawaited(
-                            ShoppingSelectionSheet.show(
-                              context,
-                              initialMerchantKey: merchantKey,
-                              site: site,
-                              // Vitrine du back, repli embarqué si vide.
-                              merchants: merchants.isEmpty
-                                  ? kEmbeddedShoppingMerchants
-                                  : merchants,
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
             ],
+            bottom: offSite ? const _SiteHostLine() : null,
+          ),
+          body: SafeArea(
+            top: false,
+            // Android 15 impose l'edge-to-edge : sans cette marge, le bas de la
+            // page (bouton « Payer » de la caisse) passe sous la barre de
+            // navigation.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Les trois étapes ; clavier ouvert, elles rendent leur place au
+                // formulaire du marchand.
+                if (!keyboardOpen)
+                  ShoppingStepsBar(
+                    step: widget.args.bidId == null
+                        ? ShoppingJourneyStep.choose
+                        : ShoppingJourneyStep.order,
+                  ),
+                // Première visite seulement ; clavier ouvert, il s'efface
+                // pour que le champ du marchand reste visible au-dessus de la
+                // barre de copie.
+                if (!keyboardOpen)
+                  BlocSelector<ShoppingSiteCubit, ShoppingSiteState, bool>(
+                    selector: (state) => state.reminderVisible,
+                    builder: (context, visible) => visible
+                        ? _PaymentReminder(merchantName: merchant?.name)
+                        : const SizedBox.shrink(),
+                  ),
+                Expanded(
+                  key: const Key('shopping-site-page'),
+                  // La page occupe toute la place sous le rappel ; la vue
+                  // d'erreur la recouvre sans la démonter (la WebView garde
+                  // son historique pour « Réessayer » et le retour).
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      WebViewWidget(controller: _site.webView),
+                      BlocBuilder<ShoppingSiteCubit, ShoppingSiteState>(
+                        buildWhen: (a, b) =>
+                            a.loading != b.loading || a.failed != b.failed,
+                        builder: (context, state) {
+                          if (state.failed) {
+                            return _SiteErrorView(
+                              onRetry: _retry,
+                              onOpenInBrowser: () =>
+                                  unawaited(_openInBrowser(surface: 'error')),
+                            );
+                          }
+                          if (!state.loading) return const SizedBox.shrink();
+                          return const Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: LinearProgressIndicator(minHeight: 2),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                // Clavier ouvert (champ du marchand) : la carte et la barre
+                // laissent place à la barre de copie quand un colis est affiché
+                // avec son adresse, pour la coller au moment où le marchand la
+                // demande ; rien sinon. Le Scaffold se redimensionne : la barre
+                // reste juste au-dessus du clavier.
+                if (keyboardOpen)
+                  BlocSelector<
+                    ShoppingSiteCardCubit,
+                    ShoppingSiteCardState,
+                    BidModel?
+                  >(
+                    selector: shoppingCopyBarBid,
+                    // Clé du colis : un autre colis (commande enregistrée,
+                    // colis suivant) repart d'une barre neuve, jamais avec le
+                    // numéro ni le « Copié » du précédent.
+                    builder: (context, bid) => bid == null
+                        ? const SizedBox.shrink()
+                        : ShoppingCopyBar(key: ValueKey(bid.id), bid: bid),
+                  )
+                else ...[
+                  // Rien à l'état 1 ; une ligne repliée aux états 2 et 3.
+                  // Carte du colis accepté : affichage d'un achat déjà créé,
+                  // interrupteur du back seul (`ShoppingSiteCardCubit`).
+                  const ShoppingSiteBottomCard(),
+                  // « Ajouter à ma sélection » et « Ma sélection » (puis
+                  // « Trouver un voyageur ») : point d'entrée d'un nouvel
+                  // achat, seulement si le Shopping est visible pour ce compte
+                  // (back ET drapeau PostHog), même quand le site est ouvert
+                  // par « Commander chez ».
+                  ListenableBuilder(
+                    listenable: shoppingVisibilityListenable,
+                    builder: (context, _) => shoppingVisible()
+                        ? ShoppingSelectionBar(
+                            reader: _reader,
+                            merchantKey: merchantKey,
+                            merchantCode: widget.args.merchantCode,
+                            merchantName: title,
+                            // Un article lu sur un autre site que celui
+                            // ouvert (lien suivi vers une autre boutique)
+                            // devient un « Autre site » sous son hôte.
+                            siteHost: widget.args.startUrl.host,
+                            onOpenSelection: () => unawaited(
+                              ShoppingSelectionSheet.show(
+                                context,
+                                initialMerchantKey: merchantKey,
+                                site: site,
+                                // Vitrine du back, repli embarqué si vide.
+                                merchants: merchants.isEmpty
+                                    ? kEmbeddedShoppingMerchants
+                                    : merchants,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

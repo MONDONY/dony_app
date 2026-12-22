@@ -412,6 +412,15 @@ class ShoppingSiteController {
     }
   }
 
+  /// Revient à l'entrée de la boutique ([startUrl]).
+  Future<void> goToStart() async {
+    try {
+      await webView.loadRequest(startUrl);
+    } catch (_) {
+      // WebView détruite pendant l'appel : rien à charger.
+    }
+  }
+
   /// Jamais l'adresse : elle peut porter un jeton de session.
   @override
   String toString() => 'ShoppingSiteController';

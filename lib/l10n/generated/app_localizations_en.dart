@@ -31139,6 +31139,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingJourneyDone => 'All 3 steps are done';
 
   @override
+  String get shoppingPayGuardTitle => 'Wait before you pay';
+
+  @override
+  String get shoppingPayGuardBody =>
+      'You don\'t have a traveler\'s address yet. Without it, your order won\'t reach you.';
+
+  @override
+  String get shoppingPayGuardStep1 => 'Book a traveler, nothing to pay.';
+
+  @override
+  String get shoppingPayGuardStep2 => 'They accept and give you their address.';
+
+  @override
+  String get shoppingPayGuardStep3 => 'You come back here to pay.';
+
+  @override
+  String get shoppingPayGuardMakeList => 'Make my list';
+
+  @override
+  String get shoppingPayGuardPay => 'Pay without Yadony';
+
+  @override
   String get shoppingProgressTravelerReplies => 'The traveler replies';
 
   @override

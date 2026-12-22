@@ -529,4 +529,38 @@ void main() {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
     }
   });
+
+  test('page de paiement : oui pour la caisse, non pour le panier, la '
+      'connexion et le compte', () {
+    for (final url in [
+      'https://www.zalando.fr/checkout/confirm',
+      'https://www2.hm.com/fr_fr/checkout',
+      'https://www.amazon.fr/gp/buy/spc/handlers/display.html',
+      'https://secure.asos.com/',
+      'https://CHECKOUT.shopify.com/c/123',
+      'https://boutique.exemple.fr/checkouts/cn/abc',
+      'https://boutique.exemple.fr/caisse.html',
+      'https://boutique.exemple.fr/paiement',
+      'https://boutique.exemple.fr/fr/commande',
+      'https://boutique.exemple.fr/commander/',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isTrue, reason: url);
+    }
+    for (final url in [
+      'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.asos.com/fr/bag',
+      'https://www.amazon.fr/ap/signin',
+      'https://secure.asos.com/fr/identity/login',
+      'https://www.zalando.fr/myaccount',
+      'https://boutique.exemple.fr/mon-compte/commande/123',
+      'https://www.zara.com/fr/fr/robe-p07827777.html',
+      'https://www.exemple.fr/checkout-shirt-p-12345.html',
+      'https://www.exemple.fr/buy-one-get-one',
+      'https://www.exemple.fr/suivi-commande',
+      'http://boutique.exemple.fr/checkout',
+      'about:blank',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isFalse, reason: url);
+    }
+  });
 }

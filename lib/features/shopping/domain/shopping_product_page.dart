@@ -120,6 +120,60 @@ const _refusedSegmentPrefixes = [
   'reset-',
 ];
 
+// ── Page de paiement ────────────────────────────────────────────────────────
+
+/// Débuts d'hôte d'une page de paiement.
+const _paymentHostPrefixes = ['secure.', 'checkout.', 'pay.', 'payment.'];
+
+/// Segments d'une page de paiement, comparés entiers (avec ou sans
+/// extension) : `checkout-shirt` est un article. `checkouts` : Shopify ;
+/// `commande`, `commander` : WooCommerce et PrestaShop en français.
+const _paymentSegments = {
+  'checkout',
+  'checkouts',
+  'caisse',
+  'payment',
+  'paiement',
+  'buy',
+  'commande',
+  'commander',
+};
+
+/// Connexion ou compte : jamais une page de paiement, même sur un hôte
+/// `secure.` (la connexion d'ASOS) ou sous une commande passée
+/// (`/mon-compte/commande/123`).
+const _accountSegments = {
+  'login',
+  'signin',
+  'sign-in',
+  'connexion',
+  'identity',
+  'register',
+  'inscription',
+  'account',
+  'myaccount',
+  'my-account',
+  'mon-compte',
+  'compte',
+};
+
+/// [page] est-elle la caisse d'un marchand (choix de la livraison ou
+/// paiement) ? Ni le panier, ni la connexion, ni le compte.
+///
+/// L'adresse seule le dit : une boutique dont l'adresse ne change pas au
+/// paiement n'est pas reconnue.
+bool isShoppingPaymentPage(Uri page) {
+  if (page.scheme.toLowerCase() != 'https' || page.host.isEmpty) return false;
+  final segments = [
+    for (final raw in page.pathSegments)
+      if (raw.isNotEmpty) _stem(raw.toLowerCase()),
+  ];
+  if (segments.any(_accountSegments.contains)) return false;
+  final host = page.host.toLowerCase();
+  return _paymentHostPrefixes.any(host.startsWith) ||
+      segments.any(_paymentSegments.contains);
+}
+
 /// `order` ouvre une page de commandes seulement s'il est seul ou suivi de
 /// `-`, `_`, `.` ou `s` (`order`, `order-history`, `order_detail`,
 /// `order.html`, `orders`, `orderstatus`) : `ordinateur-portable`,

@@ -827,4 +827,55 @@ void main() {
     await loading;
     verifyNever(() => bids.getBidById(any()));
   });
+
+  group('aucun colis à commander, vérifié (alerte avant de payer)', () {
+    test('liste lue et vide : vrai', () async {
+      list(const []);
+      final c = cubit();
+      expect(c.state.noParcelToOrder, isFalse);
+      await c.load(merchantCode: 'zara');
+      expect(c.state.noParcelToOrder, isTrue);
+    });
+
+    test('colis d’une autre boutique : vrai', () async {
+      list([_listed('a')]);
+      final c = cubit();
+      await c.load(merchantCode: 'amazon');
+      expect(c.state.noParcelToOrder, isTrue);
+    });
+
+    test(
+      'lecture en échec, ou fiche illisible : on ne sait pas, faux',
+      () async {
+        when(
+          () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+        ).thenThrow(const NetworkException('hors ligne'));
+        final failed = cubit();
+        await failed.load(merchantCode: 'zara');
+        expect(failed.state.view, ShoppingSiteCardView.none);
+        expect(failed.state.noParcelToOrder, isFalse);
+
+        list([_listed('a')]);
+        when(
+          () => bids.getBidById('a'),
+        ).thenThrow(const NetworkException('hors ligne'));
+        final unread = cubit();
+        await unread.load(merchantCode: 'zara');
+        expect(unread.state.view, ShoppingSiteCardView.none);
+        expect(unread.state.noParcelToOrder, isFalse);
+      },
+    );
+
+    test('colis commandé pendant la visite : la page de confirmation '
+        'n’alerte pas', () async {
+      list([_listed('a')]);
+      detail(_detail('a'));
+      final c = cubit();
+      await c.load(merchantCode: 'zara');
+      c.beginOrder();
+      await c.orderFinished(_detail('a', ordered: true));
+      expect(c.state.view, ShoppingSiteCardView.none);
+      expect(c.state.noParcelToOrder, isFalse);
+    });
+  });
 }

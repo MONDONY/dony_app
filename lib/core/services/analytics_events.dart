@@ -2283,6 +2283,17 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
+  /// Page de paiement d'un marchand affichée sans l'adresse d'un voyageur :
+  /// feuille « Attendez avant de payer » ouverte, une fois par ouverture du
+  /// site (`ShoppingSiteCubit.takePayGuard`). Propriété `merchant` (même
+  /// règle que `shopping_site_opened`). Jamais l'adresse de la page.
+  static const shoppingPayGuardShown = 'shopping_pay_guard_shown';
+
+  /// Réponse à cette feuille (`ShoppingSiteCubit.payGuardAnswered`).
+  /// Propriétés `merchant` et `choice` : `find_traveler`, `make_list`,
+  /// `pay_anyway` ou `dismissed` (fermée au geste).
+  static const shoppingPayGuardChoice = 'shopping_pay_guard_choice';
+
   /// « Trouver un voyageur » touché dans « Ma sélection » ou dans « En
   /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
@@ -2291,8 +2302,8 @@ abstract final class AnalyticsEvents {
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site), `items` (articles de la boutique dans le
   /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
-  /// « Ma sélection », `home` : « En cours »). Jamais l'adresse de la page
-  /// ni l'hôte.
+  /// « Ma sélection », `home` : « En cours », `pay_guard` : feuille « Attendez
+  /// avant de payer »). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
   /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec

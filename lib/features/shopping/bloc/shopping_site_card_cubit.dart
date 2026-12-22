@@ -42,6 +42,7 @@ class ShoppingSiteCardState extends Equatable {
     this.expectParcel = false,
     this.collapsed = true,
     this.ordering = false,
+    this.noParcelToOrder = false,
   });
 
   final ShoppingSiteCardView view;
@@ -68,6 +69,12 @@ class ShoppingSiteCardState extends Equatable {
   /// un second appui sur « J'ai passé commande » n'ouvre rien.
   final bool ordering;
 
+  /// Les colis ont bien été lus et aucun n'attendait sa commande dans cette
+  /// boutique. Faux quand on ne sait pas (lecture en échec) et quand un
+  /// colis vient d'être commandé depuis ce site : l'alerte « Attendez avant
+  /// de payer » ne s'ouvre jamais sur un doute.
+  final bool noParcelToOrder;
+
   /// Numéro de l'état (1, 2, 3), `null` pendant la lecture.
   int? get number => switch (view) {
     ShoppingSiteCardView.loading => null,
@@ -89,6 +96,7 @@ class ShoppingSiteCardState extends Equatable {
     BidModel? Function()? selected,
     bool? collapsed,
     bool? ordering,
+    bool? noParcelToOrder,
   }) => ShoppingSiteCardState(
     view: view ?? this.view,
     parcels: parcels ?? this.parcels,
@@ -97,6 +105,7 @@ class ShoppingSiteCardState extends Equatable {
     expectParcel: expectParcel,
     collapsed: collapsed ?? this.collapsed,
     ordering: ordering ?? this.ordering,
+    noParcelToOrder: noParcelToOrder ?? this.noParcelToOrder,
   );
 
   @override
@@ -108,6 +117,7 @@ class ShoppingSiteCardState extends Equatable {
     expectParcel,
     collapsed,
     ordering,
+    noParcelToOrder,
   ];
 
   /// Jamais la fiche : elle porte l'adresse et le nom sur le colis.
@@ -202,6 +212,7 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
                   _merchantKey(b.shopping?.merchantCode) == site),
         )
         .toList();
+    if (parcels.isEmpty) emit(state.copyWith(noParcelToOrder: true));
     await _show(
       parcels,
       preferred: bidId,
