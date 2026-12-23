@@ -36,12 +36,24 @@ final class WheelSheetWon extends WheelSheetResult {
   final WheelRules? rules;
 }
 
-/// Titre et texte d'une roue prête, selon ce qui l'a ouverte.
+/// Ferme la feuille de [context], et elle seule : jamais la route du dessous
+/// si elle se ferme déjà, ni celle posée par-dessus.
+void _closeSheet(BuildContext context, [WheelSheetResult? result]) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  if (route.isCurrent) {
+    Navigator.of(context).pop(result);
+  } else {
+    route.navigator?.removeRoute(route, result);
+  }
+}
+
+/// Titre et texte d'une roue prête, selon l'origine de ses chances. Le nombre
+/// gagné est celui de la série entière, jamais ce qu'il en reste.
 (String title, String body) wheelPlayTexts(
   AppLocalizations l,
-  WheelPlayOffer offer, {
-  bool asTraveler = false,
-}) {
+  WheelPlayOffer offer,
+) {
   final wheel = offer.wheel;
   if (offer.kind == WheelKind.gold) {
     final hasWallet = wheel.segments.any(
@@ -52,18 +64,14 @@ final class WheelSheetWon extends WheelSheetResult {
       hasWallet ? l.wheelGoldSubhead : l.wheelSubhead,
     );
   }
-  final name = offer.moment.moment;
-  if (wheel.isEarned &&
-      (name == WheelMomentName.parcelAccepted ||
-          name == WheelMomentName.kycVerified)) {
-    return (
-      l.wheelModalEarnedTitle(wheel.chancesLeft),
-      name == WheelMomentName.kycVerified
-          ? l.wheelModalAccountBody
-          : asTraveler
-          ? l.wheelModalTravelerBody
-          : l.wheelModalSenderBody,
-    );
+  final earned = switch (wheel.seriesSource) {
+    'ACCOUNT_COMPLETED' => l.wheelModalAccountBody,
+    'PARCEL_SENT' => l.wheelModalSenderBody,
+    'TRIP_FIRST_PARCEL' => l.wheelModalTravelerBody,
+    _ => null,
+  };
+  if (earned != null && wheel.chancesTotal > 0) {
+    return (l.wheelModalEarnedTitle(wheel.chancesTotal), earned);
   }
   return (l.wheelModalReadyTitle, l.wheelModalReadyBody(wheel.chancesLeft));
 }
@@ -76,13 +84,8 @@ Future<WheelSheetResult?> showWheelPlaySheet(
   required WheelsCubit wheels,
   required WheelSpinCubit Function(WheelKind kind) createSpin,
   required VoidCallback onPlayed,
-  bool asTraveler = false,
 }) {
-  final (title, body) = wheelPlayTexts(
-    context.l10n,
-    offer,
-    asTraveler: asTraveler,
-  );
+  final (title, body) = wheelPlayTexts(context.l10n, offer);
   return DonyBottomSheet.show<WheelSheetResult>(
     context,
     analyticsName: 'wheel/play',
@@ -98,8 +101,7 @@ Future<WheelSheetResult?> showWheelPlaySheet(
         mainAxisSize: MainAxisSize.min,
         children: [
           WheelSpinButton(
-            onFinished: () =>
-                Navigator.of(sheet).pop(const WheelSheetFinished()),
+            onFinished: () => _closeSheet(sheet, const WheelSheetFinished()),
           ),
           const SizedBox(height: DonySpacing.sm),
           const _LaterButton(),
@@ -139,7 +141,7 @@ class _PlayContentState extends State<_PlayContent> {
     if (state.phase == WheelSpinPhase.idle &&
         error is AppException &&
         error.code != 'wheel-key-conflict') {
-      Navigator.of(context).pop(const WheelSheetFinished());
+      _closeSheet(context, const WheelSheetFinished());
     }
   }
 
@@ -149,7 +151,7 @@ class _PlayContentState extends State<_PlayContent> {
         listener: _onSpin,
         child: WheelSurface(
           onWon: (spin, rules) =>
-              Navigator.of(context).pop(WheelSheetWon(spin, rules)),
+              _closeSheet(context, WheelSheetWon(spin, rules)),
           child: Column(
             children: [
               _Header(title: widget.title, body: widget.body),
@@ -210,8 +212,7 @@ Future<WheelSheetResult?> showWheelObjectiveSheet(
             DonyButton(
               key: const Key('wheel-objective-action'),
               label: action,
-              onPressed: () =>
-                  Navigator.of(sheet).pop(const WheelSheetFollowed()),
+              onPressed: () => _closeSheet(sheet, const WheelSheetFollowed()),
             ),
             const SizedBox(height: DonySpacing.sm),
           ],
@@ -241,7 +242,7 @@ class _LaterButton extends StatelessWidget {
     key: const Key('wheel-modal-later'),
     label: context.l10n.commonLater,
     variant: DonyButtonVariant.secondary,
-    onPressed: () => Navigator.of(context).pop(const WheelSheetLater()),
+    onPressed: () => _closeSheet(context, const WheelSheetLater()),
   );
 }
 
@@ -310,7 +311,7 @@ class _Header extends StatelessWidget {
               backgroundColor: cs.surfaceContainerHighest,
               fixedSize: const Size.square(kDonyMinTapTarget),
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => _closeSheet(context),
             icon: DonyIcon('x', size: 18, color: cs.onSurface),
           ),
         ),

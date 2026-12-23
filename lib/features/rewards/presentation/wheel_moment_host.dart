@@ -63,21 +63,13 @@ class WheelMomentHost extends StatefulWidget {
 }
 
 class _Request {
-  _Request(
-    this.moment,
-    this.account,
-    this.since, {
-    this.origin,
-    this.bidId,
-    this.asTraveler = false,
-  });
+  _Request(this.moment, this.account, this.since, {this.origin, this.bidId});
 
   final String moment;
   final String account;
   final DateTime since;
   final BuildContext? origin;
   final String? bidId;
-  final bool asTraveler;
 
   /// Délai réglé dans l'admin, connu une fois l'état relu.
   Duration delay = Duration.zero;
@@ -119,10 +111,12 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
     final account = widget.accountId();
     if (account == null || !WheelMomentName.signals.contains(name)) return;
     final parcel = signal.moment.parcel;
-    final asSender = parcel?.roles.contains(ParcelRole.sender) ?? true;
-    final asTraveler = parcel?.roles.contains(ParcelRole.traveler) ?? false;
     // Le destinataire d'un colis n'y gagne pas de chance.
-    if (!asSender && !asTraveler) return;
+    if (parcel != null &&
+        !parcel.roles.contains(ParcelRole.sender) &&
+        !parcel.roles.contains(ParcelRole.traveler)) {
+      return;
+    }
     if ([..._loading, ..._ready].any((r) => r.moment == name)) return;
     unawaited(
       _prepare(
@@ -130,9 +124,12 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
           name,
           account,
           widget.clock(),
-          origin: signal.origin,
+          // L'avis passe toujours avant la roue : après une livraison scannée,
+          // elle attend le shell, jamais l'écran de succès.
+          origin: name == WheelMomentName.deliveryConfirmed
+              ? null
+              : signal.origin,
           bidId: parcel?.bidId,
-          asTraveler: !asSender,
         ),
       ),
     );
@@ -151,25 +148,28 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
           .where((m) => m.moment == request.moment)
           .firstOrNull;
       if (known != null && !await _isDue(request, known)) return;
-      await cubit.load();
-      var offer = _offer(request);
+      var offer = await _read(request);
       if (offer == null && WheelMomentName.granting.contains(request.moment)) {
         await Future<void>.delayed(kWheelGrantRetry);
-        if (!mounted || cubit.isClosed) return;
-        await cubit.load();
-        offer = _offer(request);
+        // Une autre fenêtre s'est ouverte : moment abandonné.
+        if (!mounted || cubit.isClosed || !_loading.contains(request)) return;
+        offer = await _read(request);
       }
       if (!mounted || offer == null || !await _isDue(request, offer.moment)) {
         return;
       }
+      if (!mounted || !_loading.contains(request)) return;
       request.delay = Duration(seconds: offer.moment.delaySeconds);
     } finally {
       _loading.remove(request);
     }
-    if (!mounted) return;
     _ready.add(request);
     _tick();
   }
+
+  /// Relit l'état ; une lecture ratée ne montre rien sur un état ancien.
+  Future<WheelOffer?> _read(_Request request) async =>
+      await widget.cubit!.load() ? _offer(request) : null;
 
   WheelOffer? _offer(_Request request) {
     if (!mounted || widget.accountId() != request.account) return null;
@@ -231,7 +231,7 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
       () => _show(request, offer, target, share),
     );
     // Une fois la fenêtre refermée et le verrou rendu.
-    if (target.mounted) next?.call();
+    next?.call();
     _tick();
   }
 
@@ -242,6 +242,9 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
     BuildContext target,
     VoidCallback? share,
   ) async {
+    // Le plafond du serveur vaut pour une fenêtre : la suivante le relit.
+    _ready.clear();
+    _loading.clear();
     final cubit = widget.cubit!;
     final name = request.moment;
     final properties = {'moment': name, 'content': offer.moment.content};
@@ -271,7 +274,6 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
           played = true;
           report('PLAYED');
         },
-        asTraveler: request.asTraveler,
       ),
       final WheelObjectiveOffer objective => showWheelObjectiveSheet(
         target,
@@ -282,16 +284,21 @@ class _WheelMomentHostState extends State<WheelMomentHost> {
 
     switch (result) {
       case WheelSheetWon(:final spin, :final rules):
-        if (!target.mounted) return null;
-        final route = await showWheelWinSheet(target, spin: spin, rules: rules);
-        return route == null ? null : () => _push(target, route);
+        // Écran d'origine disparu : le gain se montre sur le shell.
+        final shown = target.mounted ? target : context;
+        if (!shown.mounted) return null;
+        final route = await showWheelWinSheet(shown, spin: spin, rules: rules);
+        return route == null ? null : () => _push(shown, route);
       case WheelSheetFollowed():
         final objective = (offer as WheelObjectiveOffer).objective;
         cubit.track(AnalyticsEvents.wheelObjectiveTapped, {
           'objective': objective.type.wire,
           'source': 'modal',
         });
-        return share ?? () => _push(target, '/parcels/send-intro');
+        if (share == null) return () => _push(target, '/parcels/send-intro');
+        return () {
+          if (target.mounted) share();
+        };
       case WheelSheetFinished():
         return null;
       case WheelSheetLater() || null:

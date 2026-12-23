@@ -62,6 +62,7 @@ void main() {
   late bool busy;
   late String? account;
   late GoRouter router;
+  late WheelSpinCubit spinning;
 
   final title = find.byKey(const Key('wheel-modal-title'));
 
@@ -74,6 +75,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     VideoModalPresenter.resetForTest();
     VideoModalMoments.resetForTest();
+    // Doublons filtrés à l'heure réelle, d'un test à l'autre.
+    DonySnackbar.clearDedup();
     repository = MockRewardsRepository();
     analytics = RecordingAnalytics();
     now = kServerTime;
@@ -118,11 +121,16 @@ void main() {
             cubit: wheels,
             memory: memory,
             accountId: () => account,
-            canPresent: (context, {required onShell}) => allowed,
+            canPresent: (context, {required onShell}) =>
+                allowed && isVideoModalFrontmost(context),
             isBusy: () => busy,
             clock: () => now,
-            createSpin: (kind) =>
-                WheelSpinCubit(repository, wheels, kind, source: 'modal'),
+            createSpin: (kind) => spinning = WheelSpinCubit(
+              repository,
+              wheels,
+              kind,
+              source: 'modal',
+            ),
             child: const Scaffold(body: TextField(key: Key('champ'))),
           ),
         ),
@@ -158,6 +166,33 @@ void main() {
           variables: const {},
         ),
       );
+
+  /// Écran de succès réel, d'où part le moment.
+  Future<void> success(
+    WidgetTester tester,
+    VideoModalTrigger trigger, {
+    VoidCallback? share,
+  }) async {
+    unawaited(
+      Navigator.of(
+        tester.element(find.byKey(const Key('champ'))),
+        rootNavigator: true,
+      ).push(
+        MaterialPageRoute<void>(
+          builder: (_) => DonySuccessScreen(
+            mascotteType: DonyMascotteType.succes,
+            title: 'Publié',
+            subtitle: 'ok',
+            ctaLabel: 'Suite',
+            onCta: () {},
+            modalMoment: VideoModalMoment.action(trigger),
+            momentShare: share,
+          ),
+        ),
+      ),
+    );
+    await run(tester, 3000);
+  }
 
   testWidgets('moment réglé : la roue s\'ouvre, « Plus tard » est compté', (
     tester,
@@ -488,33 +523,6 @@ void main() {
   });
 
   group('objectifs', () {
-    /// Écran de succès réel, d'où part le moment.
-    Future<void> success(
-      WidgetTester tester,
-      VideoModalTrigger trigger, {
-      VoidCallback? share,
-    }) async {
-      unawaited(
-        Navigator.of(
-          tester.element(find.byKey(const Key('champ'))),
-          rootNavigator: true,
-        ).push(
-          MaterialPageRoute<void>(
-            builder: (_) => DonySuccessScreen(
-              mascotteType: DonyMascotteType.succes,
-              title: 'Publié',
-              subtitle: 'ok',
-              ctaLabel: 'Suite',
-              onCta: () {},
-              modalMoment: VideoModalMoment.action(trigger),
-              momentShare: share,
-            ),
-          ),
-        ),
-      );
-      await run(tester, 3000);
-    }
-
     testWidgets('trajet publié : étapes, partage de l\'écran', (tester) async {
       var shared = 0;
       server(
@@ -589,6 +597,279 @@ void main() {
       await run(tester);
       expect(find.text('route:/parcels/send-intro'), findsOneWidget);
     });
+  });
+
+  group('feuille fermée pendant le tour', () {
+    final below = find.byType(DonySuccessScreen);
+    final win = find.byKey(const Key('wheel-win-title'));
+
+    /// Tour lancé depuis la feuille ouverte sur l'écran de succès.
+    Future<void> play(WidgetTester tester) async {
+      server(_overview(frequency: 'ALWAYS'));
+      await pump(tester);
+      await success(tester, VideoModalTrigger.tripPublished);
+      await tester.tap(find.byKey(const Key('wheel-spin-button')));
+    }
+
+    Future<void> expectWinNext(WidgetTester tester) async {
+      expect(title, findsNothing);
+      expect(win, findsNothing);
+      expect(below, findsOneWidget);
+      expect(await wheels.pendingSpin(WheelKind.normal), isNotNull);
+      expect(analytics.names, isNot(contains('wheel_spun')));
+      emit(VideoModalTrigger.tripPublished, origin: tester.element(below));
+      await run(tester);
+      await run(tester);
+      expect(win, findsOneWidget);
+      expect(below, findsOneWidget);
+      // Le résultat était gardé : aucun second appel.
+      verify(() => repository.spin(any(), any())).called(1);
+      expect(await wheels.pendingSpin(WheelKind.normal), isNull);
+    }
+
+    for (final (name, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('« Plus tard »', (t) => t.tap(find.text('Plus tard'))),
+      ('croix', (t) => t.tap(find.byKey(const Key('wheel-modal-close')))),
+      ('geste', (t) => t.tapAt(const Offset(10, 10))),
+    ]) {
+      testWidgets('$name, juste avant l\'arrêt : écran du dessous intact, gain '
+          'gardé', (tester) async {
+        when(
+          () => repository.spin(any(), any()),
+        ).thenAnswer((_) async => kWin80);
+        await play(tester);
+        await run(tester, 3400);
+        expect(spinning.state.phase, WheelSpinPhase.landing);
+        await close(tester);
+        await run(tester);
+        await expectWinNext(tester);
+      });
+    }
+
+    testWidgets('gain illisible sur la roue, reçu pendant la fermeture : gardé '
+        'aussi', (tester) async {
+      final answer = Completer<WheelSpin>();
+      when(
+        () => repository.spin(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      await play(tester);
+      await run(tester, 500);
+      await tester.tap(find.text('Plus tard'));
+      await tester.pump();
+      answer.complete(
+        WheelSpin(
+          segmentIndex: 12,
+          won: true,
+          prize: const WheelPrize.feeCode(80),
+          wheel: waiting(),
+        ),
+      );
+      await run(tester);
+      await expectWinNext(tester);
+    });
+
+    testWidgets('refus reçu pendant la fermeture : écran du dessous intact', (
+      tester,
+    ) async {
+      final answer = Completer<WheelSpin>();
+      when(
+        () => repository.spin(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      await play(tester);
+      await run(tester, 500);
+      await tester.tap(find.text('Plus tard'));
+      await tester.pump();
+      answer.completeError(
+        const ConflictException('x', code: 'wheel-not-ready'),
+      );
+      await run(tester);
+      expect(title, findsNothing);
+      expect(below, findsOneWidget);
+    });
+
+    testWidgets('fenêtre posée par-dessus : seule la feuille se retire', (
+      tester,
+    ) async {
+      when(() => repository.spin(any(), any())).thenAnswer((_) async => kWin80);
+      await play(tester);
+      await run(tester, 1000);
+      unawaited(
+        showDialog<void>(
+          context: tester.element(below),
+          builder: (_) => const Text('par-dessus'),
+        ),
+      );
+      await run(tester, 5000);
+      expect(find.text('par-dessus'), findsOneWidget);
+      expect(title, findsNothing);
+      expect(win, findsOneWidget);
+    });
+
+    testWidgets('écran d\'origine disparu : le gain se montre sur le shell', (
+      tester,
+    ) async {
+      when(() => repository.spin(any(), any())).thenAnswer((_) async => kWin80);
+      await play(tester);
+      await run(tester, 1000);
+      final route = ModalRoute.of(tester.element(below))!;
+      route.navigator!.removeRoute(route);
+      await run(tester, 5000);
+      expect(below, findsNothing);
+      expect(win, findsOneWidget);
+      await tester.tap(find.byKey(const Key('wheel-win-use')));
+      await run(tester);
+      expect(find.text('route:/parcels/send-intro'), findsOneWidget);
+    });
+  });
+
+  testWidgets('livraison scannée : jamais sur l\'écran de succès, la roue '
+      'attend la fin de la notation', (tester) async {
+    server(
+      _overview(
+        moment: 'DELIVERY_CONFIRMED',
+        content: 'GOLD',
+        gold: kGoldReady,
+      ),
+    );
+    await pump(tester);
+    await success(tester, VideoModalTrigger.deliveryConfirmed);
+    await run(tester, 3000);
+    expect(title, findsNothing);
+
+    final navigator = Navigator.of(
+      tester.element(find.byType(DonySuccessScreen)),
+    );
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const Text('notation')),
+      ),
+    );
+    await run(tester, 2000);
+    expect(find.text('notation'), findsOneWidget);
+    expect(title, findsNothing);
+
+    // Avis donné, puis sortie du scan.
+    navigator.popUntil((route) => route.isFirst);
+    await run(tester, 2000);
+    expect(title, findsOneWidget);
+  });
+
+  group('une fenêtre par lecture du plafond', () {
+    const both = [
+      WheelMoment(moment: 'APP_OPEN', content: 'NORMAL', frequency: 'DAILY'),
+      WheelMoment(
+        moment: 'SEARCH_NO_TRIP_RESULTS',
+        content: 'NORMAL',
+        frequency: 'DAILY',
+      ),
+    ];
+    final overview = WheelsOverview(
+      serverTime: kServerTime,
+      normal: kReady,
+      gold: kGoldLocked,
+      modalAllowed: true,
+      moments: both,
+    );
+
+    void search() => VideoModalMoments.notify(
+      VideoModalMoment.search(kind: VideoModalSearchKind.trip, resultCount: 0),
+    );
+
+    testWidgets('deux moments prêts : un seul s\'ouvre', (tester) async {
+      await WheelMomentMemory().claimAppOpen('awa');
+      busy = true;
+      server(overview);
+      await pump(tester);
+      search();
+      await run(tester, 1500);
+      busy = false;
+      await run(tester, 1500);
+      expect(title, findsOneWidget);
+      await tester.tap(find.text('Plus tard'));
+      await run(tester, 3000);
+      expect(title, findsNothing);
+      expect(reported(), ['SHOWN', 'LATER']);
+    });
+
+    testWidgets('lecture partie avant la fenêtre : ignorée', (tester) async {
+      await WheelMomentMemory().claimAppOpen('awa');
+      busy = true;
+      server(overview);
+      await pump(tester);
+      final slow = Completer<WheelsOverview>();
+      when(repository.getWheels).thenAnswer((_) => slow.future);
+      search();
+      await run(tester, 300);
+      busy = false;
+      await run(tester, 1500);
+      expect(title, findsOneWidget);
+      slow.complete(overview);
+      await run(tester, 500);
+      await tester.tap(find.text('Plus tard'));
+      await run(tester, 3000);
+      expect(title, findsNothing);
+      expect(reported(), ['SHOWN', 'LATER']);
+    });
+  });
+
+  testWidgets('lecture ratée : aucune fenêtre sur un état ancien', (
+    tester,
+  ) async {
+    server(_overview());
+    await wheels.load();
+    await pump(tester);
+    when(repository.getWheels).thenThrow(const OfflineException());
+    emit(VideoModalTrigger.tripPublished);
+    await run(tester, 2000);
+    expect(title, findsNothing);
+  });
+
+  testWidgets('roue vidée pendant que la feuille est ouverte : « Continuer »', (
+    tester,
+  ) async {
+    server(_overview());
+    await pump(tester);
+    emit(VideoModalTrigger.tripPublished);
+    await run(tester);
+    server(_overview(normal: waiting()));
+    await wheels.load();
+    await run(tester, 300);
+    expect(find.text('Tourner la roue'), findsNothing);
+    await tester.tap(find.text('Continuer'));
+    await run(tester);
+    expect(title, findsNothing);
+  });
+
+  group('texte selon l\'origine de la série', () {
+    for (final (source, headline, body) in [
+      ('ACCOUNT_COMPLETED', '3 chances gagnées', 'Votre compte est terminé'),
+      ('PARCEL_SENT', '3 chances gagnées', 'Merci pour votre envoi'),
+      ('TRIP_FIRST_PARCEL', '3 chances gagnées', 'a son premier colis'),
+      ('PAYMENT_METHOD_ADDED', 'Votre roue est prête', '2 chances de gagner'),
+      ('COOLDOWN', 'Votre roue est prête', '2 chances de gagner'),
+      ('DEMAIN', 'Votre roue est prête', '2 chances de gagner'),
+      (null, 'Votre roue est prête', '2 chances de gagner'),
+    ]) {
+      testWidgets('$source, série entamée', (tester) async {
+        server(
+          _overview(
+            normal: Wheel(
+              status: WheelStatus.ready,
+              chancesLeft: 2,
+              chancesTotal: 3,
+              seriesSource: source,
+              segments: kSegments,
+            ),
+          ),
+        );
+        await pump(tester);
+        // Le moment ne dit rien de l'origine des chances.
+        emit(VideoModalTrigger.tripPublished);
+        await run(tester);
+        expect(find.text(headline), findsOneWidget);
+        expect(find.textContaining(body), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('colis livré : roue en or', (tester) async {

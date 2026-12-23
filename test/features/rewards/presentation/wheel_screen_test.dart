@@ -58,6 +58,8 @@ void main() {
   });
 
   setUp(() {
+    // Doublons filtrés à l'heure réelle, d'un test à l'autre.
+    DonySnackbar.clearDedup();
     repository = MockRewardsRepository();
     analytics = RecordingAnalytics();
     now = kServerTime;

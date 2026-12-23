@@ -79,11 +79,7 @@ void main() {
     final normal = overview.wheel(WheelKind.normal);
     expect(normal.isReady, isTrue);
     expect(normal.nextAt, DateTime.utc(2026, 12, 23, 15));
-    expect(normal.isEarned, isFalse);
-    expect(
-      Wheel.fromJson(const {'seriesSource': 'PARCEL_SENT'}).isEarned,
-      isTrue,
-    );
+    expect(normal.seriesSource, 'COOLDOWN');
     expect(normal.capResetsAt, DateTime.utc(2026, 12, 31, 23));
     expect(normal.segments, const [
       WheelPrize.none(),

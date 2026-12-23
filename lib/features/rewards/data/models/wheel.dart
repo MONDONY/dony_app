@@ -191,9 +191,6 @@ class Wheel extends Equatable {
   /// valeur que cette version ne connaît pas.
   final String? seriesSource;
 
-  /// Chances obtenues par une action, et non par l'attente.
-  bool get isEarned => seriesSource != null && seriesSource != 'COOLDOWN';
-
   /// Fin de l'attente (`WAITING`).
   final DateTime? nextAt;
 

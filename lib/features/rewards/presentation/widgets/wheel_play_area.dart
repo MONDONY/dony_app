@@ -28,10 +28,20 @@ class WheelSurface extends StatefulWidget {
 }
 
 class _WheelSurfaceState extends State<WheelSurface> {
+  ModalRoute<Object?>? _route;
+
   @override
   void initState() {
     super.initState();
-    unawaited(context.read<WheelSpinCubit>().resolvePending());
+    final cubit = context.read<WheelSpinCubit>()
+      ..attach(() => _route?.isActive ?? true);
+    unawaited(cubit.resolvePending());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
   }
 
   void _onState(BuildContext context, WheelSpinState state) {
@@ -233,7 +243,12 @@ class WheelSpinButton extends StatelessWidget {
     return BlocBuilder<WheelSpinCubit, WheelSpinState>(
       builder: (context, state) {
         final failed = state.phase == WheelSpinPhase.failed;
-        final finished = state.phase == WheelSpinPhase.settled && !ready;
+        // Plus rien à jouer, même si la roue s'est vidée sans tour ici : le
+        // bouton ne reste jamais sans effet.
+        final finished =
+            !ready &&
+            (state.phase == WheelSpinPhase.settled ||
+                state.phase == WheelSpinPhase.idle);
         return DonyButton(
           key: const Key('wheel-spin-button'),
           label: failed
