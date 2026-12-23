@@ -15468,17 +15468,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dsMascotteJoyeux => 'Mascotte qui salue';
 
   @override
-  String get dsMascotteBienvenue => 'Mascotte accueillante, bras ouverts';
+  String get dsMascotteBienvenue => 'Mascotte qui souhaite la bienvenue';
 
   @override
   String get dsMascotteConfiant => 'Mascotte prête à partir en voyage';
 
   @override
   String get dsMascotteSecurise =>
-      'Mascotte brandissant un badge de validation';
+      'Mascotte souriante qui fait sauter une pièce validée';
 
   @override
-  String get dsMascotteSucces => 'Mascotte célébrant une réussite';
+  String get dsMascotteSucces => 'Mascotte qui saute de joie';
 
   @override
   String get dsMascotteEnCourse => 'Colis en transit';
@@ -15488,16 +15488,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dsMascotteAucunResultat =>
-      'Mascotte perplexe devant une carte, aucun résultat';
+      'Mascotte qui hausse les épaules, aucun résultat';
 
   @override
-  String get dsMascotteAttente => 'Mascotte patientant devant une horloge';
+  String get dsMascotteAttente => 'Mascotte assise qui patiente';
 
   @override
   String get dsMascotteErreur => 'Mascotte inquiète, une erreur est survenue';
 
   @override
   String get dsMascotteErreurLegere => 'Mascotte signalant un souci mineur';
+
+  @override
+  String get dsMascotteColisScanne => 'Mascotte qui scanne un colis';
+
+  @override
+  String get dsMascotteColisLivre => 'Mascotte qui remet un colis';
+
+  @override
+  String get dsMascotteIdentite => 'Mascotte qui montre son passeport';
 
   @override
   String get dsUrgentImminent => '🔥 Départ imminent';

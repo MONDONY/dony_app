@@ -17,6 +17,6 @@ void main() {
 
   test('les assets canoniques de marque existent', () {
     expect(File('assets/logos/logo-yadony.png').existsSync(), isTrue);
-    expect(File('assets/mascotte/travel.png').existsSync(), isTrue);
+    expect(File('assets/mascotte/coucou.webp').existsSync(), isTrue);
   });
 }

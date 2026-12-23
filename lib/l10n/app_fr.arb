@@ -17151,7 +17151,7 @@
   "@dsMascotteJoyeux": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.joyeux (dony_mascotte.dart)."
   },
-  "dsMascotteBienvenue": "Mascotte accueillante, bras ouverts",
+  "dsMascotteBienvenue": "Mascotte qui souhaite la bienvenue",
   "@dsMascotteBienvenue": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.bienvenue (dony_mascotte.dart)."
   },
@@ -17159,11 +17159,11 @@
   "@dsMascotteConfiant": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.confiant (dony_mascotte.dart)."
   },
-  "dsMascotteSecurise": "Mascotte brandissant un badge de validation",
+  "dsMascotteSecurise": "Mascotte souriante qui fait sauter une pièce validée",
   "@dsMascotteSecurise": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.securise (dony_mascotte.dart)."
   },
-  "dsMascotteSucces": "Mascotte célébrant une réussite",
+  "dsMascotteSucces": "Mascotte qui saute de joie",
   "@dsMascotteSucces": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.succes (dony_mascotte.dart)."
   },
@@ -17175,11 +17175,11 @@
   "@dsMascotteAssis": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.assis (dony_mascotte.dart)."
   },
-  "dsMascotteAucunResultat": "Mascotte perplexe devant une carte, aucun résultat",
+  "dsMascotteAucunResultat": "Mascotte qui hausse les épaules, aucun résultat",
   "@dsMascotteAucunResultat": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.aucunResultat (dony_mascotte.dart)."
   },
-  "dsMascotteAttente": "Mascotte patientant devant une horloge",
+  "dsMascotteAttente": "Mascotte assise qui patiente",
   "@dsMascotteAttente": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.attente (dony_mascotte.dart)."
   },
@@ -17190,6 +17190,18 @@
   "dsMascotteErreurLegere": "Mascotte signalant un souci mineur",
   "@dsMascotteErreurLegere": {
     "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.erreurLegere (dony_mascotte.dart)."
+  },
+  "dsMascotteColisScanne": "Mascotte qui scanne un colis",
+  "@dsMascotteColisScanne": {
+    "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.colisScanne (dony_mascotte.dart)."
+  },
+  "dsMascotteColisLivre": "Mascotte qui remet un colis",
+  "@dsMascotteColisLivre": {
+    "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.colisLivre (dony_mascotte.dart)."
+  },
+  "dsMascotteIdentite": "Mascotte qui montre son passeport",
+  "@dsMascotteIdentite": {
+    "description": "Libellé d'accessibilité de la mascotte DonyMascotteType.identite (dony_mascotte.dart)."
   },
   "dsUrgentImminent": "🔥 Départ imminent",
   "@dsUrgentImminent": {

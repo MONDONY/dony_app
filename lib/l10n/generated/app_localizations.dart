@@ -25454,7 +25454,7 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.bienvenue (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte accueillante, bras ouverts'**
+  /// **'Mascotte qui souhaite la bienvenue'**
   String get dsMascotteBienvenue;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.confiant (dony_mascotte.dart).
@@ -25466,13 +25466,13 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.securise (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte brandissant un badge de validation'**
+  /// **'Mascotte souriante qui fait sauter une pièce validée'**
   String get dsMascotteSecurise;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.succes (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte célébrant une réussite'**
+  /// **'Mascotte qui saute de joie'**
   String get dsMascotteSucces;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.enCourse (dony_mascotte.dart).
@@ -25490,13 +25490,13 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.aucunResultat (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte perplexe devant une carte, aucun résultat'**
+  /// **'Mascotte qui hausse les épaules, aucun résultat'**
   String get dsMascotteAucunResultat;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.attente (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte patientant devant une horloge'**
+  /// **'Mascotte assise qui patiente'**
   String get dsMascotteAttente;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.erreur (dony_mascotte.dart).
@@ -25510,6 +25510,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mascotte signalant un souci mineur'**
   String get dsMascotteErreurLegere;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.colisScanne (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui scanne un colis'**
+  String get dsMascotteColisScanne;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.colisLivre (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui remet un colis'**
+  String get dsMascotteColisLivre;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.identite (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui montre son passeport'**
+  String get dsMascotteIdentite;
 
   /// Texte du badge urgent quand les étiquettes sont renforcées (dony_urgent_badge.dart).
   ///

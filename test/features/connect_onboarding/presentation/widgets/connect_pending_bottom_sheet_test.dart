@@ -161,12 +161,19 @@ void main() {
   });
 
   group('messages du BlocListener (.show())', () {
+    // L'état arrive au premier pump (microtâche du flux) ; le message qu'il
+    // déclenche se dessine au second.
+    Future<void> deliverState(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump();
+    }
+
     testWidgets('succès : snackbar « Compte bancaire configuré ! »', (
       tester,
     ) async {
       await openSheet(tester);
       stateController.add(const ConnectOnboardingComplete());
-      await tester.pump();
+      await deliverState(tester);
       expect(find.text('Compte bancaire configuré !'), findsOneWidget);
 
       await drainMascotteTimers(tester);
@@ -176,7 +183,7 @@ void main() {
       useEnglish();
       await openSheet(tester);
       stateController.add(const ConnectOnboardingComplete());
-      await tester.pump();
+      await deliverState(tester);
       expect(find.text('Bank account set up!'), findsOneWidget);
 
       await drainMascotteTimers(tester);
@@ -187,7 +194,7 @@ void main() {
     ) async {
       await openSheet(tester);
       stateController.add(const ConnectOnboardingPending());
-      await tester.pump();
+      await deliverState(tester);
       expect(
         find.text(
           "Stripe n'a pas encore reçu toutes vos informations. "
@@ -203,7 +210,7 @@ void main() {
       useEnglish();
       await openSheet(tester);
       stateController.add(const ConnectOnboardingPending());
-      await tester.pump();
+      await deliverState(tester);
       expect(
         find.text(
           "Stripe hasn't received all your information yet. Resume the "

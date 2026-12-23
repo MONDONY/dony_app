@@ -1,9 +1,9 @@
 import 'dart:io';
+import 'dart:ui' show instantiateImageCodec;
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/l10n_test_helpers.dart';
@@ -29,16 +29,21 @@ void main() {
       // n'est laissé sans type qui l'utilise.
       for (final t in DonyMascotteType.values) {
         expect(t.assetPath, startsWith('assets/mascotte/'));
-        expect(t.assetPath, endsWith('.png'));
+        expect(t.assetPath, endsWith('_fixe.webp'));
+        expect(t.animatedPath, startsWith('assets/mascotte/'));
+        expect(t.animatedPath, isNot(contains('_fixe')));
       }
-      final referenced = DonyMascotteType.values
-          .map((t) => t.assetPath)
-          .toSet();
+      final referenced = {
+        for (final t in DonyMascotteType.values) ...[
+          t.assetPath,
+          t.animatedPath,
+        ],
+      };
       final onDisk = Directory('assets/mascotte')
           .listSync()
           .whereType<File>()
           .map((f) => f.path.replaceAll(r'\', '/'))
-          .where((p) => p.endsWith('.png'))
+          .where((p) => !p.endsWith('.DS_Store'))
           .toSet();
       expect(
         referenced.difference(onDisk),
@@ -81,23 +86,51 @@ void main() {
       }
     });
 
-    test('11 types exactement dans l\'enum', () {
-      expect(DonyMascotteType.values.length, 11);
+    // Lecture des octets du WebP : une boucle qui ne bouge pas, une image fixe
+    // qui bouge ou un fichier trop lourd se voient ici, pas chez l'utilisateur.
+    test('boucles animées, images fixes et poids des fichiers', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      for (final t in DonyMascotteType.values) {
+        final loop = File(t.animatedPath).readAsBytesSync();
+        final still = File(t.assetPath).readAsBytesSync();
+        final loopCodec = await instantiateImageCodec(loop);
+        final stillCodec = await instantiateImageCodec(still);
+        expect(loopCodec.frameCount, greaterThan(15), reason: t.animatedPath);
+        // Jamais de boucle sans fin (-1) : elle use la batterie tant que
+        // l'écran reste ouvert.
+        expect(
+          loopCodec.repetitionCount,
+          inInclusiveRange(1, 10),
+          reason: t.animatedPath,
+        );
+        expect(stillCodec.frameCount, 1, reason: t.assetPath);
+        final frame = (await loopCodec.getNextFrame()).image;
+        expect((frame.width, frame.height), (480, 480));
+        expect(loop.length, lessThan(750 * 1024), reason: t.animatedPath);
+        expect(still.length, lessThan(40 * 1024), reason: t.assetPath);
+      }
+    });
+
+    test('14 types exactement dans l\'enum', () {
+      expect(DonyMascotteType.values.length, 14);
     });
 
     test('les partages d\'asset volontaires sont préservés', () {
-      // Seule information que le test de recouvrement ne porte pas : deux types
-      // pointent délibérément vers la même illustration, leur animation étant
-      // ce qui les distingue. Un futur asset dédié doit être un choix explicite.
+      // Seule information que le test de recouvrement ne porte pas : ces types
+      // partagent délibérément le même geste. Un futur geste dédié doit être un
+      // choix explicite.
+      for (final (a, b) in [
+        (DonyMascotteType.confiant, DonyMascotteType.enCourse),
+        (DonyMascotteType.joyeux, DonyMascotteType.bienvenue),
+        (DonyMascotteType.erreur, DonyMascotteType.erreurLegere),
+      ]) {
+        expect(a.assetPath, b.assetPath);
+        expect(a.animatedPath, b.animatedPath);
+      }
       expect(
-        DonyMascotteType.confiant.assetPath,
-        DonyMascotteType.enCourse.assetPath,
+        DonyMascotteType.values.map((t) => t.animatedPath).toSet(),
+        hasLength(11),
       );
-    });
-
-    test('seul attente boucle en continu', () {
-      final looping = DonyMascotteType.values.where((t) => t.loops).toList();
-      expect(looping, [DonyMascotteType.attente]);
     });
   });
 
@@ -125,7 +158,7 @@ void main() {
       expect(resized.height, 480);
       expect(
         (resized.imageProvider as AssetImage).assetName,
-        'assets/mascotte/hello.png',
+        'assets/mascotte/coucou_fixe.webp',
       );
     });
 
@@ -280,31 +313,65 @@ void main() {
       await _drainAndDispose(tester, 500);
     });
 
-    testWidgets('attente isole sa boucle derrière un RepaintBoundary', (
+    String shownAsset(WidgetTester tester) {
+      final image = tester.widget<Image>(find.byType(Image));
+      return ((image.image as ResizeImage).imageProvider as AssetImage)
+          .assetName;
+    }
+
+    testWidgets('joue la boucle 3D, isolée derrière un RepaintBoundary', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _wrap(const DonyMascotteAnimated(type: DonyMascotteType.attente)),
-      );
-      // Avance d'un cycle (1200ms) puis vérifie
-      await tester.pump(const Duration(milliseconds: 1250));
+      for (final t in DonyMascotteType.values) {
+        await tester.pumpWidget(
+          _wrap(DonyMascotteAnimated(key: ValueKey(t), type: t)),
+        );
+        await tester.pump(const Duration(seconds: 1));
 
-      final m = tester.widget<DonyMascotte>(find.byType(DonyMascotte));
-      expect(m.type.assetPath, 'assets/mascotte/waiting.png');
-      expect(
-        find.ancestor(
-          of: find.byType(DonyMascotte),
-          matching: find.byType(RepaintBoundary),
-        ),
-        findsWidgets,
-      );
-
-      // Dispose avant que le repeat continue
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(milliseconds: 200));
+        expect(shownAsset(tester), t.animatedPath);
+        expect(
+          find.descendant(
+            of: find.byType(DonyMascotte),
+            matching: find.byType(RepaintBoundary),
+          ),
+          findsOneWidget,
+        );
+      }
+      await _drainAndDispose(tester, 500);
     });
 
-    testWidgets('attente ne boucle pas si le mouvement est réduit', (
+    testWidgets('quittée, la boucle sort du cache pour rejouer ensuite', (
+      tester,
+    ) async {
+      final key = ResizeImage(
+        AssetImage(DonyMascotteType.assis.animatedPath),
+        width: 480,
+        height: 480,
+      );
+      Future<bool> cached() async =>
+          imageCache.containsKey(await key.obtainKey(ImageConfiguration.empty));
+      // Une image animée n'avance qu'au passage d'une frame.
+      Future<void> settle() async {
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await tester.pumpWidget(
+        _wrap(const DonyMascotteAnimated(type: DonyMascotteType.assis)),
+      );
+      await settle();
+      expect(await tester.runAsync(cached), isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await settle();
+      expect(await tester.runAsync(cached), isFalse);
+    });
+
+    testWidgets('mouvement réduit : l\'image fixe remplace la boucle', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -318,12 +385,10 @@ void main() {
           ),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 1250));
+      await tester.pump(const Duration(seconds: 1));
 
-      // Sans Animate au-dessus, plus rien ne redemande de frame : le test se
-      // termine sans timer pendant, ce qui échouerait si la boucle tournait.
-      expect(find.byType(Animate), findsNothing);
-      expect(find.byType(DonyMascotte), findsOneWidget);
+      expect(shownAsset(tester), DonyMascotteType.attente.assetPath);
+      await _drainAndDispose(tester, 500);
     });
 
     testWidgets('size lg propagée au DonyMascotte interne', (tester) async {
