@@ -40,6 +40,81 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('un élément qui change seul de hauteur : toute la rangée suit, '
+      'sans débordement', (tester) async {
+    final lines = ValueNotifier<int>(1);
+    addTearDown(lines.dispose);
+    await tester.pumpWidget(
+      _app(
+        EqualHeightRow(
+          itemWidth: 100,
+          children: [
+            // Seul le contenu de l'élément est reconstruit, pas la rangée :
+            // une étiquette qui arrive après le premier affichage.
+            ValueListenableBuilder<int>(
+              key: const Key('a'),
+              valueListenable: lines,
+              builder: (_, count, _) => Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < count; i++) const SizedBox(height: 20),
+                  const SizedBox(key: Key('footer'), height: 10),
+                ],
+              ),
+            ),
+            const SizedBox(key: Key('b'), height: 50),
+          ],
+        ),
+      ),
+    );
+    void expectHeight(double height) {
+      for (final k in ['a', 'b']) {
+        expect(tester.getSize(find.byKey(Key(k))), Size(100, height));
+      }
+      expect(tester.getSize(find.byType(EqualHeightRow)), Size(200, height));
+      // Le pied reste collé en bas de l'élément.
+      expect(tester.getBottomLeft(find.byKey(const Key('footer'))).dy, height);
+      expect(tester.takeException(), isNull);
+    }
+
+    expectHeight(50);
+
+    lines.value = 4;
+    await tester.pump();
+    expectHeight(90);
+
+    lines.value = 1;
+    await tester.pump();
+    expectHeight(50);
+  });
+
+  testWidgets('hauteur plafonnée par le parent : la rangée ne la dépasse pas', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const SizedBox(
+          height: 60,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: EqualHeightRow(
+              itemWidth: 100,
+              children: [
+                SizedBox(key: Key('a'), height: 90),
+                SizedBox(key: Key('b'), height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byKey(const Key('a'))), const Size(100, 60));
+    expect(tester.getSize(find.byKey(const Key('b'))), const Size(100, 60));
+    expect(tester.getSize(find.byType(EqualHeightRow)), const Size(200, 60));
+  });
+
   testWidgets('de droite à gauche : le premier élément est à droite', (
     tester,
   ) async {
