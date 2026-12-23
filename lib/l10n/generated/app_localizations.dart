@@ -15953,6 +15953,12 @@ abstract class AppLocalizations {
   /// **'Parrainage'**
   String get walletTxTypeReferral;
 
+  /// Libellé d'une transaction WHEEL_REWARD, gain de la roue en or (wallet_screen.dart _TxTile).
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain à la roue'**
+  String get walletTxTypeWheel;
+
   /// Libellé d'une transaction TOP_UP_CODE (wallet_screen.dart _TxTile).
   ///
   /// In fr, this message translates to:

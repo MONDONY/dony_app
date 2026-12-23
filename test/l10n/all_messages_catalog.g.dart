@@ -3515,6 +3515,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'walletTxTypeCommission': (l) => l.walletTxTypeCommission,
   'walletTxTypeRefund': (l) => l.walletTxTypeRefund,
   'walletTxTypeReferral': (l) => l.walletTxTypeReferral,
+  'walletTxTypeWheel': (l) => l.walletTxTypeWheel,
   'walletTxTypeTopUpCode': (l) => l.walletTxTypeTopUpCode,
   'walletTxTypeAdminCredit': (l) => l.walletTxTypeAdminCredit,
   'walletTxTypeAdminDebit': (l) => l.walletTxTypeAdminDebit,

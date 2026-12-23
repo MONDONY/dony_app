@@ -9706,6 +9706,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get walletTxTypeReferral => 'Parrainage';
 
   @override
+  String get walletTxTypeWheel => 'Gain à la roue';
+
+  @override
   String get walletTxTypeTopUpCode => 'Code de recharge';
 
   @override

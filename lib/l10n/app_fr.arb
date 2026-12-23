@@ -10174,6 +10174,10 @@
   "@walletTxTypeReferral": {
     "description": "Libellé d'une transaction REFERRAL_REWARD (wallet_screen.dart _TxTile)."
   },
+  "walletTxTypeWheel": "Gain à la roue",
+  "@walletTxTypeWheel": {
+    "description": "Libellé d'une transaction WHEEL_REWARD, gain de la roue en or (wallet_screen.dart _TxTile)."
+  },
   "walletTxTypeTopUpCode": "Code de recharge",
   "@walletTxTypeTopUpCode": {
       "description": "Libellé d'une transaction TOP_UP_CODE (wallet_screen.dart _TxTile)."

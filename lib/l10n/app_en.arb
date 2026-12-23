@@ -4747,6 +4747,10 @@
   "@walletTxTypeReferral": {
     "description": "Libellé d'une transaction REFERRAL_REWARD (wallet_screen.dart _TxTile)."
   },
+  "walletTxTypeWheel": "Wheel reward",
+  "@walletTxTypeWheel": {
+    "description": "Libellé d'une transaction WHEEL_REWARD, gain de la roue en or (wallet_screen.dart _TxTile)."
+  },
   "walletTxTypeTopUpCode": "Top-up code",
   "@walletTxTypeTopUpCode": {
       "description": "Libellé d'une transaction TOP_UP_CODE (wallet_screen.dart _TxTile)."

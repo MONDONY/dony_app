@@ -9646,6 +9646,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTxTypeReferral => 'Referral';
 
   @override
+  String get walletTxTypeWheel => 'Wheel reward';
+
+  @override
   String get walletTxTypeTopUpCode => 'Top-up code';
 
   @override
