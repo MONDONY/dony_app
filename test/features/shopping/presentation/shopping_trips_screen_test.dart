@@ -609,7 +609,9 @@ void main() {
     final gone = find.byKey(const Key('shopping-trips-gone'));
 
     void recheck(
-      Future<({AnnouncementModel trip, DateTime deliveryDate})?> Function() f,
+      Future<({AnnouncementModel trip, DateTime deliveryDate, double? maxKg})?>
+      Function()
+      f,
     ) => when(
       () => shopping.recheckTrip(
         'moussa',
@@ -632,12 +634,17 @@ void main() {
     testWidgets('toujours disponible : la proposition s ouvre avec lui, la '
         'liste n est pas lue', (tester) async {
       recheck(
-        () async => (trip: moussa().trip, deliveryDate: DateTime(2026, 12, 29)),
+        () async => (
+          trip: moussa().trip,
+          deliveryDate: DateTime(2026, 12, 29),
+          maxKg: 5.0,
+        ),
       );
       await pump(tester, choice: choice);
 
       expect(chosen?.trip.id, 'moussa');
       expect(chosen?.deliveryDate, DateTime(2026, 12, 29));
+      expect(chosen?.maxKg, 5);
       expect(chosen?.draft, same(_zara));
       verifyNever(
         () => shopping.shoppingTrips(
@@ -722,7 +729,9 @@ void main() {
       tester,
     ) async {
       final answer =
-          Completer<({AnnouncementModel trip, DateTime deliveryDate})?>();
+          Completer<
+            ({AnnouncementModel trip, DateTime deliveryDate, double? maxKg})?
+          >();
       recheck(() => answer.future);
       await pump(tester, choice: choice, pushed: true);
       expect(find.text('Choisir un voyageur'), findsOneWidget);
@@ -731,6 +740,7 @@ void main() {
       answer.complete((
         trip: moussa().trip,
         deliveryDate: DateTime(2026, 12, 29),
+        maxKg: null,
       ));
       await tester.pump(const Duration(milliseconds: 20));
       expect(chosen, isNull);

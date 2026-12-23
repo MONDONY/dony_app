@@ -42,7 +42,9 @@ void main() {
   tearDown(() => cubit.close());
 
   void serve(
-    Future<({AnnouncementModel trip, DateTime deliveryDate})?> Function() f,
+    Future<({AnnouncementModel trip, DateTime deliveryDate, double? maxKg})?>
+    Function()
+    f,
   ) => when(
     () => shopping.recheckTrip(
       'moussa',
@@ -54,11 +56,12 @@ void main() {
 
   test('toujours disponible : le trajet relu et la date du back', () async {
     final date = DateTime(2026, 12, 29);
-    serve(() async => (trip: moussa().trip, deliveryDate: date));
+    serve(() async => (trip: moussa().trip, deliveryDate: date, maxKg: 5.0));
     await cubit.check(choice, merchantCodes: const ['zara']);
     final state = cubit.state as ShoppingTripReady;
     expect(state.trip.id, 'moussa');
     expect(state.deliveryDate, date);
+    expect(state.maxKg, 5);
     expect(checked, [
       {'outcome': 'ready'},
     ]);

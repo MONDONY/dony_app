@@ -503,6 +503,9 @@ void main() {
       expect(find.text('Problème signalé'), findsOneWidget);
       expect(find.text('Colis abîmé'), findsOneWidget);
       expect(find.text('Carton ouvert'), findsOneWidget);
+      // Signalé sans peser : la date seule.
+      expect(find.textContaining('14 déc.'), findsOneWidget);
+      expect(find.textContaining('kg'), findsNothing);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {

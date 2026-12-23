@@ -16,6 +16,8 @@ const _expectedTitles = <(String, String, String)>[
     'Trajet non compatible',
     'Trip not compatible',
   ),
+  ('shopping-too-heavy', 'Commande trop lourde', 'Order too heavy'),
+  ('shopping-option-locked', 'Réglage impossible', 'Setting unavailable'),
   (
     'shopping-value-required',
     'Valeur des achats requise',
@@ -125,10 +127,15 @@ void main() {
   for (final (code, titleFr, titleEn) in _expectedTitles) {
     test('$code : titre exact et message dédié en FR et EN', () {
       expect(ErrorCatalog.debugCodes, contains(code));
-      // `shopping-delivery-too-late` relaie le detail du back : on le teste à
-      // part, ici le message est vide pour lire le texte fixe.
+      // Ces deux-là relaient le detail du back : testés à part, ici le message
+      // est vide pour lire le texte fixe.
       final error = ValidationException(
-        code == 'shopping-delivery-too-late' ? '' : 'brut',
+        const {
+              'shopping-delivery-too-late',
+              'shopping-too-heavy',
+            }.contains(code)
+            ? ''
+            : 'brut',
         code: code,
       );
 

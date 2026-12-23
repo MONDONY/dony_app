@@ -67,7 +67,8 @@ class ShoppingDeparturesState extends Equatable {
   final ShoppingDeparturesStatus status;
   final ShoppingDestination? destination;
 
-  /// Départs lus, du plus proche au plus lointain.
+  /// Départs lus, dans l'ordre du back : les voyageurs qui reçoivent des
+  /// achats en ligne d'abord, puis du plus proche au plus lointain.
   final List<ShoppingDeparture> departures;
   final String? selectedId;
 
@@ -106,18 +107,23 @@ class ShoppingDeparturesState extends Equatable {
 
   bool get canShowMore => visible.length < travelers.length;
 
-  /// Premier départ qui laisse le temps, au [today], de commander dans l'une
-  /// des boutiques [merchantCodes].
+  /// Départ le plus proche qui laisse le temps, au [today], de commander dans
+  /// l'une des boutiques [merchantCodes].
   ShoppingDeparture? firstInTimeFor(
     Iterable<String> merchantCodes, {
     required DateTime today,
   }) {
+    ShoppingDeparture? nearest;
     for (final d in departures) {
-      if (merchantCodes.any((c) => d.orderDayFor(c, today: today) != null)) {
-        return d;
+      if (merchantCodes.every((c) => d.orderDayFor(c, today: today) == null)) {
+        continue;
+      }
+      if (nearest == null ||
+          d.trip.departureDate.isBefore(nearest.trip.departureDate)) {
+        nearest = d;
       }
     }
-    return null;
+    return nearest;
   }
 
   ShoppingDeparturesState copyWith({

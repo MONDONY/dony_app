@@ -1568,6 +1568,18 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.block_rounded,
     ),
+    'shopping-too-heavy': _Entry(
+      title: (l) => l.errorShoppingTooHeavyTitle,
+      message: (l) => l.errorShoppingTooHeavyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.scale_rounded,
+    ),
+    'shopping-option-locked': _Entry(
+      title: (l) => l.errorShoppingOptionLockedTitle,
+      message: (l) => l.errorShoppingOptionLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_clock_rounded,
+    ),
     'shopping-value-required': _Entry(
       title: (l) => l.errorShoppingValueRequiredTitle,
       message: (l) => l.errorShoppingValueRequiredMessage,
@@ -2644,6 +2656,9 @@ abstract final class ErrorCatalog {
     // l'arrivée chez le voyageur et son départ : plus précis que le texte
     // fixe, qui reste le repli.
     'shopping-delivery-too-late',
+    // Commande plus lourde que ce que le voyageur accepte : le back dit son
+    // maximum en kilos.
+    'shopping-too-heavy',
     'mobile-money-account-unsupported',
     'mobile-money-account-wrong-network',
     'mobile-money-account-exists',

@@ -52,10 +52,12 @@ class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
   /// Double tap pendant l'envoi, ou accord déjà enregistré : ignoré. Après
   /// un échec, un nouvel essai repart. [merchant] : code de boutique à
   /// mesurer (`shoppingMerchantAnalyticsCode`), nul pour une boutique libre.
+  /// [fromOption] : adresse et nom réglés sur le trajet, aucune feuille.
   Future<void> submit(
     String bidId,
     ReceptionConsentInput input, {
     String? merchant,
+    bool fromOption = false,
   }) async {
     if (state is ShoppingConsentSubmitting || state is ShoppingConsentDone) {
       return;
@@ -68,7 +70,10 @@ class ShoppingConsentCubit extends Cubit<ShoppingConsentState> {
       unawaited(
         _analytics?.logEvent(
           AnalyticsEvents.shoppingConsentGiven,
-          properties: shoppingEventProperties(merchant: merchant),
+          properties: {
+            ...shoppingEventProperties(merchant: merchant),
+            if (fromOption) 'source': 'option',
+          },
         ),
       );
     } catch (e) {

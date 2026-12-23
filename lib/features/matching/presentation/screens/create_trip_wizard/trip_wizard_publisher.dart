@@ -29,6 +29,7 @@ import 'package:dony/features/payments/bloc/mobile_money_account_active.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/presentation/publish_kyc_gate_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/presentation/publish_blocked_screen.dart';
 import 'package:dony/features/traveler_status/presentation/traveler_status_prompt.dart';
@@ -295,6 +296,9 @@ class TripWizardPublisher {
     _settleCreationKey(state);
     if (state is AnnouncementCreated) {
       final announcement = state.announcement;
+      // Avant l'écran de succès : les dates d'une série reprennent l'option.
+      await applyShoppingOptionDraft(context, state);
+      if (!context.mounted) return;
       // Le statut renvoyé par le serveur fait foi (FLUTTER-FW).
       if (announcement.status == 'DRAFT') {
         unawaited(showTripDraftSaved(context, announcement));

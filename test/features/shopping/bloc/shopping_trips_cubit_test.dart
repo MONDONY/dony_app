@@ -40,6 +40,7 @@ ShoppingTripsPage _page({
   int page = 0,
   DateTime? min,
   DateTime? max,
+  Map<String, double> maxKg = const {},
 }) {
   final delivery = date ?? DateTime(2026, 12, 22);
   return ShoppingTripsPage(
@@ -51,6 +52,7 @@ ShoppingTripsPage _page({
     trips: trips ?? [_trip('a'), _trip('b')],
     hasMore: hasMore,
     page: page,
+    maxKgByTrip: maxKg,
   );
 }
 
@@ -243,6 +245,20 @@ void main() {
     expect(state.page.hasMore, isFalse);
     expect(state.page.page, 3);
     expect(state.loadingMore, isFalse);
+  });
+
+  test('loadMore keeps the per-order maximum of the first page', () async {
+    answer((i) {
+      final page = i.namedArguments[#page] as int;
+      return page == 0
+          ? _page(hasMore: true, maxKg: {'a': 5})
+          : _page(trips: [_trip('c')], page: page, maxKg: {'c': 3});
+    });
+    final cubit = build();
+    await cubit.load(_draft());
+    await cubit.loadMore();
+    final state = cubit.state as ShoppingTripsLoaded;
+    expect(state.page.maxKgByTrip, {'a': 5.0, 'c': 3.0});
   });
 
   test('error carries the code, retry reloads', () async {

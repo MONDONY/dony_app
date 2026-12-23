@@ -141,7 +141,7 @@ class _ShoppingTripsView extends StatelessWidget {
   /// Voyageur revérifié : la proposition avec lui, ou les autres voyageurs.
   void _onChecked(BuildContext context, ShoppingTripCheckState check) {
     switch (check) {
-      case ShoppingTripReady(:final trip, :final deliveryDate):
+      case ShoppingTripReady(:final trip, :final deliveryDate, :final maxKg):
         // Retour touché pendant la vérification : l'écran s'en va, rien ne
         // s'ouvre par-dessus.
         if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -149,6 +149,7 @@ class _ShoppingTripsView extends StatelessWidget {
           draft: draft,
           trip: trip,
           deliveryDate: deliveryDate,
+          maxKg: maxKg,
         );
         final handler = onTripChosen;
         if (handler != null) {
@@ -351,6 +352,7 @@ class _ShoppingTripsView extends StatelessWidget {
       draft: draft,
       trip: trip,
       deliveryDate: view.selectedDate,
+      maxKg: view.page.maxKgByTrip[trip.id],
     );
     final handler = onTripChosen;
     if (handler != null) {

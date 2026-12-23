@@ -8,7 +8,8 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Réception de l'achat en ligne par le voyageur, vue de l'expéditeur :
-/// « Reçu par [prénom] », date et poids réel, conformité (« Conforme à
+/// « Reçu par [prénom] », date et poids réel (la date seule sans poids),
+/// conformité (« Conforme à
 /// votre commande » ou « Problème signalé » avec le motif et le mot du
 /// voyageur), puis les photos, qui s'ouvrent en grand
 /// ([RequestPhotoViewer]).

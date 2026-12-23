@@ -18,12 +18,17 @@ class ShoppingDeparture {
     required this.trip,
     required Map<String, DateTime> orderBefore,
     List<String> lateMerchants = const [],
+    this.receivesShopping = false,
   }) : orderBefore = Map.unmodifiable(orderBefore),
        lateMerchants = List.unmodifiable(lateMerchants);
 
   final AnnouncementModel trip;
   final Map<String, DateTime> orderBefore;
   final List<String> lateMerchants;
+
+  /// Le voyageur a dit « Je reçois des achats en ligne » : le back le place
+  /// devant les autres.
+  final bool receivesShopping;
 
   /// Dernier jour pour commander dans [merchantCode], nul s'il est passé au
   /// [today] (jour UTC, comme le back) ou si la boutique ne livre pas à temps.
@@ -54,9 +59,18 @@ class ShoppingDeparture {
 @immutable
 class ShoppingTraveler {
   ShoppingTraveler._(List<ShoppingDeparture> departures)
-    : departures = List.unmodifiable(departures);
+    : preferred = departures.first,
+      departures = List.unmodifiable(
+        [
+          ...departures,
+        ]..sort((a, b) => a.trip.departureDate.compareTo(b.trip.departureDate)),
+      );
 
-  /// Jamais vide.
+  /// Départ pris d'office : le premier du back, qui place devant les trajets
+  /// où il reçoit des achats en ligne.
+  final ShoppingDeparture preferred;
+
+  /// Jamais vide, dans l'ordre du calendrier.
   final List<ShoppingDeparture> departures;
 
   /// Regroupe [departures] par voyageur, dans l'ordre de leur premier départ.
@@ -161,6 +175,7 @@ class ShoppingDeparturesPage {
             for (final code in late)
               if (code is String) code,
         ],
+        receivesShopping: raw['shoppingEnabled'] == true,
       );
     } on Object {
       return null;

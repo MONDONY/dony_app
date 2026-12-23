@@ -22,6 +22,12 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _FakeInput extends Fake implements ShoppingReceptionInput {}
 
+/// Les trois gestes sauf la photo : contenu coché, colis pesé.
+void pass(ShoppingReceptionCubit cubit) {
+  if (!cubit.state.itemsDone) cubit.toggle(kShoppingReceptionContent);
+  cubit.setWeight(cubit.state.weightKg);
+}
+
 void main() {
   late _MockRepository repository;
   late _MockMedia media;
@@ -58,9 +64,12 @@ void main() {
   }
 
   group('poids', () {
-    test('prérempli avec le poids prévu', () {
+    test('part du poids prévu, sans dire que le colis est pesé', () {
       expect(cubit.state.weightKg, 2);
       expect(cubit.state.plannedWeightKg, 2);
+      expect(cubit.state.weighed, isFalse);
+      cubit.setWeight(2);
+      expect(cubit.state.weighed, isTrue);
     });
 
     test('poids prévu hors pas ou trop petit : arrondi, 0,5 au moins', () {
@@ -117,7 +126,7 @@ void main() {
       when(
         () => repository.uploadReceptionPhoto(any(), any()),
       ).thenAnswer((_) => gate.future);
-      cubit.setConform(true);
+      pass(cubit);
       final pending = cubit.addPhoto(ImageSource.camera);
       await Future<void>.delayed(Duration.zero);
 
@@ -190,41 +199,41 @@ void main() {
     });
   });
 
-  group('canSubmit', () {
-    test('faux sans photo, même conforme', () {
-      cubit.setConform(true);
+  group('trois gestes', () {
+    test('rien n est fait d avance', () {
+      expect(cubit.state.itemsDone, isFalse);
+      expect(cubit.state.photosDone, isFalse);
+      expect(cubit.state.weighed, isFalse);
       expect(cubit.state.canSubmit, isFalse);
     });
 
-    test('faux sans choix de conformité', () async {
-      await addPhotos(1);
+    test('« Tout est bon » attend les trois, dans n importe quel '
+        'ordre', () async {
+      cubit.init(2, bidId: 'bid-shop-1', itemIds: ['robe', 'baskets']);
+      cubit.setWeight(2);
       expect(cubit.state.canSubmit, isFalse);
-    });
-
-    test('vrai avec 1 photo et « conforme »', () async {
+      cubit
+        ..toggle('robe')
+        ..toggle('baskets');
+      expect(cubit.state.canSubmit, isFalse);
       await addPhotos(1);
-      cubit.setConform(true);
       expect(cubit.state.canSubmit, isTrue);
+      cubit.toggle('robe');
+      expect(cubit.state.itemsDone, isFalse);
+      expect(cubit.state.canSubmit, isFalse);
     });
 
-    test('non conforme : faux sans motif, vrai avec', () async {
+    test('problème : un motif et une photo suffisent, ni liste ni '
+        'poids', () async {
       await addPhotos(1);
-      cubit.setConform(false);
+      cubit.setProblem(problem: true);
       expect(cubit.state.canSubmit, isFalse);
       cubit.setReason(ShoppingProblemReason.damaged);
       expect(cubit.state.canSubmit, isTrue);
-    });
-  });
-
-  group('commandes cochées', () {
-    test('toggleOrder coche puis décoche, sans rien bloquer', () async {
-      cubit.toggleOrder('order-1');
-      expect(cubit.state.checkedOrderIds, {'order-1'});
-      cubit.toggleOrder('order-1');
-      expect(cubit.state.checkedOrderIds, isEmpty);
-      await addPhotos(1);
-      cubit.setConform(true);
-      expect(cubit.state.canSubmit, isTrue, reason: 'information seulement');
+      // Retour à la vérification : la saisie reste, rien n'est validé.
+      cubit.setProblem(problem: false);
+      expect(cubit.state.canSubmit, isFalse);
+      expect(cubit.state.photos, hasLength(1));
     });
   });
 
@@ -241,7 +250,7 @@ void main() {
       await addPhotos(2);
       cubit
         ..setWeight(3)
-        ..setConform(true);
+        ..toggle(kShoppingReceptionContent);
 
       await cubit.submit();
 
@@ -271,7 +280,7 @@ void main() {
         ).thenAnswer((_) async => shoppingTestBid());
         await addPhotos(1);
         cubit
-          ..setConform(false)
+          ..setProblem(problem: true)
           ..setReason(ShoppingProblemReason.missingOrDifferent)
           ..setComment('  Les sandales manquent.  ');
 
@@ -296,10 +305,11 @@ void main() {
         ).thenAnswer((_) async => answer());
         await addPhotos(1);
         cubit
-          ..setConform(false)
+          ..setProblem(problem: true)
           ..setReason(ShoppingProblemReason.other)
           ..setComment('Abîmé')
-          ..setConform(true);
+          ..setProblem(problem: false);
+        pass(cubit);
 
         await cubit.submit();
 
@@ -320,7 +330,7 @@ void main() {
       ).thenAnswer((_) async => shoppingTestBid());
       await addPhotos(1);
       cubit
-        ..setConform(false)
+        ..setProblem(problem: true)
         ..setReason(ShoppingProblemReason.other)
         ..setComment('x' * 600);
 
@@ -336,7 +346,7 @@ void main() {
 
     test('non conforme sans motif : refusé sans appel', () async {
       await addPhotos(1);
-      cubit.setConform(false);
+      cubit.setProblem(problem: true);
 
       await cubit.submit();
 
@@ -345,7 +355,7 @@ void main() {
     });
 
     test('sans photo : refusé sans appel', () async {
-      cubit.setConform(true);
+      pass(cubit);
       await cubit.submit();
       verifyNever(() => repository.confirmReception(any(), any()));
     });
@@ -356,7 +366,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) => gate.future);
       await addPhotos(1);
-      cubit.setConform(true);
+      pass(cubit);
 
       final first = cubit.submit();
       final second = cubit.submit();
@@ -375,7 +385,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) => gate.future);
       await addPhotos(1);
-      cubit.setConform(true);
+      pass(cubit);
       final pending = cubit.submit();
 
       await cubit.addPhoto(ImageSource.camera);
@@ -394,7 +404,7 @@ void main() {
         const ConflictException('x', code: 'shopping-already-received'),
       );
       await addPhotos(1);
-      cubit.setConform(true);
+      pass(cubit);
 
       await cubit.submit();
 
@@ -425,9 +435,10 @@ void main() {
       await measured.addPhoto(ImageSource.camera);
       measured
         ..setWeight(3)
-        ..setConform(conform);
+        ..toggle(kShoppingReceptionContent);
       if (!conform) {
         measured
+          ..setProblem(problem: true)
           ..setReason(ShoppingProblemReason.damaged)
           ..setComment('Le carton est écrasé chez 24 rue des Pyrénées');
       }
@@ -510,7 +521,7 @@ void main() {
     });
 
     test('envoi refusé en local (aucune photo) : rien n est mesuré', () async {
-      measured.setConform(true);
+      pass(measured);
       await measured.submit();
       verifyNever(
         () => analytics.logEvent(any(), properties: any(named: 'properties')),

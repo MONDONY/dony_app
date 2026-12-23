@@ -26,6 +26,8 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +40,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/error_reporting_test_doubles.dart';
 import '../../../helpers/shopping_consent_test_helpers.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
+import '../../../helpers/shopping_option_test_helpers.dart'
+    show ShoppingOptionFakes, readyShoppingOption, registerShoppingOptionFakes;
 
 class _MockNegotiationBloc
     extends MockBloc<BidNegotiationEvent, BidNegotiationState>
@@ -67,6 +71,7 @@ BidNegotiation _thread({
   bool roundsLimited = true,
   String purchaser = 'SENDER',
   BidPaymentMethod? paymentMethod,
+  DateTime? departureDate,
   String content = 'Vêtements',
   String? description,
 }) => BidNegotiation(
@@ -86,6 +91,7 @@ BidNegotiation _thread({
   counterpartyName: role == 'TRAVELER' ? 'Awa T.' : 'Moussa K.',
   departureCity: 'Paris',
   arrivalCity: 'Abidjan',
+  departureDate: departureDate,
   messages: messages,
   parcelKind: shopping ? 'SHOPPING' : 'STANDARD',
   shoppingMerchantName: shopping ? 'Zara' : null,
@@ -232,10 +238,7 @@ void main() {
 
       expect(find.byKey(const Key('shopping-request-block')), findsOneWidget);
       expect(find.textContaining('Achat en ligne Zara'), findsOneWidget);
-      expect(
-        find.text('Vous ouvrez et vérifiez le contenu avant de le prendre'),
-        findsOneWidget,
-      );
+      expect(find.text('Vous ouvrez et vérifiez le colis'), findsOneWidget);
       expect(find.text("Panier d'Awa"), findsOneWidget);
     });
 
@@ -340,6 +343,249 @@ void main() {
 
       await completeConsentSheet(tester);
       expect(added<BidNegotiationFetchRequested>(), isNotEmpty);
+    });
+  });
+
+  group('option réglée sur le trajet', () {
+    final change = find.byKey(const Key('shopping-decision-change'));
+    final commitment = find.byKey(const Key('shopping-decision-commitment'));
+    final accept = find.byKey(const Key('nego-accept-btn'));
+    late ShoppingOptionFakes fakes;
+
+    setUp(() {
+      fakes = registerShoppingOptionFakes(shopping: shopping);
+      when(
+        () => shopping.tripOption('ann1'),
+      ).thenAnswer((_) async => readyShoppingOption);
+    });
+
+    Future<void> open(WidgetTester tester, {BidNegotiation? thread}) async {
+      await pump(
+        tester,
+        BidNegotiationLoaded(
+          thread ?? _thread(departureDate: DateTime(2026, 12, 20)),
+        ),
+      );
+      await settleSheet(tester);
+    }
+
+    testWidgets('la demande dit tout avant le bouton : arrivée, marge, '
+        'adresse masquée du replay, vérification, engagement', (tester) async {
+      await open(tester);
+      expect(
+        find.text('Le colis arrive chez vous vers le 15\u00A0déc.'),
+        findsOneWidget,
+      );
+      expect(find.text('5 jours avant votre départ'), findsOneWidget);
+      final address = find.textContaining('24 rue des Pyrénées');
+      expect(address, findsOneWidget);
+      expect(
+        find.ancestor(of: address, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+      expect(
+        find.text('Awa la verra après votre accord et le paiement'),
+        findsOneWidget,
+      );
+      expect(find.text('Vous ouvrez et vérifiez le colis'), findsOneWidget);
+      expect(commitment, findsOneWidget);
+      // Une seule fois : le bloc de la commande ne les répète pas.
+      expect(
+        find.text('Vous ouvrez et vérifiez le contenu avant de le prendre'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('« Accepter » suffit : l\'accord part avec son adresse, sans '
+        'feuille', (tester) async {
+      await open(tester);
+      await tapVisible(tester, accept);
+
+      expect(consentSheetTitle, findsNothing);
+      final input =
+          verify(
+                () => shopping.recordConsent('bid1', captureAny()),
+              ).captured.single
+              as ReceptionConsentInput;
+      expect(input.pickupAddressId, 'addr-1');
+      expect(input.recipientName, 'Moussa Koné');
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('double appui : un seul accord, une seule acceptation', (
+      tester,
+    ) async {
+      final answer = Completer<void>();
+      when(
+        () => shopping.recordConsent(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      await tester.ensureVisible(accept);
+      await settleSheet(tester);
+      await tester.tap(accept);
+      await tester.tap(accept);
+      answer.complete();
+      await settleSheet(tester);
+      verify(() => shopping.recordConsent('bid1', any())).called(1);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('adresse supprimée du carnet : la feuille la redemande, rien '
+        'n\'est accepté sans elle', (tester) async {
+      when(() => shopping.recordConsent(any(), any())).thenThrow(
+        const NotFoundException(apiCode: 'shopping-pickup-address-not-found'),
+      );
+      await open(tester);
+      // Le carnet ne l'a plus : relue, l'option n'a plus d'adresse.
+      when(() => shopping.tripOption('ann1')).thenAnswer(
+        (_) async =>
+            const TripShoppingOption(enabled: true, recipientName: 'M. Koné'),
+      );
+      await tapVisible(tester, accept);
+      expect(consentSheetTitle, findsOneWidget);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+      await closeConsentSheet(tester);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+      expect(change, findsNothing);
+      expect(commitment, findsNothing);
+    });
+
+    testWidgets('panne : le message, rien d\'accepté, un nouvel essai passe', (
+      tester,
+    ) async {
+      var calls = 0;
+      when(() => shopping.recordConsent(any(), any())).thenAnswer((_) async {
+        if (calls++ == 0) throw const OfflineException();
+      });
+      await open(tester);
+      await tapVisible(tester, accept);
+      expect(consentSheetTitle, findsNothing);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+      await tester.pump(const Duration(seconds: 7));
+      await settleSheet(tester);
+      await tapVisible(tester, accept);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('« Changer » : la nouvelle adresse sert à cette réponse', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapVisible(tester, change);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-address-addr-2')),
+      );
+      await tapVisible(tester, find.byKey(const Key('shopping-option-save')));
+      expect(find.textContaining('8 avenue de France'), findsOneWidget);
+      verify(() => shopping.saveTripOption('ann1', any())).called(1);
+
+      await tapVisible(tester, accept);
+      final input =
+          verify(
+                () => shopping.recordConsent('bid1', captureAny()),
+              ).captured.single
+              as ReceptionConsentInput;
+      expect(input.pickupAddressId, 'addr-2');
+    });
+
+    Future<List<String?>> sentAddresses() async => [
+      for (final input in verify(
+        () => shopping.recordConsent('bid1', captureAny()),
+      ).captured.cast<ReceptionConsentInput>())
+        input.pickupAddressId,
+    ];
+
+    testWidgets('contre-offre fermée, « Changer », puis « Accepter » : '
+        'l\'expéditeur verra l\'adresse montrée, pas la première', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      await tapVisible(tester, find.byTooltip('Fermer'));
+      await tapVisible(tester, change);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-address-addr-2')),
+      );
+      await tapVisible(tester, find.byKey(const Key('shopping-option-save')));
+      await tapVisible(tester, accept);
+      expect(await sentAddresses(), ['addr-1', 'addr-2']);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('accord déjà donné avec une autre adresse : celle de l\'écran '
+        'part, une seule fois', (tester) async {
+      await open(
+        tester,
+        thread: _thread(
+          consentGiven: true,
+          departureDate: DateTime(2026, 12, 20),
+        ),
+      );
+      await tapVisible(tester, accept);
+      await tapVisible(tester, accept);
+      expect(await sentAddresses(), ['addr-1']);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(2));
+    });
+
+    testWidgets('option éteinte après une contre-offre : la feuille redemande '
+        'l\'adresse', (tester) async {
+      await open(tester);
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      await tapVisible(tester, find.byTooltip('Fermer'));
+      await tapVisible(tester, change);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-option-disable')),
+      );
+      expect(change, findsNothing);
+      await tapVisible(tester, accept);
+      expect(consentSheetTitle, findsOneWidget);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+    });
+
+    testWidgets('pendant l\'envoi de l\'accord : « Accepter » tourne, les deux '
+        'autres attendent', (tester) async {
+      final answer = Completer<void>();
+      when(
+        () => shopping.recordConsent(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      await tester.ensureVisible(accept);
+      await settleSheet(tester);
+      await tester.tap(accept);
+      await tester.pump(const Duration(milliseconds: 100));
+      DonyButton button(String key) =>
+          tester.widget<DonyButton>(find.byKey(Key(key)));
+      expect(button('nego-accept-btn').isLoading, isTrue);
+      expect(button('nego-counter-btn').onPressed, isNull);
+      expect(button('nego-reject-btn').onPressed, isNull);
+      answer.complete();
+      await settleSheet(tester);
+      expect(button('nego-accept-btn').isLoading, isFalse);
+      expect(button('nego-reject-btn').onPressed, isNotNull);
+    });
+
+    testWidgets('option éteinte, ou back sans la route : la feuille d\'accord '
+        'comme avant', (tester) async {
+      when(() => shopping.tripOption('ann1')).thenAnswer(
+        (_) async => readyShoppingOption.withEnabled(enabled: false),
+      );
+      await open(tester);
+      expect(change, findsNothing);
+      expect(commitment, findsNothing);
+      await tapVisible(tester, accept);
+      expect(consentSheetTitle, findsOneWidget);
+    });
+
+    testWidgets('pas à lui de répondre, ou côté expéditeur : le réglage n\'est '
+        'pas lu', (tester) async {
+      await open(tester, thread: _thread(myTurn: false));
+      await open(tester, thread: _thread(role: 'SENDER'));
+      verifyNever(() => shopping.tripOption(any()));
+      expect(find.byKey(const Key('shopping-decision-facts')), findsNothing);
+      verifyNever(() => fakes.shopping.saveTripOption(any(), any()));
     });
   });
 

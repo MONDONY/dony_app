@@ -123,4 +123,20 @@ void main() {
     expect(text, isNot(contains('Paris')));
     expect(text, isNot(contains('trav-1')));
   });
+
+  test('poids maximum par commande : lu par trajet, rien pour les autres ni '
+      'pour une valeur illisible', () {
+    final page = ShoppingTripsPage.fromJson({
+      ..._body(),
+      'options': const [
+        {'tripId': 'a', 'maxKg': 5},
+        {'tripId': 'b', 'maxKg': null},
+        {'tripId': 3, 'maxKg': 4},
+        'texte',
+      ],
+    });
+    expect(page.maxKgByTrip, {'a': 5.0});
+    // Ancien back : aucune option.
+    expect(ShoppingTripsPage.fromJson(_body()).maxKgByTrip, isEmpty);
+  });
 }

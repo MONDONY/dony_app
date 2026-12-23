@@ -296,9 +296,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
           children: [
             for (final t in state.visible)
               _TravelerTile(
-                key: ValueKey(
-                  'shopping-departure-${t.departures.first.trip.id}',
-                ),
+                key: ValueKey('shopping-departure-${t.preferred.trip.id}'),
                 traveler: t,
                 selectedId: state.selectedId,
                 onSelect: (departure, source) =>
@@ -507,7 +505,7 @@ class _SectionTitle extends StatelessWidget {
 /// prix que la carte de « Choisir un voyageur » (sans frais de service).
 ///
 /// Plusieurs départs : « + 3 autres dates », et une fois choisi, ses dates à
-/// toucher sous son nom. La première est prise d'office.
+/// toucher sous son nom. [ShoppingTraveler.preferred] est pris d'office.
 class _TravelerTile extends StatelessWidget {
   const _TravelerTile({
     super.key,
@@ -528,7 +526,7 @@ class _TravelerTile extends StatelessWidget {
     final departures = this.traveler.departures;
     final chosen = this.traveler.selected(selectedId);
     final selected = chosen != null;
-    final departure = chosen ?? departures.first;
+    final departure = chosen ?? this.traveler.preferred;
     final trip = departure.trip;
     final traveler = trip.traveler;
     final name = traveler?.displayName?.trim() ?? '';

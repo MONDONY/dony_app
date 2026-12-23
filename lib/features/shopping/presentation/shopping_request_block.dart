@@ -73,6 +73,7 @@ class ShoppingRequestBlock extends StatelessWidget {
     this.forTraveler = true,
     this.framed = false,
     this.launcher,
+    this.showFacts = true,
   });
 
   /// Demande d'achat en ligne que le voyageur doit encore accepter ou
@@ -112,7 +113,13 @@ class ShoppingRequestBlock extends StatelessWidget {
 
   /// Bloc d'une discussion de prix ; rien pour un colis ordinaire. Le rôle
   /// vient du fil (le voyageur lit le panier de son interlocuteur).
-  static Widget ofNegotiation(BidNegotiation negotiation) {
+  ///
+  /// [showFacts] faux : la livraison et la vérification sont dites à côté
+  /// (`ShoppingDecisionFacts`).
+  static Widget ofNegotiation(
+    BidNegotiation negotiation, {
+    bool showFacts = true,
+  }) {
     if (!negotiation.isShopping) return const SizedBox.shrink();
     return ShoppingRequestBlock(
       merchantName: negotiation.shoppingMerchantName ?? '',
@@ -123,6 +130,7 @@ class ShoppingRequestBlock extends StatelessWidget {
       items: negotiation.shoppingItems,
       senderName: negotiation.counterpartyName,
       forTraveler: negotiation.isTravelerView,
+      showFacts: showFacts,
     );
   }
 
@@ -152,12 +160,15 @@ class ShoppingRequestBlock extends StatelessWidget {
   /// Injecté en test ; sinon celui du conteneur.
   final ExternalUrlLauncher? launcher;
 
+  /// Livraison chez le voyageur et vérification du contenu.
+  final bool showFacts;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final date = expectedDeliveryDate;
+    final date = showFacts ? expectedDeliveryDate : null;
     final rawCapture = cartCaptureUrl?.trim() ?? '';
     final capture = rawCapture.isEmpty ? null : rawCapture;
 
@@ -201,7 +212,8 @@ class ShoppingRequestBlock extends StatelessWidget {
                       shoppingEstimatedDayLabel(l, date),
                     ),
             ),
-          if (forTraveler) _Line(icon: 'check', text: l.shoppingRequestCheck),
+          if (forTraveler && showFacts)
+            _Line(icon: 'check', text: l.shoppingRequestCheck),
           if (items.isNotEmpty)
             _ItemsPanel(
               title: _itemsTitle(l),

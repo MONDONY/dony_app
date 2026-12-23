@@ -22,6 +22,7 @@ import 'package:dony/features/matching/presentation/screens/create_trip_wizard/t
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -104,6 +105,7 @@ class SummaryHarness {
     TripWizardGridCubit? grid,
     bool dark = false,
     double height = 2400,
+    ShoppingOptionDraftCubit? shoppingOption,
   }) async {
     tester.view.physicalSize = Size(width * 3, height * 3);
     tester.view.devicePixelRatio = 3;
@@ -164,6 +166,8 @@ class SummaryHarness {
         if (auth case final a?) BlocProvider<AuthBloc>.value(value: a),
         if (grid case final g?)
           BlocProvider<TripWizardGridCubit>.value(value: g),
+        if (shoppingOption case final o?)
+          BlocProvider<ShoppingOptionDraftCubit>.value(value: o),
       ],
       child: TripWizardPublishScope(
         publisher: publisher,

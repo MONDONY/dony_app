@@ -24,10 +24,17 @@ final class ShoppingTripChecking extends ShoppingTripCheckState {
 
 /// Le voyageur peut recevoir la commande : la proposition s'ouvre avec lui.
 final class ShoppingTripReady extends ShoppingTripCheckState {
-  const ShoppingTripReady({required this.trip, required this.deliveryDate});
+  const ShoppingTripReady({
+    required this.trip,
+    required this.deliveryDate,
+    this.maxKg,
+  });
 
   final AnnouncementModel trip;
   final DateTime deliveryDate;
+
+  /// Poids maximum qu'il accepte par commande, nul sans maximum.
+  final double? maxKg;
 }
 
 /// Complet, parti, ou trop proche du départ pour cette boutique. [traveler] :
@@ -78,7 +85,11 @@ class ShoppingTripCheckCubit extends Cubit<ShoppingTripCheckState> {
       if (found != null) {
         _log('ready');
         emit(
-          ShoppingTripReady(trip: found.trip, deliveryDate: found.deliveryDate),
+          ShoppingTripReady(
+            trip: found.trip,
+            deliveryDate: found.deliveryDate,
+            maxKg: found.maxKg,
+          ),
         );
         return;
       }

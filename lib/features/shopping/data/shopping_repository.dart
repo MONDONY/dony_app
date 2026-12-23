@@ -8,6 +8,7 @@ import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/domain/shopping_delivery_window.dart';
@@ -136,7 +137,11 @@ class ShoppingRepository {
   /// nul s'il ne convient plus (complet, parti, trop proche, demande déjà en
   /// cours) : mêmes règles que [shoppingTrips], une seule recherche au back.
   /// La date rendue est celle à envoyer avec la proposition.
-  Future<({AnnouncementModel trip, DateTime deliveryDate})?> recheckTrip(
+  ///
+  /// [maxKg] : poids maximum que ce voyageur accepte par commande, nul sans
+  /// maximum.
+  Future<({AnnouncementModel trip, DateTime deliveryDate, double? maxKg})?>
+  recheckTrip(
     String tripId, {
     required List<String> merchantCodes,
     String? arrivalCountry,
@@ -151,7 +156,11 @@ class ShoppingRepository {
     );
     for (final trip in page.trips) {
       if (trip.id == tripId) {
-        return (trip: trip, deliveryDate: page.deliveryDate);
+        return (
+          trip: trip,
+          deliveryDate: page.deliveryDate,
+          maxKg: page.maxKgByTrip[tripId],
+        );
       }
     }
     return null;
@@ -272,6 +281,20 @@ class ShoppingRepository {
   }
 
   /// Accord de réception du voyageur : adresse, nom sur le colis, accord.
+  /// « Je reçois des achats en ligne » d'un trajet du voyageur connecté.
+  Future<TripShoppingOption> tripOption(String tripId) =>
+      _datasource.getTripOption(tripId);
+
+  Future<TripShoppingOption> saveTripOption(
+    String tripId,
+    TripShoppingOption option,
+  ) => _datasource.saveTripOption(tripId, option);
+
+  /// Dernier réglage, repris à la publication du trajet suivant ; nul s'il n'y
+  /// en a jamais eu.
+  Future<TripShoppingOption?> lastTripOption() =>
+      _datasource.getLastTripOption();
+
   Future<void> recordConsent(String bidId, ReceptionConsentInput input) =>
       _datasource.recordConsent(bidId, input);
 

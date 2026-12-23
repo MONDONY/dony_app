@@ -18,6 +18,8 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_selection_banner.dart';
@@ -28,6 +30,7 @@ import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -139,6 +142,14 @@ class _SummaryStepState extends State<SummaryStep> {
             ),
             const SizedBox(height: DonySpacing.md),
             _AmountCard(data: data, currency: currency),
+            ShoppingOptionPublishCard(
+              // Le parcours en étapes ne publie que des trajets en avion.
+              transportMode: TransportMode.plane,
+              hasDepartureStore: storeIdOf(data.pickup) != null,
+              netPricePerKg: data.pricePerKg,
+              currency: currency,
+              refusedTypes: refusedContentForPublish(data),
+            ),
             const SizedBox(height: DonySpacing.base),
             _CurrencyLine(data: data, currency: currency),
             if (maybeRead<TripLegsCubit>(context) != null)
@@ -1140,7 +1151,9 @@ class SummaryNavBar extends StatelessWidget {
             child: DonyButton(
               key: const Key('summary-publish-open'),
               label: l.tripWizardPublishOpen,
-              isLoading: state is AnnouncementLoading,
+              // Trajet créé : l'option « achats en ligne » part encore, l'écran
+              // de succès suit.
+              isLoading: busy,
               flat: true,
               onPressed: busy ? null : () => unawaited(_confirm(context)),
             ),

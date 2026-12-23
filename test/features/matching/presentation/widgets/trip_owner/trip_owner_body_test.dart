@@ -9,6 +9,7 @@
 // Demandes ni case Gain, audience dans la tuile « Affiche ») ; chaque sheet
 // ouvert depuis le corps ; FR / EN, 360 dp × 1,3.
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/models/connect_account_status.dart';
@@ -29,6 +30,7 @@ import 'package:dony/features/matching/bloc/trip_group_cubit.dart';
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/models/trip_audience_model.dart';
 import 'package:dony/features/matching/data/models/trip_legs_info.dart';
 import 'package:dony/features/matching/data/models/trip_parcels_summary.dart';
@@ -49,6 +51,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/shopping_fiche_test_helpers.dart';
+import '../../../../../helpers/shopping_option_test_helpers.dart';
 import '../../../../../helpers/stripe_account_test_doubles.dart';
 import 'trip_answer_harness.dart';
 
@@ -76,8 +79,10 @@ AnnouncementModel _trip({
   bool trackingActive = false,
   int? remainingReschedules,
   int? externalParcelCount,
+  TransportMode? transportMode,
 }) => AnnouncementModel(
   id: 'trip-1',
+  transportMode: transportMode,
   travelerId: 'trav-1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
@@ -1552,5 +1557,47 @@ void main() {
         );
       });
     }
+  });
+
+  group('« Je reçois des achats en ligne »', () {
+    final row = find.byKey(const Key('shopping-option-row'));
+    late ShoppingOptionFakes fakes;
+
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+      addTearDown(resetShoppingFlagForTest);
+      fakes = registerShoppingOptionFakes();
+      when(
+        () => fakes.shopping.tripOption('trip-1'),
+      ).thenAnswer((_) async => readyShoppingOption);
+    });
+
+    testWidgets('sur un trajet en avion ouvert, avec son réglage', (
+      tester,
+    ) async {
+      await pump(tester, trip: _trip(transportMode: TransportMode.plane));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(row, findsOneWidget);
+      expect(find.text('Maison, 5 kg maximum'), findsOneWidget);
+    });
+
+    testWidgets('trajet parti, autre mode ou pas le voyageur : rien, et rien '
+        'n\'est lu', (tester) async {
+      await pump(
+        tester,
+        trip: _trip(status: 'IN_PROGRESS', transportMode: TransportMode.plane),
+      );
+      expect(row, findsNothing);
+      await pump(tester, trip: _trip(transportMode: TransportMode.car));
+      expect(row, findsNothing);
+      await pump(
+        tester,
+        trip: _trip(transportMode: TransportMode.plane),
+        isOwner: false,
+      );
+      expect(row, findsNothing);
+      verifyNever(() => fakes.shopping.tripOption(any()));
+    });
   });
 }

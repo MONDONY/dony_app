@@ -29504,6 +29504,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorShoppingTooHeavyTitle => 'Order too heavy';
+
+  @override
+  String get errorShoppingTooHeavyMessage =>
+      'This traveler accepts fewer kilos per order. Lower the weight or choose another traveler.';
+
+  @override
+  String get errorShoppingOptionLockedTitle => 'Setting unavailable';
+
+  @override
+  String get errorShoppingOptionLockedMessage =>
+      'This trip has left or ended: the \"I receive online purchases\" option can no longer change.';
+
+  @override
   String get errorShoppingAirOnlyTitle => 'Flight trips only';
 
   @override
@@ -31077,6 +31091,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingStepReceivedByTraveler => 'Received by the traveler';
 
   @override
+  String get shoppingOptionTitle => 'I receive online purchases';
+
+  @override
+  String get shoppingOptionPitch =>
+      'A customer orders from Zara or Amazon. You receive the parcel at home and carry it.';
+
+  @override
+  String shoppingOptionExample(String weight, String amount) {
+    return 'Example: $weight = $amount for you';
+  }
+
+  @override
+  String shoppingOptionSummary(String place, String weight) {
+    return '$place, up to $weight';
+  }
+
+  @override
+  String get shoppingOptionAddressTitle => 'Where should parcels arrive?';
+
+  @override
+  String get shoppingOptionAddressPrivate =>
+      'Shown only to the customer whose order you accept.';
+
+  @override
+  String get shoppingOptionHomeLabel => 'Home';
+
+  @override
+  String get shoppingOptionMaxWeight => 'Maximum per order';
+
+  @override
+  String shoppingOptionRefused(String types) {
+    return 'You do not take: $types. Change it in your trip\'s content.';
+  }
+
+  @override
+  String get shoppingOptionEnable => 'Turn on';
+
+  @override
+  String get shoppingOptionDisable => 'Turn off';
+
+  @override
+  String get shoppingOptionAddressMissing => 'Choose a reception address';
+
+  @override
+  String get shoppingOptionSaved => 'Option saved.';
+
+  @override
+  String get shoppingOptionDisabled => 'Option turned off.';
+
+  @override
+  String get shoppingOptionNotSaved =>
+      'Your trip is saved, but not the \"Online purchases\" option. Set it from your trip.';
+
+  @override
+  String shoppingDecisionArrives(String date) {
+    return 'The parcel reaches your place around $date';
+  }
+
+  @override
+  String shoppingDecisionMargin(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before you leave',
+      one: '1 day before you leave',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingDecisionAddressHint(String sender) {
+    return '$sender will see it after you accept and payment is made';
+  }
+
+  @override
+  String get shoppingDecisionCheck => 'You open and check the parcel';
+
+  @override
+  String get shoppingDecisionCheckHint =>
+      'If there is a problem, you can refuse it';
+
+  @override
+  String get shoppingDecisionCommitment =>
+      'By accepting or proposing a price, you receive this parcel at home and check its content.';
+
+  @override
+  String get shoppingReceiveIntro => 'Open it and check it in three steps.';
+
+  @override
+  String get shoppingReceiveArrived => 'Has the parcel arrived?';
+
+  @override
+  String get shoppingReceiveStepItems => 'Tick what is inside';
+
+  @override
+  String get shoppingReceiveStepPhoto => 'Take a photo';
+
+  @override
+  String get shoppingReceiveStepWeight => 'Weigh the parcel';
+
+  @override
+  String get shoppingReceiveContentMatches => 'The content matches the order';
+
+  @override
+  String get shoppingReceiveWeightMissing => 'To fill in';
+
+  @override
+  String get shoppingReceiveAllGood => 'All good, I keep it';
+
+  @override
+  String get shoppingReceiveProblemCta => 'There is a problem';
+
+  @override
+  String get shoppingReceiveBackToCheck => 'Back to checking';
+
+  @override
   String get shoppingReceiveCta => 'I\'ve received it';
 
   @override
@@ -31085,17 +31215,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingReceiveOrderLine(String merchant, String sender) {
     return '$merchant order · $sender';
-  }
-
-  @override
-  String get shoppingReceiveHeading => 'Open the parcel and check it';
-
-  @override
-  String get shoppingReceiveOrdersLabel => 'Tick what you\'ve received';
-
-  @override
-  String shoppingReceiveOrderNumber(String number) {
-    return 'Order $number';
   }
 
   @override
@@ -31123,21 +31242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingReceiveWeightLabel => 'Actual weight';
 
   @override
-  String get shoppingReceiveWeightStep => 'in steps of 0.5 kg';
-
-  @override
   String shoppingReceiveWeightPlanned(String weight) {
     return 'planned: $weight';
   }
-
-  @override
-  String get shoppingReceiveConformLabel => 'Does the content match?';
-
-  @override
-  String get shoppingReceiveConformYes => 'Yes, it matches';
-
-  @override
-  String get shoppingReceiveConformNo => 'There\'s a problem';
 
   @override
   String get shoppingReceiveReasonLabel => 'What\'s wrong?';
@@ -31154,9 +31261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String shoppingReceiveProblemPhotoTip(String sender) {
     return 'A photo of what\'s wrong helps $sender act on it.';
   }
-
-  @override
-  String get shoppingReceiveSubmit => 'Confirm receipt';
 
   @override
   String get shoppingReceiveSubmitProblem => 'Report the problem';

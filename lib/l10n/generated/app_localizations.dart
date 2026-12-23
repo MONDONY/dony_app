@@ -47242,6 +47242,30 @@ abstract class AppLocalizations {
   /// **'{label}, {price}, modifier'**
   String priceGridVitrineTileEditSemantics(String label, String price);
 
+  /// Titre de l'erreur shopping-too-heavy (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande trop lourde'**
+  String get errorShoppingTooHeavyTitle;
+
+  /// Repli de l'erreur shopping-too-heavy : le back donne d'ordinaire le maximum en kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyageur accepte moins de kilos par commande. Réduisez le poids ou choisissez un autre voyageur.'**
+  String get errorShoppingTooHeavyMessage;
+
+  /// Titre de l'erreur shopping-option-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage impossible'**
+  String get errorShoppingOptionLockedTitle;
+
+  /// Message de l'erreur shopping-option-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet est parti ou terminé : l\'option « Je reçois des achats en ligne » ne peut plus changer.'**
+  String get errorShoppingOptionLockedMessage;
+
   /// Titre de l'erreur shopping-air-only (error_catalog.dart).
   ///
   /// In fr, this message translates to:
@@ -49664,6 +49688,192 @@ abstract class AppLocalizations {
   /// **'Reçu par le voyageur'**
   String get trackingStepReceivedByTraveler;
 
+  /// Option du voyageur sur son trajet (Shopping) : titre de la carte, de la ligne et de la feuille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je reçois des achats en ligne'**
+  String get shoppingOptionTitle;
+
+  /// Option du voyageur : ce qu'elle veut dire, sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un client commande chez Zara ou Amazon. Vous recevez le colis chez vous et vous l\'emportez.'**
+  String get shoppingOptionPitch;
+
+  /// Option du voyageur : exemple de gain. {weight} = poids avec unité (« 1,5 kg »), {amount} = montant net formaté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : {weight} = {amount} pour vous'**
+  String shoppingOptionExample(String weight, String amount);
+
+  /// Option du voyageur allumée : résumé. {place} = nom donné à l'adresse (« Chez moi »), {weight} = poids avec unité (« 5 kg »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{place}, {weight} maximum'**
+  String shoppingOptionSummary(String place, String weight);
+
+  /// Feuille de l'option du voyageur : titre au-dessus du choix de l'adresse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où recevoir les colis ?'**
+  String get shoppingOptionAddressTitle;
+
+  /// Feuille de l'option du voyageur : à qui l'adresse se montre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrée seulement au client dont vous acceptez la commande.'**
+  String get shoppingOptionAddressPrivate;
+
+  /// Nom donné dans le carnet à une adresse ajoutée depuis la feuille de l'option du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez moi'**
+  String get shoppingOptionHomeLabel;
+
+  /// Feuille de l'option du voyageur : libellé du compteur de kilos, à côté de « 5 kg ». Deux lignes courtes à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maximum par commande'**
+  String get shoppingOptionMaxWeight;
+
+  /// Feuille de l'option du voyageur : rappel des contenus refusés sur le trajet. {types} = noms séparés par des virgules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne prenez pas : {types}. Cela se change dans le contenu de votre trajet.'**
+  String shoppingOptionRefused(String types);
+
+  /// Feuille de l'option du voyageur : bouton principal quand elle est éteinte. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get shoppingOptionEnable;
+
+  /// Feuille de l'option du voyageur : bouton secondaire quand elle est allumée. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactiver'**
+  String get shoppingOptionDisable;
+
+  /// Ligne de l'option sur le trajet : l'adresse réglée a été supprimée du carnet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une adresse de réception'**
+  String get shoppingOptionAddressMissing;
+
+  /// Message après l'enregistrement de l'option du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Option enregistrée.'**
+  String get shoppingOptionSaved;
+
+  /// Message après l'extinction de l'option du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Option désactivée.'**
+  String get shoppingOptionDisabled;
+
+  /// Message à la publication : le trajet est créé, l'option n'a pas pu être enregistrée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet est enregistré, mais pas l\'option « Achats en ligne ». Réglez-la depuis votre trajet.'**
+  String get shoppingOptionNotSaved;
+
+  /// Demande reçue par le voyageur : date de livraison estimée. {date} = « 31 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis arrive chez vous vers le {date}'**
+  String shoppingDecisionArrives(String date);
+
+  /// Demande reçue par le voyageur : marge entre la livraison et son départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =1{1 jour avant votre départ} other{{days} jours avant votre départ}}'**
+  String shoppingDecisionMargin(int days);
+
+  /// Demande reçue par le voyageur : quand l'adresse réglée se montre. {sender} = prénom du client, ou « L'expéditeur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} la verra après votre accord et le paiement'**
+  String shoppingDecisionAddressHint(String sender);
+
+  /// Demande reçue par le voyageur : ce qu'il s'engage à faire à la réception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ouvrez et vérifiez le colis'**
+  String get shoppingDecisionCheck;
+
+  /// Demande reçue par le voyageur : sous « Vous ouvrez et vérifiez le colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'il y a un problème, vous pouvez le refuser'**
+  String get shoppingDecisionCheckHint;
+
+  /// Demande reçue par le voyageur, au-dessus de « Accepter » quand son adresse est déjà réglée. Remplace la case à cocher de la feuille d'accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'En acceptant ou en proposant un prix, vous recevez ce colis chez vous et vous vérifiez son contenu.'**
+  String get shoppingDecisionCommitment;
+
+  /// Réception d'un achat par le voyageur : sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez-le et vérifiez en trois gestes.'**
+  String get shoppingReceiveIntro;
+
+  /// Réception d'un achat par le voyageur : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis est arrivé ?'**
+  String get shoppingReceiveArrived;
+
+  /// Réception d'un achat : premier geste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez ce qui est dedans'**
+  String get shoppingReceiveStepItems;
+
+  /// Réception d'un achat : deuxième geste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prenez une photo'**
+  String get shoppingReceiveStepPhoto;
+
+  /// Réception d'un achat : troisième geste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pesez le colis'**
+  String get shoppingReceiveStepWeight;
+
+  /// Réception d'un achat sans liste d'articles : case unique du premier geste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contenu correspond à la commande'**
+  String get shoppingReceiveContentMatches;
+
+  /// Réception d'un achat : poids pas encore saisi, à la place du chiffre. Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'À saisir'**
+  String get shoppingReceiveWeightMissing;
+
+  /// Réception d'un achat : bouton principal, allumé quand les trois gestes sont faits. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est bon, je le garde'**
+  String get shoppingReceiveAllGood;
+
+  /// Réception d'un achat : bouton secondaire, ouvre le signalement. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a un problème'**
+  String get shoppingReceiveProblemCta;
+
+  /// Réception d'un achat : bouton secondaire du signalement. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à la vérification'**
+  String get shoppingReceiveBackToCheck;
+
   /// Pied de la fiche voyageur d'un achat en ligne accepté : ouvre la réception du colis.
   ///
   /// In fr, this message translates to:
@@ -49681,24 +49891,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commande {merchant} · {sender}'**
   String shoppingReceiveOrderLine(String merchant, String sender);
-
-  /// Écran de réception : grand titre.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrez le colis et vérifiez'**
-  String get shoppingReceiveHeading;
-
-  /// Écran de réception : titre de la liste des commandes à cocher (information, sans obligation).
-  ///
-  /// In fr, this message translates to:
-  /// **'Cochez ce que vous avez reçu'**
-  String get shoppingReceiveOrdersLabel;
-
-  /// Écran de réception : une commande de la liste. {number} = numéro de commande.
-  ///
-  /// In fr, this message translates to:
-  /// **'Commande {number}'**
-  String shoppingReceiveOrderNumber(String number);
 
   /// Écran de réception : titre des photos.
   ///
@@ -49742,35 +49934,11 @@ abstract class AppLocalizations {
   /// **'Poids réel'**
   String get shoppingReceiveWeightLabel;
 
-  /// Écran de réception : précision à côté du titre du poids.
-  ///
-  /// In fr, this message translates to:
-  /// **'par pas de 0,5 kg'**
-  String get shoppingReceiveWeightStep;
-
   /// Écran de réception : poids prévu sous le compteur. {weight} = poids avec unité.
   ///
   /// In fr, this message translates to:
   /// **'prévu : {weight}'**
   String shoppingReceiveWeightPlanned(String weight);
-
-  /// Écran de réception : question de conformité.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le contenu correspond ?'**
-  String get shoppingReceiveConformLabel;
-
-  /// Écran de réception : choix « conforme ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Oui, conforme'**
-  String get shoppingReceiveConformYes;
-
-  /// Écran de réception : choix « non conforme ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Il y a un problème'**
-  String get shoppingReceiveConformNo;
 
   /// Écran de réception : titre des motifs de problème.
   ///
@@ -49795,12 +49963,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une photo de ce qui ne va pas aide {sender} à agir.'**
   String shoppingReceiveProblemPhotoTip(String sender);
-
-  /// Bouton de l'écran de réception (colis conforme).
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer la réception'**
-  String get shoppingReceiveSubmit;
 
   /// Bouton de l'écran de réception (problème).
   ///

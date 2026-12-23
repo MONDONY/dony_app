@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -75,6 +76,8 @@ import 'package:dony/features/payments/cash/bloc/commission_method_bloc.dart';
 import 'package:dony/features/payments/cash/bloc/commission_method_event.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/presentation/publish_kyc_gate_sheet.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
 import 'package:dony/features/traveler_status/presentation/publish_blocked_screen.dart';
@@ -326,7 +329,15 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   ///
   /// Sans saisie en cours on sort directement : imposer une confirmation à
   /// quelqu'un qui n'a fait qu'ouvrir l'écran serait une nuisance.
+  /// « Je reçois des achats en ligne » du trajet en cours de publication.
+  ShoppingOptionDraftCubit? _shoppingOption;
+
+  /// Le trajet est créé et son option part encore : quitter ou garder la saisie
+  /// en brouillon publierait le même trajet une deuxième fois.
+  bool get _finishingPublication => _shoppingOption?.applying ?? false;
+
   Future<void> _handleExitRequest() async {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       _leave();
       return;
@@ -382,6 +393,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
   /// Bouton « Brouillon » de la barre, disponible à chaque étape.
   void _onSaveDraftPressed() {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       DonySnackbar.show(
         context,
@@ -523,6 +535,17 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       BlocProvider<StripeAccountBloc>.value(value: getIt<StripeAccountBloc>()),
       if (args?.negotiationBloc != null)
         BlocProvider<NegotiationBloc>.value(value: args!.negotiationBloc!),
+      // Dernière étape : « Je reçois des achats en ligne », dernier réglage
+      // repris.
+      if (!isLocked &&
+          !isEdit &&
+          shoppingVisible() &&
+          getIt.isRegistered<ShoppingOptionDraftCubit>())
+        BlocProvider<ShoppingOptionDraftCubit>(
+          lazy: false,
+          create: (_) =>
+              _shoppingOption = getIt<ShoppingOptionDraftCubit>()..load(),
+        ),
     ];
 
     // Trajet de société (hors trajet dédié) : « Mes magasins » dans les
@@ -837,7 +860,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                         label:
                                             ctx2.l10n.tripPublishPreviewButton,
                                         iconRight: DonyIcons.arrowRight,
-                                        isLoading: isLoading,
+                                        isLoading: isSubmitLocked,
                                         onPressed:
                                             (canSubmit && !isSubmitLocked)
                                             ? () {
@@ -2869,6 +2892,12 @@ class _TripFormContentState extends State<_TripFormContent> {
                 ? state.announcement
                 : (state as AnnouncementUpdated).announcement;
             final isEdit = state is AnnouncementUpdated;
+            // Avant l'écran de succès : les dates d'une série reprennent
+            // l'option « Je reçois des achats en ligne ».
+            if (state is AnnouncementCreated) {
+              await applyShoppingOptionDraft(context, state);
+              if (!context.mounted) return;
+            }
             // Brouillon (FLUTTER-FW) : « Trajet publié ! … est en ligne » était
             // faux, le trajet n'est visible de personne. Le statut renvoyé par
             // le serveur fait foi, pas l'intention du bouton.
@@ -3587,6 +3616,26 @@ class _TripFormContentState extends State<_TripFormContent> {
           );
         },
       ),
+      if (!_isEdit && !_isLocked)
+        ListenableBuilder(
+          listenable: Listenable.merge([
+            _transportModeNotifier,
+            _pickupAddressNotifier,
+            _refusedTypesNotifier,
+            widget.currencyNotifier,
+          ]),
+          builder: (context, _) =>
+              BlocBuilder<AnnouncementFormBloc, AnnouncementFormState>(
+                buildWhen: (a, b) => a.pricePerKg != b.pricePerKg,
+                builder: (context, form) => ShoppingOptionPublishCard(
+                  transportMode: _transportModeNotifier.value,
+                  hasDepartureStore: storeIdOf(_pickupAddress) != null,
+                  netPricePerKg: form.pricePerKg,
+                  currency: _currency,
+                  refusedTypes: _refusedTypesNotifier.value.toList(),
+                ),
+              ),
+        ),
       // Voyage à plusieurs étapes (FLUTTER-4D) : création seulement. Une
       // modification touche une seule étape, un trajet dédié reste unique.
       if (!_isEdit && !_isLocked)

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
@@ -75,6 +76,8 @@ import 'package:dony/features/price_grid/data/repositories/price_grid_repository
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/data/datasources/help_center_remote_config_datasource.dart';
 import 'package:dony/features/profile/data/repositories/help_center_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/bloc/traveler_status_cubit.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
@@ -106,6 +109,7 @@ import '../../../../helpers/l10n_test_helpers.dart';
 import '../../../../helpers/mock_analytics_backend.dart';
 import '../../../../helpers/mock_recent_city_store.dart';
 import '../../../../helpers/price_suggestion_test_doubles.dart';
+import '../../../../helpers/shopping_option_test_helpers.dart';
 import '../../../video_modal/moment_test_support.dart';
 
 const _emptyHelpConfigJson = '''
@@ -1629,6 +1633,7 @@ void main() {
       WidgetTester tester, {
       TravelerStatus? status,
       bool gpPro = false,
+      TransportMode? mode,
     }) async {
       tester.view.physicalSize = const Size(800, 1024);
       tester.view.devicePixelRatio = 1.0;
@@ -1660,6 +1665,13 @@ void main() {
           .value = DateTime.now().add(
         const Duration(days: 30),
       );
+      if (mode != null) {
+        tester
+                .widget<TrajetStep>(find.byType(TrajetStep))
+                .transportModeNotifier!
+                .value =
+            mode;
+      }
       await tester.pump(const Duration(milliseconds: 300));
       for (var i = 0; i < 2; i++) {
         await tester.ensureVisible(find.text('Continuer'));
@@ -1904,6 +1916,58 @@ void main() {
       expect(keys[3], isNot(keys[0]));
       // Le brouillon serveur est une autre intention.
       expect(keys[4], isNot(keys[3]));
+    });
+
+    testWidgets('« Je reçois des achats en ligne » : proposé à la dernière '
+        'étape, part avec le trajet créé', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+      addTearDown(resetShoppingFlagForTest);
+      final fakes = registerShoppingOptionFakes();
+      addTearDown(() => getIt.unregister<ShoppingOptionDraftCubit>());
+      when(() => fakes.shopping.lastTripOption()).thenAnswer(
+        (_) async => readyShoppingOption.withEnabled(enabled: false),
+      );
+      await reachPublishStep(
+        tester,
+        status: TravelerStatus.individual,
+        mode: TransportMode.plane,
+      );
+      final toggle = find.byKey(const Key('shopping-option-switch'));
+      await tester.ensureVisible(toggle);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(toggle);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Maison, 5 kg maximum'), findsOneWidget);
+      verifyNever(() => fakes.shopping.saveTripOption(any(), any()));
+      final answer = Completer<TripShoppingOption>();
+      when(
+        () => fakes.shopping.saveTripOption(any(), any()),
+      ).thenAnswer((_) => answer.future);
+
+      states.add(AnnouncementCreated(_makeFullAnnouncement()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      verify(
+        () => fakes.shopping.saveTripOption('ann-full-1', readyShoppingOption),
+      ).called(1);
+      // Trajet déjà créé : la croix ne quitte pas et ne propose pas d'en garder
+      // un brouillon, il serait publié deux fois.
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.byType(CreateTripScreen), findsOneWidget);
+      expect(find.text('Continuer la saisie'), findsNothing);
+      expect(find.byType(DonySuccessScreen), findsNothing);
+      answer.complete(readyShoppingOption);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
     });
 
     testWidgets('trajet créé : le bouton d\'aperçu est inactif, plus aucun '

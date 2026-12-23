@@ -94,6 +94,7 @@ AnnouncementModel _trip({
 ShoppingProposalArgs _args({
   List<ShoppingSelectionItem>? items,
   AnnouncementModel? trip,
+  double? maxKg,
 }) => ShoppingProposalArgs(
   draft: ShoppingCartDraft(
     merchantKey: 'zara',
@@ -104,6 +105,7 @@ ShoppingProposalArgs _args({
   ),
   trip: trip ?? _trip(),
   deliveryDate: DateTime(2026, 12, 22),
+  maxKg: maxKg,
 );
 
 void main() {
@@ -264,6 +266,26 @@ void main() {
     await tester.tap(find.byKey(const Key('bid-weight-increment')));
     await tester.pumpAndSettle();
     expect(find.descendant(of: price, matching: find.text('12')), findsOne);
+  });
+
+  testWidgets('poids borné à ce que le voyageur accepte par commande', (
+    tester,
+  ) async {
+    await pump(tester, args: _args(maxKg: 1.5));
+    final more = find.byKey(const Key('bid-weight-increment'));
+    await tester.ensureVisible(more);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(more, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+    // 1,5 kg au plus : 30 € net + 7 %.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shopping-proposal-price-field')),
+        matching: find.text('32.10'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('delivery is an estimate, read only', (tester) async {
