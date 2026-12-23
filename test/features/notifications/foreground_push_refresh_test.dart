@@ -31,6 +31,12 @@ void main() {
       expect(ForegroundPushRefresh.forType('BID_RECEIVED').profile, isFalse);
     });
 
+    test('rappel de la roue : push seule, rien à recharger', () {
+      final refresh = ForegroundPushRefresh.forType('WHEEL_READY');
+      expect(refresh.notificationFeed, isFalse);
+      expect(refresh.activityIndicators, isFalse);
+    });
+
     test('récompense de parrainage : le fil et l\'écran Parrainage', () {
       final refresh = ForegroundPushRefresh.forType(
         'REFERRAL_REWARD_AVAILABLE',

@@ -1007,6 +1007,11 @@ void main() {
     expect(isShellTabRoute('/profile/referral'), isFalse);
   });
 
+  test('WHEEL_READY ouvre la roue', () {
+    expect(resolveNotificationRoute('WHEEL_READY', {}), '/profile/wheel');
+    expect(isShellTabRoute('/profile/wheel'), isFalse);
+  });
+
   test('resolves_referralWelcome_toSendIntroRoute', () {
     expect(
       resolveNotificationRoute('REFERRAL_WELCOME', {

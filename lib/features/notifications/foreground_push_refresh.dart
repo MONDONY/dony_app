@@ -60,6 +60,11 @@ class ForegroundPushRefresh {
       notificationFeed: true,
       activityIndicators: false,
     ),
+    // Push seule côté serveur : aucune ligne dans le fil, rien à recharger.
+    'WHEEL_READY' => const ForegroundPushRefresh(
+      notificationFeed: false,
+      activityIndicators: false,
+    ),
     'REFERRAL_REWARD_AVAILABLE' => const ForegroundPushRefresh(
       notificationFeed: true,
       activityIndicators: false,
