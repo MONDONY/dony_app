@@ -19,6 +19,9 @@ import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/steps/step_3_recap_budget.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/widgets/wizard_summary_card.dart';
+import 'package:dony/features/rewards/bloc/reward_codes_cubit.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
+import 'package:dony/features/rewards/data/models/reward.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +31,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../../../../helpers/commission_grid_test_doubles.dart';
 import '../../../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../../../helpers/mock_analytics_backend.dart';
+import '../../../../../../rewards/rewards_test_doubles.dart';
 
 class _MockRepo extends Mock implements PackageRequestRepository {}
 
@@ -716,6 +720,47 @@ void main() {
     });
 
     tearDown(_unregisterRepos);
+
+    testWidgets('un code à utiliser proposé se touche et s\'applique', (
+      tester,
+    ) async {
+      final rewards = MockRewardsRepository();
+      final wheels = WheelsCubit(rewards);
+      registerRewardsFallbacks();
+      when(rewards.getWheels).thenAnswer((_) async => overviewOf());
+      when(
+        () => rewards.getRewards(any()),
+      ).thenAnswer((_) async => RewardPage(content: [kCode]));
+      getIt.registerFactory(() => RewardCodesCubit(rewards, wheels));
+      addTearDown(() async {
+        getIt.unregister<RewardCodesCubit>();
+        await wheels.close();
+      });
+      stubQuote(quote(net: 39, commission: 1, total: 40, promoApplied: true));
+      await tester.pumpWidget(
+        wrap(
+          const Step3RecapBudget(),
+          seed: const PackageRequestFormState(
+            totalBudgetEur: 40,
+            currency: SupportedCurrency.eur,
+          ),
+          useMock: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final code = find.byKey(const Key('reward-code-ROUE-AISS7K'));
+      await tester.ensureVisible(code);
+      await tester.pumpAndSettle();
+      await tester.tap(code);
+      await tester.pumpAndSettle();
+      verify(
+        () => repo.quote(
+          any(),
+          promoCode: 'ROUE-AISS7K',
+          currency: any(named: 'currency'),
+        ),
+      ).called(1);
+    });
 
     // YADONY-FLUTTER-PROD-1J : le devis serveur part seul, sans attendre un
     // code promo, et ses frais (minimum compris) s'affichent sans la mention
