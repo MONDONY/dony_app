@@ -1042,7 +1042,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ShoppingImageFetcher>(),
     ),
   );
-  // « Voyageurs pour votre commande » (`/shopping/voyageurs`) : trajets en
+  // « Choisir un voyageur » (`/shopping/voyageurs`) : trajets en
   // avion compatibles avec la livraison d'une boutique, pays du lecteur et
   // mesures.
   getIt.registerFactory<ShoppingTripsCubit>(

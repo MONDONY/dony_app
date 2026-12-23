@@ -5,7 +5,7 @@ import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// En-tête de « Voyageurs pour votre commande » : la date de livraison de
+/// En-tête de « Choisir un voyageur » : la date de livraison de
 /// la commande chez le voyageur et d'où elle vient.
 ///
 /// « Chez le voyageur vers le {date} » : toujours la fin du délai de la

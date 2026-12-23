@@ -14815,7 +14815,7 @@
   "shoppingSiteBrowserFailed": "Couldn't open your browser",
   "shoppingSiteBrowserNote": "Your cart doesn't follow you to the browser. The delivery address stays on your parcel page.",
   "shoppingFindTraveler": "Find a traveler",
-  "shoppingTripsTitle": "Travelers for your order",
+  "shoppingTripsTitle": "Choose a traveler",
   "shoppingTripsDeliveryDate": "At the traveler's around {date}",
   "shoppingTripsMerchantRange": "{merchant} says {min} to {max} days: we use the end of that range",
   "shoppingTripsMerchantDays": "{merchant} says {days, plural, =1{1 day} other{{days} days}}",

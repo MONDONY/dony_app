@@ -47836,97 +47836,97 @@ abstract class AppLocalizations {
   /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
   String get shoppingSiteBrowserNote;
 
-  /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
+  /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Choisir un voyageur ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
 
-  /// Titre de l'écran « Voyageurs pour votre commande » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma liste » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
+  /// Titre de l'écran « Choisir un voyageur » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma liste » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
   ///
   /// In fr, this message translates to:
-  /// **'Voyageurs pour votre commande'**
+  /// **'Choisir un voyageur'**
   String get shoppingTripsTitle;
 
-  /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
+  /// Choisir un voyageur (Shopping), en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Chez le voyageur vers le {date}'**
   String shoppingTripsDeliveryDate(String date);
 
-  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
+  /// Choisir un voyageur (Shopping), en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
   /// **'{merchant} annonce {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsMerchantRange(String merchant, int min, int max);
 
-  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
+  /// Choisir un voyageur (Shopping), en-tête : délai annoncé par la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
   ///
   /// In fr, this message translates to:
   /// **'{merchant} annonce {days, plural, =1{1 jour} other{{days} jours}}'**
   String shoppingTripsMerchantDays(String merchant, int days);
 
-  /// Voyageurs pour votre commande, en-tête : délai d'un site hors de la vitrine (« Autre site ») et date que Yadony en retient (la fin du délai). {min} et {max} = jours.
+  /// Choisir un voyageur (Shopping), en-tête : délai d'un site hors de la vitrine (« Autre site ») et date que Yadony en retient (la fin du délai). {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
   /// **'Un autre site livre souvent en {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsOtherSiteRange(int min, int max);
 
-  /// Voyageurs pour votre commande : pastille d'une boutique lente (Temu, AliExpress, autre site).
+  /// Choisir un voyageur (Shopping) : pastille d'une boutique lente (Temu, AliExpress, autre site).
   ///
   /// In fr, this message translates to:
   /// **'Livraison lente'**
   String get shoppingTripsSlowBadge;
 
-  /// Voyageurs pour votre commande : avertissement sous la date d'une boutique lente.
+  /// Choisir un voyageur (Shopping) : avertissement sous la date d'une boutique lente.
   ///
   /// In fr, this message translates to:
   /// **'Les colis de cette boutique arrivent souvent en retard'**
   String get shoppingTripsSlowNote;
 
-  /// Voyageurs pour votre commande : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois abrégé (« 25 déc. »).
+  /// Choisir un voyageur (Shopping) : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois abrégé (« 25 déc. »).
   ///
   /// In fr, this message translates to:
   /// **'Trajets en avion au départ de {country} à partir du {date}'**
   String shoppingTripsDepartureNote(String country, String date);
 
-  /// Voyageurs pour votre commande : titre de l'état vide.
+  /// Choisir un voyageur (Shopping) : titre de l'état vide.
   ///
   /// In fr, this message translates to:
   /// **'Aucun voyageur ne part assez tard pour cette commande'**
   String get shoppingTripsEmptyTitle;
 
-  /// Voyageurs pour votre commande : texte de l'état vide, au-dessus de « Créer une alerte ».
+  /// Choisir un voyageur (Shopping) : texte de l'état vide, au-dessus de « Créer une alerte ».
   ///
   /// In fr, this message translates to:
   /// **'Créez une alerte : nous vous prévenons dès qu\'un voyageur part en avion après cette date.'**
   String get shoppingTripsEmptyBody;
 
-  /// Voyageurs pour votre commande : bouton de l'état vide, ouvre le formulaire d'alerte de trajets prérempli. Une ligne à 360 dp.
+  /// Choisir un voyageur (Shopping) : bouton de l'état vide, ouvre le formulaire d'alerte de trajets prérempli. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Créer une alerte'**
   String get shoppingTripsCreateAlert;
 
-  /// Voyageurs pour votre commande : titre de l'erreur de lecture.
+  /// Choisir un voyageur (Shopping) : titre de l'erreur de lecture.
   ///
   /// In fr, this message translates to:
   /// **'Impossible d\'afficher les voyageurs'**
   String get shoppingTripsErrorTitle;
 
-  /// Voyageurs pour votre commande : texte de l'erreur de lecture, au-dessus de « Réessayer ».
+  /// Choisir un voyageur (Shopping) : texte de l'erreur de lecture, au-dessus de « Réessayer ».
   ///
   /// In fr, this message translates to:
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get shoppingTripsErrorBody;
 
-  /// Voyageurs pour votre commande : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
+  /// Choisir un voyageur (Shopping) : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
   ///
   /// In fr, this message translates to:
   /// **'Impossible d\'afficher la suite des voyageurs.'**
   String get shoppingTripsLoadMoreFailed;
 
-  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Voyageurs pour votre commande ».
+  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Choisir un voyageur ».
   ///
   /// In fr, this message translates to:
   /// **'Proposer ma commande'**
@@ -47956,7 +47956,7 @@ abstract class AppLocalizations {
   /// **'Départ le {date}'**
   String shoppingProposalDeparture(String date);
 
-  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Voyageurs pour votre commande », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
+  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Choisir un voyageur », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Livraison estimée chez le voyageur vers le {date}'**
@@ -48052,7 +48052,7 @@ abstract class AppLocalizations {
   /// **'Proposition envoyée. Vous pouvez discuter avec le voyageur.'**
   String get shoppingProposalSentMessage;
 
-  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Voyageurs pour votre commande », relue.
+  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'La date de livraison a changé. Choisissez de nouveau votre voyageur.'**
@@ -48076,7 +48076,7 @@ abstract class AppLocalizations {
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.'**
   String get shoppingProposalCashNotAllowed;
 
-  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Voyageurs pour votre commande », relue.
+  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre voyageur.'**

@@ -29880,7 +29880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override
-  String get shoppingTripsTitle => 'Travelers for your order';
+  String get shoppingTripsTitle => 'Choose a traveler';
 
   @override
   String shoppingTripsDeliveryDate(String date) {

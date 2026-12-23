@@ -28,7 +28,7 @@ import 'package:go_router/go_router.dart';
 /// voyageur n'a pas accepté. ». Pied collant : « Trouver un voyageur », seul
 /// endroit où il vit, qui garde l'achat en brouillon avec les articles de la
 /// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre
-/// « Voyageurs pour votre commande » (`kShoppingTripsRoute`, poussée par-dessus
+/// « Choisir un voyageur » (`kShoppingTripsRoute`, poussée par-dessus
 /// le site : le retour y ramène). Actif si la boutique affichée a des
 /// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
 /// capture du panier reste la preuve de secours) ; grisé sinon.

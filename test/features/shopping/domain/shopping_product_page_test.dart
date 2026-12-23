@@ -520,6 +520,22 @@ void main() {
     });
   });
 
+  test('panier mobile d’Amazon : jamais lu, sa fiche mobile si', () {
+    expect(
+      shoppingPageRefusal(
+        Uri.parse('https://www.amazon.fr/gp/aw/c?ref_=navm_hdr_cart'),
+      ),
+      ShoppingPageRefusal.sensitive,
+    );
+    for (final u in [
+      'https://www.amazon.fr/gp/aw/d/B0C1ABCD23',
+      // Un segment `c` ailleurs ne dit rien.
+      'https://boutique.exemple.fr/gp/aw/c/robe-fleurie-p-123456.html',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
   test('allows product pages without a sensitive word', () {
     for (final u in [
       'https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html',
@@ -536,6 +552,13 @@ void main() {
       'https://www.zalando.fr/checkout/confirm',
       'https://www2.hm.com/fr_fr/checkout',
       'https://www.amazon.fr/gp/buy/spc/handlers/display.html',
+      // Relevé dans l'app le 23/12 : entrée de la caisse, puis ses étapes.
+      'https://www.amazon.fr/checkout/entry/cart?proceedToCheckout=1',
+      'https://www.amazon.fr/checkout/p/p-403-1234567-1234567/address',
+      // Relevé dans l'app le 23/12 : « Indiquez les détails de livraison »,
+      // atteint sans compte. Ni « checkout » ni « paiement » dans l'adresse.
+      'https://www.zara.com/fr/fr/shop/54613460109/user/personal-data',
+      'https://www.zara.com/fr/fr/shop/54613460109/shipping',
       'https://secure.asos.com/',
       'https://CHECKOUT.shopify.com/c/123',
       'https://boutique.exemple.fr/checkouts/cn/abc',
@@ -550,8 +573,14 @@ void main() {
     }
     for (final url in [
       'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.zara.com/fr/fr/user/order',
+      'https://account.zara.com/login/two-step',
+      // `/shop/<nombre>` n'est la caisse que chez Zara.
+      'https://boutique.exemple.fr/shop/54613460109/robe-fleurie',
       'https://www.asos.com/fr/bag',
       'https://www.amazon.fr/ap/signin',
+      'https://www.amazon.fr/gp/aw/c?ref_=navm_hdr_cart',
+      'https://www.amazon.fr/dp/B0C1ABCD23',
       'https://secure.asos.com/fr/identity/login',
       // Panier de Magento, ou panier et connexion sur un hôte sécurisé.
       'https://boutique.exemple.fr/checkout/cart/',

@@ -31,7 +31,7 @@ typedef ShoppingTripChosenHandler =
 typedef ShoppingTripsAlertOpener =
     Future<void> Function(BuildContext context, CorridorAlertDraft prefill);
 
-/// « Voyageurs pour votre commande » (`/shopping/voyageurs`), ouvert par
+/// « Choisir un voyageur » (`/shopping/voyageurs`), ouvert par
 /// « Trouver un voyageur » de « Ma liste » avec le brouillon d'UNE
 /// boutique ([ShoppingTripsArgs]).
 ///

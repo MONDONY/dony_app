@@ -25,8 +25,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// disent par un message.
 ///
 /// « Réserver » ([onReserve]) cherche un voyageur pour les articles de cette
-/// boutique : toujours visible, grisé tant qu'elle n'en a aucun. Le chercher
-/// derrière une icône de sac était le premier point de blocage.
+/// boutique : toujours visible, grisé seulement tant que toute la liste est
+/// vide. Si seule une autre boutique a des articles, il ouvre « Ma liste » :
+/// grisé à côté de « Ma liste : 1 article », il ne disait pas pourquoi. Le
+/// chercher derrière une icône de sac était le premier point de blocage.
 ///
 /// Page affichée déjà dans la liste (`ShoppingSiteCubit.shownPage`, relue à
 /// chaque `ShoppingSiteState.pageSerial`, passée par
@@ -78,7 +80,9 @@ class ShoppingSelectionBar extends StatelessWidget {
   final VoidCallback? onOpenSelection;
 
   /// « Réserver » : cherche un voyageur pour les articles de cette
-  /// boutique ; nul, ou aucun article d'elle : bouton grisé.
+  /// boutique. Aucun article d'elle mais une autre boutique en a : ouvre
+  /// « Ma liste » ([onOpenSelection]), où l'on choisit la boutique. Liste
+  /// vide : bouton grisé.
   final VoidCallback? onReserve;
 
   /// Choix de la photo dans la feuille de précisions (tests) ; nul : la
@@ -244,12 +248,13 @@ class ShoppingSelectionBar extends StatelessWidget {
                           iconAsset: 'plane',
                           flat: true,
                           compact: true,
-                          onPressed:
-                              state.items.any(
-                                (i) => i.merchantKey == merchantKey,
-                              )
+                          onPressed: state.items.isEmpty
+                              ? null
+                              : state.items.any(
+                                  (i) => i.merchantKey == merchantKey,
+                                )
                               ? onReserve
-                              : null,
+                              : onOpenSelection,
                         ),
                       ),
                     ],

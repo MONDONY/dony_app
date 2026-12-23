@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 
 /// Achat en ligne que le voyageur n'a pas pris, vu par l'expéditeur : rien n'a
 /// été payé chez le marchand ni commandé, et « Trouver un autre voyageur »
-/// rouvre « Voyageurs pour votre commande » avec les mêmes articles
+/// rouvre « Choisir un voyageur » avec les mêmes articles
 /// ([ShoppingFindAnotherButton]).
 ///
 /// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas

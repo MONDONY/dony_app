@@ -266,7 +266,7 @@ void main() {
         ..registerFactory<ShoppingSelectionCubit>(
           () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
         )
-        // « Voyageurs pour votre commande » : aucun trajet, pays du profil.
+        // « Choisir un voyageur » : aucun trajet, pays du profil.
         ..registerFactory<ShoppingTripsCubit>(
           () => ShoppingTripsCubit(shopping, auth, analytics),
         )
@@ -560,7 +560,7 @@ void main() {
       }
 
       expect(find.byType(ShoppingTripsScreen), findsOneWidget);
-      expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
+      expect(find.text('Choisir un voyageur'), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingTripsRoute,

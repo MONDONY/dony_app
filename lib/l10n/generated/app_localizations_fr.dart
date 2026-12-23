@@ -30074,7 +30074,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingFindTraveler => 'Trouver un voyageur';
 
   @override
-  String get shoppingTripsTitle => 'Voyageurs pour votre commande';
+  String get shoppingTripsTitle => 'Choisir un voyageur';
 
   @override
   String shoppingTripsDeliveryDate(String date) {
