@@ -567,6 +567,11 @@ class _HubResultsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Suivi, pas seulement lu : au démarrage, le compte peut arriver après les
+    // résultats, et la carte doit alors annoncer « Votre trajet ».
+    final me = context.select<AuthBloc, String?>(
+      (auth) => auth.state.currentUserId,
+    );
     return mode.isTrips
         ? BlocBuilder<AnnouncementBloc, AnnouncementState>(
             builder: (context, state) {
@@ -589,9 +594,7 @@ class _HubResultsSection extends StatelessWidget {
                       showActions: true,
                       onSeriesMoreTap: () =>
                           unawaited(_openDepartures(context, a)),
-                      isOwnAnnouncement:
-                          a.travelerId ==
-                          context.read<AuthBloc>().state.currentUserId,
+                      isOwnAnnouncement: me != null && a.travelerId == me,
                       onTap: () => _openTrip(context, a),
                     ),
                 ],
@@ -601,7 +604,6 @@ class _HubResultsSection extends StatelessWidget {
           )
         : BlocBuilder<PackageRequestSearchBloc, PackageRequestSearchState>(
             builder: (context, state) {
-              final me = context.read<AuthBloc>().state.currentUserId;
               return _ResultsBlock(
                 mode: mode,
                 loading:

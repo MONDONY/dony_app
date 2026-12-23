@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/theme/app_theme.dart';
@@ -97,9 +99,26 @@ class _PendingBids extends Fake implements TravelerBidsLoaded {
 
 class _FakeAnnouncementEvent extends Fake implements AnnouncementEvent {}
 
-AnnouncementModel _trip(String id) => AnnouncementModel(
+const _signedIn = AuthAuthenticated(
+  UserModel(
+    id: 'me',
+    phoneNumber: '+33600000000',
+    firstName: 'Awa',
+    lastName: 'K',
+    roles: ['ROLE_SENDER'],
+    kycStatus: 'VERIFIED',
+    status: 'ACTIVE',
+  ),
+);
+
+AnnouncementModel _trip(
+  String id, {
+  String travelerId = 'other',
+  int? uniqueViewerCount,
+}) => AnnouncementModel(
   id: id,
-  travelerId: 'other',
+  travelerId: travelerId,
+  uniqueViewerCount: uniqueViewerCount,
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: DateTime(2026, 12, 20),
@@ -174,6 +193,8 @@ void main() {
     AnnouncementState? trips,
     TravelerBidsState travelerState = const TravelerBidsInitial(),
     Widget screen = const HomeHubScreen(),
+    AuthState authState = _signedIn,
+    Stream<AuthState> authStates = const Stream<AuthState>.empty(),
   }) async {
     whenListen(
       announcements,
@@ -187,21 +208,7 @@ void main() {
       initialState: travelerState,
     );
     final auth = _MockAuthBloc();
-    whenListen(
-      auth,
-      const Stream<AuthState>.empty(),
-      initialState: const AuthAuthenticated(
-        UserModel(
-          id: 'me',
-          phoneNumber: '+33600000000',
-          firstName: 'Awa',
-          lastName: 'K',
-          roles: ['ROLE_SENDER'],
-          kycStatus: 'VERIFIED',
-          status: 'ACTIVE',
-        ),
-      ),
-    );
+    whenListen(auth, authStates, initialState: authState);
     final role = _MockRole();
     whenListen(
       role,
@@ -429,6 +436,46 @@ void main() {
     );
     expect(find.text('Pagne'), findsNothing);
     expect(find.text("J'aime"), findsNothing);
+  });
+
+  testWidgets('compte connu après les trajets : « Votre trajet » apparaît et '
+      'la rangée grandit, sans carte coupée', (tester) async {
+    final authStates = StreamController<AuthState>();
+    addTearDown(authStates.close);
+    await pump(
+      tester,
+      trips: AnnouncementSearchLoaded([
+        // Le nombre de vues, réservé au voyageur, arrive avec l'étiquette :
+        // la ligne des repères passe sur une rangée de plus.
+        _trip('a1', travelerId: 'me', uniqueViewerCount: 12),
+        _trip('a2'),
+      ]),
+      authState: const AuthInitial(),
+      authStates: authStates.stream,
+    );
+    final cards = find.byType(TravelerCard);
+    final before = tester.getSize(cards.at(0)).height;
+    expect(find.text('Votre trajet'), findsNothing);
+
+    authStates.add(_signedIn);
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Votre trajet'), findsOneWidget);
+    expect(tester.getSize(cards.at(0)).height, greaterThan(before));
+    expect(tester.getSize(cards.at(0)), tester.getSize(cards.at(1)));
+    // Cœur et partage restent dans la carte, alignés d'une carte à l'autre.
+    final actions = find.byKey(const Key('trip-card-actions'));
+    expect(
+      tester.getBottomLeft(actions.at(0)).dy,
+      lessThanOrEqualTo(tester.getBottomLeft(cards.at(0)).dy),
+    );
+    // À un demi-pixel près : la bordure de son propre trajet est plus épaisse.
+    expect(
+      tester.getTopLeft(actions.at(0)).dy,
+      closeTo(tester.getTopLeft(actions.at(1)).dy, 1),
+    );
   });
 
   testWidgets('« Nos services » : toutes les tuiles ont la même hauteur', (

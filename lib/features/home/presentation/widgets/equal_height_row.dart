@@ -11,6 +11,9 @@ import 'package:flutter/widgets.dart';
 /// Contrairement à `IntrinsicHeight`, aucune dimension intrinsèque n'est
 /// demandée aux éléments : un `LayoutBuilder` à l'intérieur reste permis.
 ///
+/// Un élément qui change seul de hauteur (étiquette arrivée après le premier
+/// affichage) fait remesurer toute la rangée.
+///
 /// À placer dans un défilement horizontal : la rangée prend la somme des
 /// largeurs et des écarts.
 class EqualHeightRow extends MultiChildRenderObjectWidget {
@@ -109,18 +112,26 @@ class RenderEqualHeightRow extends RenderBox
       height = math.max(height, child.size.height);
       child = childAfter(child);
     }
-    if (constraints.hasBoundedHeight) {
-      height = math.min(height, constraints.maxHeight);
-    }
     // 2. Même hauteur pour tous, placés de gauche à droite (ou l'inverse).
+    //
+    // La hauteur commune est un minimum, pas une hauteur fermée : sous des
+    // contraintes serrées, un élément devient une frontière de mise en page,
+    // et la rangée ne saurait plus rien d'un contenu qui grandit après coup
+    // (bas de carte coupé). Aucun n'est plus haut que ce minimum, donc chacun
+    // prend exactement cette hauteur. Seul un plafond du parent la ferme.
+    final capped = height > constraints.maxHeight;
+    if (capped) height = constraints.maxHeight;
+    final common = BoxConstraints(
+      minWidth: itemWidth,
+      maxWidth: itemWidth,
+      minHeight: height,
+      maxHeight: capped ? height : double.infinity,
+    );
     final width = _totalWidth;
     var x = 0.0;
     child = firstChild;
     while (child != null) {
-      child.layout(
-        BoxConstraints.tightFor(width: itemWidth, height: height),
-        parentUsesSize: true,
-      );
+      child.layout(common, parentUsesSize: true);
       final pd = child.parentData! as _EqualHeightParentData;
       final dx = textDirection == TextDirection.rtl ? width - x - itemWidth : x;
       pd.offset = Offset(dx, 0);
