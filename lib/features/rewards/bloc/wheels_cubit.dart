@@ -46,8 +46,8 @@ class WheelsState extends Equatable {
   /// Confirmation de la majorité en cours d'envoi.
   final bool ageBusy;
 
-  /// Une lecture de cette session a montré des récompenses : « Mes
-  /// récompenses » reste, même une fois les codes utilisés.
+  /// La personne a déjà eu un gain, d'après le serveur ou un tour gagné ici :
+  /// « Mes récompenses » reste, même une fois les codes utilisés.
   final bool hadRewards;
 
   /// Au moins une roue ouverte, lecture réussie.
@@ -203,7 +203,9 @@ class WheelsCubit extends Cubit<WheelsState> {
 
   WheelSpin? takeUnseen(WheelKind kind) => _unseen.remove(kind);
 
-  Future<void> load() async {
+  /// Relit l'état. Vrai si la réponse est appliquée ; faux si la lecture a
+  /// échoué ou si l'état a changé entre-temps.
+  Future<bool> load() async {
     final session = _session;
     final revision = _revision;
     if (state.overview == null) {
@@ -211,7 +213,9 @@ class WheelsCubit extends Cubit<WheelsState> {
     }
     try {
       final overview = await _repository.getWheels();
-      if (isClosed || session != _session || revision != _revision) return;
+      if (isClosed || session != _session || revision != _revision) {
+        return false;
+      }
       final serverTime = overview.serverTime;
       emit(
         WheelsState(
@@ -222,11 +226,15 @@ class WheelsCubit extends Cubit<WheelsState> {
               : serverTime.difference(_now()),
           reminderBusy: state.reminderBusy,
           ageBusy: state.ageBusy,
-          hadRewards: state.hadRewards || overview.rewardsToUse > 0,
+          hadRewards:
+              state.hadRewards ||
+              overview.hasRewards ||
+              overview.rewardsToUse > 0,
         ),
       );
+      return true;
     } catch (e) {
-      if (isClosed || session != _session) return;
+      if (isClosed || session != _session) return false;
       final error = unwrapDioError(e);
       if (error is NotFoundException) {
         emit(const WheelsState(status: WheelsStatus.unavailable));
@@ -234,6 +242,7 @@ class WheelsCubit extends Cubit<WheelsState> {
         emit(WheelsState(status: WheelsStatus.failure, error: error));
       }
       // Lecture déjà réussie : la dernière reste affichée.
+      return false;
     }
   }
 

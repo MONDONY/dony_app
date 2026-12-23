@@ -71,6 +71,22 @@ void main() {
     },
   );
 
+  test('roues fermées, codes tous utilisés : l\'historique du serveur garde '
+      'les récompenses', () async {
+    answer(
+      WheelsOverview.fromJson(const {'rewardsToUse': 0, 'hasRewards': true}),
+    );
+    await cubit.load();
+    expect(cubit.state.wheelVisible, isFalse);
+    expect(cubit.state.rewardsVisible, isTrue);
+  });
+
+  test('champ `hasRewards` absent : aucun historique', () async {
+    answer(WheelsOverview.fromJson(const {'rewardsToUse': 0}));
+    await cubit.load();
+    expect(cubit.state.rewardsVisible, isFalse);
+  });
+
   test('majorité confirmée : enregistrée, puis roue relue', () async {
     answer(overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)));
     await cubit.load();

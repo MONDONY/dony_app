@@ -187,7 +187,8 @@ class Wheel extends Equatable {
   final int chancesLeft;
   final int chancesTotal;
 
-  /// D'où vient la série : `COOLDOWN` (attente finie) ou un objectif.
+  /// D'où vient la série : `COOLDOWN` (attente finie), un objectif, ou une
+  /// valeur que cette version ne connaît pas.
   final String? seriesSource;
 
   /// Chances obtenues par une action, et non par l'attente.
@@ -254,6 +255,7 @@ class WheelsOverview extends Equatable {
     this.serverTime,
     this.reminderEnabled = false,
     this.rewardsToUse = 0,
+    this.hasRewards = false,
     this.modalAllowed = false,
     this.moments = const [],
   });
@@ -262,6 +264,7 @@ class WheelsOverview extends Equatable {
     serverTime: parseRewardDate(json['serverTime']),
     reminderEnabled: json['reminderEnabled'] == true,
     rewardsToUse: (json['rewardsToUse'] as num?)?.toInt() ?? 0,
+    hasRewards: json['hasRewards'] == true,
     modalAllowed: json['modalAllowed'] == true,
     moments: _objects(json['moments']).map(WheelMoment.fromJson).toList(),
     normal: Wheel.fromJson(json['normal']),
@@ -271,6 +274,9 @@ class WheelsOverview extends Equatable {
   final DateTime? serverTime;
   final bool reminderEnabled;
   final int rewardsToUse;
+
+  /// Au moins un gain dans l'historique, utilisé ou non.
+  final bool hasRewards;
   final bool modalAllowed;
   final List<WheelMoment> moments;
   final Wheel normal;
@@ -292,6 +298,7 @@ class WheelsOverview extends Equatable {
     serverTime: serverTime,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     rewardsToUse: rewardsToUse ?? this.rewardsToUse,
+    hasRewards: hasRewards,
     modalAllowed: modalAllowed,
     moments: moments,
     normal: normal ?? this.normal,
@@ -303,6 +310,7 @@ class WheelsOverview extends Equatable {
     serverTime,
     reminderEnabled,
     rewardsToUse,
+    hasRewards,
     modalAllowed,
     moments,
     normal,
