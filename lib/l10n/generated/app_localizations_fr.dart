@@ -30163,9 +30163,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingPrepareList => 'Préparer ma liste';
 
   @override
-  String shoppingTravelerGone(String traveler) {
-    return '$traveler n\'est plus disponible. Vérifiez qui vous l\'apporte.';
-  }
+  String get shoppingTravelerGone =>
+      'Votre voyageur n\'est plus disponible. Vérifiez qui vous l\'apporte.';
+
+  @override
+  String get shoppingDestinationConfirm => 'Voir qui part';
 
   @override
   String shoppingTravelerGoneForOrder(String traveler) {

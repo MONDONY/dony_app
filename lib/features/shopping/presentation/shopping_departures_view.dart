@@ -57,11 +57,33 @@ class ShoppingDeparturesView extends StatefulWidget {
   State<ShoppingDeparturesView> createState() => _ShoppingDeparturesViewState();
 }
 
-class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
+class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
+    with WidgetsBindingObserver {
   late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
     onReturn: () =>
         unawaited(context.read<ShoppingDeparturesCubit>().refresh()),
   );
+
+  /// L'app a quitté l'écran, pas un simple coup d'œil au centre de contrôle.
+  bool _wasHidden = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// App reprise plus tard, parfois le lendemain : départs et dates limites se
+  /// relisent.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden) _wasHidden = true;
+    if (state != AppLifecycleState.resumed || !_wasHidden) return;
+    _wasHidden = false;
+    if (_returns.onTop) {
+      unawaited(context.read<ShoppingDeparturesCubit>().refresh());
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -71,6 +93,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _returns.dispose();
     super.dispose();
   }
@@ -108,7 +131,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
     final l = context.l10n;
     final choice = await ShoppingLinkSheet.show(
       context,
-      judge: (url) => _judge(l, cubit.state, url),
+      judge: (url) => _judge(l, cubit.state, url, cubit.today),
     );
     if (choice == null || !mounted) return;
     final tripId = choice.tripId;
@@ -122,17 +145,19 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
     AppLocalizations l,
     ShoppingDeparturesState state,
     Uri url,
+    DateTime today,
   ) {
     final selected = state.selected;
     if (selected == null) return null;
     final merchant = shoppingMerchantForUrl(widget.merchants, url);
     final code = merchant?.code ?? kShoppingOtherMerchantCode;
-    final other = state.firstInTimeFor(code);
+    final other = state.firstInTimeFor([code], today: today);
     return ShoppingLinkVerdict(
       merchantCode: merchant?.code,
       merchantName: merchant?.name ?? shoppingSiteDisplayHost(url.host),
       traveler: _firstName(selected, l.shoppingTravelerFallbackMid),
-      orderBefore: selected.orderBefore[code],
+      orderBefore: selected.orderDayFor(code, today: today),
+      late: selected.lateOn(today).contains(code),
       other: other == null
           ? null
           : (
@@ -144,15 +169,8 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
   }
 
   void _onGone(BuildContext context, ShoppingDeparturesState state) {
-    final l = context.l10n;
-    final name = firstNameOf(state.goneTraveler);
     context.read<ShoppingDeparturesCubit>().goneAcknowledged();
-    DonySnackbar.show(
-      context,
-      message: l.shoppingTravelerGone(
-        name.isEmpty ? l.shoppingTravelerFallback : name,
-      ),
-    );
+    DonySnackbar.show(context, message: context.l10n.shoppingTravelerGone);
   }
 
   @override
@@ -161,7 +179,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
     final state = context.watch<ShoppingDeparturesCubit>().state;
     final city = state.destination?.city;
     return BlocListener<ShoppingDeparturesCubit, ShoppingDeparturesState>(
-      listenWhen: (a, b) => b.goneTraveler != null && a.goneTraveler == null,
+      listenWhen: (a, b) => b.goneTraveler && !a.goneTraveler,
       listener: _onGone,
       child: ListView(
         key: const Key('shopping-departures-list'),
@@ -256,13 +274,12 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
         user != null &&
         !user.isKycVerified &&
         !(selected.trip.traveler?.acceptsUnverified ?? false);
+    final today = cubit.today;
     final late = [
-      for (final code in selected.lateMerchants)
+      for (final code in selected.lateOn(today))
         ?shoppingMerchantByCode(widget.merchants, code),
     ];
-    final later = state.departures
-        .where((d) => late.any((m) => d.orderBefore.containsKey(m.code)))
-        .firstOrNull;
+    final later = state.firstInTimeFor(late.map((m) => m.code), today: today);
     return [
       _SectionTitle(l.shoppingWhoBrings),
       const SizedBox(height: DonySpacing.md),
@@ -312,10 +329,13 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView> {
       const SizedBox(height: DonySpacing.md),
       _ShopGrid(
         shops: [
-          for (final entry in selected.orderBefore.entries)
-            if (shoppingMerchantByCode(widget.merchants, entry.key)
-                case final merchant?)
-              (merchant: merchant, day: entry.value),
+          for (final code in selected.orderBefore.keys)
+            if ((
+                  shoppingMerchantByCode(widget.merchants, code),
+                  selected.orderDayFor(code, today: today),
+                )
+                case (final merchant?, final day?))
+              (merchant: merchant, day: day),
         ],
         onOpen: widget.onOpenMerchant,
         onPasteLink: () => unawaited(_pasteLink()),

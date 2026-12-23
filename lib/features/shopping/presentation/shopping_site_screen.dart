@@ -14,7 +14,6 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
-import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_pay_guard_sheet.dart';
@@ -231,10 +230,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     );
     await context.push<Object?>(
       kShoppingTripsRoute,
-      extra: ShoppingTripsArgs(
-        draft: draft,
-        choice: ShoppingTripChoiceStore.value,
-      ),
+      extra: ShoppingTripsArgs.forNewOrder(draft),
     );
     _openingTrips = false;
   }

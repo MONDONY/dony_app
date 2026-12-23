@@ -20,6 +20,7 @@ class ShoppingLinkVerdict {
     required this.merchantName,
     required this.traveler,
     this.orderBefore,
+    this.late = false,
     this.other,
   });
 
@@ -32,8 +33,12 @@ class ShoppingLinkVerdict {
   /// Prénom du voyageur choisi, ou « le voyageur ».
   final String traveler;
 
-  /// Dernier jour pour commander avec lui ; nul : trop tard.
+  /// Dernier jour pour commander avec lui, nul s'il n'est pas connu.
   final DateTime? orderBefore;
+
+  /// La boutique livrerait après son départ. Faux et sans [orderBefore] : le
+  /// back n'en dit rien, l'app n'affirme rien non plus.
+  final bool late;
 
   /// Voyageur qui part assez tard, quand celui qui est choisi ne convient pas.
   final ({String tripId, String name, DateTime orderBefore})? other;
@@ -74,12 +79,13 @@ abstract final class ShoppingLinkSheet {
         listenable: Listenable.merge([canSubmit, url]),
         builder: (context, _) {
           final found = verdict();
-          final other = found?.orderBefore == null ? found?.other : null;
+          final late = found?.late ?? false;
+          final other = late ? found?.other : null;
           return DonyButton(
             key: const Key('shopping-link-open'),
             label: other != null
                 ? l.shoppingLinkOpenWith(other.name)
-                : found != null && found.orderBefore == null
+                : late
                 ? l.shoppingLinkOpenAnyway
                 : l.shoppingLinkOpen,
             onPressed: canSubmit.value ? () => submit?.call() : null,
@@ -109,7 +115,7 @@ abstract final class ShoppingLinkSheet {
     final found = judge(opened);
     return (
       url: opened,
-      tripId: found?.orderBefore == null ? found?.other?.tripId : null,
+      tripId: (found?.late ?? false) ? found?.other?.tripId : null,
     );
   }
 }
@@ -175,7 +181,7 @@ class _VerdictPanel extends StatelessWidget {
               style: tt.bodyMedium,
             ),
           ],
-          if (day == null) ...[
+          if (verdict.late) ...[
             const SizedBox(height: DonySpacing.md),
             DonyStatusBanner(
               key: const Key('shopping-link-late'),

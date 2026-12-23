@@ -31,6 +31,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
+import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/shopping_departures_test_helpers.dart';
 import '../../../helpers/shopping_selection_test_doubles.dart';
 
@@ -64,7 +65,7 @@ void main() {
   late _MockBids bids;
   late _MockShopping shopping;
   late List<Object?> opened;
-  ShoppingDeparturesCubit? cubit;
+  SeededDeparturesCubit? cubit;
 
   setUpAll(() async {
     await initializeDateFormatting('fr');
@@ -75,6 +76,7 @@ void main() {
   setUp(() async {
     ShoppingSelectionStore.clear();
     ShoppingTripChoiceStore.clear();
+    SeededDeparturesCubit.now = DateTime.utc(2026, 12, 22, 10);
     DonySnackbar.clearDedup();
     analytics = _MockAnalytics();
     when(
@@ -267,6 +269,33 @@ void main() {
     expect(find.textContaining('Voir '), findsNothing);
   });
 
+  testWidgets('écran resté ouvert au-delà du dernier jour : trop tard, plus '
+      'jamais une date passée', (tester) async {
+    SeededDeparturesCubit.now = DateTime.utc(2026, 12, 28, 0, 5);
+    await pump(tester, loaded());
+    expect(_shop('zara'), findsNothing);
+    expect(_shop('amazon'), findsOneWidget);
+    expect(
+      find.text('Zara, Shein, Temu : trop tard pour Moussa.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('app reprise après une absence : relecture', (tester) async {
+    await pump(tester, loaded());
+    final binding = tester.binding;
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(cubit!.refreshes, 0);
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(cubit!.refreshes, 1);
+  });
+
   testWidgets('boutique touchée : son site s ouvre', (tester) async {
     await pump(tester, loaded());
     await tester.tap(_shop('zara'));
@@ -389,13 +418,23 @@ void main() {
     tester,
   ) async {
     await pump(tester, loaded());
-    cubit!.emit(cubit!.state.copyWith(goneTraveler: () => 'Moussa D.'));
+    cubit!.emit(cubit!.state.copyWith(goneTraveler: true));
     await settle(tester);
     expect(
-      find.text("Moussa n'est plus disponible. Vérifiez qui vous l'apporte."),
+      find.text(
+        "Votre voyageur n'est plus disponible. Vérifiez qui vous l'apporte.",
+      ),
       findsOneWidget,
     );
-    expect(cubit!.state.goneTraveler, isNull);
+    // Message hors du masque du replay : jamais de prénom.
+    expect(
+      find.descendant(
+        of: find.byType(Overlay),
+        matching: find.textContaining('Moussa n'),
+      ),
+      findsNothing,
+    );
+    expect(cubit!.state.goneTraveler, isFalse);
     await tester.pump(const Duration(seconds: 10));
   });
 
@@ -472,6 +511,31 @@ void main() {
       expect(cubit!.state.selectedId, 'moussa');
     });
 
+    testWidgets('boutique dont le back ne dit rien : jamais « trop tard »', (
+      tester,
+    ) async {
+      await pump(tester, loaded());
+      // ASOS n'est ni à temps ni en retard dans ces départs.
+      await paste(tester, 'https://www.asos.com/fr/robe/prd/1');
+      expect(find.byKey(const Key('shopping-link-late')), findsNothing);
+      expect(find.text("Ouvrir l'article"), findsOneWidget);
+      await tester.tap(_linkOpen);
+      await settle(tester);
+      expect(opened, hasLength(1));
+      expect(cubit!.state.selectedId, 'moussa');
+    });
+
+    testWidgets('touche « Aller » du clavier : même voyageur que le bouton', (
+      tester,
+    ) async {
+      await pump(tester, loaded());
+      await paste(tester, 'https://fr.shein.com/robe-p-1.html');
+      await tester.testTextInput.receiveAction(TextInputAction.go);
+      await settle(tester);
+      expect(opened, hasLength(1));
+      expect(cubit!.state.selectedId, 'fanta');
+    });
+
     testWidgets('lien refusé : la raison, rien ne s ouvre', (tester) async {
       await pump(tester, loaded());
       await paste(tester, 'http://promo-zara.xyz/x');
@@ -542,23 +606,55 @@ void main() {
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     for (final scale in [1.0, 1.3]) {
       testWidgets('360 dp, ${locale.languageCode}, texte $scale : aucun '
-          'débordement, liens sur une ligne', (tester) async {
-        await pump(
-          tester,
+          'débordement', (tester) async {
+        for (final state in [
           loaded(first: moussa(acceptsUnverified: false)),
-          locale: locale,
-          textScale: scale,
-          size: const Size(360, 1700),
-        );
-        expect(tester.takeException(), isNull);
-        for (final button in tester.widgetList<TextButton>(
-          find.byType(TextButton),
-        )) {
-          final height = tester.getSize(find.byWidget(button)).height;
-          expect(height, lessThanOrEqualTo(56));
+          loaded(selected: 'fanta'),
+          const ShoppingDeparturesState(
+            status: ShoppingDeparturesStatus.empty,
+            destination: abidjan,
+            preparing: true,
+          ),
+          const ShoppingDeparturesState(
+            status: ShoppingDeparturesStatus.needsCity,
+          ),
+        ]) {
+          await pump(
+            tester,
+            state,
+            locale: locale,
+            textScale: scale,
+            size: const Size(360, 2200),
+          );
+          expect(tester.takeException(), isNull, reason: '${state.status}');
         }
       });
     }
+
+    testWidgets('360 dp, ${locale.languageCode} : boutons à leur taille', (
+      tester,
+    ) async {
+      final body = find.byKey(const Key('shopping-departures-list'));
+      for (final state in [
+        const ShoppingDeparturesState(
+          status: ShoppingDeparturesStatus.empty,
+          destination: abidjan,
+        ),
+        const ShoppingDeparturesState(
+          status: ShoppingDeparturesStatus.needsCity,
+        ),
+        ShoppingDeparturesState(
+          status: ShoppingDeparturesStatus.loaded,
+          destination: abidjan,
+          departures: [moussa()],
+          selectedId: 'moussa',
+          hasMore: true,
+        ),
+      ]) {
+        await pump(tester, state, locale: locale);
+        expectDonyButtonLabelsFit(tester, body);
+      }
+    });
   }
 
   testWidgets('mode sombre : se construit', (tester) async {

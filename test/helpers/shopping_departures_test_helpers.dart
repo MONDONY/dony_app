@@ -80,13 +80,24 @@ class SeededDeparturesCubit extends ShoppingDeparturesCubit {
     ShoppingDeparturesState seed = const ShoppingDeparturesState(
       status: ShoppingDeparturesStatus.unavailable,
     ),
-  }) : super(shopping, ShoppingDestinationMemory(), analytics) {
+  }) : super(
+         shopping,
+         ShoppingDestinationMemory(),
+         analytics,
+         // Le 22 décembre, jour des dates limites de [moussa] et [fanta].
+         clock: () => now,
+       ) {
     emit(seed);
   }
+
+  /// Heure de l'accueil, à avancer pour un écran resté ouvert.
+  static DateTime now = DateTime.utc(2026, 12, 22, 10);
+
+  int refreshes = 0;
 
   @override
   Future<void> load({String? profileCity, String? profileCountry}) async {}
 
   @override
-  Future<void> refresh() async {}
+  Future<void> refresh() async => refreshes++;
 }

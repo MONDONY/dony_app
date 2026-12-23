@@ -25,6 +25,10 @@ class ShoppingDestinationMemory {
     }
   }
 
+  /// Ville affichée par l'accueil, pour la session seulement : celle du profil
+  /// n'est pas un choix à garder d'un lancement à l'autre.
+  void use(ShoppingDestination destination) => _session = destination;
+
   void remember(ShoppingDestination destination) {
     _session = destination;
     try {

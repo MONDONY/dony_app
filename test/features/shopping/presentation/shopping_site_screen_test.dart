@@ -15,6 +15,7 @@ import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
@@ -343,6 +344,21 @@ void main() {
       ShoppingTripChoiceStore.choose(choice());
       await pump(tester);
       expect(strip, findsNothing);
+    });
+
+    testWidgets('« Réserver » sans voyageur : la ville de l accueil part '
+        'quand même', (tester) async {
+      visible();
+      getIt.registerSingleton<ShoppingDestinationMemory>(
+        ShoppingDestinationMemory()..use(dakar),
+      );
+      ShoppingSelectionStore.add(article('a'));
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('shopping-selection-reserve')));
+      await settle(tester);
+      final args = searchExtra! as ShoppingTripsArgs;
+      expect(args.choice, isNull);
+      expect(args.destination, dakar);
     });
 
     testWidgets('« Réserver » part avec lui', (tester) async {

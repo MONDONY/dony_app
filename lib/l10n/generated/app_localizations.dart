@@ -47980,11 +47980,17 @@ abstract class AppLocalizations {
   /// **'Préparer ma liste'**
   String get shoppingPrepareList;
 
-  /// Accueil Shopping : message quand le voyageur choisi est complet ou parti. {traveler} = prénom.
+  /// Accueil Shopping : message quand le voyageur choisi est complet ou parti. Sans son prénom : le message n'est pas masqué du replay.
   ///
   /// In fr, this message translates to:
-  /// **'{traveler} n\'est plus disponible. Vérifiez qui vous l\'apporte.'**
-  String shoppingTravelerGone(String traveler);
+  /// **'Votre voyageur n\'est plus disponible. Vérifiez qui vous l\'apporte.'**
+  String get shoppingTravelerGone;
+
+  /// Feuille « Où faut-il livrer ? » : bouton, actif une fois la ville choisie dans la liste. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir qui part'**
+  String get shoppingDestinationConfirm;
 
   /// « Choisir un voyageur », bandeau après « Réserver » : le voyageur choisi est complet, parti ou trop proche du départ. {traveler} = prénom.
   ///

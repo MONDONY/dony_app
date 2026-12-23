@@ -14,7 +14,6 @@ import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_site_targets.dart';
-import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
@@ -264,13 +263,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
       merchantKey,
       surface: 'home',
     );
-    _push(
-      kShoppingTripsRoute,
-      extra: ShoppingTripsArgs(
-        draft: draft,
-        choice: ShoppingTripChoiceStore.value,
-      ),
-    );
+    _push(kShoppingTripsRoute, extra: ShoppingTripsArgs.forNewOrder(draft));
   });
 
   @override

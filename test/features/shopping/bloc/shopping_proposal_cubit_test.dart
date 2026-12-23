@@ -169,6 +169,14 @@ void main() {
     await build().submit(_form(_draft([_item('a')])));
     expect(ShoppingTripChoiceStore.value?.tripId, 'trip-1');
 
+    // Envoi reçu par le back, réponse perdue : le nouvel essai est refusé, la
+    // demande existe déjà sur ce trajet.
+    stubPropose(() async => throw const ServerException('x', kAlreadyBidCode));
+    when(() => negotiations.myNegotiations()).thenAnswer((_) async => []);
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value, isNull);
+
+    ShoppingTripChoiceStore.choose(choice('trip-1'));
     stubPropose(() async => _negotiation());
     await build().submit(_form(_draft([_item('a')])));
     expect(ShoppingTripChoiceStore.value, isNull);

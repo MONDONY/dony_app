@@ -6,7 +6,6 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
-import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
@@ -112,10 +111,7 @@ abstract final class ShoppingSelectionSheet {
                             unawaited(
                               router.push(
                                 kShoppingTripsRoute,
-                                extra: ShoppingTripsArgs(
-                                  draft: draft,
-                                  choice: ShoppingTripChoiceStore.value,
-                                ),
+                                extra: ShoppingTripsArgs.forNewOrder(draft),
                               ),
                             );
                           }

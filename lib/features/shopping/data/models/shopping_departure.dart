@@ -26,6 +26,22 @@ class ShoppingDeparture {
   final Map<String, DateTime> orderBefore;
   final List<String> lateMerchants;
 
+  /// Dernier jour pour commander dans [merchantCode], nul s'il est passé au
+  /// [today] (jour UTC, comme le back) ou si la boutique ne livre pas à temps.
+  DateTime? orderDayFor(String merchantCode, {required DateTime today}) {
+    final day = orderBefore[merchantCode];
+    final start = DateTime(today.year, today.month, today.day);
+    return day == null || day.isBefore(start) ? null : day;
+  }
+
+  /// Boutiques trop lentes, et celles dont le dernier jour est passé depuis la
+  /// lecture (écran resté ouvert).
+  List<String> lateOn(DateTime today) => [
+    for (final code in orderBefore.keys)
+      if (orderDayFor(code, today: today) == null) code,
+    ...lateMerchants,
+  ];
+
   /// L'identifiant technique du trajet seul : jamais un nom.
   @override
   String toString() =>

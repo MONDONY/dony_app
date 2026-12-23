@@ -3,8 +3,11 @@
 library;
 
 import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 
@@ -81,7 +84,20 @@ const kShoppingTripsRoute = '/shopping/voyageurs';
 /// brouillon d'une seule boutique posé par « Trouver un voyageur ».
 @immutable
 class ShoppingTripsArgs {
-  const ShoppingTripsArgs({required this.draft, this.choice});
+  const ShoppingTripsArgs({required this.draft, this.choice, this.destination});
+
+  /// Nouvelle commande : le voyageur et la ville de l'accueil Shopping. Pas
+  /// pour « Trouver un autre voyageur » d'un colis refusé, qui peut aller
+  /// ailleurs et dont le voyageur choisi est peut-être celui qui a refusé.
+  factory ShoppingTripsArgs.forNewOrder(ShoppingCartDraft draft) {
+    final choice = ShoppingTripChoiceStore.value;
+    return ShoppingTripsArgs(
+      draft: draft,
+      choice: choice,
+      destination:
+          choice?.destination ?? getItSafe<ShoppingDestinationMemory>()?.last,
+    );
+  }
 
   final ShoppingCartDraft draft;
 
@@ -90,14 +106,19 @@ class ShoppingTripsArgs {
   /// un autre voyageur » après un refus) : la liste des voyageurs.
   final ShoppingTripChoice? choice;
 
+  /// Ville de livraison de l'accueil Shopping, aussi quand personne n'y part.
+  /// Nulle : le pays du lecteur.
+  final ShoppingDestination? destination;
+
   @override
   bool operator ==(Object other) =>
       other is ShoppingTripsArgs &&
       identical(other.draft, draft) &&
-      other.choice == choice;
+      other.choice == choice &&
+      other.destination == destination;
 
   @override
-  int get hashCode => Object.hash(identityHashCode(draft), choice);
+  int get hashCode => Object.hash(identityHashCode(draft), choice, destination);
 
   /// Le code de la boutique et le nombre d'articles seulement
   /// ([ShoppingCartDraft.toString]) : jamais un nom ni une adresse.

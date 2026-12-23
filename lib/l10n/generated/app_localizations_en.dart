@@ -29968,9 +29968,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingPrepareList => 'Prepare my list';
 
   @override
-  String shoppingTravelerGone(String traveler) {
-    return '$traveler is no longer available. Check who brings it to you.';
-  }
+  String get shoppingTravelerGone =>
+      'Your traveler is no longer available. Check who brings it to you.';
+
+  @override
+  String get shoppingDestinationConfirm => 'See who leaves';
 
   @override
   String shoppingTravelerGoneForOrder(String traveler) {

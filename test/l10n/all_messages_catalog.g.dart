@@ -10291,8 +10291,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingNobodyTitle(placeholderMarker('city')),
   'shoppingNobodyBody': (l) => l.shoppingNobodyBody,
   'shoppingPrepareList': (l) => l.shoppingPrepareList,
-  'shoppingTravelerGone': (l) =>
-      l.shoppingTravelerGone(placeholderMarker('traveler')),
+  'shoppingTravelerGone': (l) => l.shoppingTravelerGone,
+  'shoppingDestinationConfirm': (l) => l.shoppingDestinationConfirm,
   'shoppingTravelerGoneForOrder': (l) =>
       l.shoppingTravelerGoneForOrder(placeholderMarker('traveler')),
   'shoppingWithTravelerBefore': (l) => l.shoppingWithTravelerBefore(
@@ -11723,7 +11723,6 @@ const textParameters = <String, List<String>>{
   'shoppingShopsTooLate': ['shops', 'traveler'],
   'shoppingSeeTraveler': ['traveler'],
   'shoppingNobodyTitle': ['city'],
-  'shoppingTravelerGone': ['traveler'],
   'shoppingTravelerGoneForOrder': ['traveler'],
   'shoppingWithTravelerBefore': ['traveler', 'date'],
   'shoppingWithTraveler': ['traveler'],

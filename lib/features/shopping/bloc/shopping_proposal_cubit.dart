@@ -236,11 +236,7 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           ?_downloadedPaths[i.localId],
         ],
       ]);
-      // Le voyageur choisi a sa demande : l'accueil Shopping en propose un
-      // autre, sans dire que celui-ci « n'est plus disponible ».
-      if (ShoppingTripChoiceStore.value?.tripId == form.trip.id) {
-        ShoppingTripChoiceStore.clear();
-      }
+      _forgetChoice(form.trip.id);
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));
@@ -260,6 +256,11 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
               ? ShoppingProposalRefusal.deliveryOutdated
               : null);
       final alreadyBid = refusal == null && code == kAlreadyBidCode;
+      // Une demande existe déjà sur ce trajet (envoi réussi mais mal reçu,
+      // accord à payer) : le voyageur choisi a servi.
+      if (alreadyBid || refusal == ShoppingProposalRefusal.agreementPending) {
+        _forgetChoice(form.trip.id);
+      }
       String? existing;
       if (refusal == ShoppingProposalRefusal.agreementPending) {
         existing = await _existingThread(form.trip.id, const {
@@ -282,6 +283,14 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           alreadyBid: alreadyBid,
         ),
       );
+    }
+  }
+
+  /// Le voyageur choisi a sa demande : l'accueil Shopping en propose un autre,
+  /// sans dire que celui-ci « n'est plus disponible ».
+  static void _forgetChoice(String tripId) {
+    if (ShoppingTripChoiceStore.value?.tripId == tripId) {
+      ShoppingTripChoiceStore.clear();
     }
   }
 

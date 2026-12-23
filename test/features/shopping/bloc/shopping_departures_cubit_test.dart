@@ -134,8 +134,8 @@ void main() {
     expect(cubit.state.preparing, isTrue);
   });
 
-  test('retour à une ville servie après une ville vide : le voyageur est '
-      'celui de la nouvelle ville, sans message', () async {
+  test('autre ville : le voyageur est celui de la nouvelle ville, sans '
+      'message', () async {
     await open();
     answer = (city, _) => ShoppingDeparturesPage(
       departures: city == 'Dakar' ? [fanta()] : [moussa()],
@@ -143,7 +143,75 @@ void main() {
     await cubit.chooseDestination(dakar);
     expect(ShoppingTripChoiceStore.value?.tripId, 'fanta');
     expect(ShoppingTripChoiceStore.value?.destination, dakar);
-    expect(cubit.state.goneTraveler, isNull);
+    expect(cubit.state.goneTraveler, isFalse);
+  });
+
+  test('ville sans départ, puis ville servie : le voyageur est celui de la '
+      'seconde', () async {
+    await open();
+    answer = (city, _) => ShoppingDeparturesPage(
+      departures: city == 'Dakar' ? [fanta()] : const [],
+    );
+    await cubit.chooseDestination(
+      const ShoppingDestination(city: 'Douala', countryCode: 'CM'),
+    );
+    expect(ShoppingTripChoiceStore.value, isNull);
+    await cubit.chooseDestination(dakar);
+    expect(ShoppingTripChoiceStore.value?.tripId, 'fanta');
+    expect(ShoppingTripChoiceStore.value?.destination, dakar);
+    expect(cubit.state.goneTraveler, isFalse);
+  });
+
+  test('ville changée puis lecture en échec : le voyageur de l ancienne ville '
+      'est oublié', () async {
+    await open();
+    expect(ShoppingTripChoiceStore.value?.destination, abidjan);
+    answer = (_, _) => throw Exception('coupure');
+    await cubit.chooseDestination(dakar);
+    expect(cubit.state.status, ShoppingDeparturesStatus.unavailable);
+    expect(ShoppingTripChoiceStore.value, isNull);
+  });
+
+  group('voyageur choisi au-delà des dix premiers départs', () {
+    ShoppingDeparture at(int i) => ShoppingDeparture(
+      trip: departureTrip('v$i', name: 'V$i'),
+      orderBefore: {'zara': DateTime(2026, 12, 27)},
+    );
+
+    test('toujours là : gardé, jamais dit « plus disponible »', () async {
+      answer = (_, size) => ShoppingDeparturesPage(
+        departures: [for (var i = 0; i < size && i < 12; i++) at(i)],
+        hasMore: size < 12,
+      );
+      ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(at(11), abidjan));
+      await open();
+      expect(cubit.state.selectedId, 'v11');
+      expect(cubit.state.goneTraveler, isFalse);
+      expect(ShoppingTripChoiceStore.value?.tripId, 'v11');
+      expect(asked.map((a) => a.$3), [10, 50]);
+    });
+
+    test('vraiment parti : dit après avoir tout lu', () async {
+      answer = (_, size) => ShoppingDeparturesPage(
+        departures: [for (var i = 0; i < size && i < 12; i++) at(i)],
+        hasMore: size < 12,
+      );
+      ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(moussa(), abidjan));
+      await open();
+      expect(cubit.state.selectedId, 'v0');
+      expect(cubit.state.goneTraveler, isTrue);
+    });
+  });
+
+  test('voyageur changé ailleurs, relecture en échec : l accueil suit le '
+      'choix, et l ancien se reprend', () async {
+    await open();
+    ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(fanta(), abidjan));
+    answer = (_, _) => throw Exception('hors ligne');
+    await cubit.refresh();
+    expect(cubit.state.selectedId, 'fanta');
+    cubit.select('moussa', source: ShoppingDepartureSource.list);
+    expect(ShoppingTripChoiceStore.value?.tripId, 'moussa');
   });
 
   test('même ville choisie de nouveau : rien ne se relit', () async {
@@ -177,20 +245,20 @@ void main() {
     cubit.select('fanta', source: ShoppingDepartureSource.list);
     await cubit.refresh();
     expect(cubit.state.selectedId, 'fanta');
-    expect(cubit.state.goneTraveler, isNull);
+    expect(cubit.state.goneTraveler, isFalse);
   });
 
-  test('voyageur choisi devenu complet : le suivant, et son nom à dire une '
+  test('voyageur choisi devenu complet : le suivant, à dire une '
       'fois', () async {
     await open();
     answer = (_, _) => ShoppingDeparturesPage(departures: [fanta()]);
     await cubit.refresh();
 
     expect(cubit.state.selectedId, 'fanta');
-    expect(cubit.state.goneTraveler, 'Moussa D.');
+    expect(cubit.state.goneTraveler, isTrue);
     expect(ShoppingTripChoiceStore.value?.tripId, 'fanta');
     cubit.goneAcknowledged();
-    expect(cubit.state.goneTraveler, isNull);
+    expect(cubit.state.goneTraveler, isFalse);
   });
 
   test('« Voir plus » : déplie, puis allonge la liste', () async {

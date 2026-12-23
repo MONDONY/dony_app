@@ -40,6 +40,12 @@ void main() {
     expect(ShoppingDestinationMemory(hive: hive).last, isNull);
   });
 
+  test('ville affichée sans être choisie : pour la session seulement', () {
+    final memory = ShoppingDestinationMemory(hive: hive)..use(abidjan);
+    expect(memory.last, abidjan);
+    expect(ShoppingDestinationMemory(hive: hive).last, isNull);
+  });
+
   test('stockage en panne : la session suffit, rien ne lève', () {
     when(() => hive.userPrefs).thenThrow(HiveError('fermé'));
     final memory = ShoppingDestinationMemory(hive: hive);

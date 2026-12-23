@@ -17,7 +17,6 @@ import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
     show kShoppingDefaultDeliveryCountry, kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
-import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
@@ -82,7 +81,13 @@ class ShoppingTripsScreen extends StatelessWidget {
             final cubit = getIt<ShoppingTripsCubit>();
             // Avec un voyageur choisi, la liste ne se lit que si elle sert.
             if (choice == null) {
-              unawaited(cubit.load(args.draft, readerCountry: country));
+              unawaited(
+                cubit.load(
+                  args.draft,
+                  readerCountry: country,
+                  destination: args.destination,
+                ),
+              );
             }
             return cubit;
           },
@@ -137,6 +142,9 @@ class _ShoppingTripsView extends StatelessWidget {
   void _onChecked(BuildContext context, ShoppingTripCheckState check) {
     switch (check) {
       case ShoppingTripReady(:final trip, :final deliveryDate):
+        // Retour touché pendant la vérification : l'écran s'en va, rien ne
+        // s'ouvre par-dessus.
+        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
         final args = ShoppingProposalArgs(
           draft: draft,
           trip: trip,
@@ -345,28 +353,26 @@ class _ShoppingTripsView extends StatelessWidget {
   /// Le voyageur touché remplace celui de l'accueil Shopping : le site de la
   /// boutique le rappelle, avec le dernier jour de cette boutique (les autres
   /// se lisent au retour sur l'accueil). Ce jour garde la marge du back :
-  /// autant de jours après aujourd'hui que son départ en a après le premier
-  /// départ accepté.
+  /// autant de jours après celui de la lecture que son départ en a après le
+  /// premier départ accepté.
   void _remember(ShoppingTripsLoaded view, AnnouncementModel trip) {
     DateTime utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
     final spare = utc(
       trip.departureDate,
     ).difference(utc(view.page.earliestDeparture)).inDays;
-    final now = DateTime.now().toUtc();
+    final end = view.page.deliveryDateMax;
     ShoppingTripChoiceStore.choose(
       ShoppingTripChoice(
         tripId: trip.id,
         travelerName: trip.traveler?.displayName?.trim() ?? '',
         departureDate: trip.departureDate,
-        destination: ShoppingDestination(
-          city: trip.arrivalCity,
-          countryCode: trip.arrivalCountryCode,
-        ),
+        // La liste a été demandée pour cette ville.
+        destination: choice!.destination,
         orderBefore: {
           draft.merchantCode ?? kShoppingOtherMerchantCode: DateTime(
-            now.year,
-            now.month,
-            now.day + spare,
+            end.year,
+            end.month,
+            end.day - view.maxDays + spare,
           ),
         },
       ),

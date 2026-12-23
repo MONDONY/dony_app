@@ -66,9 +66,14 @@ class ShoppingSelectionVault {
   /// rien.
   int _generation = 0;
 
-  /// Remet la liste gardée dans [ShoppingSelectionStore]. Rien si la
-  /// session a déjà des articles, si la liste est celle d'un autre compte,
-  /// trop vieille ou illisible (elle est alors effacée).
+  /// Le contenu gardé a été relu (ou n'est plus à relire) : écrire par-dessus
+  /// n'en perd rien.
+  bool _settled = false;
+
+  /// Remet la liste gardée dans [ShoppingSelectionStore] et le voyageur dans
+  /// [ShoppingTripChoiceStore], chacun seulement si la session n'a pas déjà le
+  /// sien. Rien si le contenu est celui d'un autre compte, trop vieux ou
+  /// illisible (il est alors effacé).
   ///
   /// Rend faux si le trousseau n'a pas répondu : la liste gardée existe
   /// peut-être encore, ses photos ne doivent pas être effacées.
@@ -82,40 +87,38 @@ class ShoppingSelectionVault {
   }
 
   Future<bool> _restore() async {
-    if (_inUse) return true;
     final uid = _uid();
     final generation = _generation;
     try {
       final raw = await _storage.read(_key);
-      if (raw == null) return true;
+      if (raw == null) return _settled = true;
       final saved = await _read(raw);
       if (saved == null) {
         await _storage.delete(_key);
-        return true;
+        return _settled = true;
       }
       // Dernier contrôle, sans attente avant de rendre les articles.
-      if (generation != _generation || uid != _uid() || _inUse) {
-        return true;
-      }
+      if (generation != _generation || uid != _uid()) return true;
       _restoring = true;
       try {
-        ShoppingSelectionStore.restore(saved.items);
+        // Un voyageur est choisi d'office dès l'accueil : sa présence ne doit
+        // pas faire perdre les articles relus après lui.
+        if (ShoppingSelectionStore.items.isEmpty) {
+          ShoppingSelectionStore.restore(saved.items);
+        }
         final trip = saved.trip;
-        if (trip != null) ShoppingTripChoiceStore.choose(trip);
+        if (trip != null && ShoppingTripChoiceStore.value == null) {
+          ShoppingTripChoiceStore.choose(trip);
+        }
       } finally {
         _restoring = false;
       }
-      return true;
+      return _settled = true;
     } on Object catch (e) {
       _log('restore', e);
       return false;
     }
   }
-
-  /// La session a déjà un article ou un voyageur : rien n'est relu dessus.
-  static bool get _inUse =>
-      ShoppingSelectionStore.items.isNotEmpty ||
-      ShoppingTripChoiceStore.value != null;
 
   /// Articles et voyageur de [raw], ou `null` si rien n'est à garder. Un
   /// voyageur déjà parti est écarté, les articles restent.
@@ -185,9 +188,22 @@ class ShoppingSelectionVault {
   }
 
   Future<void> _write(String? uid) async {
+    // Trousseau muet au lancement : la liste gardée se relit avant d'être
+    // remplacée. Toujours muet, une session sans article n'écrit rien.
+    if (!_settled &&
+        ShoppingSelectionStore.items.isEmpty &&
+        uid != null &&
+        uid == _uid() &&
+        !await _restore()) {
+      return;
+    }
     final items = ShoppingSelectionStore.items;
     final trip = ShoppingTripChoiceStore.value;
-    if (items.isEmpty && trip == null) return _storage.delete(_key);
+    if (items.isEmpty && trip == null) {
+      await _storage.delete(_key);
+      _settled = true;
+      return;
+    }
     if (uid == null || uid != _uid()) return;
     await _storage.write(
       _key,
@@ -199,12 +215,14 @@ class ShoppingSelectionVault {
         'trip': ?trip?.toJson(),
       }),
     );
+    _settled = true;
   }
 
   /// Efface la liste gardée (déconnexion, changement de compte), sans
   /// attendre qu'un changement la vide. Ne lève jamais.
   Future<void> forget() {
     _generation++;
+    _settled = true;
     _timer?.cancel();
     _timer = null;
     return _enqueue(() => _storage.delete(_key));
