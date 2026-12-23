@@ -8,9 +8,12 @@ import 'package:flutter/material.dart';
 
 /// Mesures de la capsule flottante de la barre d'onglets.
 abstract final class DonyNavMetrics {
-  static const double height = 64;
-  static const double compactHeight = 48;
+  static const double height = 48;
+  static const double compactHeight = 38;
   static const double compactWidth = 268;
+
+  /// Hauteur touchable des onglets, même quand la capsule est plus fine.
+  static const double touchHeight = 48;
 
   /// Marge intérieure entre le bord de la capsule et la pastille.
   static const double inset = 4;
@@ -165,67 +168,81 @@ class _DonyNavCapsuleState extends State<DonyNavCapsule>
                     color: Theme.of(context).scaffoldBackgroundColor,
                   ),
                 ),
-              Positioned(
-                bottom: DonyNavMetrics.bottomGap(safeBottom),
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  child: items,
-                  builder: (context, child) {
-                    final t = _controller.value;
-                    return Container(
-                      key: const Key('nav-capsule'),
-                      width: lerpDouble(
-                        fullWidth,
-                        math.min(DonyNavMetrics.compactWidth, fullWidth),
-                        t,
-                      ),
-                      height: lerpDouble(
-                        DonyNavMetrics.height,
-                        DonyNavMetrics.compactHeight,
-                        t,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DonyNavMetrics.inset,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark && !highContrast
-                            ? DonyColors.neutralDark200
-                            : cs.surface,
-                        borderRadius: BorderRadius.circular(DonyRadius.full),
-                        border: donyCardBorder(context),
-                        boxShadow: [
+              AnimatedBuilder(
+                animation: _controller,
+                child: items,
+                builder: (context, child) {
+                  final t = _controller.value;
+                  final width = lerpDouble(
+                    fullWidth,
+                    math.min(DonyNavMetrics.compactWidth, fullWidth),
+                    t,
+                  )!;
+                  final height = lerpDouble(
+                    DonyNavMetrics.height,
+                    DonyNavMetrics.compactHeight,
+                    t,
+                  )!;
+                  final capsule = Container(
+                    key: const Key('nav-capsule'),
+                    width: width,
+                    height: height,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DonyNavMetrics.inset,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark && !highContrast
+                          ? DonyColors.neutralDark200
+                          : cs.surface,
+                      borderRadius: BorderRadius.circular(DonyRadius.full),
+                      border: donyCardBorder(context),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isDark
+                              ? Colors.black.withValues(alpha: 0.5)
+                              : DonyColors.ink800.withValues(alpha: 0.18),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                        if (!isDark)
                           BoxShadow(
-                            color: isDark
-                                ? Colors.black.withValues(alpha: 0.5)
-                                : DonyColors.ink800.withValues(alpha: 0.18),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
+                            color: DonyColors.ink800.withValues(alpha: 0.10),
+                            blurRadius: 3,
+                            offset: const Offset(0, 1),
                           ),
-                          if (!isDark)
-                            BoxShadow(
-                              color: DonyColors.ink800.withValues(alpha: 0.10),
-                              blurRadius: 3,
-                              offset: const Offset(0, 1),
-                            ),
-                        ],
-                      ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          _SlidingPill(
-                            index: widget.currentIndex,
-                            count: widget.itemCount,
-                            duration: _reduceMotion ? Duration.zero : _duration,
-                            color: isDark
-                                ? DonyColors.blueDark100
-                                : DonyColors.blue100,
+                      ],
+                    ),
+                    child: _SlidingPill(
+                      index: widget.currentIndex,
+                      count: widget.itemCount,
+                      duration: _reduceMotion ? Duration.zero : _duration,
+                      color: isDark
+                          ? DonyColors.blueDark100
+                          : DonyColors.blue100,
+                    ),
+                  );
+                  // Les onglets gardent leur hauteur touchable : ils dépassent
+                  // la capsule réduite, d'autant au-dessus que dessous.
+                  return Positioned(
+                    bottom:
+                        DonyNavMetrics.bottomGap(safeBottom) -
+                        (DonyNavMetrics.touchHeight - height) / 2,
+                    width: width,
+                    height: DonyNavMetrics.touchHeight,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        capsule,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DonyNavMetrics.inset,
                           ),
-                          child!,
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                          child: child,
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           );

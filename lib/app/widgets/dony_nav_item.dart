@@ -69,9 +69,8 @@ class DonyNavItem extends StatelessWidget {
 
   /// Boîte de l'icône, repère des badges.
   static const double iconBoxWidth = 44;
-  static const double iconBoxHeight = 25;
-  static const double _iconSize = 23;
-  static const double _labelGap = 3;
+  static const double iconBoxHeight = 21;
+  static const double _iconSize = 19;
 
   bool get _active => index == currentIndex;
 
@@ -147,26 +146,20 @@ class DonyNavItem extends StatelessWidget {
             ),
             _FadingLabel(
               compactness: compactness,
-              child: Padding(
-                padding: const EdgeInsets.only(top: _labelGap),
-                child: ExcludeSemantics(
-                  // Même règle que les barres iOS et Android : le libellé suit
-                  // peu la taille de texte du téléphone, la place est comptée.
-                  child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.15,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 11,
-                          color: color,
-                          fontWeight: _active
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                        ),
+              child: ExcludeSemantics(
+                // Même règle que les barres iOS et Android : le libellé suit
+                // peu la taille de texte du téléphone, la place est comptée.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.15,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: _active ? FontWeight.w700 : FontWeight.w600,
                       ),
                     ),
                   ),
@@ -227,10 +220,15 @@ class DonyNavItem extends StatelessWidget {
           strokeAlign: BorderSide.strokeAlignOutside,
         ),
       ),
-      child: DonyAvatar(
-        name: avatarName!,
-        imageUrl: avatarUrl,
-        size: DonyAvatarSize.xs,
+      child: SizedBox.square(
+        dimension: iconBoxHeight,
+        child: FittedBox(
+          child: DonyAvatar(
+            name: avatarName!,
+            imageUrl: avatarUrl,
+            size: DonyAvatarSize.xs,
+          ),
+        ),
       ),
     );
   }

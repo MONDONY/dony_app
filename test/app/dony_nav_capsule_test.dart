@@ -2,6 +2,7 @@ import 'package:dony/app/nav_bar_compact_cubit.dart';
 import 'package:dony/app/widgets/dony_nav_capsule.dart';
 import 'package:dony/app/widgets/dony_nav_item.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -103,7 +104,7 @@ void main() {
     final rect = capsule(tester);
     expect(rect.left, 16);
     expect(rect.right, 411 - 16);
-    expect(rect.height, 64);
+    expect(rect.height, 48);
     expect(rect.bottom, 914 - 24);
   });
 
@@ -115,14 +116,15 @@ void main() {
 
     compact();
     await tester.pumpAndSettle();
-    expect(capsule(tester).size, const Size(268, 48));
+    expect(capsule(tester).size, const Size(268, 38));
+    expect(capsule(tester).bottom, 914 - 24, reason: 'posée au même niveau');
     expect(capsule(tester).center.dx, closeTo(411 / 2, 0.5));
     expect(find.text('Messages').hitTestable(), findsNothing);
     expect(tester.getSize(find.byType(DonyNavCapsule)), slot);
 
     cubit.expand();
     await tester.pumpAndSettle();
-    expect(capsule(tester).height, 64);
+    expect(capsule(tester).height, 48);
     expect(find.text('Messages').hitTestable(), findsOneWidget);
     // Un flux Firestore serait rouvert à chaque reconstruction.
     expect(itemBuilds, builds);
@@ -138,6 +140,19 @@ void main() {
     for (final item in find.byType(DonyNavItem).evaluate()) {
       expect(item.size!.width, greaterThanOrEqualTo(44));
       expect(item.size!.height, greaterThanOrEqualTo(44));
+    }
+  });
+
+  testWidgets('les icônes restent centrées dans la capsule réduite', (
+    tester,
+  ) async {
+    await pump(tester);
+    compact();
+    await tester.pumpAndSettle();
+    for (final icon in find.byType(DonyIcon).evaluate()) {
+      final box = icon.renderObject! as RenderBox;
+      final center = box.localToGlobal(box.size.center(Offset.zero));
+      expect(center.dy, closeTo(capsule(tester).center.dy, 1));
     }
   });
 
@@ -181,7 +196,7 @@ void main() {
     await pump(tester, accessibleNavigation: true);
     compact();
     await tester.pumpAndSettle();
-    expect(capsule(tester).height, 64);
+    expect(capsule(tester).height, 48);
   });
 
   testWidgets('animations coupées : réduite d un coup', (tester) async {
@@ -189,7 +204,7 @@ void main() {
     compact();
     await tester.pump();
     await tester.pump();
-    expect(capsule(tester).height, 48);
+    expect(capsule(tester).height, 38);
   });
 
   testWidgets('écran large : largeur limitée et centrée', (tester) async {
