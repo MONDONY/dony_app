@@ -535,6 +535,9 @@ class _ParcelRow extends StatelessWidget {
           vertical: DonySpacing.md,
         ),
         child: Row(
+          crossAxisAlignment: next == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(
               child: CircleAvatar(
@@ -574,40 +577,48 @@ class _ParcelRow extends StatelessWidget {
                       ),
                     ),
                   ],
+                  // Sous le nom, sur toute la largeur : à côté, « Valider la
+                  // récupération » était coupé sur un écran de 360 dp.
+                  if (next != null) ...[
+                    const SizedBox(height: DonySpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        key: Key('suivi-validate-${bid.id}'),
+                        onPressed: () => onValidate(bid, next),
+                        style: TextButton.styleFrom(
+                          backgroundColor: cs.primary.withValues(alpha: 0.10),
+                          foregroundColor: cs.primary,
+                          minimumSize: const Size(44, 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DonySpacing.md,
+                          ),
+                        ),
+                        child: Text(
+                          l.suiviValidateStep(next),
+                          textAlign: TextAlign.center,
+                          style: tt.labelLarge,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(width: DonySpacing.sm),
-            // Flexible : à 200 % de texte, le libellé passe à la ligne au
-            // lieu de pousser la ligne hors de l'écran.
-            Flexible(
-              flex: 2,
-              child: next != null
-                  ? TextButton(
-                      key: Key('suivi-validate-${bid.id}'),
-                      onPressed: () => onValidate(bid, next),
-                      style: TextButton.styleFrom(
-                        backgroundColor: cs.primary.withValues(alpha: 0.10),
-                        foregroundColor: cs.primary,
-                        minimumSize: const Size(44, 44),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: DonySpacing.md,
-                        ),
-                      ),
-                      child: Text(
-                        l.suiviValidateStep(next),
-                        textAlign: TextAlign.center,
-                        style: tt.labelLarge,
-                      ),
-                    )
-                  : Text(
-                      awaitsReception
-                          ? l.suiviShoppingOnReceipt
-                          : l.suiviAllValidated,
-                      textAlign: TextAlign.end,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-            ),
+            // Rien à valider : l'état tient à côté du nom.
+            if (next == null) ...[
+              const SizedBox(width: DonySpacing.sm),
+              Flexible(
+                flex: 2,
+                child: Text(
+                  awaitsReception
+                      ? l.suiviShoppingOnReceipt
+                      : l.suiviAllValidated,
+                  textAlign: TextAlign.end,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ),
+            ],
           ],
         ),
       ),
