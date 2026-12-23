@@ -528,6 +528,18 @@ class _PackageRequestCreateScreenState
       final created = state.createdRequest!;
       // Publication arrêtée plus tôt par la vérification d'identité.
       if (!isDraft && !isEditing) _kycGate?.publicationSucceeded();
+      // Affiche de la demande : bouton de l'écran, et fenêtre de la roue.
+      void sharePoster(BuildContext routeContext) {
+        final router = GoRouter.of(routeContext);
+        Navigator.of(routeContext).pop();
+        _leaveWizardTo(
+          context,
+          router,
+          '/package-requests/$requestId/affiche',
+          extra: created,
+        );
+      }
+
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (routeContext) => DonySuccessScreen(
@@ -602,16 +614,10 @@ class _PackageRequestCreateScreenState
                 : l10n.tripPublishSuccessShareCta,
             onSecondary: isDraft || isEditing
                 ? null
-                : () {
-                    final router = GoRouter.of(routeContext);
-                    Navigator.of(routeContext).pop();
-                    _leaveWizardTo(
-                      context,
-                      router,
-                      '/package-requests/$requestId/affiche',
-                      extra: created,
-                    );
-                  },
+                : () => sharePoster(routeContext),
+            momentShare: isDraft || isEditing
+                ? null
+                : () => sharePoster(routeContext),
           ),
         ),
       );

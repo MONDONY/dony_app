@@ -349,7 +349,7 @@ void main() {
         when(() => sessionProbe.hasRealSession).thenReturn(true);
         when(() => fcm.getToken()).thenAnswer((_) async => 'fcm-token-xyz');
 
-        await service.requestPermission();
+        expect(await service.requestPermission(), isTrue);
         await Future<void>.delayed(Duration.zero);
 
         verify(
@@ -372,7 +372,7 @@ void main() {
         // verifyNever serait vrai que la garde fonctionne ou pas.
         when(() => fcm.getToken()).thenAnswer((_) async => 'fcm-token-xyz');
 
-        await service.requestPermission();
+        expect(await service.requestPermission(), isFalse);
         await Future<void>.delayed(Duration.zero);
 
         verifyNever(() => mockDio.put(any(), data: any(named: 'data')));

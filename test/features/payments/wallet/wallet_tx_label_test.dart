@@ -66,6 +66,7 @@ void main() {
     expect(walletTxLabel(fr, _tx('SELF_REFUND_OUT')), 'Remboursement');
     expect(walletTxLabel(fr, _tx('BID_PAYMENT')), 'Paiement colis');
     expect(walletTxLabel(fr, _tx('REFERRAL_REWARD')), 'Parrainage');
+    expect(walletTxLabel(fr, _tx('WHEEL_REWARD')), 'Gain à la roue');
     expect(walletTxLabel(fr, _tx('TOP_UP_CODE')), 'Code de recharge');
     expect(walletTxLabel(fr, _tx('ADMIN_CREDIT')), 'Crédit Yadony');
     expect(walletTxLabel(fr, _tx('ADMIN_DEBIT')), 'Ajustement Yadony');

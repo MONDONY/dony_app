@@ -353,6 +353,8 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // Un filleul a fait son premier envoi : la récompense est à choisir sur
     // l'écran Parrainage (yadony-back #528).
     'REFERRAL_REWARD_AVAILABLE' => '/profile/referral',
+    // Rappel choisi par la personne : ses tours sont de nouveau jouables.
+    'WHEEL_READY' => '/profile/wheel',
     // Bienvenue du filleul (yadony-back #774) : le code de parrainage et la
     // réduction de -5 % sur le premier envoi sont dans le texte ; la
     // notification mène au début de l'envoi d'un colis. Le type suffit, le

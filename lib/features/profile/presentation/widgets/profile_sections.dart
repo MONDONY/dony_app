@@ -3,6 +3,7 @@ import 'package:dony/core/config/sms_auth_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/store_review_service.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
@@ -14,6 +15,8 @@ import 'package:dony/features/profile/presentation/widgets/add_contact_sheets.da
 import 'package:dony/features/profile/presentation/widgets/wallet_balance_card.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
 import 'package:dony/features/referral/presentation/widgets/redeem_code_bottom_sheet.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
+import 'package:dony/features/rewards/presentation/widgets/profile_rewards_tiles.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/effective_stripe_status.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -312,6 +315,8 @@ class ProfileAdvantagesSection extends StatelessWidget {
                   );
                 },
               ),
+              if (maybeRead<WheelsCubit>(context) != null)
+                const ProfileRewardsTiles(),
               BlocBuilder<ReferralBloc, ReferralState>(
                 builder: (context, referralState) {
                   final alreadyReferred =
