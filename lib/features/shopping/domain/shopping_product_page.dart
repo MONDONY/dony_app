@@ -270,7 +270,11 @@ bool isShoppingProductPageReadable(Uri page) =>
 /// [ShoppingPageRefusal.listing] ensuite : [isShoppingListingPage] ou
 /// [isShoppingHomePage].
 ShoppingPageRefusal? shoppingPageRefusal(Uri page) {
-  if (_isSensitivePage(page)) return ShoppingPageRefusal.sensitive;
+  // Une caisse n'est jamais lue, y compris celles que seule la règle de
+  // l'alerte connaît ([isShoppingPaymentPage]).
+  if (_isSensitivePage(page) || isShoppingPaymentPage(page)) {
+    return ShoppingPageRefusal.sensitive;
+  }
   if (isShoppingListingPage(page) || isShoppingHomePage(page)) {
     return ShoppingPageRefusal.listing;
   }

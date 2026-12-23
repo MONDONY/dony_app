@@ -520,6 +520,28 @@ void main() {
     });
   });
 
+  // Une page qui déclenche « Attendez avant de payer » ne doit jamais être lue
+  // par « Ajouter » (décision D1) : les deux règles ne peuvent pas diverger.
+  test('toute page de paiement est aussi une page jamais lue', () {
+    for (final u in [
+      'https://www.zara.com/fr/fr/shop/54613460109/shipping',
+      'https://www.zara.com/fr/fr/shop/54613460109/user/personal-data',
+      'https://www.amazon.fr/checkout/entry/cart',
+      'https://www.amazon.fr/checkout/p/p-403-1234567-1234567/address',
+      'https://www2.hm.com/fr_fr/checkout',
+      'https://boutique.exemple.fr/fr/commander/',
+      'https://boutique.exemple.fr/caisse.html',
+    ]) {
+      final page = Uri.parse(u);
+      expect(isShoppingPaymentPage(page), isTrue, reason: u);
+      expect(
+        shoppingPageRefusal(page),
+        ShoppingPageRefusal.sensitive,
+        reason: u,
+      );
+    }
+  });
+
   test('panier mobile d’Amazon : jamais lu, sa fiche mobile si', () {
     expect(
       shoppingPageRefusal(
