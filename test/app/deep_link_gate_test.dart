@@ -99,6 +99,29 @@ void main() {
       expect(navigated, ['/announcements/bbb/trip']);
     });
 
+    group('conversation déjà ouverte (notification de message)', () {
+      const conversation =
+          '/conversations/3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+
+      test('même conversation : pas de second écran par-dessus', () {
+        location = conversation;
+
+        gate.dispatch(conversation);
+
+        expect(navigated, isEmpty);
+        expect(gate.pendingRoute, isNull);
+      });
+
+      test('autre conversation : elle s\'ouvre', () {
+        location = conversation;
+        const other = '/conversations/9b2c4d6e-1f3a-4b5c-8d7e-0a1b2c3d4e5f';
+
+        gate.dispatch(other);
+
+        expect(navigated, [other]);
+      });
+    });
+
     group('écran d\'attente mobile money déjà ouvert (retour Wave)', () {
       const bidAwaiting =
           '/bids/3f2504e0-4f89-41d3-9a0c-0305e82c3301/mobile-money/awaiting';
