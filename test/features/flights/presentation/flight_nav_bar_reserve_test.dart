@@ -1,14 +1,45 @@
-import 'package:dony/app/main_shell.dart';
+import 'package:dony/app/widgets/dony_nav_capsule.dart';
 import 'package:dony/features/flights/presentation/widgets/flight_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<double> reserveWith(WidgetTester tester, EdgeInsets padding) async {
+  testWidgets('sous la barre d\'onglets, réserve sa hauteur une seule fois', (
+    tester,
+  ) async {
     late double reserve;
     await tester.pumpWidget(
       MediaQuery(
-        data: MediaQueryData(padding: padding),
+        data: const MediaQueryData(padding: EdgeInsets.only(bottom: 34)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          // Même montage que le shell : contenu derrière la barre.
+          child: Scaffold(
+            extendBody: true,
+            body: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  reserve = flightNavBarReserve(context);
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+            bottomNavigationBar: SizedBox(
+              height: DonyNavMetrics.slotHeight(34),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(reserve, DonyNavMetrics.slotHeight(34));
+  });
+
+  testWidgets('hors du shell, réserve la marge système', (tester) async {
+    late double reserve;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(padding: EdgeInsets.only(bottom: 34)),
         child: Builder(
           builder: (context) {
             reserve = flightNavBarReserve(context);
@@ -17,24 +48,7 @@ void main() {
         ),
       ),
     );
-    return reserve;
-  }
 
-  testWidgets('réserve la hauteur de la barre d\'onglets sans encoche', (
-    tester,
-  ) async {
-    expect(
-      await reserveWith(tester, EdgeInsets.zero),
-      MainShell.navBarContentHeight,
-    );
-  });
-
-  testWidgets('ajoute la marge système du bas (barre de gestes)', (
-    tester,
-  ) async {
-    expect(
-      await reserveWith(tester, const EdgeInsets.only(bottom: 34)),
-      MainShell.navBarContentHeight + 34,
-    );
+    expect(reserve, 34);
   });
 }

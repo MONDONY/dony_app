@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dony/app/main_shell.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/injection.dart';
@@ -416,9 +415,7 @@ class _ActivitesHubViewState extends State<_ActivitesHubView> {
                   DonySpacing.lg,
                   DonySpacing.xl,
                   DonySpacing.lg,
-                  MainShell.navBarContentHeight +
-                      MediaQuery.paddingOf(context).bottom +
-                      DonySpacing.lg,
+                  MediaQuery.paddingOf(context).bottom + DonySpacing.lg,
                 ),
                 sliver: SliverList.list(
                   children: [

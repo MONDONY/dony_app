@@ -451,10 +451,7 @@ void main() {
       );
       await pump(tester, padding: const FakeViewPadding(top: 47, bottom: 34));
       final rect = tester.getRect(bubble());
-      expect(
-        rect.bottom,
-        lessThanOrEqualTo(844 - 34 - MainShell.navBarContentHeight),
-      );
+      expect(rect.bottom, lessThanOrEqualTo(844 - MainShell.navBarHeight(34)));
       expect(rect.right, closeTo(390 - 12, 0.5));
     });
 

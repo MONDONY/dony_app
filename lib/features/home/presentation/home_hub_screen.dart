@@ -55,10 +55,6 @@ String homeHubSearchLocation(SearchMode mode) =>
 /// Nombre de cartes du carrousel de résultats.
 const kHomeHubCarouselSize = 5;
 
-/// Marge basse sous le contenu : le dernier bloc dépasse la barre du bas
-/// flottante.
-const double _kFloatingNavClearance = 96;
-
 /// Nouvel accueil, montré au groupe `test` du test A/B de l'accueil
 /// (`HomeExperienceCubit`). Le groupe `control` garde [HomeScreen].
 ///
@@ -160,9 +156,10 @@ class _HomeHubViewState extends State<_HomeHubView> {
         child: FlightsVisibleBuilder(
           builder: (context, flights) => ListView(
             key: const Key('home-hub-list'),
-            padding: const EdgeInsets.only(
+            // La marge basse compte déjà la barre d'onglets (extendBody).
+            padding: EdgeInsets.only(
               top: DonySpacing.base,
-              bottom: _kFloatingNavClearance,
+              bottom: MediaQuery.paddingOf(context).bottom + DonySpacing.base,
             ),
             children: [
               Padding(

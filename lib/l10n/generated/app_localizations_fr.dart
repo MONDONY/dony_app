@@ -2009,9 +2009,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shellOrbTracking => 'Suivi';
 
   @override
-  String get shellOrbQrScanner => 'Lecteur QR';
-
-  @override
   String get shellPlaceholderConfirmPayment => 'Confirmer paiement';
 
   @override
