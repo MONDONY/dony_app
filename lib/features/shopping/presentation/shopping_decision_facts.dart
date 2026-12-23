@@ -90,6 +90,7 @@ class ShoppingDecisionFacts extends StatelessWidget {
               icon: 'map-pin',
               title: [
                 address.street.trim(),
+                address.extra?.trim() ?? '',
                 address.cityLine,
               ].where((p) => p.isNotEmpty).join(', '),
               detail: l.shoppingDecisionAddressHint(

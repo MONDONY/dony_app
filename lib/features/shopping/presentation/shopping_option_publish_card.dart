@@ -65,12 +65,24 @@ class ShoppingOptionPublishCard extends StatelessWidget {
     );
   }
 
+  /// L'option a un sens pour ce trajet et ce compte, et le back l'a rendue.
+  static bool _offered(
+    BuildContext context, {
+    required TransportMode? transportMode,
+    required bool hasDepartureStore,
+  }) =>
+      transportMode == TransportMode.plane &&
+      !hasDepartureStore &&
+      shoppingVisible() &&
+      maybeRead<ShoppingOptionDraftCubit>(context) != null;
+
   @override
   Widget build(BuildContext context) {
-    if (transportMode != TransportMode.plane ||
-        hasDepartureStore ||
-        !shoppingVisible() ||
-        maybeRead<ShoppingOptionDraftCubit>(context) == null) {
+    if (!_offered(
+      context,
+      transportMode: transportMode,
+      hasDepartureStore: hasDepartureStore,
+    )) {
       return const SizedBox.shrink();
     }
     final legs = maybeRead<TripLegsCubit>(context);
@@ -113,6 +125,7 @@ class ShoppingOptionPublishCard extends StatelessWidget {
                         Switch(
                           key: const Key('shopping-option-switch'),
                           value: option.enabled,
+                          activeThumbColor: cs.primary,
                           onChanged: (on) => _toggle(context, option, on),
                         ),
                       ],
@@ -166,6 +179,28 @@ class ShoppingOptionPublishCard extends StatelessWidget {
           );
         },
       );
+}
+
+/// « Chez moi, 5 kg maximum » si l'option part avec ce trajet, pour le rappeler
+/// juste avant de publier ; nul si elle est éteinte ou pas proposée. Porte le
+/// nom donné à l'adresse : à montrer sous `DonyReplayMask`.
+String? pendingShoppingOptionSummary(
+  BuildContext context, {
+  required TransportMode? transportMode,
+  required bool hasDepartureStore,
+}) {
+  if (!ShoppingOptionPublishCard._offered(
+        context,
+        transportMode: transportMode,
+        hasDepartureStore: hasDepartureStore,
+      ) ||
+      (maybeRead<TripLegsCubit>(context)?.state.legs.isNotEmpty ?? false)) {
+    return null;
+  }
+  final option = context.read<ShoppingOptionDraftCubit>().state;
+  return option != null && option.ready
+      ? shoppingOptionSummaryText(context.l10n, option)
+      : null;
 }
 
 /// Trajet créé (publié ou en brouillon) : l'option choisie au récapitulatif

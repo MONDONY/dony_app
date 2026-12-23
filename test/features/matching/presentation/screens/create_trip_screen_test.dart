@@ -53,6 +53,7 @@ import 'package:dony/features/matching/data/models/trip_price_suggestion.dart';
 import 'package:dony/features/matching/data/models/trip_series_result.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
+import 'package:dony/features/matching/presentation/widgets/announcement_preview_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/cash_commission_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/lieux_capacite_step.dart';
@@ -1940,6 +1941,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Maison, 5 kg maximum'), findsOneWidget);
       verifyNever(() => fakes.shopping.saveTripOption(any(), any()));
+
+      // L'aperçu, dernier écran avant de publier, le rappelle.
+      final preview = find.byKey(const Key('create-announcement-preview'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        find.descendant(
+          of: find.byType(AnnouncementPreviewSheet),
+          matching: find.text('Maison, 5 kg maximum'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Fermer').last);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
       final answer = Completer<TripShoppingOption>();
       when(
         () => fakes.shopping.saveTripOption(any(), any()),

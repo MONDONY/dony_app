@@ -29244,6 +29244,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWizardSummaryTileItemPrices => 'Item prices';
 
   @override
+  String get tripSummaryShoppingLabel => 'Online purchases';
+
+  @override
   String get tripWizardSummaryTilePayment => 'Payment';
 
   @override

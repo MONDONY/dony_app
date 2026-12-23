@@ -283,8 +283,8 @@ class ReceptionAddressFields extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Moitié, moitié : « Code postal » tient sur une ligne à 360 dp.
             Expanded(
-              flex: 2,
               child: DonyTextField(
                 key: const Key('shopping-consent-postal'),
                 controller: controller.postal,
@@ -299,7 +299,6 @@ class ReceptionAddressFields extends StatelessWidget {
             ),
             const SizedBox(width: DonySpacing.sm),
             Expanded(
-              flex: 3,
               child: DonyTextField(
                 key: const Key('shopping-consent-city'),
                 controller: controller.city,
@@ -347,7 +346,8 @@ class ReceptionNameField extends StatelessWidget {
   );
 }
 
-/// Adresse du carnet choisie : libellé et « rue, code postal ville ».
+/// Adresse du carnet choisie : libellé, « rue, code postal ville », puis le
+/// complément.
 class _SavedAddress extends StatelessWidget {
   const _SavedAddress({required this.address});
 
@@ -364,6 +364,7 @@ class _SavedAddress extends StatelessWidget {
         address.city.trim(),
       ].where((p) => p.isNotEmpty).join(' '),
     ].where((p) => p.isNotEmpty).join(', ');
+    final extra = address.floorApartment?.trim() ?? '';
     return Container(
       key: const Key('shopping-consent-saved-address'),
       padding: const EdgeInsets.all(DonySpacing.md),
@@ -386,6 +387,11 @@ class _SavedAddress extends StatelessWidget {
                 if (line.isNotEmpty)
                   Text(
                     line,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                if (extra.isNotEmpty)
+                  Text(
+                    extra,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
               ],

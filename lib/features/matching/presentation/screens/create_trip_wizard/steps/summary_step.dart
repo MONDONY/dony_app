@@ -275,7 +275,8 @@ typedef TripSummaryRow = ({
 });
 
 /// Résumé complet de la saisie, dans l'ordre des écrans : trajet, départ,
-/// lieux, kilos et prix, prix par article, contenu, moyens de paiement.
+/// lieux, kilos et prix, prix par article, contenu, moyens de paiement, puis
+/// « Achats en ligne » si l'option part avec le trajet.
 /// Chaque ligne nomme l'écran où la changer.
 List<TripSummaryRow> tripSummaryRows(
   BuildContext context,
@@ -319,6 +320,11 @@ List<TripSummaryRow> tripSummaryRows(
       'Mobile money', // i18n-ignore : mot identique en anglais
   ];
   final noContent = accepted.isEmpty && refused.isEmpty;
+  final shopping = pendingShoppingOptionSummary(
+    context,
+    transportMode: TransportMode.plane,
+    hasDepartureStore: storeIdOf(data.pickup) != null,
+  );
 
   return [
     (
@@ -406,8 +412,20 @@ List<TripSummaryRow> tripSummaryRows(
           : [methods.join(', ')],
       muted: methods.isEmpty,
     ),
+    // « Je reçois des achats en ligne », réglée sur le récapitulatif aussi.
+    if (shopping != null)
+      (
+        id: _kShoppingRow,
+        step: TripWizardStep.summary,
+        title: l.tripSummaryShoppingLabel,
+        lines: [shopping],
+        muted: false,
+      ),
   ];
 }
+
+/// Ligne qui porte le nom d'une adresse du voyageur : hors du replay.
+const _kShoppingRow = 'shopping'; // i18n-ignore
 
 /// Feuille « Vérifiez votre trajet » (`trip-create/publish-confirm`),
 /// ouverte par « Publier le trajet » : le résumé complet de la saisie, un
@@ -456,14 +474,17 @@ Future<TripPublishConfirmChoice?> showTripPublishConfirmSheet(
           for (final row in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-              child: _SummaryTile(
-                key: Key('summary-tile-${row.id}'),
-                title: row.title,
-                lines: row.lines,
-                muted: row.muted,
-                onEdit: () => Navigator.of(
-                  sheetContext,
-                ).pop(TripPublishEditRequested(row.step)),
+              child: DonyReplayMask(
+                enabled: row.id == _kShoppingRow,
+                child: _SummaryTile(
+                  key: Key('summary-tile-${row.id}'),
+                  title: row.title,
+                  lines: row.lines,
+                  muted: row.muted,
+                  onEdit: () => Navigator.of(
+                    sheetContext,
+                  ).pop(TripPublishEditRequested(row.step)),
+                ),
               ),
             ),
         ],
