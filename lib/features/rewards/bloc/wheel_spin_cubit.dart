@@ -84,6 +84,8 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
   /// Surface mesurée : `screen` ou `modal`.
   final String source;
 
+  static const _rulesWait = Duration(seconds: 2);
+
   WheelRules? _rules;
   SpinTicket? _ticket;
   bool _lookingUp = false;
@@ -102,7 +104,8 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
     emit(const WheelSpinState(phase: WheelSpinPhase.resolving));
     _ticket = ticket;
     final unseen = _wheels.takeUnseen(kind);
-    final rules = _loadRules();
+    // Le gain n'attend pas des règles lentes : elles ne citent que les frais.
+    final rules = _loadRules().timeout(_rulesWait, onTimeout: () {});
     if (unseen != null) {
       await rules;
       _reveal(ticket, unseen);

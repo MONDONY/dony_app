@@ -137,7 +137,7 @@ void main() {
     expect(find.text('Tournez, c\'est gratuit'), findsOneWidget);
     expect(find.text('3 chances'), findsOneWidget);
     expect(analytics.events, [
-      SentEvent('wheel_opened', {'kind': 'normal', 'status': 'READY'}),
+      const SentEvent('wheel_opened', {'kind': 'normal', 'status': 'READY'}),
     ]);
     expect(find.text('Tourner la roue'), findsOneWidget);
     await tester.tap(find.byKey(const Key('wheel-rules-link')));

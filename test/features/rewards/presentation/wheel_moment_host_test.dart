@@ -176,11 +176,11 @@ void main() {
     expect(VideoModalPresenter.isPresenting, isFalse);
     expect(reported(), ['SHOWN', 'LATER']);
     expect(analytics.events, [
-      SentEvent('wheel_modal_shown', {
+      const SentEvent('wheel_modal_shown', {
         'moment': 'TRIP_PUBLISHED',
         'content': 'NORMAL',
       }),
-      SentEvent('wheel_modal_dismissed', {
+      const SentEvent('wheel_modal_dismissed', {
         'moment': 'TRIP_PUBLISHED',
         'content': 'NORMAL',
         'action': 'later',
@@ -539,7 +539,7 @@ void main() {
       expect(reported(), ['SHOWN']);
       expect(
         analytics.events.where((e) => e.name.startsWith('wheel_')).last,
-        SentEvent('wheel_objective_tapped', {
+        const SentEvent('wheel_objective_tapped', {
           'objective': 'TRIP_FIRST_PARCEL',
           'source': 'modal',
         }),

@@ -267,6 +267,17 @@ void main() {
       expect(usedKeys(), ['cle-1', 'cle-1']);
     });
 
+    test('règles lentes : le gain ne les attend pas plus de 2 s', () async {
+      final ticket = await wheels.beginSpin(WheelKind.normal);
+      wheels.keepUnseen(ticket, kWin80);
+      when(
+        () => repository.getRules(any()),
+      ).thenAnswer((_) => Completer<WheelRules>().future);
+      final next = await reopen();
+      expect(next.state.phase, WheelSpinPhase.revealed);
+      expect(next.state.rules, isNull);
+    });
+
     test('toujours hors ligne : en silence, la clé reste', () async {
       spinThrows(const OfflineException());
       await cubit.spin();
@@ -326,7 +337,7 @@ void main() {
       expect(analytics.names, isEmpty);
       cubit.landed();
       expect(analytics.events, [
-        SentEvent('wheel_spun', {
+        const SentEvent('wheel_spun', {
           'kind': 'normal',
           'source': 'screen',
           'won': true,
@@ -341,7 +352,7 @@ void main() {
       spinThrows(const OfflineException());
       await cubit.spin();
       expect(analytics.events, [
-        SentEvent('wheel_spin_failed', {
+        const SentEvent('wheel_spin_failed', {
           'kind': 'normal',
           'source': 'screen',
           'error_code': 'OFFLINE',
