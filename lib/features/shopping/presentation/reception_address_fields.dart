@@ -16,6 +16,14 @@ const _kDefaultCountry = 'FR';
 /// Longueur maximale du nom sur le colis acceptée par le back.
 const kShoppingRecipientNameMaxLength = 120;
 
+/// Longueurs acceptées par le back pour une adresse. Le complément du carnet
+/// est plus court que celui d'un accord de réception.
+const kReceptionStreetMaxLength = 255;
+const kReceptionPostalMaxLength = 20;
+const kReceptionCityMaxLength = 100;
+const kReceptionExtraMaxLength = 200;
+const kPickupAddressExtraMaxLength = 50;
+
 /// Saisie de l'endroit où un voyageur reçoit un achat : une adresse de son
 /// carnet ou une nouvelle, et le nom sur le colis. Partagée par l'accord de
 /// réception d'une demande et par l'option « Je reçois des achats en ligne ».
@@ -24,7 +32,13 @@ const kShoppingRecipientNameMaxLength = 120;
 /// [isValid].
 class ReceptionAddressController extends ChangeNotifier {
   /// [preferredId] : adresse du carnet choisie d'office si elle y est encore.
-  ReceptionAddressController({String recipientName = '', this.preferredId}) {
+  /// [known] : cette adresse, telle que le trajet la connaît ; elle sert quand
+  /// le carnet est illisible, plutôt qu'un formulaire vide.
+  ReceptionAddressController({
+    String recipientName = '',
+    this.preferredId,
+    this.known,
+  }) {
     name.text = recipientName;
     for (final field in _texts) {
       field.addListener(notifyListeners);
@@ -35,6 +49,7 @@ class ReceptionAddressController extends ChangeNotifier {
   static const newAddress = '';
 
   final String? preferredId;
+  final PickupAddress? known;
   final street = TextEditingController();
   final extra = TextEditingController();
   final postal = TextEditingController();
@@ -100,7 +115,13 @@ class ReceptionAddressController extends ChangeNotifier {
         state.status != PickupAddressStatus.error) {
       return;
     }
-    _addresses = state.addresses;
+    final known = this.known;
+    _addresses =
+        state.status == PickupAddressStatus.error &&
+            state.addresses.isEmpty &&
+            known != null
+        ? [known]
+        : state.addresses;
     if (_choice == null || (_choice != newAddress && selected == null)) {
       _choice = _defaultChoice();
     }
@@ -154,9 +175,17 @@ class ReceptionAddressController extends ChangeNotifier {
 /// Choix de l'adresse : une pastille par adresse du carnet et « Nouvelle
 /// adresse », puis l'adresse choisie ou ses champs. Suit [controller].
 class ReceptionAddressFields extends StatelessWidget {
-  const ReceptionAddressFields({super.key, required this.controller});
+  const ReceptionAddressFields({
+    super.key,
+    required this.controller,
+    this.extraMaxLength = kReceptionExtraMaxLength,
+  });
 
   final ReceptionAddressController controller;
+
+  /// Longueur du complément : [kPickupAddressExtraMaxLength] si l'adresse
+  /// saisie s'ajoute au carnet.
+  final int extraMaxLength;
 
   Future<void> _pickCountry(BuildContext context) async {
     final picked = await showCountryPicker(
@@ -236,6 +265,9 @@ class ReceptionAddressFields extends StatelessWidget {
           label: l.shoppingConsentStreetLabel,
           hint: l.shoppingConsentStreetHint,
           requiredLabel: true,
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(kReceptionStreetMaxLength),
+          ],
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: DonySpacing.md),
@@ -244,6 +276,7 @@ class ReceptionAddressFields extends StatelessWidget {
           controller: controller.extra,
           label: l.shoppingConsentExtraLabel,
           hint: l.shoppingConsentExtraHint,
+          inputFormatters: [LengthLimitingTextInputFormatter(extraMaxLength)],
           textInputAction: TextInputAction.next,
         ),
         const SizedBox(height: DonySpacing.md),
@@ -258,6 +291,9 @@ class ReceptionAddressFields extends StatelessWidget {
                 label: l.pickupAddressPostalFieldLabel,
                 requiredLabel: true,
                 keyboardType: TextInputType.streetAddress,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(kReceptionPostalMaxLength),
+                ],
                 textInputAction: TextInputAction.next,
               ),
             ),
@@ -269,6 +305,9 @@ class ReceptionAddressFields extends StatelessWidget {
                 controller: controller.city,
                 label: l.pickupAddressCityFieldLabel,
                 requiredLabel: true,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(kReceptionCityMaxLength),
+                ],
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
               ),

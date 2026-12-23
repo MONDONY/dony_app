@@ -1427,6 +1427,17 @@ class _ThreadActions extends StatelessWidget {
       );
     }
 
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: shoppingConsentRecording,
+      builder: (context, recording, _) =>
+          _answers(context, busy: recording.contains(bidId)),
+    );
+  }
+
+  /// « Accepter », « Contre-proposer », « Refuser ». [busy] : l'accord de
+  /// réception part, sans feuille ; les trois attendent.
+  Widget _answers(BuildContext context, {required bool busy}) {
+    final l = context.l10n;
     final bloc = context.read<BidNegotiationBloc>();
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1438,18 +1449,21 @@ class _ThreadActions extends StatelessWidget {
         DonyButton(
           key: const Key('nego-accept-btn'),
           label: l.negotiationThreadAcceptButton,
+          isLoading: busy,
           // Achat en ligne : l'accord de réception du voyageur d'abord.
-          onPressed: () async {
-            if (!await ensureNegotiationShoppingConsent(
-                  context,
-                  negotiation,
-                  option: ShoppingDecisionFacts.readyOption(context),
-                ) ||
-                !context.mounted) {
-              return;
-            }
-            bloc.add(BidNegotiationAcceptRequested(bidId));
-          },
+          onPressed: busy
+              ? null
+              : () async {
+                  if (!await ensureNegotiationShoppingConsent(
+                        context,
+                        negotiation,
+                        option: ShoppingDecisionFacts.readyOption(context),
+                      ) ||
+                      !context.mounted) {
+                    return;
+                  }
+                  bloc.add(BidNegotiationAcceptRequested(bidId));
+                },
         ),
         const SizedBox(height: DonySpacing.sm),
         DonyButton(
@@ -1458,7 +1472,7 @@ class _ThreadActions extends StatelessWidget {
           variant: DonyButtonVariant.secondary,
           // Au plafond de tours, seules l'acceptation et le refus restent
           // ouverts : le serveur refuserait toute nouvelle contre-offre.
-          onPressed: negotiation.canCounter
+          onPressed: negotiation.canCounter && !busy
               ? () async {
                   if (!await ensureNegotiationShoppingConsent(
                         context,
@@ -1482,7 +1496,9 @@ class _ThreadActions extends StatelessWidget {
           key: const Key('nego-reject-btn'),
           label: l.negotiationThreadRejectButton,
           variant: DonyButtonVariant.ghost,
-          onPressed: () => bloc.add(BidNegotiationRejectRequested(bidId)),
+          onPressed: busy
+              ? null
+              : () => bloc.add(BidNegotiationRejectRequested(bidId)),
         ),
       ],
     );

@@ -86,13 +86,19 @@ class ShoppingReceptionInput {
     required this.photoKeys,
     required this.weightKg,
     required this.conform,
+    this.weighed = true,
     this.problemReason,
     this.problemComment,
   });
 
   /// Clés `tracking/{bidId}/…`.
   final List<String> photoKeys;
+
+  /// Poids réel ; poids prévu si le colis n'est pas [weighed].
   final double weightKg;
+
+  /// Faux : problème signalé sans peser, le back n'enregistre aucun poids.
+  final bool weighed;
   final bool conform;
   final ShoppingProblemReason? problemReason;
   final String? problemComment;
@@ -101,6 +107,7 @@ class ShoppingReceptionInput {
     'photoKeys': photoKeys,
     'weightKg': weightKg,
     'conform': conform,
+    if (!weighed) 'weighed': false,
     if (problemReason != null) 'problemReason': problemReason!.wire,
     'problemComment': ?problemComment,
   };

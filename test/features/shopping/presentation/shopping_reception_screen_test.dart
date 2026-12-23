@@ -567,6 +567,8 @@ void main() {
               ).captured.single
               as ShoppingReceptionInput;
       expect(input.weightKg, 3);
+      // Pesé : rien de plus qu'avant dans le corps.
+      expect(input.toJson(), isNot(contains('weighed')));
       expect(
         verify(() => bidBloc.add(captureAny())).captured.single,
         isA<BidDetailReplaced>(),
@@ -663,6 +665,8 @@ void main() {
               ).captured.single
               as ShoppingReceptionInput;
       expect(input.conform, isFalse);
+      expect(input.weighed, isFalse);
+      expect(input.toJson()['weighed'], isFalse);
       expect(input.problemReason, ShoppingProblemReason.missingOrDifferent);
     });
   });

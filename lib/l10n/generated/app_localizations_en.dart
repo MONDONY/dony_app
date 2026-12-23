@@ -29501,6 +29501,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errorShoppingTooHeavyTitle => 'Order too heavy';
+
+  @override
+  String get errorShoppingTooHeavyMessage =>
+      'This traveler accepts fewer kilos per order. Lower the weight or choose another traveler.';
+
+  @override
+  String get errorShoppingOptionLockedTitle => 'Setting unavailable';
+
+  @override
+  String get errorShoppingOptionLockedMessage =>
+      'This trip has left or ended: the \"I receive online purchases\" option can no longer change.';
+
+  @override
   String get errorShoppingAirOnlyTitle => 'Flight trips only';
 
   @override
@@ -31157,7 +31171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingDecisionCommitment =>
-      'By accepting, you receive this parcel at home and check its content.';
+      'By accepting or proposing a price, you receive this parcel at home and check its content.';
 
   @override
   String get shoppingReceiveIntro => 'Open it and check it in three steps.';

@@ -47236,6 +47236,30 @@ abstract class AppLocalizations {
   /// **'{label}, {price}, modifier'**
   String priceGridVitrineTileEditSemantics(String label, String price);
 
+  /// Titre de l'erreur shopping-too-heavy (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande trop lourde'**
+  String get errorShoppingTooHeavyTitle;
+
+  /// Repli de l'erreur shopping-too-heavy : le back donne d'ordinaire le maximum en kilos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyageur accepte moins de kilos par commande. Réduisez le poids ou choisissez un autre voyageur.'**
+  String get errorShoppingTooHeavyMessage;
+
+  /// Titre de l'erreur shopping-option-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage impossible'**
+  String get errorShoppingOptionLockedTitle;
+
+  /// Message de l'erreur shopping-option-locked (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet est parti ou terminé : l\'option « Je reçois des achats en ligne » ne peut plus changer.'**
+  String get errorShoppingOptionLockedMessage;
+
   /// Titre de l'erreur shopping-air-only (error_catalog.dart).
   ///
   /// In fr, this message translates to:
@@ -49781,7 +49805,7 @@ abstract class AppLocalizations {
   /// Demande reçue par le voyageur, au-dessus de « Accepter » quand son adresse est déjà réglée. Remplace la case à cocher de la feuille d'accord.
   ///
   /// In fr, this message translates to:
-  /// **'En acceptant, vous recevez ce colis chez vous et vous vérifiez son contenu.'**
+  /// **'En acceptant ou en proposant un prix, vous recevez ce colis chez vous et vous vérifiez son contenu.'**
   String get shoppingDecisionCommitment;
 
   /// Réception d'un achat par le voyageur : sous le titre.

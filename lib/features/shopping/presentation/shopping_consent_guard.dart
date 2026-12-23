@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/dony_pricing.dart' show formatPriceIn;
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/presentation/reception_consent_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Code du refus du back quand le voyageur répond à un achat en ligne sans
@@ -21,8 +26,17 @@ const kShoppingConsentRequiredCode = 'shopping-reception-consent-required';
 /// par l'écran (liste, fil) dit encore `consentGiven: false` jusqu'à sa
 /// prochaine lecture : sans cette mémoire, un second geste (acceptation qui
 /// échoue pour une autre raison, contre-offre puis acceptation) rouvrirait la
-/// feuille. Rien de personnel ici : seulement des identifiants de colis.
-final Set<String> _consentRecorded = <String>{};
+/// feuille. Rien de personnel dans un journal : elle vit en mémoire seulement.
+///
+/// Valeur : l'adresse et le nom partis sans feuille, tels que l'écran les
+/// montrait ; nulle pour un accord donné dans la feuille.
+final Map<String, _ShownSetting?> _consentRecorded = {};
+
+/// Adresse du carnet et nom sur le colis d'un accord donné sans feuille.
+typedef _ShownSetting = (String? pickupAddressId, String recipientName);
+
+_ShownSetting _settingOf(TripShoppingOption option) =>
+    (option.pickupAddressId, option.recipientName);
 
 /// Vide la mémoire de session : déconnexion, changement de compte ou
 /// nouvelle inscription (`resetShoppingSessionMemory`, appelé par
@@ -31,7 +45,11 @@ void resetShoppingConsentMemory() => _consentRecorded.clear();
 
 /// Accords en cours d'enregistrement avec l'option du trajet : un double appui
 /// sur « Accepter » n'accepte qu'une fois.
-final Set<String> _recording = <String>{};
+final ValueNotifier<Set<String>> _recording = ValueNotifier(const {});
+
+/// Colis dont l'accord part sans feuille en ce moment : leurs boutons
+/// attendent.
+ValueListenable<Set<String>> get shoppingConsentRecording => _recording;
 
 /// Enregistre l'accord avec l'adresse et le nom réglés sur le trajet
 /// ([option]), sans feuille. `null` : l'adresse n'est plus au carnet, la
@@ -42,7 +60,8 @@ Future<bool?> _consentWithOption(
   TripShoppingOption option,
   String? merchantName,
 ) async {
-  if (!_recording.add(bidId)) return false;
+  if (_recording.value.contains(bidId)) return false;
+  _recording.value = {..._recording.value, bidId};
   final cubit = getIt<ShoppingConsentCubit>();
   try {
     await cubit.submit(
@@ -61,7 +80,7 @@ Future<bool?> _consentWithOption(
     if (context.mounted) await ErrorPresenter.show(context, state.error);
     return false;
   } finally {
-    _recording.remove(bidId);
+    _recording.value = {..._recording.value}..remove(bidId);
     await cubit.close();
   }
 }
@@ -92,7 +111,10 @@ bool isShoppingConsentRequired(Object? error) {
 ///
 /// [option] : « Je reçois des achats en ligne » du trajet, complète. L'accord
 /// part alors avec son adresse et son nom, sans feuille : à ne passer que si
-/// l'écran montre cette adresse et ce à quoi le voyageur s'engage.
+/// l'écran montre cette adresse et ce à quoi le voyageur s'engage. C'est cette
+/// adresse que l'expéditeur verra : elle part de nouveau si l'accord connu en
+/// portait une autre (« Changer » après une contre-offre, accord donné
+/// ailleurs).
 Future<bool> ensureShoppingConsent(
   BuildContext context, {
   required String bidId,
@@ -107,22 +129,29 @@ Future<bool> ensureShoppingConsent(
   TripShoppingOption? option,
   bool force = false,
 }) async {
+  final shown = option != null && option.ready ? option : null;
   if (force) {
     _consentRecorded.remove(bidId);
-  } else if (!isShopping || consentGiven || _consentRecorded.contains(bidId)) {
+  } else if (!isShopping) {
+    return true;
+  } else if (shown != null
+      ? _consentRecorded[bidId] == _settingOf(shown)
+      : consentGiven || _consentRecorded.containsKey(bidId)) {
     return true;
   }
   if (!context.mounted) return false;
-  if (option != null && option.ready && !force) {
+  if (shown != null && !force) {
     final consented = await _consentWithOption(
       context,
       bidId,
-      option,
+      shown,
       merchantName,
     );
-    if (consented == true) _consentRecorded.add(bidId);
+    if (consented == true) _consentRecorded[bidId] = _settingOf(shown);
     if (consented != null) return consented;
     if (!context.mounted) return false;
+    // L'adresse montrée n'existe plus : l'écran la retire.
+    unawaited(maybeRead<ShoppingTripOptionCubit>(context)?.refresh());
   }
   final recorded = await ReceptionConsentSheet.show(
     context,
@@ -134,7 +163,7 @@ Future<bool> ensureShoppingConsent(
     parcelValueCurrency: parcelValueCurrency,
     cashLabel: cashLabel,
   );
-  if (recorded) _consentRecorded.add(bidId);
+  if (recorded) _consentRecorded[bidId] = null;
   return recorded;
 }
 
@@ -167,6 +196,9 @@ Future<bool> ensureBidShoppingConsent(
 /// [ensureShoppingConsent] pour la discussion de prix : seul le voyageur
 /// donne l'accord, l'expéditeur répond sans feuille. En espèces à la
 /// livraison, la feuille rappelle le brut de la proposition en cours.
+///
+/// Option éteinte depuis un accord donné avec elle : l'écran ne montre plus
+/// d'adresse, la feuille la redemande.
 Future<bool> ensureNegotiationShoppingConsent(
   BuildContext context,
   BidNegotiation negotiation, {
@@ -186,7 +218,8 @@ Future<bool> ensureNegotiationShoppingConsent(
       ? formatPriceIn(negotiation.proposedGrossEur, negotiation.currency)
       : null,
   option: option,
-  force: force,
+  force:
+      force || (option == null && _consentRecorded[negotiation.bidId] != null),
 );
 
 /// Suit la réponse d'une acceptation déjà envoyée sur [states] (le flux du

@@ -413,6 +413,7 @@ class _WizardViewState extends State<_WizardView> {
   /// intacte) on sort directement ; sinon : garder en brouillon, quitter sans
   /// enregistrer, ou rester (comme l'ancien formulaire).
   Future<void> _requestExit() async {
+    if (maybeRead<ShoppingOptionDraftCubit>(context)?.applying ?? false) return;
     if (!context.read<TripWizardCubit>().isDirty) {
       _leave();
       return;

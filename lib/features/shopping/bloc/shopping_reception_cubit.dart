@@ -172,8 +172,8 @@ class ShoppingReceptionState {
 /// réception attend la fin des envois. Un second envoi pendant le premier, ou
 /// après une réception enregistrée, est ignoré (double tap).
 ///
-/// Un problème se signale sans peser : le back exige un poids, il reçoit alors
-/// le poids prévu, que la fiche ne montre pas.
+/// Un problème se signale sans peser : le poids prévu part alors marqué « pas
+/// pesé », et aucun poids réel n'est enregistré.
 ///
 /// Mesures à l'envoi : `shoppingReceptionConfirmed` (conforme),
 /// `shoppingReceptionProblem` (avec le motif en énumération) ou
@@ -313,6 +313,7 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
       photoKeys: state.photoKeys,
       weightKg: state.weightKg,
       conform: conform,
+      weighed: state.weighed,
       problemReason: conform ? null : state.reason,
       problemComment: conform || comment.isEmpty
           ? null

@@ -13,6 +13,7 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
+import 'package:dony/features/shopping/presentation/reception_address_fields.dart';
 import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_option_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_option_sheet.dart';
@@ -244,6 +245,38 @@ void main() {
       expect(find.textContaining('8 avenue de France'), findsOneWidget);
       await touch(tester, _save);
       expect(results.single?.pickupAddressId, 'addr-2');
+    });
+
+    testWidgets('carnet illisible : l\'adresse réglée reste choisie, rien à '
+        'ressaisir', (tester) async {
+      when(() => fakes.addresses.getAll()).thenThrow(const OfflineException());
+      await open(tester, current: readyShoppingOption);
+      expect(find.textContaining('24 rue des Pyrénées'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-consent-street')), findsNothing);
+      await touch(tester, find.byKey(const Key('bid-weight-increment')));
+      await touch(tester, _save);
+      expect(results.single?.maxKg, 5.5);
+      expect(results.single?.pickupAddressId, 'addr-1');
+      verifyNever(() => fakes.addresses.create(any()));
+    });
+
+    testWidgets('complément d\'adresse : jamais plus long que ce que le carnet '
+        'accepte', (tester) async {
+      await open(tester);
+      await touch(
+        tester,
+        find.byKey(const Key('shopping-consent-new-address')),
+      );
+      final extra = _field('shopping-consent-extra');
+      await tester.enterText(
+        extra,
+        'Bâtiment C, escalier 2, 4e étage gauche, code 45B12',
+      );
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(extra).controller.text,
+        hasLength(kPickupAddressExtraMaxLength),
+      );
     });
 
     testWidgets('fermée pendant l\'enregistrement : impossible, puis elle se '

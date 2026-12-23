@@ -427,6 +427,30 @@ void main() {
     ]);
   });
 
+  test('boutique en retard : le départ le plus proche qui laisse le temps, '
+      'même derrière un voyageur qui reçoit des achats', () {
+    final state = ShoppingDeparturesState(
+      status: ShoppingDeparturesStatus.loaded,
+      departures: [
+        ShoppingDeparture(
+          trip: departureTrip('awa', departure: DateTime(2027, 3, 10)),
+          orderBefore: {'zara': DateTime(2027, 3)},
+          receivesShopping: true,
+        ),
+        ShoppingDeparture(
+          trip: departureTrip('moussa', departure: DateTime(2027, 1, 20)),
+          orderBefore: {'zara': DateTime(2027, 1, 10)},
+        ),
+      ],
+    );
+    final today = DateTime.utc(2026, 12, 23);
+    expect(
+      state.firstInTimeFor(const ['zara'], today: today)?.trip.id,
+      'moussa',
+    );
+    expect(state.firstInTimeFor(const ['shein'], today: today), isNull);
+  });
+
   test('réponse d une ancienne ville : ignorée', () async {
     final slow = Completer<ShoppingDeparturesPage>();
     answer = (city, _) => city == 'Abidjan'

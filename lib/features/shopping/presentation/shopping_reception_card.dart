@@ -8,7 +8,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Réception de l'achat en ligne par le voyageur, vue de l'expéditeur :
-/// « Reçu par [prénom] », date et poids réel (la date seule après un problème),
+/// « Reçu par [prénom] », date et poids réel (la date seule sans poids),
 /// conformité (« Conforme à
 /// votre commande » ou « Problème signalé » avec le motif et le mot du
 /// voyageur), puis les photos, qui s'ouvrent en grand
@@ -48,8 +48,7 @@ class ShoppingReceptionCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final first = travelerFirstName.trim();
     final at = reception.receivedAt;
-    // Un problème se signale sans peser : le poids transmis est le poids prévu.
-    final weight = reception.conform == false ? null : reception.weightKg;
+    final weight = reception.weightKg;
     final date = at == null ? null : shoppingDayLabel(l, at);
     final meta = date == null
         ? null

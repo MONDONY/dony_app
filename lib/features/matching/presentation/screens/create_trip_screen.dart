@@ -329,7 +329,15 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   ///
   /// Sans saisie en cours on sort directement : imposer une confirmation à
   /// quelqu'un qui n'a fait qu'ouvrir l'écran serait une nuisance.
+  /// « Je reçois des achats en ligne » du trajet en cours de publication.
+  ShoppingOptionDraftCubit? _shoppingOption;
+
+  /// Le trajet est créé et son option part encore : quitter ou garder la saisie
+  /// en brouillon publierait le même trajet une deuxième fois.
+  bool get _finishingPublication => _shoppingOption?.applying ?? false;
+
   Future<void> _handleExitRequest() async {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       _leave();
       return;
@@ -385,6 +393,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
   /// Bouton « Brouillon » de la barre, disponible à chaque étape.
   void _onSaveDraftPressed() {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       DonySnackbar.show(
         context,
@@ -534,7 +543,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
           getIt.isRegistered<ShoppingOptionDraftCubit>())
         BlocProvider<ShoppingOptionDraftCubit>(
           lazy: false,
-          create: (_) => getIt<ShoppingOptionDraftCubit>()..load(),
+          create: (_) =>
+              _shoppingOption = getIt<ShoppingOptionDraftCubit>()..load(),
         ),
     ];
 
@@ -850,7 +860,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                         label:
                                             ctx2.l10n.tripPublishPreviewButton,
                                         iconRight: DonyIcons.arrowRight,
-                                        isLoading: isLoading,
+                                        isLoading: isSubmitLocked,
                                         onPressed:
                                             (canSubmit && !isSubmitLocked)
                                             ? () {

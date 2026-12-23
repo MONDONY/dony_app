@@ -10,6 +10,7 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/content_categories/presentation/content_category_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_form/bid_weight_field.dart';
 import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
+import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_form_cubit.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/presentation/reception_address_fields.dart';
@@ -136,6 +137,7 @@ class _OptionFormState extends State<_OptionForm> {
         ? widget.current.recipientName
         : _travelerName(),
     preferredId: widget.current.pickupAddressId,
+    known: _knownAddress(widget.current),
   );
   late final _maxKg = ValueNotifier<double>(
     widget.current.maxKg ?? kShoppingOptionDefaultMaxKg,
@@ -156,6 +158,23 @@ class _OptionFormState extends State<_OptionForm> {
     _maxKg.dispose();
     widget.canSubmit.dispose();
     super.dispose();
+  }
+
+  static PickupAddress? _knownAddress(TripShoppingOption option) {
+    final id = option.pickupAddressId;
+    final address = option.address;
+    if (id == null || address == null) return null;
+    final label = address.label?.trim() ?? '';
+    return PickupAddress(
+      id: id,
+      label: label.isEmpty ? address.street : label,
+      street: address.street,
+      floorApartment: address.extra,
+      postalCode: address.postalCode,
+      city: address.city,
+      country: address.country,
+      isDefault: false,
+    );
   }
 
   String _travelerName() {
@@ -243,7 +262,10 @@ class _OptionFormState extends State<_OptionForm> {
         ],
         Text(l.shoppingOptionAddressTitle, style: tt.titleMedium),
         const SizedBox(height: DonySpacing.sm),
-        ReceptionAddressFields(controller: _address),
+        ReceptionAddressFields(
+          controller: _address,
+          extraMaxLength: kPickupAddressExtraMaxLength,
+        ),
         const SizedBox(height: DonySpacing.sm),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1151,7 +1151,9 @@ class SummaryNavBar extends StatelessWidget {
             child: DonyButton(
               key: const Key('summary-publish-open'),
               label: l.tripWizardPublishOpen,
-              isLoading: state is AnnouncementLoading,
+              // Trajet créé : l'option « achats en ligne » part encore, l'écran
+              // de succès suit.
+              isLoading: busy,
               flat: true,
               onPressed: busy ? null : () => unawaited(_confirm(context)),
             ),

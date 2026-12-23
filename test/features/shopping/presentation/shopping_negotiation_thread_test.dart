@@ -26,6 +26,7 @@ import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -435,11 +436,18 @@ void main() {
         const NotFoundException(apiCode: 'shopping-pickup-address-not-found'),
       );
       await open(tester);
+      // Le carnet ne l'a plus : relue, l'option n'a plus d'adresse.
+      when(() => shopping.tripOption('ann1')).thenAnswer(
+        (_) async =>
+            const TripShoppingOption(enabled: true, recipientName: 'M. Koné'),
+      );
       await tapVisible(tester, accept);
       expect(consentSheetTitle, findsOneWidget);
       expect(added<BidNegotiationAcceptRequested>(), isEmpty);
       await closeConsentSheet(tester);
       expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+      expect(change, findsNothing);
+      expect(commitment, findsNothing);
     });
 
     testWidgets('panne : le message, rien d\'accepté, un nouvel essai passe', (
@@ -479,6 +487,84 @@ void main() {
               ).captured.single
               as ReceptionConsentInput;
       expect(input.pickupAddressId, 'addr-2');
+    });
+
+    Future<List<String?>> sentAddresses() async => [
+      for (final input in verify(
+        () => shopping.recordConsent('bid1', captureAny()),
+      ).captured.cast<ReceptionConsentInput>())
+        input.pickupAddressId,
+    ];
+
+    testWidgets('contre-offre fermée, « Changer », puis « Accepter » : '
+        'l\'expéditeur verra l\'adresse montrée, pas la première', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      await tapVisible(tester, find.byTooltip('Fermer'));
+      await tapVisible(tester, change);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-consent-address-addr-2')),
+      );
+      await tapVisible(tester, find.byKey(const Key('shopping-option-save')));
+      await tapVisible(tester, accept);
+      expect(await sentAddresses(), ['addr-1', 'addr-2']);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    testWidgets('accord déjà donné avec une autre adresse : celle de l\'écran '
+        'part, une seule fois', (tester) async {
+      await open(
+        tester,
+        thread: _thread(
+          consentGiven: true,
+          departureDate: DateTime(2026, 12, 20),
+        ),
+      );
+      await tapVisible(tester, accept);
+      await tapVisible(tester, accept);
+      expect(await sentAddresses(), ['addr-1']);
+      expect(added<BidNegotiationAcceptRequested>(), hasLength(2));
+    });
+
+    testWidgets('option éteinte après une contre-offre : la feuille redemande '
+        'l\'adresse', (tester) async {
+      await open(tester);
+      await tapVisible(tester, find.byKey(const Key('nego-counter-btn')));
+      await tapVisible(tester, find.byTooltip('Fermer'));
+      await tapVisible(tester, change);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('shopping-option-disable')),
+      );
+      expect(change, findsNothing);
+      await tapVisible(tester, accept);
+      expect(consentSheetTitle, findsOneWidget);
+      expect(added<BidNegotiationAcceptRequested>(), isEmpty);
+    });
+
+    testWidgets('pendant l\'envoi de l\'accord : « Accepter » tourne, les deux '
+        'autres attendent', (tester) async {
+      final answer = Completer<void>();
+      when(
+        () => shopping.recordConsent(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      await tester.ensureVisible(accept);
+      await settleSheet(tester);
+      await tester.tap(accept);
+      await tester.pump(const Duration(milliseconds: 100));
+      DonyButton button(String key) =>
+          tester.widget<DonyButton>(find.byKey(Key(key)));
+      expect(button('nego-accept-btn').isLoading, isTrue);
+      expect(button('nego-counter-btn').onPressed, isNull);
+      expect(button('nego-reject-btn').onPressed, isNull);
+      answer.complete();
+      await settleSheet(tester);
+      expect(button('nego-accept-btn').isLoading, isFalse);
+      expect(button('nego-reject-btn').onPressed, isNotNull);
     });
 
     testWidgets('option éteinte, ou back sans la route : la feuille d\'accord '

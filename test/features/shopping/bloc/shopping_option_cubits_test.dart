@@ -90,6 +90,22 @@ void main() {
       },
     );
 
+    test('relue : l\'adresse a quitté le carnet', () async {
+      when(
+        () => fakes.shopping.tripOption('t1'),
+      ).thenAnswer((_) async => readyShoppingOption);
+      final cubit = getIt<ShoppingTripOptionCubit>();
+      await cubit.refresh();
+      verifyNever(() => fakes.shopping.tripOption(any()));
+      await cubit.load('t1');
+      when(
+        () => fakes.shopping.tripOption('t1'),
+      ).thenAnswer((_) async => const TripShoppingOption(enabled: true));
+      await cubit.refresh();
+      expect(cubit.state?.ready, isFalse);
+      await cubit.close();
+    });
+
     test('écran quitté pendant la lecture : rien n\'est émis', () async {
       final answer = Completer<TripShoppingOption>();
       when(
@@ -283,6 +299,48 @@ void main() {
       await cubit.close();
     });
 
+    test('éteinte alors que le dernier réglage était allumé : retenu pour le '
+        'trajet suivant, un échec se tait', () async {
+      when(
+        () => fakes.shopping.lastTripOption(),
+      ).thenAnswer((_) async => readyShoppingOption);
+      final cubit = getIt<ShoppingOptionDraftCubit>();
+      await cubit.load();
+      cubit.changed(readyShoppingOption.withEnabled(enabled: false));
+      expect(await cubit.applyTo('t1'), isTrue);
+      final sent =
+          verify(
+                () => fakes.shopping.saveTripOption('t1', captureAny()),
+              ).captured.single
+              as TripShoppingOption;
+      expect(sent.toRequest(), {'enabled': false});
+
+      when(
+        () => fakes.shopping.saveTripOption(any(), any()),
+      ).thenThrow(const OfflineException());
+      expect(await cubit.applyTo('t1'), isTrue);
+      await cubit.close();
+    });
+
+    test(
+      'pendant l\'envoi : l\'écran sait qu\'il ne faut pas quitter',
+      () async {
+        final answer = Completer<TripShoppingOption>();
+        when(
+          () => fakes.shopping.saveTripOption(any(), any()),
+        ).thenAnswer((_) => answer.future);
+        final cubit = getIt<ShoppingOptionDraftCubit>()
+          ..changed(readyShoppingOption);
+        expect(cubit.applying, isFalse);
+        final applied = cubit.applyTo('t1');
+        expect(cubit.applying, isTrue);
+        answer.complete(readyShoppingOption);
+        await applied;
+        expect(cubit.applying, isFalse);
+        await cubit.close();
+      },
+    );
+
     test('refus du back : faux, mesuré avec le code', () async {
       when(
         () => fakes.shopping.saveTripOption(any(), any()),
@@ -297,7 +355,7 @@ void main() {
       await cubit.close();
     });
 
-    test('réseau muet : l\'écran de succès n\'attend pas plus de 10 s', () {
+    test('réseau muet : l\'écran de succès n\'attend pas plus de 6 s', () {
       fakeAsync((async) {
         when(
           () => fakes.shopping.saveTripOption(any(), any()),
@@ -306,7 +364,7 @@ void main() {
           ..changed(readyShoppingOption);
         bool? applied;
         unawaited(cubit.applyTo('t1').then((ok) => applied = ok));
-        async.elapse(const Duration(seconds: 9));
+        async.elapse(const Duration(seconds: 5));
         expect(applied, isNull);
         async.elapse(const Duration(seconds: 2));
         expect(applied, isFalse);

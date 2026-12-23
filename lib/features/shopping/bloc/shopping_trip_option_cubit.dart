@@ -16,6 +16,13 @@ class ShoppingTripOptionCubit extends Cubit<TripShoppingOption?> {
   Future<void> load(String tripId) async {
     if (tripId.isEmpty || tripId == _tripId) return;
     _tripId = tripId;
+    await refresh();
+  }
+
+  /// Relit l'option du même trajet : son adresse a quitté le carnet.
+  Future<void> refresh() async {
+    final tripId = _tripId;
+    if (tripId == null) return;
     try {
       final option = await _repository.tripOption(tripId);
       if (!isClosed && _tripId == tripId) emit(option);

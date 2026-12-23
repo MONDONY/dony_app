@@ -19,7 +19,16 @@ class ShoppingOptionDraftCubit extends Cubit<TripShoppingOption?> {
 
   /// Attente la plus longue avant l'écran de succès du trajet : au-delà,
   /// l'option se règle depuis le trajet.
-  static const applyTimeout = Duration(seconds: 10);
+  static const applyTimeout = Duration(seconds: 6);
+
+  /// L'option part avec le trajet tout juste créé : ne pas quitter l'écran ni
+  /// garder la saisie en brouillon, elle publierait le trajet une deuxième
+  /// fois.
+  bool get applying => _applying;
+  bool _applying = false;
+
+  /// Dernier réglage allumé : l'éteindre ici se retient pour le trajet suivant.
+  bool _wasOn = false;
 
   Future<void> load() async {
     if (state != null) return;
@@ -28,6 +37,7 @@ class ShoppingOptionDraftCubit extends Cubit<TripShoppingOption?> {
       if (isClosed) return;
       // Adresse supprimée du carnet : à choisir de nouveau, donc éteinte.
       final option = last ?? const TripShoppingOption();
+      _wasOn = option.ready;
       emit(option.withEnabled(enabled: option.ready));
     } on Object {
       // Rien à proposer : la publication reste celle d'avant.
@@ -37,10 +47,15 @@ class ShoppingOptionDraftCubit extends Cubit<TripShoppingOption?> {
   void changed(TripShoppingOption option) => emit(option);
 
   /// Enregistre l'option du trajet créé [tripId]. Faux : refusée ou impossible,
-  /// à dire au voyageur (le trajet, lui, est publié). Éteinte : rien à envoyer.
+  /// à dire au voyageur (le trajet, lui, est publié). Éteinte : rien à envoyer,
+  /// sauf si elle était allumée jusque-là ; un échec se tait alors, le trajet ne
+  /// reçoit de toute façon pas d'achats.
   Future<bool> applyTo(String tripId) async {
     final option = state;
-    if (option == null || !option.ready) return true;
+    if (option == null || !(option.ready || (!option.enabled && _wasOn))) {
+      return true;
+    }
+    _applying = true;
     try {
       final saved = await _shopping
           .saveTripOption(tripId, option)
@@ -49,7 +64,9 @@ class ShoppingOptionDraftCubit extends Cubit<TripShoppingOption?> {
       return true;
     } on Object catch (e) {
       logShoppingOptionFailed(_analytics, unwrapDioError(e), 'publish');
-      return false;
+      return !option.enabled;
+    } finally {
+      _applying = false;
     }
   }
 }

@@ -29694,6 +29694,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get errorShoppingTooHeavyTitle => 'Commande trop lourde';
+
+  @override
+  String get errorShoppingTooHeavyMessage =>
+      'Ce voyageur accepte moins de kilos par commande. Réduisez le poids ou choisissez un autre voyageur.';
+
+  @override
+  String get errorShoppingOptionLockedTitle => 'Réglage impossible';
+
+  @override
+  String get errorShoppingOptionLockedMessage =>
+      'Ce trajet est parti ou terminé : l\'option « Je reçois des achats en ligne » ne peut plus changer.';
+
+  @override
   String get errorShoppingAirOnlyTitle => 'Trajet en avion uniquement';
 
   @override
@@ -31367,7 +31381,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingDecisionCommitment =>
-      'En acceptant, vous recevez ce colis chez vous et vous vérifiez son contenu.';
+      'En acceptant ou en proposant un prix, vous recevez ce colis chez vous et vous vérifiez son contenu.';
 
   @override
   String get shoppingReceiveIntro => 'Ouvrez-le et vérifiez en trois gestes.';
