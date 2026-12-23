@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  const frLabels = ['Rechercher', 'Activités', 'Messages', 'Moi'];
+  const frLabels = ['Rechercher', 'Activités', 'Suivi', 'Messages', 'Moi'];
 
   for (final flights in [false, true]) {
     testWidgets(
@@ -117,8 +117,8 @@ void main() {
         setFlightsEnabled(flights);
         await pumpNav(tester);
 
-        // Quatre items et l'orbe Suivi au centre : plus d'onglet Billets.
-        expect(find.byType(DonyNavItem), findsNWidgets(4));
+        // Suivi est un onglet comme les autres ; pas d'onglet Billets.
+        expect(find.byType(DonyNavItem), findsNWidgets(5));
         for (final label in frLabels) {
           expect(find.text(label), findsOneWidget, reason: label);
         }
@@ -133,10 +133,11 @@ void main() {
 
     await tester.tap(find.text('Rechercher'));
     await tester.tap(find.text('Activités'));
+    await tester.tap(find.text('Suivi'));
     await tester.tap(find.text('Messages'));
     await tester.tap(find.text('Moi'));
 
-    expect(taps, [0, 1, 3, 4]);
+    expect(taps, [0, 1, 2, 3, 4]);
   });
 
   // Recette du 15/12 (E2) : une commande en ligne en discussion (prix d'un
@@ -208,7 +209,13 @@ void main() {
   testWidgets('libellés traduits en anglais', (tester) async {
     await pumpNav(tester, locale: AppL10n.en);
 
-    for (final label in ['Search', 'Activity', 'Messages', 'Profile']) {
+    for (final label in [
+      'Search',
+      'Activity',
+      'Tracking',
+      'Messages',
+      'Profile',
+    ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });

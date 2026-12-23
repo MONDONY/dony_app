@@ -1991,9 +1991,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellOrbTracking => 'Tracking';
 
   @override
-  String get shellOrbQrScanner => 'QR scanner';
-
-  @override
   String get shellPlaceholderConfirmPayment => 'Confirm payment';
 
   @override

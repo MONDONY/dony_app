@@ -72,10 +72,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const double _kContentHeight = 124.0;
   static const double _kProgressBarSectionHeight = 38.0;
 
-  /// Hauteur de la nav flottante + marge, pour que le bas de la page passe
-  /// au-dessus de l'île de navigation.
-  static const double _kNavBarClearance = 100.0;
-
   @override
   void initState() {
     super.initState();
@@ -303,8 +299,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               DonySpacing.lg,
                               DonySpacing.lg,
                               DonySpacing.lg,
-                              _kNavBarClearance +
-                                  MediaQuery.paddingOf(context).bottom,
+                              // Compte déjà la barre d'onglets (extendBody).
+                              MediaQuery.paddingOf(context).bottom +
+                                  DonySpacing.lg,
                             ),
                             sliver: SliverList.list(
                               children: _sections(

@@ -3572,12 +3572,6 @@ abstract class AppLocalizations {
   /// **'Suivi'**
   String get shellOrbTracking;
 
-  /// No description provided for @shellOrbQrScanner.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lecteur QR'**
-  String get shellOrbQrScanner;
-
   /// No description provided for @shellPlaceholderConfirmPayment.
   ///
   /// In fr, this message translates to:

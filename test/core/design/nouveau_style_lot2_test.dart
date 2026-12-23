@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dony/app/widgets/dony_nav_item.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:flutter/material.dart';
@@ -81,11 +80,6 @@ void main() {
     expect(DonyTypography.tabTitle.fontWeight, FontWeight.w800);
     expect(DonyTypography.tabTitle.fontFamily, DonyTypography.fontDisplay);
     expect(DonyTypography.tabTitle.letterSpacing, lessThan(0));
-  });
-
-  test('pastille de l\'onglet actif : 58 × 38', () {
-    expect(DonyNavItem.pillWidth, 58);
-    expect(DonyNavItem.pillHeight, 38);
   });
 
   test('étiquettes du thème sans espacement de lettres', () {
