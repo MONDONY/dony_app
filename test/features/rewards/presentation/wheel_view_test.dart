@@ -129,6 +129,36 @@ void main() {
       expect(_gap(_rotation(tester), wheelAngleFor(7, 10)), closeTo(0, 1e-6));
     });
 
+    testWidgets('cases du tirage : redessinées à pleine vitesse seulement', (
+      tester,
+    ) async {
+      final drawn = [...kSegments.skip(1), kSegments.first];
+      CustomPainter? painter() => tester
+          .widget<CustomPaint>(
+            find
+                .descendant(
+                  of: find.byKey(const Key('wheel-rotation')),
+                  matching: find.byType(CustomPaint),
+                )
+                .first,
+          )
+          .painter;
+      await tester.pumpWidget(view(WheelSpinPhase.idle));
+      final before = painter()!;
+      await tester.pumpWidget(view(WheelSpinPhase.spinning));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pumpWidget(
+        view(WheelSpinPhase.landing, target: 6, segments: drawn),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(painter()!.shouldRepaint(before), isFalse);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(painter()!.shouldRepaint(before), isTrue);
+      await tester.pumpAndSettle();
+      expect(landed, 1);
+      expect(_gap(_rotation(tester), wheelAngleFor(6, 10)), closeTo(0, 1e-6));
+    });
+
     testWidgets('panne : la roue s\'arrête sans résultat, puis repart', (
       tester,
     ) async {

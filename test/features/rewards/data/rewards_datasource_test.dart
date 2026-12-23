@@ -141,6 +141,28 @@ void main() {
     );
   });
 
+  test('gain de solde : cases du tirage, ni code ni date', () async {
+    api.on('POST', '/me/wheels/gold/spins', {
+      'segments': [
+        {'type': 'NONE'},
+        {'type': 'WALLET', 'amount': 2.0, 'currency': 'EUR'},
+      ],
+      'segmentIndex': 1,
+      'won': true,
+      'prize': {'type': 'WALLET', 'amount': 2.0, 'currency': 'EUR'},
+      'reward': {'id': 'r', 'amount': 2.0, 'currency': 'EUR'},
+      'wheel': {'status': 'LOCKED'},
+    });
+    final spin = await repository.spin(WheelKind.gold, 'k');
+    expect(spin.segments, const [
+      WheelPrize.none(),
+      WheelPrize.wallet(2, 'EUR'),
+    ]);
+    expect(spin.prize, const WheelPrize.wallet(2, 'EUR'));
+    expect(spin.code, isNull);
+    expect(spin.expiresAt, isNull);
+  });
+
   test('tour perdu : ni lot ni code', () async {
     api.on('POST', '/me/wheels/normal/spins', {
       'segmentIndex': 0,

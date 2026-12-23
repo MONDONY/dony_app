@@ -110,6 +110,7 @@ void main() {
   test('codes d\'erreur de la roue connus en FR et EN', () {
     for (final error in const <AppException>[
       ConflictException('x', code: 'wheel-not-ready'),
+      ConflictException('x', code: 'wheel-key-conflict'),
       ConflictException('x', code: 'wheel-monthly-cap'),
       ConflictException('x', code: 'wheel-suspended'),
       ForbiddenException('x', 'wheel-closed'),

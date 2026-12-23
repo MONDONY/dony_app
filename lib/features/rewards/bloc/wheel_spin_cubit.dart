@@ -42,8 +42,8 @@ class WheelSpinState extends Equatable {
 
   final WheelSpinPhase phase;
 
-  /// Cases figées au départ du tour : la réponse peut en changer, et la roue
-  /// arrêtée doit rester celle qui a tourné.
+  /// Cases du tour : figées au départ, puis celles du tirage dès la réponse.
+  /// La roue arrêtée ne prend pas celles de l'état suivant.
   final List<WheelPrize> segments;
   final WheelSpin? spin;
 
@@ -134,11 +134,14 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
         _wheels.keepUnseen(ticket, result);
         return;
       }
+      // Les cases du tirage priment sur celles de l'écran : la roue se
+      // redessine avec elles avant de ralentir.
+      final drawn = result.segments.isEmpty ? segments : result.segments;
       final index = result.segmentIndex;
       final readable =
           index >= 0 &&
-          index < segments.length &&
-          segments[index].isSameLot(result.prize);
+          index < drawn.length &&
+          drawn[index].isSameLot(result.prize);
       if (!readable) {
         _reveal(ticket, result);
         return;
@@ -147,7 +150,7 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
       emit(
         WheelSpinState(
           phase: WheelSpinPhase.landing,
-          segments: segments,
+          segments: drawn,
           spin: result,
         ),
       );

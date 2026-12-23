@@ -31992,4 +31992,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wheelModalPublishRequest => 'Publish my request';
+
+  @override
+  String get errorWheelKeyConflictTitle => 'The spin didn\'t start';
+
+  @override
+  String get errorWheelKeyConflictMessage =>
+      'Your chances are untouched. Tap the button to play again.';
 }

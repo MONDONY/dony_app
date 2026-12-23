@@ -2443,6 +2443,12 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.info,
       icon: Icons.hourglass_empty_rounded,
     ),
+    'wheel-key-conflict': _Entry(
+      title: (l) => l.errorWheelKeyConflictTitle,
+      message: (l) => l.errorWheelKeyConflictMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.refresh_rounded,
+    ),
     'wheel-monthly-cap': _Entry(
       title: (l) => l.errorWheelMonthlyCapTitle,
       message: (l) => l.errorWheelMonthlyCapMessage,

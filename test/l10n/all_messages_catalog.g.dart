@@ -10917,6 +10917,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'wheelModalShareTrip': (l) => l.wheelModalShareTrip,
   'wheelModalShareRequest': (l) => l.wheelModalShareRequest,
   'wheelModalPublishRequest': (l) => l.wheelModalPublishRequest,
+  'errorWheelKeyConflictTitle': (l) => l.errorWheelKeyConflictTitle,
+  'errorWheelKeyConflictMessage': (l) => l.errorWheelKeyConflictMessage,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

@@ -20,7 +20,7 @@ class WheelMotion {
 
   /// Tours par seconde pendant l'attente.
   static const _speed = 1.9 * 2 * math.pi;
-  static const _ramp = 0.3;
+  static const ramp = 0.3;
   static const _turn = 2 * math.pi;
 
   final double start;
@@ -35,15 +35,15 @@ class WheelMotion {
   /// vitesse en cours, sans à-coup.
   double get _landDuration => 3 * _landDistance / _speed;
 
-  double _free(double t) => t < _ramp
-      ? start + _speed * t * t / (2 * _ramp)
-      : start + _speed * (t - _ramp / 2);
+  double _free(double t) => t < ramp
+      ? start + _speed * t * t / (2 * ramp)
+      : start + _speed * (t - ramp / 2);
 
   /// Freine vers [target] (l'angle exact, au tour près) après [minTurns].
   void land(double t, double target, {required double minTurns}) {
     if (isLanding) return;
     // Pas de freinage avant la pleine vitesse : la courbe serait cassée.
-    _landStart = math.max(t, _ramp);
+    _landStart = math.max(t, ramp);
     _landFrom = _free(_landStart!);
     final least = _landFrom + minTurns * _turn;
     _landDistance = least + (target - least) % _turn - _landFrom;
@@ -52,7 +52,7 @@ class WheelMotion {
   /// Freine sans case : la roue s'arrête où elle est.
   void stop(double t) {
     if (isLanding) return;
-    _landStart = math.max(t, _ramp);
+    _landStart = math.max(t, ramp);
     _landFrom = _free(_landStart!);
     _landDistance = _turn / 3;
   }
@@ -96,6 +96,10 @@ class _WheelViewState extends State<WheelView>
 
   late final Ticker _ticker;
   final _angle = ValueNotifier<double>(0);
+
+  /// Cases dessinées. Celles du tirage n'y entrent qu'à pleine vitesse : le
+  /// changement ne se voit pas.
+  late final _drawn = ValueNotifier<List<WheelPrize>>(widget.segments);
   WheelMotion _motion = WheelMotion();
   double _seconds = 0;
   bool _reduceMotion = false;
@@ -128,6 +132,9 @@ class _WheelViewState extends State<WheelView>
   @override
   void didUpdateWidget(WheelView old) {
     super.didUpdateWidget(old);
+    if (!_ticker.isActive || _seconds >= WheelMotion.ramp) {
+      _drawn.value = widget.segments;
+    }
     if (old.phase == widget.phase) return;
     switch (widget.phase) {
       case WheelSpinPhase.spinning:
@@ -176,6 +183,7 @@ class _WheelViewState extends State<WheelView>
 
   void _onTick(Duration elapsed) {
     _seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    if (_seconds >= WheelMotion.ramp) _drawn.value = widget.segments;
     _angle.value = _motion.angleAt(_seconds);
     if (!_motion.isDoneAt(_seconds)) return;
     _ticker.stop();
@@ -186,12 +194,19 @@ class _WheelViewState extends State<WheelView>
   void dispose() {
     _ticker.dispose();
     _angle.dispose();
+    _drawn.dispose();
     _dimmed.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<List<WheelPrize>>(
+        valueListenable: _drawn,
+        builder: (context, segments, _) => _wheel(context, segments),
+      );
+
+  Widget _wheel(BuildContext context, List<WheelPrize> segments) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final style = Theme.of(
@@ -200,13 +215,13 @@ class _WheelViewState extends State<WheelView>
     final colors = widget.gold
         ? const WheelColors.gold()
         : WheelColors.normal(cs);
-    final maxWallet = widget.segments.fold<double>(
+    final maxWallet = segments.fold<double>(
       0,
       (max, s) => math.max(max, s.amount),
     );
     final painter = _WheelPainter(
       slices: [
-        for (final prize in widget.segments)
+        for (final prize in segments)
           _Slice(
             wheelSegmentLabel(l, prize),
             colors.of(prize, topAmount: maxWallet),
@@ -220,7 +235,7 @@ class _WheelViewState extends State<WheelView>
       direction: Directionality.of(context),
     );
     final prizes = {
-      for (final s in widget.segments)
+      for (final s in segments)
         if (s.isWin) wheelPrizeLabel(l, s),
     }.join(', ');
     return Semantics(

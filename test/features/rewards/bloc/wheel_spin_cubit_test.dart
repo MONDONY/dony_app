@@ -82,6 +82,7 @@ void main() {
   for (final error in const [
     TimeoutException(),
     ServerException(),
+    ServiceUnavailableException(),
     RateLimitException(),
   ]) {
     test('${error.runtimeType} : la clé reste', () async {
@@ -105,6 +106,7 @@ void main() {
 
   for (final error in const [
     ConflictException('x', code: 'wheel-monthly-cap'),
+    ConflictException('x', code: 'wheel-key-conflict'),
     ForbiddenException('x', 'wheel-closed'),
   ]) {
     test('${error.code} : clé rendue, état relu', () async {
@@ -170,6 +172,33 @@ void main() {
       expect(cubit.state, const WheelSpinState());
     });
   }
+
+  test('cases du tirage différentes de l\'écran : elles priment', () async {
+    final drawn = [...kSegments.skip(1), kSegments.first];
+    spinAnswers(
+      WheelSpin(
+        segments: drawn,
+        segmentIndex: 6,
+        won: true,
+        prize: const WheelPrize.feeCode(80),
+        wheel: waiting(),
+      ),
+    );
+    await cubit.spin();
+    expect(cubit.state.phase, WheelSpinPhase.landing);
+    expect(cubit.state.segments, drawn);
+    cubit.landed();
+    expect(cubit.state.segments, drawn);
+  });
+
+  test('clé rejetée : le toucher suivant part avec une nouvelle', () async {
+    spinThrows(const ConflictException('x', code: 'wheel-key-conflict'));
+    await cubit.spin();
+    spinAnswers(kWin80);
+    await cubit.spin();
+    expect(cubit.state.phase, WheelSpinPhase.landing);
+    expect(usedKeys(), ['cle-1', 'cle-2']);
+  });
 
   test('devise absente du lot : la case reste la bonne', () async {
     when(

@@ -50883,6 +50883,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Publier ma demande'**
   String get wheelModalPublishRequest;
+
+  /// Erreur 409 wheel-key-conflict : la clé du tour est rejetée
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tour n\'est pas parti'**
+  String get errorWheelKeyConflictTitle;
+
+  /// Erreur 409 wheel-key-conflict
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos chances sont intactes. Touchez le bouton pour rejouer.'**
+  String get errorWheelKeyConflictMessage;
 }
 
 class _AppLocalizationsDelegate

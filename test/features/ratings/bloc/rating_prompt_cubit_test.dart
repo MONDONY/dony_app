@@ -84,8 +84,13 @@ void main() {
     ).thenAnswer((_) async => RatingQueueLoaded([_request('1')]));
     final cubit = build();
 
-    await cubit.check();
+    expect(cubit.isBusy, isFalse);
+    final checking = cubit.check();
+    expect(cubit.isBusy, isTrue);
+    await checking;
+    expect(cubit.isBusy, isTrue);
     cubit.skipped();
+    expect(cubit.isBusy, isFalse);
     expect(cubit.state, isA<RatingPromptIdle>());
     await cubit.check();
     expect(cubit.state, isA<RatingPromptSheet>());

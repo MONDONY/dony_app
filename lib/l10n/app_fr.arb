@@ -28336,5 +28336,9 @@
   "wheelModalShareRequest": "Partager ma demande",
   "@wheelModalShareRequest": {"description": "Bouton"},
   "wheelModalPublishRequest": "Publier ma demande",
-  "@wheelModalPublishRequest": {"description": "Bouton"}
+  "@wheelModalPublishRequest": {"description": "Bouton"},
+  "errorWheelKeyConflictTitle": "Le tour n'est pas parti",
+  "@errorWheelKeyConflictTitle": {"description": "Erreur 409 wheel-key-conflict : la clé du tour est rejetée"},
+  "errorWheelKeyConflictMessage": "Vos chances sont intactes. Touchez le bouton pour rejouer.",
+  "@errorWheelKeyConflictMessage": {"description": "Erreur 409 wheel-key-conflict"}
 }

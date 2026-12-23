@@ -32201,4 +32201,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wheelModalPublishRequest => 'Publier ma demande';
+
+  @override
+  String get errorWheelKeyConflictTitle => 'Le tour n\'est pas parti';
+
+  @override
+  String get errorWheelKeyConflictMessage =>
+      'Vos chances sont intactes. Touchez le bouton pour rejouer.';
 }

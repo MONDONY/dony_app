@@ -317,6 +317,7 @@ class WheelSpin extends Equatable {
     required this.won,
     required this.prize,
     required this.wheel,
+    this.segments = const [],
     this.code,
     this.expiresAt,
   });
@@ -334,6 +335,7 @@ class WheelSpin extends Equatable {
     return WheelSpin(
       segmentIndex: (json['segmentIndex'] as num?)?.toInt() ?? -1,
       won: won,
+      segments: _objects(json['segments']).map(WheelPrize.fromJson).toList(),
       // Gagné sans lot lisible : un gain quand même, jamais « perdu ».
       prize: won && !prize.isWin ? const WheelPrize.unknown() : prize,
       code: fields['code'] as String?,
@@ -342,6 +344,10 @@ class WheelSpin extends Equatable {
     );
   }
 
+  /// Les cases qui ont servi au tirage ; vide avec un back antérieur.
+  final List<WheelPrize> segments;
+
+  /// Case tirée, dans [segments].
   final int segmentIndex;
   final bool won;
   final WheelPrize prize;
@@ -354,7 +360,15 @@ class WheelSpin extends Equatable {
   final Wheel wheel;
 
   @override
-  List<Object?> get props => [segmentIndex, won, prize, code, expiresAt, wheel];
+  List<Object?> get props => [
+    segments,
+    segmentIndex,
+    won,
+    prize,
+    code,
+    expiresAt,
+    wheel,
+  ];
 }
 
 class WheelOdds extends Equatable {

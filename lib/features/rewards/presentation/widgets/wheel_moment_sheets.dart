@@ -1,4 +1,5 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/rewards/bloc/wheel_moment_offer.dart';
 import 'package:dony/features/rewards/bloc/wheel_spin_cubit.dart';
@@ -133,7 +134,11 @@ class _PlayContentState extends State<_PlayContent> {
       widget.onPlayed();
     }
     // Refus du serveur : plus rien à jouer ici, le message est déjà affiché.
-    if (state.phase == WheelSpinPhase.idle && state.error != null) {
+    // Seule une clé rejetée laisse retenter un tour.
+    final error = state.error;
+    if (state.phase == WheelSpinPhase.idle &&
+        error is AppException &&
+        error.code != 'wheel-key-conflict') {
       Navigator.of(context).pop(const WheelSheetFinished());
     }
   }

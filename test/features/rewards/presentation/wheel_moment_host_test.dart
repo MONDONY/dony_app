@@ -261,6 +261,23 @@ void main() {
     await run(tester, 5000);
   });
 
+  testWidgets('clé rejetée : la feuille reste, le tour se retente', (
+    tester,
+  ) async {
+    server(_overview());
+    when(
+      () => repository.spin(any(), any()),
+    ).thenThrow(const ConflictException('x', code: 'wheel-key-conflict'));
+    await pump(tester);
+    emit(VideoModalTrigger.tripPublished);
+    await run(tester);
+    await tester.tap(find.byKey(const Key('wheel-spin-button')));
+    await run(tester);
+    expect(title, findsOneWidget);
+    expect(find.text('Tourner la roue'), findsOneWidget);
+    await run(tester, 5000);
+  });
+
   group('chances accordées après coup', () {
     testWidgets('relit une fois, 2 s plus tard', (tester) async {
       const earned = Wheel(

@@ -15563,5 +15563,7 @@
   "wheelStepChances": "{count, plural, =1{1 chance on the wheel} other{{count} chances on the wheel}}",
   "wheelModalShareTrip": "Share my trip",
   "wheelModalShareRequest": "Share my request",
-  "wheelModalPublishRequest": "Publish my request"
+  "wheelModalPublishRequest": "Publish my request",
+  "errorWheelKeyConflictTitle": "The spin didn't start",
+  "errorWheelKeyConflictMessage": "Your chances are untouched. Tap the button to play again."
 }
