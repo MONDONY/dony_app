@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/customs/customs_value.dart';
@@ -149,10 +150,12 @@ class _ShoppingProposalViewState extends State<_ShoppingProposalView> {
     ShoppingProposalCubit.methodsFor(_trip),
   );
 
-  /// Place restante du voyageur, au pas du poids.
+  /// Place restante du voyageur, sans dépasser ce qu'il accepte par commande,
+  /// au pas du poids.
   double get _maxKg {
-    if (_trip.isKgFree) return kShoppingProposalFreeMaxKg;
-    final avail = _trip.availableKg;
+    final accepted = widget.args.maxKg ?? double.infinity;
+    if (_trip.isKgFree) return math.min(kShoppingProposalFreeMaxKg, accepted);
+    final avail = math.min(_trip.availableKg, accepted);
     final stepped = (avail / kWeightStep).floor() * kWeightStep;
     return stepped > 0 ? stepped : avail;
   }

@@ -26,7 +26,9 @@ class ShoppingTripsPage {
     List<AnnouncementModel> trips = const [],
     this.hasMore = false,
     this.page = 0,
-  }) : trips = List.unmodifiable(trips);
+    Map<String, double> maxKgByTrip = const {},
+  }) : trips = List.unmodifiable(trips),
+       maxKgByTrip = Map.unmodifiable(maxKgByTrip);
 
   final DateTime deliveryDate;
   final DateTime deliveryDateMin;
@@ -38,6 +40,9 @@ class ShoppingTripsPage {
 
   /// Numéro de la page lue (à partir de 0).
   final int page;
+
+  /// Poids maximum d'une commande, par trajet dont le voyageur en a dit un.
+  final Map<String, double> maxKgByTrip;
 
   /// Lit la réponse 200 du back. Lève une [FormatException] quand une date
   /// manque ou est illisible ; un trajet illisible est écarté, jamais
@@ -58,6 +63,18 @@ class ShoppingTripsPage {
         }
       }
     }
+    final options = json['options'];
+    final maxKgByTrip = <String, double>{};
+    if (options is List) {
+      for (final option in options) {
+        if (option is! Map) continue;
+        final tripId = option['tripId'];
+        final maxKg = option['maxKg'];
+        if (tripId is String && maxKg is num) {
+          maxKgByTrip[tripId] = maxKg.toDouble();
+        }
+      }
+    }
     final page = _int(tripsJson['page']) ?? 0;
     final totalPages = _int(tripsJson['totalPages']);
     final size = _int(tripsJson['size']) ?? kShoppingTripsPageSize;
@@ -68,6 +85,7 @@ class ShoppingTripsPage {
       earliestDeparture: _date(json, 'earliestDeparture'),
       slowDelivery: json['slowDelivery'] == true,
       trips: trips,
+      maxKgByTrip: maxKgByTrip,
       page: page,
       hasMore: totalPages != null
           ? page + 1 < totalPages

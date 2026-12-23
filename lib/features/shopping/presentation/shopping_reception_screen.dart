@@ -4,7 +4,6 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
-import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
@@ -14,6 +13,8 @@ import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
+import 'package:dony/features/shopping/presentation/shopping_price_label.dart'
+    show shoppingItemExtrasLabel;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,14 +48,14 @@ final class ShoppingReceptionStale extends ShoppingReceptionOutcome {
   const ShoppingReceptionStale();
 }
 
-/// Écran « Réception du colis » d'un achat en ligne, côté voyageur : il ouvre
-/// le carton, coche les commandes reçues (information pour lui seul), prend
-/// une à quatre photos, ajuste le poids réel au pas de 0,5 kg (prérempli avec
-/// le poids prévu), puis dit si le contenu est conforme ou signale un
-/// problème (motif obligatoire, mot et photo conseillés).
+/// Écran « Réception du colis » d'un achat en ligne, côté voyageur : trois
+/// gestes, dont rien n'est fait d'avance. Il coche ce qui est dans le carton
+/// (information pour lui seul), prend une à quatre photos, pèse au pas de
+/// 0,5 kg ; « Tout est bon, je le garde » s'allume alors. « Il y a un
+/// problème » remplace les gestes par un motif (obligatoire), une photo
+/// (obligatoire) et un mot.
 ///
-/// « Confirmer la réception » (ou « Signaler le problème ») vit dans le pied
-/// collant. L'écran se ferme sur un [ShoppingReceptionOutcome] ; la suite
+/// Les deux boutons vivent dans le pied collant. L'écran se ferme sur un [ShoppingReceptionOutcome] ; la suite
 /// (supplément, report, problème) est proposée par la fiche
 /// (`openShoppingReception`). Route sous `/bids/…`, hors du replay ; ni photo
 /// ni adresse dans un journal.
@@ -69,6 +70,10 @@ class ShoppingReceptionScreen extends StatelessWidget {
       ..init(
         bid.displayWeightKg ?? 0,
         bidId: bid.id,
+        itemIds: [
+          for (final item in bid.shopping?.items ?? const <ShoppingItem>[])
+            item.id,
+        ],
         // Code d'une boutique connue seulement, jamais le nom libre.
         merchant: shoppingMerchantAnalyticsCode(
           code: bid.shopping?.merchantCode,
@@ -116,7 +121,7 @@ class _ReceptionViewState extends State<_ReceptionView> {
         ShoppingReceptionDone(
           bid: result,
           weightKg: state.weightKg,
-          conform: state.conform ?? true,
+          conform: !state.problem,
         ),
       );
       return;
@@ -192,7 +197,7 @@ class _ReceptionViewState extends State<_ReceptionView> {
         builder: (context, state) {
           final l = context.l10n;
           final cubit = context.read<ShoppingReceptionCubit>();
-          final problem = state.conform == false;
+          final problem = state.problem;
           return PopScope(
             // Pas de retour pendant l'envoi : la réception partirait sans
             // que le voyageur sache si elle est enregistrée.
@@ -215,13 +220,30 @@ class _ReceptionViewState extends State<_ReceptionView> {
                 comment: _comment,
                 onAddPhoto: () => _addPhoto(context),
               ),
-              stickyBottom: DonyButton(
-                key: const Key('shopping-reception-submit'),
-                label: problem
-                    ? l.shoppingReceiveSubmitProblem
-                    : l.shoppingReceiveSubmit,
-                isLoading: state.submitting,
-                onPressed: state.canSubmit ? cubit.submit : null,
+              stickyBottom: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: DonySpacing.sm,
+                children: [
+                  DonyButton(
+                    key: const Key('shopping-reception-submit'),
+                    label: problem
+                        ? l.shoppingReceiveSubmitProblem
+                        : l.shoppingReceiveAllGood,
+                    isLoading: state.submitting,
+                    onPressed: state.canSubmit ? cubit.submit : null,
+                  ),
+                  DonyButton(
+                    key: const Key('shopping-reception-problem'),
+                    label: problem
+                        ? l.shoppingReceiveBackToCheck
+                        : l.shoppingReceiveProblemCta,
+                    variant: DonyButtonVariant.ghost,
+                    onPressed: state.editable
+                        ? () => cubit.setProblem(problem: !problem)
+                        : null,
+                  ),
+                ],
               ),
             ),
           );
@@ -231,8 +253,8 @@ class _ReceptionViewState extends State<_ReceptionView> {
   }
 }
 
-/// Contenu défilant de l'écran : en-tête, commandes, photos, poids,
-/// conformité, puis le motif et le mot en cas de problème.
+/// Contenu défilant de l'écran : les trois gestes, ou le motif, la photo et le
+/// mot quand « Il y a un problème » est touché.
 class _ReceptionForm extends StatelessWidget {
   const _ReceptionForm({
     required this.bid,
@@ -251,14 +273,13 @@ class _ReceptionForm extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final cubit = context.read<ShoppingReceptionCubit>();
     final shopping = bid.shopping;
     final merchant = (shopping?.merchantName.trim().isNotEmpty ?? false)
         ? shopping!.merchantName.trim()
         : l.shoppingMerchantFallback;
     final sender = shoppingSenderMid(l, bid);
-    final orders = shopping?.orders ?? const <ShoppingOrder>[];
-    final problem = state.conform == false;
+    final items = shopping?.items ?? const <ShoppingItem>[];
+    final problem = state.problem;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,92 +289,46 @@ class _ReceptionForm extends StatelessWidget {
           style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: DonySpacing.xs),
-        Text(l.shoppingReceiveHeading, style: tt.headlineLarge),
-        if (orders.isNotEmpty) ...[
-          ShoppingFormLabel(text: l.shoppingReceiveOrdersLabel),
-          _OrdersChecklist(
-            orders: orders,
-            checked: state.checkedOrderIds,
-            onToggle: cubit.toggleOrder,
-          ),
-        ],
-        ShoppingFormLabel(
-          text: l.shoppingReceivePhotosLabel,
-          detail: l.shoppingReceivePhotosCount,
+        Text(
+          problem ? l.shoppingReceiveReasonLabel : l.shoppingReceiveArrived,
+          style: tt.headlineLarge,
         ),
-        _Photos(state: state, onAdd: onAddPhoto),
-        if (problem) ...[
-          const SizedBox(height: DonySpacing.sm),
+        if (problem)
+          ..._problem(context, sender)
+        else ...[
+          const SizedBox(height: DonySpacing.xs),
           Text(
-            l.shoppingReceiveProblemPhotoTip(sender),
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            l.shoppingReceiveIntro,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
-        ],
-        ShoppingFormLabel(
-          text: l.shoppingReceiveWeightLabel,
-          detail: l.shoppingReceiveWeightStep,
-        ),
-        _WeightStepper(state: state),
-        ShoppingFormLabel(text: l.shoppingReceiveConformLabel),
-        Wrap(
-          spacing: DonySpacing.sm,
-          runSpacing: DonySpacing.sm,
-          children: [
-            DonyChip(
-              key: const Key('shopping-reception-conform-yes'),
-              label: l.shoppingReceiveConformYes,
-              selected: state.conform == true,
-              enabled: state.editable,
-              onTap: () => cubit.setConform(true),
-            ),
-            DonyChip(
-              key: const Key('shopping-reception-conform-no'),
-              label: l.shoppingReceiveConformNo,
-              selected: problem,
-              enabled: state.editable,
-              onTap: () => cubit.setConform(false),
-            ),
-          ],
-        ),
-        // Un supplément bloque la remise : la réception conforme peut être
-        // refusée tant que l'expéditeur n'a pas répondu. Simple
-        // avertissement, l'envoi reste possible.
-        if (state.conform == true &&
-            (bid.supplement?.blocksHandover ?? false)) ...[
-          const SizedBox(height: DonySpacing.md),
-          _Warning(text: l.shoppingReceiveSupplementPendingWarning(sender)),
-        ],
-        if (problem) ...[
           const SizedBox(height: DonySpacing.lg),
-          DonyRadioGroup<ShoppingProblemReason>(
-            label: l.shoppingReceiveReasonLabel,
-            value: state.reason,
-            onChanged: (reason) {
-              if (reason != null) cubit.setReason(reason);
-            },
-            options: [
-              for (final reason in ShoppingProblemReason.values)
-                DonyRadioOption(
-                  value: reason,
-                  label: shoppingProblemReasonLabel(l, reason),
-                  enabled: state.editable,
-                ),
-            ],
+          _Step(
+            number: 1,
+            title: l.shoppingReceiveStepItems,
+            done: state.itemsDone,
+            child: _Checklist(items: items, state: state),
           ),
-          const SizedBox(height: DonySpacing.base),
-          DonyTextField(
-            controller: comment,
-            label: l.shoppingReceiveCommentLabel(sender),
-            hint: l.shoppingReceiveCommentHint,
-            maxLines: 4,
-            minLines: 2,
-            enabled: state.editable,
-            textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(kShoppingProblemCommentMax),
-            ],
-            onChanged: cubit.setComment,
+          const SizedBox(height: DonySpacing.md),
+          _Step(
+            number: 2,
+            title: l.shoppingReceiveStepPhoto,
+            done: state.photosDone,
+            child: _Photos(state: state, onAdd: onAddPhoto),
           ),
+          const SizedBox(height: DonySpacing.md),
+          _Step(
+            number: 3,
+            title: l.shoppingReceiveStepWeight,
+            done: state.weighed,
+            child: _WeightStepper(state: state),
+          ),
+          // Un supplément bloque la remise : la réception conforme peut être
+          // refusée tant que l'expéditeur n'a pas répondu. Simple
+          // avertissement, l'envoi reste possible.
+          if (bid.supplement?.blocksHandover ?? false) ...[
+            const SizedBox(height: DonySpacing.md),
+            _Warning(text: l.shoppingReceiveSupplementPendingWarning(sender)),
+          ],
         ],
         const SizedBox(height: DonySpacing.lg),
         Text(
@@ -363,6 +338,118 @@ class _ReceptionForm extends StatelessWidget {
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
+    );
+  }
+
+  /// « Il y a un problème » : le motif, une photo, un mot.
+  List<Widget> _problem(BuildContext context, String sender) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final cubit = context.read<ShoppingReceptionCubit>();
+    return [
+      const SizedBox(height: DonySpacing.lg),
+      DonyRadioGroup<ShoppingProblemReason>(
+        value: state.reason,
+        onChanged: (reason) {
+          if (reason != null) cubit.setReason(reason);
+        },
+        options: [
+          for (final reason in ShoppingProblemReason.values)
+            DonyRadioOption(
+              value: reason,
+              label: shoppingProblemReasonLabel(l, reason),
+              enabled: state.editable,
+            ),
+        ],
+      ),
+      ShoppingFormLabel(
+        text: l.shoppingReceivePhotosLabel,
+        detail: l.shoppingReceivePhotosCount,
+      ),
+      _Photos(state: state, onAdd: onAddPhoto),
+      const SizedBox(height: DonySpacing.sm),
+      Text(
+        l.shoppingReceiveProblemPhotoTip(sender),
+        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      const SizedBox(height: DonySpacing.base),
+      DonyTextField(
+        controller: comment,
+        label: l.shoppingReceiveCommentLabel(sender),
+        hint: l.shoppingReceiveCommentHint,
+        maxLines: 4,
+        minLines: 2,
+        enabled: state.editable,
+        textCapitalization: TextCapitalization.sentences,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(kShoppingProblemCommentMax),
+        ],
+        onChanged: cubit.setComment,
+      ),
+    ];
+  }
+}
+
+/// Un geste de la vérification : son numéro (une coche une fois fait), ce
+/// qu'il faut faire, et de quoi le faire.
+class _Step extends StatelessWidget {
+  const _Step({
+    required this.number,
+    required this.title,
+    required this.done,
+    required this.child,
+  });
+
+  final int number;
+  final String title;
+  final bool done;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return DonyCard(
+      key: Key('shopping-reception-step-$number'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: done ? cs.success : cs.primaryContainer,
+                ),
+                child: done
+                    ? DonyIcon(
+                        'check',
+                        key: Key('shopping-reception-step-$number-done'),
+                        size: 16,
+                        color: cs.surface,
+                      )
+                    : Text(
+                        '$number',
+                        style: tt.labelLarge?.copyWith(color: cs.primary),
+                      ),
+              ),
+              const SizedBox(width: DonySpacing.md),
+              Expanded(
+                child: Text(
+                  title,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: DonySpacing.md),
+          child,
+        ],
+      ),
     );
   }
 }
@@ -435,74 +522,98 @@ class ShoppingFormLabel extends StatelessWidget {
   }
 }
 
-/// Commandes de l'expéditeur, à cocher en ouvrant le carton.
-class _OrdersChecklist extends StatelessWidget {
-  const _OrdersChecklist({
-    required this.orders,
-    required this.checked,
-    required this.onToggle,
-  });
+/// Articles commandés, à cocher en ouvrant le carton ; une seule case sans
+/// liste d'articles. Sous [DonyReplayMask] : ni un nom ni une photo d'article ne
+/// part dans le replay.
+class _Checklist extends StatelessWidget {
+  const _Checklist({required this.items, required this.state});
 
-  final List<ShoppingOrder> orders;
-  final Set<String> checked;
-  final ValueChanged<String> onToggle;
+  final List<ShoppingItem> items;
+  final ShoppingReceptionState state;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: donyCardBorder(context),
-        boxShadow: DonyShadow.sm,
-      ),
+    if (items.isEmpty) {
+      return _CheckRow(
+        id: kShoppingReceptionContent,
+        title: l.shoppingReceiveContentMatches,
+        detail: null,
+        state: state,
+      );
+    }
+    return DonyReplayMask(
       child: Column(
         children: [
-          for (final (i, order) in orders.indexed) ...[
-            if (i > 0) Divider(height: 1, color: cs.outlineVariant),
-            InkWell(
-              key: Key('shopping-reception-order-${order.id}'),
-              onTap: () => onToggle(order.id),
-              borderRadius: BorderRadius.circular(DonyRadius.card),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DonySpacing.sm,
-                  vertical: DonySpacing.xs,
-                ),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: checked.contains(order.id),
-                      onChanged: (_) => onToggle(order.id),
+          for (final item in items)
+            _CheckRow(
+              id: item.id,
+              title: item.name,
+              detail: shoppingItemExtrasLabel(
+                l,
+                quantity: item.quantity,
+                options: item.options,
+              ),
+              state: state,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    required this.id,
+    required this.title,
+    required this.detail,
+    required this.state,
+  });
+
+  final String id;
+  final String title;
+  final String? detail;
+  final ShoppingReceptionState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final cubit = context.read<ShoppingReceptionCubit>();
+    final toggle = state.editable ? () => cubit.toggle(id) : null;
+    final detail = this.detail;
+    return MergeSemantics(
+      child: InkWell(
+        key: Key('shopping-reception-item-$id'),
+        onTap: toggle,
+        borderRadius: BorderRadius.circular(DonyRadius.md),
+        child: Row(
+          children: [
+            Checkbox(
+              value: state.checked.contains(id),
+              onChanged: toggle == null ? null : (_) => toggle(),
+            ),
+            const SizedBox(width: DonySpacing.xs),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
-                    const SizedBox(width: DonySpacing.xs),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.shoppingReceiveOrderNumber(order.orderNumber),
-                            style: tt.titleSmall?.copyWith(color: cs.onSurface),
-                          ),
-                          if (order.amount > 0)
-                            Text(
-                              formatPriceIn(order.amount, order.currency),
-                              style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -731,10 +842,15 @@ class ShoppingPhotoSourceChoice extends StatelessWidget {
 }
 
 /// Poids réel : « − », le poids au dixième, « + », et le poids prévu dessous.
+/// « À saisir » tant que le voyageur n'a rien touché.
 class _WeightStepper extends StatelessWidget {
   const _WeightStepper({required this.state});
 
   final ShoppingReceptionState state;
+
+  /// Le premier geste montre le poids prévu, à corriger ensuite.
+  static void _step(ShoppingReceptionCubit cubit, double by) =>
+      cubit.setWeight(cubit.state.weightKg + (cubit.state.weighed ? by : 0));
 
   @override
   Widget build(BuildContext context) {
@@ -744,32 +860,29 @@ class _WeightStepper extends StatelessWidget {
     final cubit = context.read<ShoppingReceptionCubit>();
     final kg = state.weightKg;
     final editable = state.editable;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DonySpacing.base,
-        vertical: DonySpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-        border: donyCardBorder(context),
-        boxShadow: DonyShadow.sm,
-      ),
-      child: Row(
-        children: [
-          RoundStepButton(
-            key: const Key('shopping-reception-weight-less'),
-            iconAsset: 'minus',
-            semanticLabel: l.bidWizardWeightLess,
-            filled: false,
-            size: 52,
-            onPressed: editable && kg > kShoppingReceptionMinWeightKg
-                ? () => cubit.setWeight(cubit.state.weightKg - kWeightStep)
-                : null,
-          ),
-          Expanded(
-            child: Column(
-              children: [
+    return Row(
+      children: [
+        RoundStepButton(
+          key: const Key('shopping-reception-weight-less'),
+          iconAsset: 'minus',
+          semanticLabel: l.bidWizardWeightLess,
+          filled: false,
+          size: 52,
+          onPressed:
+              editable && (!state.weighed || kg > kShoppingReceptionMinWeightKg)
+              ? () => _step(cubit, -kWeightStep)
+              : null,
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              if (!state.weighed)
+                Text(
+                  l.shoppingReceiveWeightMissing,
+                  key: const Key('shopping-reception-weight-missing'),
+                  style: tt.headlineSmall?.copyWith(color: cs.onSurfaceVariant),
+                )
+              else
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -789,29 +902,28 @@ class _WeightStepper extends StatelessWidget {
                     ),
                   ],
                 ),
-                // Poids prévu inconnu (absent ou nul) : pas de repère.
-                if (state.plannedWeightKg > 0)
-                  Text(
-                    l.shoppingReceiveWeightPlanned(
-                      shoppingKg(l, state.plannedWeightKg),
-                    ),
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              // Poids prévu inconnu (absent ou nul) : pas de repère.
+              if (state.plannedWeightKg > 0)
+                Text(
+                  l.shoppingReceiveWeightPlanned(
+                    shoppingKg(l, state.plannedWeightKg),
                   ),
-              ],
-            ),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+            ],
           ),
-          RoundStepButton(
-            key: const Key('shopping-reception-weight-more'),
-            iconAsset: 'plus',
-            semanticLabel: l.bidWizardWeightMore,
-            filled: true,
-            size: 52,
-            onPressed: editable && kg < kShoppingReceptionMaxWeightKg
-                ? () => cubit.setWeight(cubit.state.weightKg + kWeightStep)
-                : null,
-          ),
-        ],
-      ),
+        ),
+        RoundStepButton(
+          key: const Key('shopping-reception-weight-more'),
+          iconAsset: 'plus',
+          semanticLabel: l.bidWizardWeightMore,
+          filled: true,
+          size: 52,
+          onPressed: editable && kg < kShoppingReceptionMaxWeightKg
+              ? () => _step(cubit, kWeightStep)
+              : null,
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/storage/form_draft_cubit.dart';
@@ -44,6 +45,7 @@ import 'package:dony/features/matching/presentation/screens/create_trip_wizard/s
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_campaign.dart';
 import 'package:dony/features/video_modal/data/models/video_modal_corridor.dart';
@@ -141,6 +143,12 @@ class CreateTripWizardScreen extends StatelessWidget {
         // Voyage à plusieurs étapes (lien de l'écran 9).
         if (getIt.isRegistered<TripLegsCubit>())
           BlocProvider<TripLegsCubit>(create: (_) => getIt<TripLegsCubit>()),
+        // Écran 9 : « Je reçois des achats en ligne », dernier réglage repris.
+        if (shoppingVisible() && getIt.isRegistered<ShoppingOptionDraftCubit>())
+          BlocProvider<ShoppingOptionDraftCubit>(
+            lazy: false,
+            create: (_) => getIt<ShoppingOptionDraftCubit>()..load(),
+          ),
         // Écran 8 : catalogue des contenus de colis. Au niveau de l'écran :
         // lu une fois, le va-et-vient entre les écrans ne le relit pas.
         if (getIt.isRegistered<TripWizardContentCatalogCubit>())

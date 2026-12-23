@@ -380,6 +380,8 @@ import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_form_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
@@ -387,6 +389,7 @@ import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
@@ -1084,6 +1087,24 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ShoppingRepository>(),
       getIt<AnalyticsService>(),
       images: getIt<ShoppingImageFetcher>(),
+    ),
+  );
+  // « Je reçois des achats en ligne » : option d'un trajet (lecture), sa
+  // feuille, et celle du trajet en cours de publication.
+  getIt.registerFactory<ShoppingTripOptionCubit>(
+    () => ShoppingTripOptionCubit(getIt<ShoppingRepository>()),
+  );
+  getIt.registerFactory<ShoppingOptionFormCubit>(
+    () => ShoppingOptionFormCubit(
+      getIt<ShoppingRepository>(),
+      getIt<PickupAddressRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<ShoppingOptionDraftCubit>(
+    () => ShoppingOptionDraftCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(

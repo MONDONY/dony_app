@@ -150,11 +150,15 @@ class ShoppingProposalArgs {
     required this.draft,
     required this.trip,
     required this.deliveryDate,
+    this.maxKg,
   });
 
   final ShoppingCartDraft draft;
   final AnnouncementModel trip;
   final DateTime deliveryDate;
+
+  /// Poids maximum que ce voyageur accepte par commande, nul sans maximum.
+  final double? maxKg;
 
   /// Code de la boutique et identifiant technique du trajet : jamais un nom,
   /// une adresse ni un téléphone.

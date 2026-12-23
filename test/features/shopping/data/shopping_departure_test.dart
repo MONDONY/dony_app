@@ -77,4 +77,43 @@ void main() {
       throwsFormatException,
     );
   });
+
+  group('voyageur qui reçoit des achats en ligne', () {
+    Map<String, dynamic> departure(String id, String date, {bool? receives}) =>
+        {
+          'trip': _trip(id)..['departureDate'] = date,
+          'shops': const [
+            {'merchantCode': 'zara', 'orderBefore': '2026-12-27'},
+          ],
+          'shoppingEnabled': ?receives,
+        };
+
+    test('lu sur le départ ; absent (ancien back) : faux', () {
+      final page = ShoppingDeparturesPage.fromJson({
+        'departures': [
+          departure('oui', '2027-01-20', receives: true),
+          departure('non', '2027-01-05', receives: false),
+          departure('ancien', '2027-01-06'),
+        ],
+      });
+      expect(page.departures.map((d) => d.receivesShopping), [
+        true,
+        false,
+        false,
+      ]);
+    });
+
+    test('son trajet ouvert aux achats est pris d\'office, ses dates restent '
+        'dans l\'ordre du calendrier', () {
+      final page = ShoppingDeparturesPage.fromJson({
+        'departures': [
+          departure('oui', '2027-01-20', receives: true),
+          departure('non', '2027-01-05', receives: false),
+        ],
+      });
+      final traveler = ShoppingTraveler.group(page.departures).single;
+      expect(traveler.preferred.trip.id, 'oui');
+      expect(traveler.departures.map((d) => d.trip.id), ['non', 'oui']);
+    });
+  });
 }

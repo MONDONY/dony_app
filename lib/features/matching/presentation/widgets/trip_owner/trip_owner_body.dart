@@ -24,6 +24,7 @@ import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_live.dart';
 import 'package:dony/features/matching/presentation/widgets/trip_owner/trip_todo_section.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_trip_block.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -55,7 +56,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///    toujours sur un trajet publié, complet ou parti, seulement avec des
 ///    colis sur un trajet terminé ou annulé, jamais sur un brouillon ni un
 ///    trajet retiré par l'équipe ([tripParcelsLineShown]) ;
-/// 6. « Votre trajet » ([tripTilesFor], chaque tuile ouvrant son sheet ; les
+/// 6. « Je reçois des achats en ligne » ([ShoppingOptionRow]), sur un trajet en
+///    avion encore ouvert, pour un compte qui voit le Shopping ;
+/// 7. « Votre trajet » ([tripTilesFor], chaque tuile ouvrant son sheet ; les
 ///    étapes d'un voyage à plusieurs étapes sont dans celui de l'itinéraire,
 ///    l'audience du trajet est le sous-titre de la tuile « Affiche »).
 ///
@@ -229,6 +232,9 @@ class _TripOwnerBodyState extends State<TripOwnerBody> {
             onOpen: () => _openActivity(live, TripActivity.parcels),
           ),
         ),
+      // « Je reçois des achats en ligne » : trajet en avion encore ouvert.
+      if (ShoppingOptionRow.shows(trip))
+        ('shopping-option', ShoppingOptionRow(trip: trip)),
       if (tiles.isNotEmpty)
         (
           'tiles',

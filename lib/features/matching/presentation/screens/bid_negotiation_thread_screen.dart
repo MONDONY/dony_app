@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
@@ -39,9 +40,11 @@ import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/presentation/shopping_cash_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
+import 'package:dony/features/shopping/presentation/shopping_decision_facts.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
@@ -150,9 +153,9 @@ class _BidNegotiationThreadScreenState
     // chargement du fil : arriver sur l'écran suffit.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<BidNegotiationBloc>().add(
-        BidNegotiationReadRequested(widget.bidId),
-      );
+      final bloc = context.read<BidNegotiationBloc>()
+        ..add(BidNegotiationReadRequested(widget.bidId));
+      _loadShoppingOption(bloc.state);
     });
     // Vrai retour d'arrière-plan seulement (`onShow` : l'app redevient
     // visible), jamais Face ID, la feuille Stripe ni le centre de
@@ -173,6 +176,17 @@ class _BidNegotiationThreadScreenState
       BidNegotiationThreadScreen.pollInterval,
       (_) => _pollThread(),
     );
+  }
+
+  /// Commande en ligne à laquelle le voyageur doit répondre : l'adresse et le
+  /// nom réglés sur son trajet, pour accepter sans autre feuille.
+  late final ShoppingTripOptionCubit? _shoppingOption =
+      getItSafe<ShoppingTripOptionCubit>();
+
+  void _loadShoppingOption(BidNegotiationState state) {
+    final thread = _threadOf(state);
+    if (thread == null || !ShoppingDecisionFacts.shows(thread)) return;
+    unawaited(_shoppingOption?.load(thread.announcementId));
   }
 
   /// Relecture périodique : seulement si personne ne peut être en train
@@ -207,10 +221,12 @@ class _BidNegotiationThreadScreenState
     unawaited(_pushSub?.cancel());
     _returns.dispose();
     unawaited(_paymentBloc.close());
+    unawaited(_shoppingOption?.close());
     super.dispose();
   }
 
   void _onState(BuildContext context, BidNegotiationState state) {
+    _loadShoppingOption(state);
     if (state is BidNegotiationCheckoutReady) {
       _paymentBloc.add(
         BidCheckoutPaymentRequested(
@@ -406,8 +422,13 @@ class _BidNegotiationThreadScreenState
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<PaymentBloc>.value(
-      value: _paymentBloc,
+    final option = _shoppingOption;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<PaymentBloc>.value(value: _paymentBloc),
+        if (option != null)
+          BlocProvider<ShoppingTripOptionCubit>.value(value: option),
+      ],
       child: NegoArchiveDetailListener(
         kind: NegoEntryKind.trip,
         id: widget.bidId,
@@ -829,7 +850,12 @@ class _ParcelSummary extends StatelessWidget {
           ],
           if (negotiation.isShopping) ...[
             const SizedBox(height: DonySpacing.md),
-            ShoppingRequestBlock.ofNegotiation(negotiation),
+            if (ShoppingDecisionFacts.shows(negotiation)) ...[
+              ShoppingRequestBlock.ofNegotiation(negotiation, showFacts: false),
+              const SizedBox(height: DonySpacing.base),
+              ShoppingDecisionFacts(negotiation: negotiation),
+            ] else
+              ShoppingRequestBlock.ofNegotiation(negotiation),
             // Back du lot 3 seulement (tours illimités) : un ancien back garde
             // 72 h et 5 tours, l'échéance de 7 jours y serait fausse.
             if (negotiation.status == 'NEGOTIATING' &&
@@ -985,7 +1011,11 @@ class _ShoppingChatButton extends StatelessWidget {
                       role: negotiation.viewerRole,
                     ),
                   ),
-            icon: const DonyIcon('message-circle', size: 22),
+            icon: DonyIcon(
+              'message-circle',
+              size: 22,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           );
         },
       ),
@@ -1401,12 +1431,20 @@ class _ThreadActions extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Adresse réglée sur le trajet : « Accepter » suffit, et voici à quoi
+        // il engage. Sans elle, la feuille d'accord le dit.
+        if (ShoppingDecisionFacts.shows(negotiation))
+          const ShoppingDecisionCommitment(),
         DonyButton(
           key: const Key('nego-accept-btn'),
           label: l.negotiationThreadAcceptButton,
           // Achat en ligne : l'accord de réception du voyageur d'abord.
           onPressed: () async {
-            if (!await ensureNegotiationShoppingConsent(context, negotiation) ||
+            if (!await ensureNegotiationShoppingConsent(
+                  context,
+                  negotiation,
+                  option: ShoppingDecisionFacts.readyOption(context),
+                ) ||
                 !context.mounted) {
               return;
             }
@@ -1425,6 +1463,7 @@ class _ThreadActions extends StatelessWidget {
                   if (!await ensureNegotiationShoppingConsent(
                         context,
                         negotiation,
+                        option: ShoppingDecisionFacts.readyOption(context),
                       ) ||
                       !context.mounted) {
                     return;

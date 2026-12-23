@@ -2168,6 +2168,12 @@ abstract final class AnalyticsEvents {
   /// accepté). Propriété `merchant`. Jamais l'adresse ni le nom sur le colis.
   static const shoppingConsentGiven = 'shopping_consent_given';
 
+  /// Option « Je reçois des achats en ligne » enregistrée sur un trajet.
+  static const shoppingTripOptionSaved = 'shopping_trip_option_saved';
+
+  /// Option refusée par le back, ou adresse impossible à enregistrer.
+  static const shoppingTripOptionFailed = 'shopping_trip_option_failed';
+
   /// Accord de réception refusé par le back ou impossible
   /// (`shopping-consent-locked`, adresse incomplète, réseau…). Propriétés
   /// `merchant`, `error_code` (`unknown` sans code). Jamais l'adresse, le nom

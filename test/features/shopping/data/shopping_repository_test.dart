@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/recording_dio.dart';
+import '../../../helpers/shopping_option_test_helpers.dart';
 
 class _MockTrackingRepository extends Mock implements TrackingRepository {}
 
@@ -1033,6 +1034,9 @@ void main() {
     test('trajet choisi relu : lui seul, avec la date du back', () async {
       api.on('GET', '/announcements/shopping-trips', {
         ..._tripsBody(),
+        'options': [
+          {'tripId': 'autre', 'maxKg': 5},
+        ],
         'trips': {
           'content': [
             {
@@ -1066,6 +1070,7 @@ void main() {
       expect(found?.deliveryDate, DateTime(2026, 12, 22));
       expect(api.last.queryParameters['tripId'], 'autre');
       expect(api.last.queryParameters['arrivalCity'], 'Abidjan');
+      expect(found?.maxKg, 5);
 
       // Un back qui ignore `tripId` rend d'autres trajets : pas le bon.
       expect(
@@ -1073,5 +1078,64 @@ void main() {
         isNull,
       );
     });
+  });
+
+  group('option « Je reçois des achats en ligne »', () {
+    const path = '/announcements/t1/shopping-option';
+    const last = '/announcements/shopping-option/last';
+    Map<String, dynamic> body({bool enabled = true}) => {
+      'enabled': enabled,
+      'available': true,
+      'maxKg': 5,
+      'pickupAddressId': 'addr-1',
+      'address': {
+        'label': 'Maison',
+        'street': '24 rue des Pyrénées',
+        'postalCode': '75020',
+        'city': 'Paris',
+        'country': 'FR',
+        'recipientName': 'Moussa Koné',
+      },
+      'recipientName': 'Moussa Koné',
+    };
+
+    test('lue et enregistrée sur le trajet', () async {
+      api
+        ..on('GET', path, body())
+        ..on('PUT', path, body(enabled: false));
+      final option = await repository.tripOption('t1');
+      expect(option, readyShoppingOption);
+
+      final saved = await repository.saveTripOption('t1', option);
+      expect(saved.enabled, isFalse);
+      expect(api.last.method, 'PUT');
+      expect(api.last.data, readyShoppingOption.toRequest());
+    });
+
+    test('dernier réglage : 204 ou corps vide, jamais réglée', () async {
+      api.on('GET', last, body());
+      expect(await repository.lastTripOption(), readyShoppingOption);
+      api.on('GET', last, null, status: 204);
+      expect(await repository.lastTripOption(), isNull);
+      api.on('GET', last, '');
+      expect(await repository.lastTripOption(), isNull);
+    });
+
+    test(
+      'réponse illisible : erreur dédiée, jamais une option éteinte',
+      () async {
+        api.on('GET', path, {'maxKg': 5});
+        await expectLater(
+          repository.tripOption('t1'),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              ShoppingRemoteDatasource.invalidPayloadCode,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

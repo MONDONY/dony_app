@@ -1,7 +1,13 @@
+import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/pricing/dony_pricing.dart' show formatPriceIn;
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/presentation/reception_consent_sheet.dart';
 import 'package:flutter/widgets.dart';
@@ -22,6 +28,43 @@ final Set<String> _consentRecorded = <String>{};
 /// nouvelle inscription (`resetShoppingSessionMemory`, appelé par
 /// `app.dart` sous `AccountResetGuard`), et tests.
 void resetShoppingConsentMemory() => _consentRecorded.clear();
+
+/// Accords en cours d'enregistrement avec l'option du trajet : un double appui
+/// sur « Accepter » n'accepte qu'une fois.
+final Set<String> _recording = <String>{};
+
+/// Enregistre l'accord avec l'adresse et le nom réglés sur le trajet
+/// ([option]), sans feuille. `null` : l'adresse n'est plus au carnet, la
+/// feuille doit la redemander ; `false` : refusé, le message est montré.
+Future<bool?> _consentWithOption(
+  BuildContext context,
+  String bidId,
+  TripShoppingOption option,
+  String? merchantName,
+) async {
+  if (!_recording.add(bidId)) return false;
+  final cubit = getIt<ShoppingConsentCubit>();
+  try {
+    await cubit.submit(
+      bidId,
+      ReceptionConsentInput(
+        pickupAddressId: option.pickupAddressId,
+        recipientName: option.recipientName,
+      ),
+      merchant: shoppingMerchantAnalyticsCode(name: merchantName),
+      fromOption: true,
+    );
+    final state = cubit.state;
+    if (state is ShoppingConsentDone) return true;
+    if (state is! ShoppingConsentFailure) return false;
+    if (state.error.code == 'shopping-pickup-address-not-found') return null;
+    if (context.mounted) await ErrorPresenter.show(context, state.error);
+    return false;
+  } finally {
+    _recording.remove(bidId);
+    await cubit.close();
+  }
+}
 
 /// Vrai pour le refus « accord de réception requis » du back.
 bool isShoppingConsentRequired(Object? error) {
@@ -46,6 +89,10 @@ bool isShoppingConsentRequired(Object? error) {
 /// [cashLabel] : transport payé en espèces à la livraison, montant brut
 /// formaté que le voyageur encaissera ; la feuille le rappelle avant son
 /// accord. Nul hors espèces à la livraison.
+///
+/// [option] : « Je reçois des achats en ligne » du trajet, complète. L'accord
+/// part alors avec son adresse et son nom, sans feuille : à ne passer que si
+/// l'écran montre cette adresse et ce à quoi le voyageur s'engage.
 Future<bool> ensureShoppingConsent(
   BuildContext context, {
   required String bidId,
@@ -57,6 +104,7 @@ Future<bool> ensureShoppingConsent(
   String? parcelValueCurrency,
   String? senderName,
   String? cashLabel,
+  TripShoppingOption? option,
   bool force = false,
 }) async {
   if (force) {
@@ -65,6 +113,17 @@ Future<bool> ensureShoppingConsent(
     return true;
   }
   if (!context.mounted) return false;
+  if (option != null && option.ready && !force) {
+    final consented = await _consentWithOption(
+      context,
+      bidId,
+      option,
+      merchantName,
+    );
+    if (consented == true) _consentRecorded.add(bidId);
+    if (consented != null) return consented;
+    if (!context.mounted) return false;
+  }
   final recorded = await ReceptionConsentSheet.show(
     context,
     bidId: bidId,
@@ -111,6 +170,7 @@ Future<bool> ensureBidShoppingConsent(
 Future<bool> ensureNegotiationShoppingConsent(
   BuildContext context,
   BidNegotiation negotiation, {
+  TripShoppingOption? option,
   bool force = false,
 }) => ensureShoppingConsent(
   context,
@@ -125,6 +185,7 @@ Future<bool> ensureNegotiationShoppingConsent(
   cashLabel: negotiation.isCashOnDelivery && negotiation.proposedGrossEur > 0
       ? formatPriceIn(negotiation.proposedGrossEur, negotiation.currency)
       : null,
+  option: option,
   force: force,
 );
 

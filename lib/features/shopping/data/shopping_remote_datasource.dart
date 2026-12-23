@@ -5,6 +5,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 
 /// Accord de réception du voyageur (`PUT /bids/{id}/shopping/reception-consent`).
 ///
@@ -244,6 +245,44 @@ class ShoppingRemoteDatasource {
     if (data is! Map<String, dynamic>) throw _invalidPayload();
     try {
       return ShoppingDeparturesPage.fromJson(data);
+    } on FormatException {
+      throw _invalidPayload();
+    }
+  }
+
+  /// « Je reçois des achats en ligne » du trajet [tripId], pour son voyageur.
+  Future<TripShoppingOption> getTripOption(String tripId) async {
+    final response = await _apiClient.dio.get(
+      '/announcements/$tripId/shopping-option',
+    );
+    return _tripOption(response.data);
+  }
+
+  Future<TripShoppingOption> saveTripOption(
+    String tripId,
+    TripShoppingOption option,
+  ) async {
+    final response = await _apiClient.dio.put(
+      '/announcements/$tripId/shopping-option',
+      data: option.toRequest(),
+    );
+    return _tripOption(response.data);
+  }
+
+  /// Dernier réglage du voyageur, nul s'il n'en a jamais fait (204).
+  Future<TripShoppingOption?> getLastTripOption() async {
+    final response = await _apiClient.dio.get(
+      '/announcements/shopping-option/last',
+    );
+    final data = response.data;
+    if (response.statusCode == 204 || data == null || data == '') return null;
+    return _tripOption(data);
+  }
+
+  TripShoppingOption _tripOption(Object? data) {
+    if (data is! Map<String, dynamic>) throw _invalidPayload();
+    try {
+      return TripShoppingOption.fromJson(data);
     } on FormatException {
       throw _invalidPayload();
     }

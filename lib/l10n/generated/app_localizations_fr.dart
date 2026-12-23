@@ -31283,6 +31283,124 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingStepReceivedByTraveler => 'Reçu par le voyageur';
 
   @override
+  String get shoppingOptionTitle => 'Je reçois des achats en ligne';
+
+  @override
+  String get shoppingOptionPitch =>
+      'Un client commande chez Zara ou Amazon. Vous recevez le colis chez vous et vous l\'emportez.';
+
+  @override
+  String shoppingOptionExample(String weight, String amount) {
+    return 'Exemple : $weight = $amount pour vous';
+  }
+
+  @override
+  String shoppingOptionSummary(String place, String weight) {
+    return '$place, $weight maximum';
+  }
+
+  @override
+  String get shoppingOptionAddressTitle => 'Où recevoir les colis ?';
+
+  @override
+  String get shoppingOptionAddressPrivate =>
+      'Montrée seulement au client dont vous acceptez la commande.';
+
+  @override
+  String get shoppingOptionHomeLabel => 'Chez moi';
+
+  @override
+  String get shoppingOptionMaxWeight => 'Maximum par commande';
+
+  @override
+  String shoppingOptionRefused(String types) {
+    return 'Vous ne prenez pas : $types. Cela se change dans le contenu de votre trajet.';
+  }
+
+  @override
+  String get shoppingOptionEnable => 'Activer';
+
+  @override
+  String get shoppingOptionDisable => 'Désactiver';
+
+  @override
+  String get shoppingOptionAddressMissing =>
+      'Choisissez une adresse de réception';
+
+  @override
+  String get shoppingOptionSaved => 'Option enregistrée.';
+
+  @override
+  String get shoppingOptionDisabled => 'Option désactivée.';
+
+  @override
+  String get shoppingOptionNotSaved =>
+      'Votre trajet est enregistré, mais pas l\'option « Achats en ligne ». Réglez-la depuis votre trajet.';
+
+  @override
+  String shoppingDecisionArrives(String date) {
+    return 'Le colis arrive chez vous vers le $date';
+  }
+
+  @override
+  String shoppingDecisionMargin(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours avant votre départ',
+      one: '1 jour avant votre départ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingDecisionAddressHint(String sender) {
+    return '$sender la verra après votre accord et le paiement';
+  }
+
+  @override
+  String get shoppingDecisionCheck => 'Vous ouvrez et vérifiez le colis';
+
+  @override
+  String get shoppingDecisionCheckHint =>
+      'S\'il y a un problème, vous pouvez le refuser';
+
+  @override
+  String get shoppingDecisionCommitment =>
+      'En acceptant, vous recevez ce colis chez vous et vous vérifiez son contenu.';
+
+  @override
+  String get shoppingReceiveIntro => 'Ouvrez-le et vérifiez en trois gestes.';
+
+  @override
+  String get shoppingReceiveArrived => 'Le colis est arrivé ?';
+
+  @override
+  String get shoppingReceiveStepItems => 'Cochez ce qui est dedans';
+
+  @override
+  String get shoppingReceiveStepPhoto => 'Prenez une photo';
+
+  @override
+  String get shoppingReceiveStepWeight => 'Pesez le colis';
+
+  @override
+  String get shoppingReceiveContentMatches =>
+      'Le contenu correspond à la commande';
+
+  @override
+  String get shoppingReceiveWeightMissing => 'À saisir';
+
+  @override
+  String get shoppingReceiveAllGood => 'Tout est bon, je le garde';
+
+  @override
+  String get shoppingReceiveProblemCta => 'Il y a un problème';
+
+  @override
+  String get shoppingReceiveBackToCheck => 'Revenir à la vérification';
+
+  @override
   String get shoppingReceiveCta => 'Je l\'ai reçu';
 
   @override
@@ -31291,17 +31409,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String shoppingReceiveOrderLine(String merchant, String sender) {
     return 'Commande $merchant · $sender';
-  }
-
-  @override
-  String get shoppingReceiveHeading => 'Ouvrez le colis et vérifiez';
-
-  @override
-  String get shoppingReceiveOrdersLabel => 'Cochez ce que vous avez reçu';
-
-  @override
-  String shoppingReceiveOrderNumber(String number) {
-    return 'Commande $number';
   }
 
   @override
@@ -31329,21 +31436,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingReceiveWeightLabel => 'Poids réel';
 
   @override
-  String get shoppingReceiveWeightStep => 'par pas de 0,5 kg';
-
-  @override
   String shoppingReceiveWeightPlanned(String weight) {
     return 'prévu : $weight';
   }
-
-  @override
-  String get shoppingReceiveConformLabel => 'Le contenu correspond ?';
-
-  @override
-  String get shoppingReceiveConformYes => 'Oui, conforme';
-
-  @override
-  String get shoppingReceiveConformNo => 'Il y a un problème';
 
   @override
   String get shoppingReceiveReasonLabel => 'Quel est le problème ?';
@@ -31360,9 +31455,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String shoppingReceiveProblemPhotoTip(String sender) {
     return 'Une photo de ce qui ne va pas aide $sender à agir.';
   }
-
-  @override
-  String get shoppingReceiveSubmit => 'Confirmer la réception';
 
   @override
   String get shoppingReceiveSubmitProblem => 'Signaler le problème';

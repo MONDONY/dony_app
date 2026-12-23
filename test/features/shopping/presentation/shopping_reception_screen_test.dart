@@ -14,6 +14,7 @@ import 'package:dony/features/matching/bloc/bid_supplement/supplement_request_cu
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/data/repositories/bid_supplement_repository.dart';
+import 'package:dony/features/matching/presentation/widgets/create_bid/wizard/round_step_button.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
@@ -49,17 +50,27 @@ class _FakeBidEvent extends Fake implements BidEvent {}
 
 final _submit = find.byKey(const Key('shopping-reception-submit'));
 final _addPhoto = find.byKey(const Key('shopping-reception-add-photo'));
+final _problem = find.byKey(const Key('shopping-reception-problem'));
+final _less = find.byKey(const Key('shopping-reception-weight-less'));
+final _more = find.byKey(const Key('shopping-reception-weight-more'));
+
+Finder _item(String id) => find.byKey(Key('shopping-reception-item-$id'));
+
+Finder _stepDone(int step) =>
+    find.byKey(Key('shopping-reception-step-$step-done'));
 
 /// Colis attendu chez le voyageur : 2 kg prévus, une commande Zara.
 BidModel _bid({
   ShoppingState state = ShoppingState.consented,
   double weightKg = 2,
   BidSupplement? supplement,
+  List<ShoppingItem> items = const [],
 }) => shoppingTestBid(
   weightKg: weightKg,
   supplement: supplement,
   shopping: shoppingTestView(
     state: state,
+    items: items,
     orders: [
       shoppingTestOrder(),
       shoppingTestOrder(id: 'order-2', orderNumber: 'ZR777', amount: 29.95),
@@ -208,97 +219,81 @@ void main() {
     await tester.ensureVisible(_addPhoto);
     await tester.tap(_addPhoto);
     await settle(tester);
-    await tester.tap(find.text(takePhoto));
+    // Dans la feuille : en anglais, le geste de l'écran porte le même texte.
+    await tester.tap(find.widgetWithText(ListTile, takePhoto));
     await settle(tester);
   }
 
-  Future<void> choose(WidgetTester tester, String label) async {
-    await tester.ensureVisible(find.text(label));
-    await tester.tap(find.text(label));
+  Future<void> touch(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
     await settle(tester);
+  }
+
+  Future<void> choose(WidgetTester tester, String label) =>
+      touch(tester, find.text(label));
+
+  /// Premier appui : le poids prévu. [more] appuis de plus : + 0,5 kg chacun.
+  Future<void> weigh(WidgetTester tester, {int more = 0}) async {
+    for (var i = 0; i <= more; i++) {
+      await touch(tester, _more);
+    }
+  }
+
+  /// Les trois gestes : contenu coché, une photo, colis pesé.
+  Future<void> check(WidgetTester tester, {int more = 0}) async {
+    await touch(tester, _item(kShoppingReceptionContent));
+    await addPhoto(tester);
+    await weigh(tester, more: more);
   }
 
   DonyButton submitButton(WidgetTester tester) =>
       tester.widget<DonyButton>(_submit);
 
   group('écran', () {
-    testWidgets('en-tête, commandes, poids prérempli, bouton inactif', (
-      tester,
-    ) async {
+    testWidgets('en-tête, trois gestes, rien de fait d\'avance, bouton '
+        'inactif', (tester) async {
       await open(tester);
 
       expect(find.text('Réception du colis'), findsOneWidget);
       expect(find.text('Commande Zara · Awa'), findsOneWidget);
-      expect(find.text('Ouvrez le colis et vérifiez'), findsOneWidget);
-      expect(find.text('Commande ZR48201937'), findsOneWidget);
-      expect(find.text('Commande ZR777'), findsOneWidget);
-      expect(find.text('2,0'), findsOneWidget);
-      expect(find.text('prévu : 2,0 kg'), findsOneWidget);
-      expect(find.text('Oui, conforme'), findsOneWidget);
-      expect(find.text('Il y a un problème'), findsOneWidget);
-      expect(submitButton(tester).label, 'Confirmer la réception');
-      expect(submitButton(tester).onPressed, isNull);
-      // Le bouton vit dans le pied collant, hors du contenu qui défile.
-      expect(
-        find.ancestor(
-          of: _submit,
-          matching: find.byType(SingleChildScrollView),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('commandes cochées : information seulement', (tester) async {
-      await open(tester);
-      final box = find.byKey(const Key('shopping-reception-order-order-1'));
-      expect(
-        tester
-            .widget<Checkbox>(
-              find.descendant(of: box, matching: find.byType(Checkbox)),
-            )
-            .value,
-        isFalse,
-      );
-      await tester.tap(box);
-      await settle(tester);
-      expect(
-        tester
-            .widget<Checkbox>(
-              find.descendant(of: box, matching: find.byType(Checkbox)),
-            )
-            .value,
-        isTrue,
-      );
-      expect(submitButton(tester).onPressed, isNull);
-    });
-
-    testWidgets('− et + changent le poids par pas de 0,5, jamais sous 0,5', (
-      tester,
-    ) async {
-      await open(tester);
-      final less = find.byKey(const Key('shopping-reception-weight-less'));
-      final more = find.byKey(const Key('shopping-reception-weight-more'));
-
-      await tester.ensureVisible(more);
-      await tester.tap(more);
-      await settle(tester);
-      expect(find.text('2,5'), findsOneWidget);
-      for (var i = 0; i < 6; i++) {
-        await tester.tap(less);
-        await settle(tester);
+      expect(find.text('Le colis est arrivé ?'), findsOneWidget);
+      expect(find.text('Cochez ce qui est dedans'), findsOneWidget);
+      expect(find.text('Prenez une photo'), findsOneWidget);
+      expect(find.text('Pesez le colis'), findsOneWidget);
+      for (final step in const [1, 2, 3]) {
+        expect(_stepDone(step), findsNothing);
       }
-      expect(find.text('0,5'), findsOneWidget);
+      expect(find.text('À saisir'), findsOneWidget);
+      expect(find.text('2,0'), findsNothing);
+      expect(find.text('prévu : 2,0 kg'), findsOneWidget);
+      expect(submitButton(tester).label, 'Tout est bon, je le garde');
+      expect(submitButton(tester).onPressed, isNull);
+      expect(tester.widget<DonyButton>(_problem).label, 'Il y a un problème');
+      // Le numéro de commande de l'expéditeur n'aide pas à vérifier.
+      expect(find.textContaining('ZR48201937'), findsNothing);
+      // Les boutons vivent dans le pied collant, hors du contenu qui défile.
+      for (final button in [_submit, _problem]) {
+        expect(
+          find.ancestor(
+            of: button,
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+      }
     });
 
-    testWidgets('1 photo puis « Oui, conforme » : bouton actif', (
-      tester,
-    ) async {
+    testWidgets('un geste fait : son numéro devient une coche', (tester) async {
       await open(tester);
-      await addPhoto(tester);
+      await touch(tester, _item(kShoppingReceptionContent));
+      expect(_stepDone(1), findsOneWidget);
       expect(submitButton(tester).onPressed, isNull);
-
-      await choose(tester, 'Oui, conforme');
-
+      await addPhoto(tester);
+      expect(_stepDone(2), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+      await weigh(tester);
+      expect(_stepDone(3), findsOneWidget);
       expect(submitButton(tester).onPressed, isNotNull);
       verify(
         () => repository.uploadReceptionPhoto(
@@ -308,28 +303,89 @@ void main() {
       ).called(1);
     });
 
-    testWidgets('photo retirée : bouton de nouveau inactif', (tester) async {
-      await open(tester);
+    testWidgets('une case par article, avec sa quantité ; toutes à cocher, '
+        'sous le masque du replay', (tester) async {
+      await open(
+        tester,
+        bid: _bid(
+          items: [
+            shoppingTestItem(),
+            shoppingTestItem(id: 'item-2', position: 1, name: 'Ballerines'),
+          ],
+        ),
+      );
+      expect(_item(kShoppingReceptionContent), findsNothing);
+      expect(find.text('Robe en lin'), findsOneWidget);
+      expect(find.text('Ballerines'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Ballerines'),
+          matching: find.byType(DonyReplayMask),
+        ),
+        findsWidgets,
+      );
+
       await addPhoto(tester);
-      await choose(tester, 'Oui, conforme');
-      await tester.tap(find.bySemanticsLabel('Supprimer cette photo'));
-      await settle(tester);
+      await weigh(tester);
+      await touch(tester, _item('item-1'));
+      expect(_stepDone(1), findsNothing);
+      expect(submitButton(tester).onPressed, isNull);
+      await touch(tester, _item('item-2'));
+      expect(_stepDone(1), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNotNull);
+      // Décocher un article referme l'envoi.
+      await touch(tester, _item('item-1'));
       expect(submitButton(tester).onPressed, isNull);
     });
 
-    testWidgets('« Il y a un problème » : motif obligatoire, libellé du '
-        'bouton changé', (tester) async {
+    testWidgets('premier appui : le poids prévu ; puis pas de 0,5, jamais '
+        'sous 0,5', (tester) async {
       await open(tester);
+      await touch(tester, _less);
+      expect(find.text('2,0'), findsOneWidget);
+      await touch(tester, _more);
+      expect(find.text('2,5'), findsOneWidget);
+      for (var i = 0; i < 4; i++) {
+        await touch(tester, _less);
+      }
+      expect(find.text('0,5'), findsOneWidget);
+      expect(tester.widget<RoundStepButton>(_less).onPressed, isNull);
+    });
+
+    testWidgets('photo retirée : bouton de nouveau inactif', (tester) async {
+      await open(tester);
+      await check(tester);
+      expect(submitButton(tester).onPressed, isNotNull);
+      await tester.tap(find.bySemanticsLabel('Supprimer cette photo'));
+      await settle(tester);
+      expect(submitButton(tester).onPressed, isNull);
+      expect(_stepDone(2), findsNothing);
+    });
+
+    testWidgets('« Il y a un problème » : photo et motif, sans cocher ni '
+        'peser ; le retour garde la saisie', (tester) async {
+      await open(tester);
+      await touch(tester, _item(kShoppingReceptionContent));
       await addPhoto(tester);
-      await choose(tester, 'Il y a un problème');
+      await touch(tester, _problem);
 
       expect(find.text('Quel est le problème ?'), findsOneWidget);
       expect(find.text('Un mot pour Awa'), findsOneWidget);
+      expect(find.text('Pesez le colis'), findsNothing);
       expect(submitButton(tester).label, 'Signaler le problème');
       expect(submitButton(tester).onPressed, isNull);
-
       await choose(tester, 'Colis abîmé');
       expect(submitButton(tester).onPressed, isNotNull);
+
+      expect(
+        tester.widget<DonyButton>(_problem).label,
+        'Revenir à la vérification',
+      );
+      await touch(tester, _problem);
+      expect(_stepDone(1), findsOneWidget);
+      expect(_stepDone(2), findsOneWidget);
+      expect(submitButton(tester).label, 'Tout est bon, je le garde');
+      expect(submitButton(tester).onPressed, isNull);
     });
 
     testWidgets('double tap : un seul envoi', (tester) async {
@@ -338,8 +394,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) => gate.future);
       await open(tester);
-      await addPhoto(tester);
-      await choose(tester, 'Oui, conforme');
+      await check(tester);
 
       await tester.tap(_submit);
       await tester.tap(_submit, warnIfMissed: false);
@@ -352,13 +407,17 @@ void main() {
   });
 
   group('après l\'envoi', () {
-    Future<void> confirm(WidgetTester tester, {bool problem = false}) async {
-      await addPhoto(tester);
+    Future<void> confirm(
+      WidgetTester tester, {
+      bool problem = false,
+      int more = 0,
+    }) async {
       if (problem) {
-        await choose(tester, 'Il y a un problème');
+        await touch(tester, _problem);
+        await addPhoto(tester);
         await choose(tester, 'Article manquant ou différent');
       } else {
-        await choose(tester, 'Oui, conforme');
+        await check(tester, more: more);
       }
       await tester.tap(_submit);
       await settle(tester);
@@ -419,7 +478,6 @@ void main() {
               as Map<String, Object>;
       expect(props, {
         'merchant': 'zara',
-        'weight': 2.0,
         'conform': false,
         'reason': 'missing_or_different',
       });
@@ -488,12 +546,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) async => _answer(weightKg: 3, supplementAllowed: true));
       await open(tester);
-      final more = find.byKey(const Key('shopping-reception-weight-more'));
-      await tester.ensureVisible(more);
-      await tester.tap(more);
-      await tester.tap(more);
-      await settle(tester);
-      await confirm(tester);
+      await confirm(tester, more: 2);
 
       expect(find.byType(ShoppingReceptionScreen), findsNothing);
       expect(find.text('Colis reçu'), findsOneWidget);
@@ -535,12 +588,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) async => _answer(weightKg: 3, supplementAllowed: true));
       await open(tester);
-      final more = find.byKey(const Key('shopping-reception-weight-more'));
-      await tester.ensureVisible(more);
-      await tester.tap(more);
-      await tester.tap(more);
-      await settle(tester);
-      await confirm(tester);
+      await confirm(tester, more: 2);
 
       await tester.tap(
         find.widgetWithText(DonyButton, 'Demander un supplément'),
@@ -560,12 +608,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) async => _answer(weightKg: 3));
       await open(tester);
-      final more = find.byKey(const Key('shopping-reception-weight-more'));
-      await tester.ensureVisible(more);
-      await tester.tap(more);
-      await tester.tap(more);
-      await settle(tester);
-      await confirm(tester);
+      await confirm(tester, more: 2);
 
       expect(find.text('Demander un supplément'), findsNothing);
       expect(
@@ -750,12 +793,7 @@ void main() {
           () => repository.confirmReception(any(), any()),
         ).thenThrow(ConflictException('x', code: code));
         await open(tester);
-        await addPhoto(tester);
-        final more = find.byKey(const Key('shopping-reception-weight-more'));
-        await tester.ensureVisible(more);
-        await tester.tap(more);
-        await settle(tester);
-        await choose(tester, 'Oui, conforme');
+        await check(tester, more: 1);
         await tester.tap(_submit);
         await settle(tester);
 
@@ -765,20 +803,24 @@ void main() {
         expect(find.textContaining('scannez'), findsNothing);
         expect(find.bySemanticsLabel('Photo 1 du contenu'), findsOneWidget);
         expect(find.text('2,5'), findsOneWidget);
-        expect(submitButton(tester).label, 'Confirmer la réception');
+        expect(submitButton(tester).label, 'Tout est bon, je le garde');
         expect(submitButton(tester).onPressed, isNotNull);
         verifyNever(() => bidBloc.add(any()));
 
+        // Le message flotte 6 s sur le pied.
+        await tester.pump(const Duration(seconds: 7));
+        await settle(tester);
+
         // Le problème reste signalable : le back ne garde que la remise.
-        await choose(tester, 'Il y a un problème');
+        await touch(tester, _problem);
         await choose(tester, 'Colis abîmé');
         expect(submitButton(tester).label, 'Signaler le problème');
         expect(submitButton(tester).onPressed, isNotNull);
       });
     }
 
-    testWidgets('supplément en attente : avertissement en mode conforme, '
-        'sans interdire l\'envoi', (tester) async {
+    testWidgets('supplément en attente : averti dès l\'ouverture, sans '
+        'interdire l\'envoi', (tester) async {
       const warning =
           'Un supplément attend encore la réponse de Awa. Si la réception ne '
           'passe pas tout de suite, réessayez dès sa réponse.';
@@ -793,14 +835,11 @@ void main() {
           ),
         ),
       );
-      await addPhoto(tester);
-      expect(find.text(warning), findsNothing);
-
-      await choose(tester, 'Oui, conforme');
       expect(find.text(warning), findsOneWidget);
+      await check(tester);
       expect(submitButton(tester).onPressed, isNotNull);
 
-      await choose(tester, 'Il y a un problème');
+      await touch(tester, _problem);
       expect(find.text(warning), findsNothing);
     });
 
@@ -808,8 +847,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await addPhoto(tester);
-      await choose(tester, 'Oui, conforme');
+      await check(tester);
       expect(find.textContaining('Un supplément attend encore'), findsNothing);
     });
   });
@@ -823,8 +861,7 @@ void main() {
         () => repository.confirmReception(any(), any()),
       ).thenAnswer((_) => gate.future);
       await open(tester);
-      await addPhoto(tester);
-      await choose(tester, 'Oui, conforme');
+      await check(tester);
       await tester.tap(_submit);
       await tester.pump();
 
@@ -855,11 +892,11 @@ void main() {
       ).thenAnswer((_) async => _answer(weightKg: 3, supplementAllowed: true));
       await open(tester, bid: _bid(weightKg: 0));
 
-      expect(find.text('0,5'), findsOneWidget);
+      expect(find.text('À saisir'), findsOneWidget);
       expect(find.textContaining('prévu'), findsNothing);
 
-      await addPhoto(tester);
-      await choose(tester, 'Oui, conforme');
+      await check(tester);
+      expect(find.text('0,5'), findsOneWidget);
       await tester.tap(_submit);
       await settle(tester);
 
@@ -884,16 +921,13 @@ void main() {
         expectLabelsFit(tester);
 
         await addPhoto(tester, takePhoto: l.requestCreateTakePhoto);
-        await choose(tester, l.shoppingReceiveConformNo);
+        await touch(tester, _problem);
         expect(tester.takeException(), isNull);
         expectLabelsFit(tester);
 
-        await choose(tester, l.shoppingReceiveConformYes);
-        final more = find.byKey(const Key('shopping-reception-weight-more'));
-        await tester.ensureVisible(more);
-        await tester.tap(more);
-        await tester.tap(more);
-        await settle(tester);
+        await touch(tester, _problem);
+        await touch(tester, _item(kShoppingReceptionContent));
+        await weigh(tester, more: 2);
         await tester.tap(_submit);
         await settle(tester);
 
@@ -907,7 +941,6 @@ void main() {
       testWidgets('${locale.languageCode} : libellés du pied', (tester) async {
         final l = lookupAppLocalizations(locale);
         expect(l.shoppingReceiveCta.length, lessThanOrEqualTo(16));
-        expect(l.shoppingReceiveSubmit.split(' ').length, lessThanOrEqualTo(4));
         expect(
           l.shoppingReceiveSubmitProblem.split(' ').length,
           lessThanOrEqualTo(4),

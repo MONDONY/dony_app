@@ -491,6 +491,7 @@ void main() {
               state: ShoppingState.problem,
               reception: ShoppingReception(
                 receivedAt: DateTime(2026, 12, 14),
+                weightKg: 2,
                 conform: false,
                 problemReason: ShoppingProblemReason.damaged,
                 problemComment: 'Carton ouvert',
@@ -503,6 +504,9 @@ void main() {
       expect(find.text('Problème signalé'), findsOneWidget);
       expect(find.text('Colis abîmé'), findsOneWidget);
       expect(find.text('Carton ouvert'), findsOneWidget);
+      // Signalé sans peser : le poids prévu n'est pas montré comme réel.
+      expect(find.textContaining('14 déc.'), findsOneWidget);
+      expect(find.textContaining('2,0 kg'), findsNothing);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {

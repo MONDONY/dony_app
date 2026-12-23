@@ -234,6 +234,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
               ...current.page.trips,
               ...next.trips.where((t) => seen.add(t.id)),
             ],
+            maxKgByTrip: {...current.page.maxKgByTrip, ...next.maxKgByTrip},
             hasMore: next.hasMore,
             page: next.page,
           ),
