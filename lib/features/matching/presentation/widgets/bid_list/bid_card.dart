@@ -191,7 +191,7 @@ class BidCard extends StatelessWidget {
                     ] else if (content != null && content.isNotEmpty)
                       DonyReplayMask(
                         enabled: bid.isShopping,
-                        child: _ContentDescriptionPill(label: content),
+                        child: _MetaPill(iconAsset: 'package', label: content),
                       ),
                   ],
                 ),
@@ -237,6 +237,8 @@ class BidCard extends StatelessWidget {
 // _MetaPill — pastille discrète (poids, contenu)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Pastille d'une ligne, jamais plus large que la carte : un nom d'article
+/// (achat en ligne) ou une description libre se coupe en « … ».
 class _MetaPill extends StatelessWidget {
   final String? iconAsset;
   final String label;
@@ -263,55 +265,15 @@ class _MetaPill extends StatelessWidget {
             DonyIcon(iconAsset!, size: 13, color: cs.onSurfaceVariant),
             const SizedBox(width: DonySpacing.xs),
           ],
-          Text(
-            label,
-            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// _ContentDescriptionPill — pastille contenu quand le bid n'a pas de catégories
-// mais une description libre : bornée en largeur + ellipsis, jamais d'overflow.
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _ContentDescriptionPill extends StatelessWidget {
-  final String label;
-  const _ContentDescriptionPill({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DonySpacing.sm,
-          vertical: DonySpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(DonyRadius.sm),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DonyIcon('package', size: 13, color: cs.onSurfaceVariant),
-            const SizedBox(width: DonySpacing.xs),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
