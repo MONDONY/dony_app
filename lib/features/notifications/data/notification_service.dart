@@ -249,6 +249,13 @@ class NotificationService {
   Stream<Map<String, dynamic>> get foregroundPushStream =>
       _newNotificationController.stream;
 
+  final _newMessageController = StreamController<void>.broadcast();
+
+  /// Un message de chat vient d'arriver application ouverte, ou sa
+  /// notification vient d'être touchée : la liste des conversations en mémoire
+  /// est périmée.
+  Stream<void> get newMessageStream => _newMessageController.stream;
+
   @visibleForTesting
   void emitForegroundPush(Map<String, dynamic> data) =>
       _newNotificationController.add(data);
@@ -907,6 +914,7 @@ class NotificationService {
     _newNotificationController.add(
       Map<String, dynamic>.unmodifiable(message.data),
     );
+    _signalNewMessage(message.data);
     if (_handleSupportForeground(message.data)) return;
     // iOS : la bannière est présentée par le système grâce aux options posées
     // dans [initialize] (FLUTTER-R7). Une notification locale en plus la
@@ -960,8 +968,13 @@ class NotificationService {
   void testHandleForegroundMessage(RemoteMessage message) =>
       _handleForegroundMessage(message);
 
+  void _signalNewMessage(Map<String, dynamic> data) {
+    if (data['type'] == 'NEW_MESSAGE') _newMessageController.add(null);
+  }
+
   void _handleNotificationTap(RemoteMessage message) {
     _ackIfCritical(message.data);
+    _signalNewMessage(message.data);
     // Effet de bord non bloquant : ouvrir la push d'un voyageur suivi consomme
     // sa pastille « nouveau » dans « Mes abonnements ».
     unawaited(
@@ -976,6 +989,10 @@ class NotificationService {
       emitRoute(route);
     }
   }
+
+  @visibleForTesting
+  void testHandleNotificationTap(RemoteMessage message) =>
+      _handleNotificationTap(message);
 
   void _onLocalNotificationTap(NotificationResponse response) {
     final route = response.payload;
@@ -1010,5 +1027,6 @@ class NotificationService {
     unawaited(_tokenRetrySub?.cancel());
     _navigationController.close();
     _newNotificationController.close();
+    _newMessageController.close();
   }
 }

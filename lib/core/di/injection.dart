@@ -1691,6 +1691,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ConversationRepository>(),
       getIt<FirestoreChatRepository>(),
       blockEvents: getIt<BlockEventsService>(),
+      newMessages: getIt<NotificationService>().newMessageStream,
       analytics: getIt<AnalyticsService>(),
     ),
     dispose: (b) => b.close(),

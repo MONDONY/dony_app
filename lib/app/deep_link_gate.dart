@@ -38,6 +38,14 @@ bool isAlreadyOnMobileMoneyAwaiting(String route, String location) {
       path == location.toLowerCase();
 }
 
+/// Vrai quand [route] vise la conversation déjà affichée ([location]) : la
+/// notification d'un message reçu pendant la lecture du fil empilait un second
+/// écran de la même conversation. Le fil ouvert affiche déjà le message.
+bool isAlreadyOnConversation(String route, String location) {
+  final path = Uri.parse(route).path.toLowerCase();
+  return path.startsWith('/conversations/') && path == location.toLowerCase();
+}
+
 /// Retient un lien profond arrivé sur un écran-porte et le rejoue une fois la
 /// porte franchie. Un seul lien en attente : le dernier reçu gagne.
 class DeepLinkGate {
@@ -52,13 +60,19 @@ class DeepLinkGate {
 
   /// Chemin de l'écran au sommet de la pile, écrans poussés compris
   /// ([topRouteLocation]) : sert à ne pas rouvrir l'écran d'attente mobile
-  /// money déjà affiché.
+  /// money ou la conversation déjà affichés.
   final String Function() topLocation;
 
   /// Navigation effective (cf. `_navigateToRoute` dans `app.dart`).
   final void Function(String route) navigate;
 
   String? _pending;
+
+  bool _isAlreadyShown(String route) {
+    final location = topLocation();
+    return isAlreadyOnMobileMoneyAwaiting(route, location) ||
+        isAlreadyOnConversation(route, location);
+  }
 
   /// Lien retenu, non encore rejoué (`null` sinon).
   String? get pendingRoute => _pending;
@@ -70,7 +84,7 @@ class DeepLinkGate {
       _pending = route;
       return;
     }
-    if (isAlreadyOnMobileMoneyAwaiting(route, topLocation())) return;
+    if (_isAlreadyShown(route)) return;
     navigate(route);
   }
 
@@ -83,7 +97,7 @@ class DeepLinkGate {
       return;
     }
     _pending = null;
-    if (isAlreadyOnMobileMoneyAwaiting(route, topLocation())) return;
+    if (_isAlreadyShown(route)) return;
     navigate(route);
   }
 }
