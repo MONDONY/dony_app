@@ -16,7 +16,7 @@ void registerRewardsDependencies(GetIt getIt) {
     ..registerLazySingleton<RewardsRepository>(
       () => RewardsRepository(RewardsDatasource(getIt<ApiClient>())),
     )
-    // Partagé par Moi, la roue et le code promo ; vidé avec le compte
+    // Partagé par Moi, la roue et ses fenêtres ; vidé avec le compte
     // (`AccountResetGuard`, app.dart).
     ..registerLazySingleton<WheelsCubit>(
       () => WheelsCubit(getIt<RewardsRepository>()),
@@ -36,6 +36,6 @@ void registerRewardsDependencies(GetIt getIt) {
       () => RewardsCubit(getIt<RewardsRepository>()),
     )
     ..registerFactory<RewardCodesCubit>(
-      () => RewardCodesCubit(getIt<RewardsRepository>(), getIt<WheelsCubit>()),
+      () => RewardCodesCubit(getIt<RewardsRepository>()),
     );
 }

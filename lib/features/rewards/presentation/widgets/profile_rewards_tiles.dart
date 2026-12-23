@@ -12,8 +12,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Lignes « Roue des récompenses » et « Mes récompenses » de Moi › Mes
-/// avantages. Rien tant que la roue n'est pas connue et ouverte : l'écran
-/// Profil n'attend jamais cette lecture et n'en montre pas l'échec.
+/// avantages. La première demande une roue ouverte, la seconde survit à sa
+/// fermeture. L'écran Profil n'attend jamais cette lecture et n'en montre pas
+/// l'échec.
 class ProfileRewardsTiles extends StatefulWidget {
   const ProfileRewardsTiles({super.key});
 
@@ -48,7 +49,9 @@ class _ProfileRewardsTilesState extends State<ProfileRewardsTiles> {
   Widget build(BuildContext context) => BlocBuilder<WheelsCubit, WheelsState>(
     builder: (context, state) {
       final overview = state.overview;
-      if (overview == null || !state.isVisible) return const SizedBox.shrink();
+      if (overview == null || !state.rewardsVisible) {
+        return const SizedBox.shrink();
+      }
       final l = context.l10n;
       final cs = Theme.of(context).colorScheme;
       // La roue prête d'abord ; à défaut, la roue normale si elle est ouverte.
@@ -60,16 +63,17 @@ class _ProfileRewardsTilesState extends State<ProfileRewardsTiles> {
       final wheel = overview.wheel(kind);
       return Column(
         children: [
-          DonyListTile(
-            key: const Key('profile-wheel'),
-            iconAsset: 'wheel',
-            iconColor: cs.primary,
-            iconBgColor: cs.primaryContainer,
-            label: kind == WheelKind.gold ? l.wheelGoldTitle : l.wheelTitle,
-            subtitle: _subtitle(l, wheel, _wheels.serverNow()),
-            trailing: wheel.isReady ? const _PlayPill() : null,
-            onTap: () => unawaited(_open(wheelLocation(kind))),
-          ),
+          if (state.wheelVisible)
+            DonyListTile(
+              key: const Key('profile-wheel'),
+              iconAsset: 'wheel',
+              iconColor: cs.primary,
+              iconBgColor: cs.primaryContainer,
+              label: kind == WheelKind.gold ? l.wheelGoldTitle : l.wheelTitle,
+              subtitle: _subtitle(l, wheel, _wheels.serverNow()),
+              trailing: wheel.isReady ? const _PlayPill() : null,
+              onTap: () => unawaited(_open(wheelLocation(kind))),
+            ),
           DonyListTile(
             key: const Key('profile-rewards'),
             iconAsset: 'gift',

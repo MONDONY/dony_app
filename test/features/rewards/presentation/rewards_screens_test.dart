@@ -342,11 +342,7 @@ void main() {
       ('back ancien', null),
       (
         'deux roues fermées',
-        overviewOf(
-          normal: const Wheel.closed(),
-          gold: const Wheel.closed(),
-          rewardsToUse: 1,
-        ),
+        overviewOf(normal: const Wheel.closed(), gold: const Wheel.closed()),
       ),
     ]) {
       testWidgets('$name : rien', (tester) async {
@@ -354,6 +350,20 @@ void main() {
         expect(find.byType(DonyListTile), findsNothing);
       });
     }
+
+    testWidgets('roues fermées, un code à utiliser : seule la ligne des '
+        'récompenses reste', (tester) async {
+      await tiles(
+        tester,
+        overviewOf(
+          normal: const Wheel.closed(),
+          gold: const Wheel.closed(),
+          rewardsToUse: 1,
+        ),
+      );
+      expect(find.byKey(const Key('profile-wheel')), findsNothing);
+      expect(find.text('1 à utiliser'), findsOneWidget);
+    });
 
     for (final (overview, title, subtitle) in [
       (
@@ -379,7 +389,7 @@ void main() {
       (
         overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)),
         'Roue des récompenses',
-        'Il manque votre date de naissance',
+        'Réservée aux 18 ans et plus',
       ),
       (
         overviewOf(normal: waiting(), gold: kGoldReady),
@@ -418,13 +428,8 @@ void main() {
   testWidgets('code promo : un code à utiliser se touche et s\'applique', (
     tester,
   ) async {
-    final wheels = WheelsCubit(repository);
-    getIt.registerFactory(() => RewardCodesCubit(repository, wheels));
-    addTearDown(() async {
-      getIt.unregister<RewardCodesCubit>();
-      await wheels.close();
-    });
-    when(repository.getWheels).thenAnswer((_) async => overviewOf());
+    getIt.registerFactory(() => RewardCodesCubit(repository));
+    addTearDown(getIt.unregister<RewardCodesCubit>);
     when(() => repository.getRewards(any())).thenAnswer(
       (_) async => RewardPage(
         content: [

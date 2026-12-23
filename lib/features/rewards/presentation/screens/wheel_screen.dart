@@ -72,6 +72,13 @@ class _WheelScreenState extends State<WheelScreen> {
     });
   }
 
+  Future<void> _onAdult() async {
+    final failure = await _wheels.confirmAdult();
+    if (failure != null && mounted) {
+      await ErrorPresenter.show(context, failure);
+    }
+  }
+
   Future<void> _onReminder(bool enabled) async {
     final failure = await _wheels.setReminder(enabled: enabled);
     if (!mounted) return;
@@ -151,11 +158,11 @@ class _WheelScreenState extends State<WheelScreen> {
         title: l.wheelClosedTitle,
         body: l.wheelClosedBody,
       ),
-      WheelStatus.ageRequired => _Message(
-        title: l.wheelAgeTitle,
-        body: l.wheelAgeBody,
-        actionLabel: l.wheelAgeAction,
-        onAction: () => unawaited(_push('/profile/edit')),
+      WheelStatus.ageRequired => _AgeConfirmation(
+        busy: state.ageBusy,
+        onConfirm: () => unawaited(_onAdult()),
+        onDecline: () =>
+            context.canPop() ? context.pop() : context.go('/profile'),
       ),
       WheelStatus.suspended => _Message(
         title: l.wheelSuspendedTitle,
@@ -360,6 +367,54 @@ class _RulesLink extends StatelessWidget {
     onPressed: () => unawaited(context.push(wheelRulesLocation(kind))),
     child: Text(context.l10n.wheelRulesLink, maxLines: 1, softWrap: false),
   );
+}
+
+/// Majorité jamais confirmée : une question, aucune date demandée.
+class _AgeConfirmation extends StatelessWidget {
+  const _AgeConfirmation({
+    required this.busy,
+    required this.onConfirm,
+    required this.onDecline,
+  });
+
+  final bool busy;
+  final VoidCallback onConfirm;
+  final VoidCallback onDecline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Expanded(
+            child: _Message(title: l.wheelAgeTitle, body: l.wheelAgeBody),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(DonySpacing.lg),
+            child: Column(
+              children: [
+                DonyButton(
+                  key: const Key('wheel-age-confirm'),
+                  label: l.wheelAgeConfirm,
+                  isLoading: busy,
+                  onPressed: onConfirm,
+                ),
+                const SizedBox(height: DonySpacing.sm),
+                DonyButton(
+                  key: const Key('wheel-age-decline'),
+                  label: l.wheelAgeDecline,
+                  variant: DonyButtonVariant.ghost,
+                  onPressed: onDecline,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// État sans roue à jouer : un titre, une explication, une action au plus.

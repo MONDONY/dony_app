@@ -31531,14 +31531,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dispute is open on the parcel that unlocked it. Your chances come back if it is settled in favour of the delivery.';
 
   @override
-  String get wheelAgeTitle => 'Your date of birth is missing';
+  String get wheelAgeTitle => 'For people aged 18 or over';
 
   @override
   String get wheelAgeBody =>
-      'The wheel has a minimum age. Complete your profile to play.';
+      'The wheel is reserved for people aged 18 or over.';
 
   @override
-  String get wheelAgeAction => 'Complete my profile';
+  String get wheelAgeConfirm => 'I\'m 18 or over';
+
+  @override
+  String get wheelAgeDecline => 'Not yet';
 
   @override
   String get wheelClosedTitle => 'The wheel isn\'t available';

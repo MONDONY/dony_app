@@ -20,7 +20,6 @@ import 'package:dony/features/package_request/data/package_request_repository.da
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/steps/step_3_recap_budget.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/widgets/wizard_summary_card.dart';
 import 'package:dony/features/rewards/bloc/reward_codes_cubit.dart';
-import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/rewards/data/models/reward.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -725,17 +724,12 @@ void main() {
       tester,
     ) async {
       final rewards = MockRewardsRepository();
-      final wheels = WheelsCubit(rewards);
       registerRewardsFallbacks();
-      when(rewards.getWheels).thenAnswer((_) async => overviewOf());
       when(
         () => rewards.getRewards(any()),
       ).thenAnswer((_) async => RewardPage(content: [kCode]));
-      getIt.registerFactory(() => RewardCodesCubit(rewards, wheels));
-      addTearDown(() async {
-        getIt.unregister<RewardCodesCubit>();
-        await wheels.close();
-      });
+      getIt.registerFactory(() => RewardCodesCubit(rewards));
+      addTearDown(getIt.unregister<RewardCodesCubit>);
       stubQuote(quote(net: 39, commission: 1, total: 40, promoApplied: true));
       await tester.pumpWidget(
         wrap(

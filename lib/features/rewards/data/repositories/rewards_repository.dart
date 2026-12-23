@@ -17,6 +17,8 @@ class RewardsRepository {
   Future<RewardPage> getRewards(RewardStatusFilter status, {int page = 0}) =>
       _datasource.getRewards(status, page: page);
 
+  Future<void> confirmAdult() => _datasource.confirmAdult();
+
   Future<void> setReminder({required bool enabled}) =>
       _datasource.setReminder(enabled: enabled);
 }

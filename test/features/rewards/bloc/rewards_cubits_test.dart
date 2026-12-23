@@ -4,7 +4,6 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/rewards/bloc/reward_codes_cubit.dart';
 import 'package:dony/features/rewards/bloc/rewards_cubit.dart';
 import 'package:dony/features/rewards/bloc/wheel_rules_cubit.dart';
-import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/rewards/data/models/reward.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,38 +121,25 @@ void main() {
   });
 
   group('RewardCodesCubit', () {
-    late WheelsCubit wheels;
     late RewardCodesCubit cubit;
     setUp(() {
-      wheels = WheelsCubit(repository);
-      cubit = RewardCodesCubit(repository, wheels);
-      addTearDown(() async {
-        await cubit.close();
-        await wheels.close();
-      });
+      cubit = RewardCodesCubit(repository);
+      addTearDown(cubit.close);
       page(RewardStatusFilter.toUse, 0, RewardPage(content: [kCode, wallet]));
     });
 
-    test('lit la roue au besoin et ne garde que les codes', () async {
-      when(repository.getWheels).thenAnswer((_) async => overviewOf());
+    test('ne garde que les codes, sans lire la roue', () async {
       await cubit.load();
       expect(cubit.state, [kCode]);
+      verifyNever(repository.getWheels);
     });
 
-    test('roues fermées ou back ancien : aucun code demandé', () async {
-      when(repository.getWheels).thenThrow(const NotFoundException());
-      await cubit.load();
-      expect(cubit.state, isEmpty);
-      verifyNever(() => repository.getRewards(any()));
-    });
-
-    test('échec : rien à proposer', () async {
-      when(repository.getWheels).thenAnswer((_) async => overviewOf());
-      when(
-        () => repository.getRewards(any()),
-      ).thenThrow(const OfflineException());
-      await cubit.load();
-      expect(cubit.state, isEmpty);
-    });
+    for (final error in const [OfflineException(), NotFoundException()]) {
+      test('${error.code} : rien à proposer', () async {
+        when(() => repository.getRewards(any())).thenThrow(error);
+        await cubit.load();
+        expect(cubit.state, isEmpty);
+      });
+    }
   });
 }

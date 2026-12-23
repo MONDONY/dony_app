@@ -50308,23 +50308,29 @@ abstract class AppLocalizations {
   /// **'Un litige est ouvert sur le colis qui l\'a débloquée. Vos chances reviennent s\'il se règle en faveur de la livraison.'**
   String get wheelSuspendedBody;
 
-  /// Date de naissance inconnue
+  /// Majorité à confirmer pour jouer (écran de la roue, Moi, erreur wheel-age-required)
   ///
   /// In fr, this message translates to:
-  /// **'Il manque votre date de naissance'**
+  /// **'Réservée aux 18 ans et plus'**
   String get wheelAgeTitle;
 
-  /// Explication de l'âge minimum
+  /// Majorité à confirmer pour jouer (écran de la roue, Moi, erreur wheel-age-required)
   ///
   /// In fr, this message translates to:
-  /// **'La roue a un âge minimum. Complétez votre profil pour jouer.'**
+  /// **'La roue est réservée aux personnes âgées de 18 ans ou plus.'**
   String get wheelAgeBody;
 
-  /// Bouton vers le profil
+  /// Bouton : majorité confirmée, aucune date demandée
   ///
   /// In fr, this message translates to:
-  /// **'Compléter mon profil'**
-  String get wheelAgeAction;
+  /// **'J\'ai 18 ans ou plus'**
+  String get wheelAgeConfirm;
+
+  /// Bouton : pas encore 18 ans, quitte l'écran de la roue
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get wheelAgeDecline;
 
   /// Roue fermée
   ///

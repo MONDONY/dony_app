@@ -24,6 +24,8 @@ class WheelsState extends Equatable {
     this.clockOffset = Duration.zero,
     this.error,
     this.reminderBusy = false,
+    this.ageBusy = false,
+    this.hadRewards = false,
   });
 
   final WheelsStatus status;
@@ -35,18 +37,34 @@ class WheelsState extends Equatable {
   final Object? error;
   final bool reminderBusy;
 
-  /// La roue et les récompenses n'apparaissent nulle part tant que la lecture
-  /// n'a pas réussi, ou quand les deux roues sont fermées.
-  bool get isVisible => overview != null && !overview!.allClosed;
+  /// Confirmation de la majorité en cours d'envoi.
+  final bool ageBusy;
 
-  WheelsState copyWith({WheelsOverview? overview, bool? reminderBusy}) =>
-      WheelsState(
-        status: status,
-        overview: overview ?? this.overview,
-        clockOffset: clockOffset,
-        error: error,
-        reminderBusy: reminderBusy ?? this.reminderBusy,
-      );
+  /// Une lecture de cette session a montré des récompenses : « Mes
+  /// récompenses » reste, même une fois les codes utilisés.
+  final bool hadRewards;
+
+  /// Au moins une roue ouverte, lecture réussie.
+  bool get wheelVisible => overview != null && !overview!.allClosed;
+
+  /// Les récompenses survivent à la fermeture des roues : un code gagné reste
+  /// valable. Un back sans la route (404) masque tout.
+  bool get rewardsVisible => overview != null && (wheelVisible || hadRewards);
+
+  WheelsState copyWith({
+    WheelsOverview? overview,
+    bool? reminderBusy,
+    bool? ageBusy,
+    bool? hadRewards,
+  }) => WheelsState(
+    status: status,
+    overview: overview ?? this.overview,
+    clockOffset: clockOffset,
+    error: error,
+    reminderBusy: reminderBusy ?? this.reminderBusy,
+    ageBusy: ageBusy ?? this.ageBusy,
+    hadRewards: hadRewards ?? this.hadRewards,
+  );
 
   @override
   List<Object?> get props => [
@@ -55,6 +73,8 @@ class WheelsState extends Equatable {
     clockOffset,
     error,
     reminderBusy,
+    ageBusy,
+    hadRewards,
   ];
 }
 
@@ -108,6 +128,8 @@ class WheelsCubit extends Cubit<WheelsState> {
               ? Duration.zero
               : serverTime.difference(_now()),
           reminderBusy: state.reminderBusy,
+          ageBusy: state.ageBusy,
+          hadRewards: state.hadRewards || overview.rewardsToUse > 0,
         ),
       );
     } catch (e) {
@@ -134,8 +156,27 @@ class WheelsCubit extends Cubit<WheelsState> {
           gold: kind == WheelKind.gold ? spin.wheel : null,
           rewardsToUse: overview.rewardsToUse + (spin.code == null ? 0 : 1),
         ),
+        hadRewards: spin.won ? true : null,
       ),
     );
+  }
+
+  /// « J'ai 18 ans ou plus » : enregistre la confirmation puis relit la roue.
+  /// Rend l'erreur à afficher, `null` si tout va bien.
+  Future<Object?> confirmAdult() async {
+    if (state.overview == null || state.ageBusy) return null;
+    final session = _session;
+    emit(state.copyWith(ageBusy: true));
+    Object? failure;
+    try {
+      await _repository.confirmAdult();
+      if (session == _session) await load();
+    } catch (e) {
+      failure = unwrapDioError(e);
+    }
+    if (isClosed || session != _session) return null;
+    emit(state.copyWith(ageBusy: false));
+    return failure;
   }
 
   /// Règle le rappel. L'interrupteur bouge tout de suite et revient si le

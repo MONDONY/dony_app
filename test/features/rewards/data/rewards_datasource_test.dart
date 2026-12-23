@@ -217,6 +217,13 @@ void main() {
     expect(api.last.data, {'enabled': true});
   });
 
+  test('majorité : PUT avec adult, sans date', () async {
+    await repository.confirmAdult();
+    expect(api.last.method, 'PUT');
+    expect(api.last.path, '/me/wheels/age-confirmation');
+    expect(api.last.data, {'adult': true});
+  });
+
   test('kind de la route', () {
     expect(WheelKind.fromQuery('gold'), WheelKind.gold);
     expect(WheelKind.fromQuery('autre'), WheelKind.normal);

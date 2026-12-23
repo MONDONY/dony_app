@@ -30,10 +30,10 @@ void main() {
 
   test('lecture réussie : visible, heure calée sur le serveur', () async {
     answer(overviewOf());
-    expect(cubit.state.isVisible, isFalse);
+    expect(cubit.state.wheelVisible, isFalse);
     await cubit.load();
     expect(cubit.state.status, WheelsStatus.loaded);
-    expect(cubit.state.isVisible, isTrue);
+    expect(cubit.state.wheelVisible, isTrue);
     expect(cubit.serverNow(), kServerTime);
   });
 
@@ -42,7 +42,53 @@ void main() {
       overviewOf(normal: const Wheel.closed(), gold: const Wheel.closed()),
     );
     await cubit.load();
-    expect(cubit.state.isVisible, isFalse);
+    expect(cubit.state.wheelVisible, isFalse);
+  });
+
+  test(
+    'roues fermées avec un code : récompenses gardées, roue masquée',
+    () async {
+      const closed = Wheel.closed();
+      answer(overviewOf(normal: closed, gold: closed));
+      await cubit.load();
+      expect(cubit.state.rewardsVisible, isFalse);
+      answer(overviewOf(normal: closed, gold: closed, rewardsToUse: 1));
+      await cubit.load();
+      expect(cubit.state.wheelVisible, isFalse);
+      expect(cubit.state.rewardsVisible, isTrue);
+      // Code utilisé depuis : la ligne reste pour cette session.
+      answer(overviewOf(normal: closed, gold: closed));
+      await cubit.load();
+      expect(cubit.state.rewardsVisible, isTrue);
+      when(repository.getWheels).thenThrow(const NotFoundException());
+      await cubit.load();
+      expect(cubit.state.rewardsVisible, isFalse);
+    },
+  );
+
+  test('majorité confirmée : enregistrée, puis roue relue', () async {
+    answer(overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)));
+    await cubit.load();
+    final saved = Completer<void>();
+    when(repository.confirmAdult).thenAnswer((_) => saved.future);
+    answer(overviewOf());
+    final result = cubit.confirmAdult();
+    expect(cubit.state.ageBusy, isTrue);
+    expect(await cubit.confirmAdult(), isNull);
+    saved.complete();
+    expect(await result, isNull);
+    expect(cubit.state.ageBusy, isFalse);
+    expect(cubit.state.overview!.normal, kReady);
+    verify(repository.confirmAdult).called(1);
+  });
+
+  test('majorité : échec rendu, rien ne change', () async {
+    answer(overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)));
+    await cubit.load();
+    when(repository.confirmAdult).thenThrow(const OfflineException());
+    expect(await cubit.confirmAdult(), isA<OfflineException>());
+    expect(cubit.state.ageBusy, isFalse);
+    expect(cubit.state.overview!.normal.status, WheelStatus.ageRequired);
   });
 
   test('404 : indisponible, même après une lecture réussie', () async {
@@ -51,7 +97,7 @@ void main() {
     when(repository.getWheels).thenThrow(const NotFoundException());
     await cubit.load();
     expect(cubit.state.status, WheelsStatus.unavailable);
-    expect(cubit.state.isVisible, isFalse);
+    expect(cubit.state.wheelVisible, isFalse);
   });
 
   test('échec avant toute lecture : masqué ; après : état gardé', () async {
@@ -59,13 +105,13 @@ void main() {
     await cubit.load();
     expect(cubit.state.status, WheelsStatus.failure);
     expect(cubit.state.error, isA<OfflineException>());
-    expect(cubit.state.isVisible, isFalse);
+    expect(cubit.state.wheelVisible, isFalse);
 
     answer(overviewOf());
     await cubit.load();
     when(repository.getWheels).thenThrow(const OfflineException());
     await cubit.load();
-    expect(cubit.state.isVisible, isTrue);
+    expect(cubit.state.wheelVisible, isTrue);
   });
 
   test('la clé d\'un tour est gardée jusqu\'à sa réponse, par roue', () {

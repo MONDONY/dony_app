@@ -50,6 +50,10 @@ class RewardsDatasource {
     return RewardPage.fromJson(response.data!);
   }
 
+  /// Majorité confirmée sur l'écran de la roue. Rien d'autre n'est demandé.
+  Future<void> confirmAdult() =>
+      _dio.put<void>('/me/wheels/age-confirmation', data: {'adult': true});
+
   Future<void> setReminder({required bool enabled}) =>
       _dio.put<void>('/me/wheels/reminder', data: {'enabled': enabled});
 }

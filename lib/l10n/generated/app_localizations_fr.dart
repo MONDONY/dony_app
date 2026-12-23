@@ -31736,14 +31736,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un litige est ouvert sur le colis qui l\'a débloquée. Vos chances reviennent s\'il se règle en faveur de la livraison.';
 
   @override
-  String get wheelAgeTitle => 'Il manque votre date de naissance';
+  String get wheelAgeTitle => 'Réservée aux 18 ans et plus';
 
   @override
   String get wheelAgeBody =>
-      'La roue a un âge minimum. Complétez votre profil pour jouer.';
+      'La roue est réservée aux personnes âgées de 18 ans ou plus.';
 
   @override
-  String get wheelAgeAction => 'Compléter mon profil';
+  String get wheelAgeConfirm => 'J\'ai 18 ans ou plus';
+
+  @override
+  String get wheelAgeDecline => 'Pas encore';
 
   @override
   String get wheelClosedTitle => 'La roue n\'est pas disponible';

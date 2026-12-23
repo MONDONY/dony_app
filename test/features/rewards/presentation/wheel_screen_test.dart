@@ -485,13 +485,48 @@ void main() {
     expect(find.text('Autorisez les notifications'), findsNothing);
   });
 
-  testWidgets('âge inconnu : bouton vers le profil', (tester) async {
-    overview(overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)));
-    await open(tester);
-    await run(tester, 600);
-    await tester.tap(find.text('Compléter mon profil'));
-    await run(tester, 600);
-    expect(find.text('route:/profile/edit'), findsOneWidget);
+  group('majorité', () {
+    setUp(
+      () => overview(
+        overviewOf(normal: const Wheel(status: WheelStatus.ageRequired)),
+      ),
+    );
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360 dp, ${locale.languageCode} : confirmée, la roue '
+          's\'ouvre', (tester) async {
+        useSmallPhone(tester);
+        when(repository.confirmAdult).thenAnswer((_) async {});
+        await open(tester, locale: locale);
+        await run(tester, 600);
+        expectDonyButtonLabelsFit(tester, find.byType(WheelScreen));
+        overview(overviewOf());
+        await tester.tap(find.byKey(const Key('wheel-age-confirm')));
+        await run(tester, 300);
+        verify(repository.confirmAdult).called(1);
+        expect(find.byKey(const Key('wheel-spin-button')), findsOneWidget);
+      });
+    }
+
+    testWidgets('échec : le dit, la question reste', (tester) async {
+      when(repository.confirmAdult).thenThrow(const OfflineException());
+      await open(tester);
+      await run(tester, 600);
+      await tester.tap(find.text('J\'ai 18 ans ou plus'));
+      await run(tester, 400);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('J\'ai 18 ans ou plus'), findsOneWidget);
+      await run(tester, 5000);
+    });
+
+    testWidgets('« Pas encore » quitte l\'écran', (tester) async {
+      await open(tester);
+      await run(tester, 600);
+      await tester.tap(find.text('Pas encore'));
+      await run(tester, 600);
+      expect(find.text('route:/profile'), findsOneWidget);
+      verifyNever(repository.confirmAdult);
+    });
   });
 
   testWidgets('roue fermée', (tester) async {
