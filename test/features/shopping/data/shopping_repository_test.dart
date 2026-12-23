@@ -1017,7 +1017,7 @@ void main() {
           'arrivalCity': 'Dakar',
           'includeCash': true,
           'page': 0,
-          'size': 10,
+          'size': 50,
         });
       },
     );

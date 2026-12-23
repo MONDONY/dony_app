@@ -30156,6 +30156,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSeeAnother => 'Voir un autre';
 
   @override
+  String shoppingOtherDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count autres dates',
+      one: '+ 1 autre date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingDateFrom(String date, String city) {
+    return '$date, $city';
+  }
+
+  @override
+  String shoppingShopsTooLateDate(String shops, String date) {
+    return '$shops : trop tard pour le $date';
+  }
+
+  @override
+  String shoppingSeeDate(String date) {
+    return 'Voir le $date';
+  }
+
+  @override
+  String shoppingShopLateForOrder(
+    String merchant,
+    String traveler,
+    String date,
+  ) {
+    return '$merchant livre trop tard pour $traveler (départ le $date). Choisissez un autre départ, votre liste est gardée.';
+  }
+
+  @override
+  String shoppingShopLateForDate(String merchant, String date) {
+    return '$merchant livre trop tard pour le $date';
+  }
+
+  @override
+  String shoppingLinkOtherDate(String traveler, String departure, String date) {
+    return '$traveler part aussi le $departure : à commander avant le $date.';
+  }
+
+  @override
+  String shoppingLinkOpenFor(String date) {
+    return 'Ouvrir pour le $date';
+  }
+
+  @override
   String get shoppingNotPartner =>
       'Yadony n\'est pas partenaire de ces boutiques.';
 
@@ -30322,6 +30372,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String shoppingProposalDeparture(String date) {
     return 'Départ le $date';
+  }
+
+  @override
+  String shoppingProposalTraveler(String traveler, String date) {
+    return 'Avec $traveler, départ le $date';
   }
 
   @override

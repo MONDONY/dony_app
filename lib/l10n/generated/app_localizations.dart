@@ -47974,6 +47974,58 @@ abstract class AppLocalizations {
   /// **'Voir un autre'**
   String get shoppingSeeAnother;
 
+  /// Accueil Shopping : sous le nom d'un voyageur non choisi qui a plusieurs départs. {count} = dates en plus de celle affichée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre date} other{+ {count} autres dates}}'**
+  String shoppingOtherDates(int count);
+
+  /// Accueil Shopping : pastille d'une date quand le voyageur part le même jour depuis deux villes. {date} = « 9 janv. », {city} = ville de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, {city}'**
+  String shoppingDateFrom(String date, String city);
+
+  /// Accueil Shopping : boutiques qui livreraient après le départ choisi, quand le voyageur en a plusieurs. Sans point final : « janv. » en porte déjà un. {shops} = noms séparés par des virgules, {date} = date du départ (« 9 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{shops} : trop tard pour le {date}'**
+  String shoppingShopsTooLateDate(String shops, String date);
+
+  /// Accueil Shopping : lien au bout de « Shein : trop tard pour le 9 janv. », choisit un départ plus tardif du même voyageur. {date} = « 23 janv. ». Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le {date}'**
+  String shoppingSeeDate(String date);
+
+  /// « Choisir un voyageur », bandeau après « Réserver » : la boutique livrerait après le départ choisi. {merchant} = boutique ou « Ce site », {traveler} = prénom, {date} = « 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour {traveler} (départ le {date}). Choisissez un autre départ, votre liste est gardée.'**
+  String shoppingShopLateForOrder(
+    String merchant,
+    String traveler,
+    String date,
+  );
+
+  /// Feuille du lien d'un article : la boutique livrerait après le départ choisi, quand le voyageur en a plusieurs. {merchant} = boutique ou « Ce site », {date} = « 9 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour le {date}'**
+  String shoppingShopLateForDate(String merchant, String date);
+
+  /// Feuille du lien d'un article, boutique en retard : une autre date du même voyageur convient. {traveler} = prénom, {departure} = « 23 janv. », {date} = dernier jour pour commander (« 7 janvier »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} part aussi le {departure} : à commander avant le {date}.'**
+  String shoppingLinkOtherDate(String traveler, String departure, String date);
+
+  /// Feuille du lien d'un article : bouton qui choisit l'autre date du même voyageur puis ouvre le site. {date} = « 23 janv. ». Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir pour le {date}'**
+  String shoppingLinkOpenFor(String date);
+
   /// Accueil Shopping : mention sous les boutiques.
   ///
   /// In fr, this message translates to:
@@ -48213,6 +48265,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Départ le {date}'**
   String shoppingProposalDeparture(String date);
+
+  /// Proposer ma commande : voyageur choisi et date de son départ. {traveler} = prénom, {date} = « 22 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, départ le {date}'**
+  String shoppingProposalTraveler(String traveler, String date);
 
   /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Choisir un voyageur », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///

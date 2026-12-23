@@ -21,6 +21,7 @@ class ShoppingLinkVerdict {
     required this.traveler,
     this.orderBefore,
     this.late = false,
+    this.departure,
     this.other,
   });
 
@@ -40,8 +41,19 @@ class ShoppingLinkVerdict {
   /// back n'en dit rien, l'app n'affirme rien non plus.
   final bool late;
 
-  /// Voyageur qui part assez tard, quand celui qui est choisi ne convient pas.
-  final ({String tripId, String name, DateTime orderBefore})? other;
+  /// Son départ, quand il en a plusieurs : c'est lui qui ne convient pas, pas
+  /// le voyageur. Nul sinon.
+  final DateTime? departure;
+
+  /// Départ assez tardif, quand celui qui est choisi ne convient pas. Sa date
+  /// (`departure`) si c'est le même voyageur, nulle si c'est un autre.
+  final ({
+    String tripId,
+    String name,
+    DateTime orderBefore,
+    DateTime? departure,
+  })?
+  other;
 }
 
 /// Lien accepté : l'adresse, et le voyageur à choisir avant de l'ouvrir s'il
@@ -84,7 +96,12 @@ abstract final class ShoppingLinkSheet {
           return DonyButton(
             key: const Key('shopping-link-open'),
             label: other != null
-                ? l.shoppingLinkOpenWith(other.name)
+                ? switch (other.departure) {
+                    final DateTime day => l.shoppingLinkOpenFor(
+                      shoppingEstimatedDayLabel(l, day),
+                    ),
+                    null => l.shoppingLinkOpenWith(other.name),
+                  }
                 : late
                 ? l.shoppingLinkOpenAnyway
                 : l.shoppingLinkOpen,
@@ -124,6 +141,33 @@ class _VerdictPanel extends StatelessWidget {
   const _VerdictPanel({required this.verdict});
 
   final ShoppingLinkVerdict verdict;
+
+  String _lateTitle(AppLocalizations l, {required bool known}) {
+    final shop = known ? verdict.merchantName : l.shoppingThisSite;
+    final departure = verdict.departure;
+    return departure == null
+        ? l.shoppingShopLateFor(shop, verdict.traveler)
+        : l.shoppingShopLateForDate(
+            shop,
+            shoppingEstimatedDayLabel(l, departure),
+          );
+  }
+
+  String _otherMessage(
+    AppLocalizations l,
+    ({String tripId, String name, DateTime orderBefore, DateTime? departure})
+    other,
+  ) {
+    final before = formatDeclarationLongDay(l.localeName, other.orderBefore);
+    final departure = other.departure;
+    return departure == null
+        ? l.shoppingLinkOtherTraveler(other.name, before)
+        : l.shoppingLinkOtherDate(
+            other.name,
+            shoppingEstimatedDayLabel(l, departure),
+            before,
+          );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,16 +231,10 @@ class _VerdictPanel extends StatelessWidget {
               key: const Key('shopping-link-late'),
               type: DonyStatusBannerType.warning,
               iconAsset: 'clock',
-              title: l.shoppingShopLateFor(
-                known ? verdict.merchantName : l.shoppingThisSite,
-                verdict.traveler,
-              ),
+              title: _lateTitle(l, known: known),
               message: other == null
                   ? l.shoppingLinkNobody
-                  : l.shoppingLinkOtherTraveler(
-                      other.name,
-                      formatDeclarationLongDay(l.localeName, other.orderBefore),
-                    ),
+                  : _otherMessage(l, other),
             ),
           ],
         ],

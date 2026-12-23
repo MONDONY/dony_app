@@ -39,7 +39,10 @@ enum ShoppingDepartureSource {
   /// Ligne de « Qui vous l'apporte ? ».
   list('list'),
 
-  /// Raccourci d'une boutique en retard (« Voir Fanta »).
+  /// Autre date du voyageur choisi.
+  date('date'),
+
+  /// Raccourci d'une boutique en retard (« Voir Fanta », « Voir le 9 janv. »).
   lateShop('late_shop'),
 
   /// Feuille « Collez le lien de l'article ».
@@ -56,9 +59,7 @@ class ShoppingDeparturesState extends Equatable {
     this.destination,
     this.departures = const [],
     this.selectedId,
-    this.hasMore = false,
     this.expanded = false,
-    this.loadingMore = false,
     this.preparing = false,
     this.goneTraveler = false,
   });
@@ -69,11 +70,9 @@ class ShoppingDeparturesState extends Equatable {
   /// Départs lus, du plus proche au plus lointain.
   final List<ShoppingDeparture> departures;
   final String? selectedId;
-  final bool hasMore;
 
   /// « Voir plus de voyageurs » touché.
   final bool expanded;
-  final bool loadingMore;
 
   /// « Préparer ma liste » sans voyageur : les boutiques, sans date limite.
   final bool preparing;
@@ -88,16 +87,24 @@ class ShoppingDeparturesState extends Equatable {
     return null;
   }
 
-  /// Départs montrés : les premiers, plus celui qui est choisi s'il est plus
+  /// Une ligne par voyageur, dans l'ordre de leur premier départ.
+  List<ShoppingTraveler> get travelers =>
+      ShoppingTraveler.group(departures, selectedId: selectedId);
+
+  /// Voyageurs montrés : les premiers, plus celui qui est choisi s'il est plus
   /// loin, tous une fois la liste dépliée.
-  List<ShoppingDeparture> get visible {
-    if (expanded) return departures;
-    final head = departures.take(kShoppingDeparturesPreview).toList();
-    final chosen = selected;
-    return chosen == null || head.contains(chosen) ? head : [...head, chosen];
+  List<ShoppingTraveler> get visible {
+    final all = travelers;
+    return [
+      for (final (i, t) in all.indexed)
+        if (expanded ||
+            i < kShoppingDeparturesPreview ||
+            t.selected(selectedId) != null)
+          t,
+    ];
   }
 
-  bool get canShowMore => visible.length < departures.length || hasMore;
+  bool get canShowMore => visible.length < travelers.length;
 
   /// Premier départ qui laisse le temps, au [today], de commander dans l'une
   /// des boutiques [merchantCodes].
@@ -117,9 +124,7 @@ class ShoppingDeparturesState extends Equatable {
     ShoppingDeparturesStatus? status,
     List<ShoppingDeparture>? departures,
     String? selectedId,
-    bool? hasMore,
     bool? expanded,
-    bool? loadingMore,
     bool? preparing,
     bool? goneTraveler,
   }) => ShoppingDeparturesState(
@@ -127,9 +132,7 @@ class ShoppingDeparturesState extends Equatable {
     destination: destination,
     departures: departures ?? this.departures,
     selectedId: selectedId ?? this.selectedId,
-    hasMore: hasMore ?? this.hasMore,
     expanded: expanded ?? this.expanded,
-    loadingMore: loadingMore ?? this.loadingMore,
     preparing: preparing ?? this.preparing,
     goneTraveler: goneTraveler ?? this.goneTraveler,
   );
@@ -140,9 +143,7 @@ class ShoppingDeparturesState extends Equatable {
     destination,
     departures,
     selectedId,
-    hasMore,
     expanded,
-    loadingMore,
     preparing,
     goneTraveler,
   ];
@@ -157,8 +158,8 @@ class ShoppingDeparturesState extends Equatable {
 /// choisi d'office, sauf si le voyageur déjà choisi part toujours.
 ///
 /// Une première lecture en échec passe en
-/// [ShoppingDeparturesStatus.unavailable] (accueil d'avant) ; une relecture en
-/// échec garde ce qui est affiché.
+/// [ShoppingDeparturesStatus.unavailable] (accueil d'avant), réessayée par
+/// [retry] ; une relecture en échec garde ce qui est affiché.
 ///
 /// Mesures, sans ville ni nom : `shopping_departures_viewed`,
 /// `shopping_departures_empty`, `shopping_departures_failed`,
@@ -184,6 +185,11 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
   /// Numéro de la dernière lecture : une réponse plus ancienne est ignorée.
   int _generation = 0;
 
+  /// La ville vient du profil et aucun départ ne l'a encore confirmée. Elle se
+  /// tape à la main (« Cocody », « Thies ») : sans départ, elle est peut-être
+  /// mal nommée. La demander vaut mieux que d'affirmer que personne ne part.
+  bool _unsureCity = false;
+
   Future<void> load({String? profileCity, String? profileCountry}) async {
     final known = _memory.last;
     final destination =
@@ -196,17 +202,8 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       _askCity();
       return;
     }
+    _unsureCity = known == null;
     await _open(destination);
-    // La ville du profil se tape à la main (« Cocody », « Thies ») : sans
-    // départ, elle est peut-être mal nommée. La demander vaut mieux que
-    // d'affirmer que personne ne part.
-    if (known == null &&
-        !isClosed &&
-        state.destination == destination &&
-        state.status == ShoppingDeparturesStatus.empty) {
-      _memory.reset();
-      _askCity();
-    }
   }
 
   void _askCity() => emit(
@@ -221,6 +218,7 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       return;
     }
     unawaited(_analytics.logEvent(AnalyticsEvents.shoppingDestinationChanged));
+    _unsureCity = false;
     await _open(destination);
   }
 
@@ -233,7 +231,17 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       ShoppingTripChoiceStore.clear();
     }
     emit(ShoppingDeparturesState(destination: destination));
-    await _fetch(size: kShoppingDeparturesPageSize, first: true);
+    await _fetch(first: true);
+  }
+
+  /// L'accueil d'avant s'affiche après un échec : nouvel essai (connexion
+  /// retrouvée, app reprise), sans rien montrer tant qu'il n'aboutit pas.
+  Future<void> retry() async {
+    if (state.destination == null ||
+        state.status != ShoppingDeparturesStatus.unavailable) {
+      return;
+    }
+    await _fetch(first: true);
   }
 
   /// Relecture silencieuse au retour sur l'accueil : le trajet choisi a pu se
@@ -244,34 +252,13 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
         state.status == ShoppingDeparturesStatus.loading) {
       return;
     }
-    await _fetch(size: _loadedSize);
+    await _fetch();
   }
 
-  /// « Voir plus de voyageurs » : déplie ce qui est lu, puis allonge la liste.
-  Future<void> showMore() async {
-    if (state.loadingMore || state.status != ShoppingDeparturesStatus.loaded) {
-      return;
-    }
-    if (!state.expanded && state.departures.length > state.visible.length) {
-      emit(state.copyWith(expanded: true));
-      return;
-    }
-    if (!state.hasMore) return;
-    emit(state.copyWith(expanded: true, loadingMore: true));
-    await _fetch(
-      size: (state.departures.length + kShoppingDeparturesPageSize).clamp(
-        kShoppingDeparturesPageSize,
-        kShoppingDeparturesMax,
-      ),
-    );
-  }
+  /// « Voir plus de voyageurs ».
+  void showMore() => emit(state.copyWith(expanded: true));
 
-  int get _loadedSize => state.departures.length.clamp(
-    kShoppingDeparturesPageSize,
-    kShoppingDeparturesMax,
-  );
-
-  /// Voyageur touché : les boutiques et les dates suivent sans rechargement.
+  /// Départ touché : les boutiques et les dates suivent sans rechargement.
   void select(String tripId, {required ShoppingDepartureSource source}) {
     final index = state.departures.indexWhere((d) => d.trip.id == tripId);
     final destination = state.destination;
@@ -282,13 +269,14 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       return;
     }
     emit(state.copyWith(selectedId: tripId));
+    final rank = state.travelers.indexWhere((t) => t.selected(tripId) != null);
     ShoppingTripChoiceStore.choose(
       ShoppingTripChoice.of(state.departures[index], destination),
     );
     unawaited(
       _analytics.logEvent(
         AnalyticsEvents.shoppingDepartureChosen,
-        properties: {'rank': index + 1, 'source': source.wire},
+        properties: {'rank': rank + 1, 'source': source.wire},
       ),
     );
   }
@@ -299,7 +287,7 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
   /// « Votre voyageur n'est plus disponible » a été dit.
   void goneAcknowledged() => emit(state.copyWith(goneTraveler: false));
 
-  Future<void> _fetch({required int size, bool first = false}) async {
+  Future<void> _fetch({bool first = false}) async {
     final destination = state.destination!;
     final generation = ++_generation;
     final ShoppingDeparturesPage page;
@@ -307,7 +295,6 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       page = await _shopping.shoppingDepartures(
         arrivalCity: destination.city,
         arrivalCountry: destination.countryCode,
-        size: size,
       );
     } on Object catch (e) {
       if (isClosed || generation != _generation) return;
@@ -324,7 +311,6 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
         first
             ? state.copyWith(status: ShoppingDeparturesStatus.unavailable)
             : state.copyWith(
-                loadingMore: false,
                 // Choisi ailleurs entre-temps (« Choisir un voyageur ») : la
                 // ligne cochée suit, même sans relecture.
                 selectedId: _shownChoice,
@@ -333,16 +319,6 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       return;
     }
     if (isClosed || generation != _generation) return;
-    final chosen = ShoppingTripChoiceStore.value?.tripId;
-    if (chosen != null &&
-        page.hasMore &&
-        size < kShoppingDeparturesMax &&
-        !page.departures.any((d) => d.trip.id == chosen)) {
-      // Le voyageur choisi part peut-être plus tard que les premiers : tout
-      // lire avant de dire qu'il n'est plus disponible.
-      await _fetch(size: kShoppingDeparturesMax, first: first);
-      return;
-    }
     _show(page, destination, first: first);
   }
 
@@ -371,10 +347,16 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       if (first) {
         unawaited(_analytics.logEvent(AnalyticsEvents.shoppingDeparturesEmpty));
       }
+      if (_unsureCity) {
+        _memory.reset();
+        _askCity();
+      }
       return;
     }
+    _unsureCity = false;
     final kept = departures.where((d) => d.trip.id == before?.tripId);
     final chosen = kept.isEmpty ? departures.first : kept.first;
+    // Liste coupée par le back : il part peut-être plus tard, rien ne se dit.
     final gone = kept.isEmpty && before != null && !page.hasMore;
     ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(chosen, destination));
     emit(
@@ -383,7 +365,6 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
         destination: destination,
         departures: departures,
         selectedId: chosen.trip.id,
-        hasMore: page.hasMore && departures.length < kShoppingDeparturesMax,
         expanded: state.expanded,
         goneTraveler: gone,
       ),
@@ -392,7 +373,10 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.shoppingDeparturesViewed,
-          properties: {'count': departures.length},
+          properties: {
+            'count': departures.length,
+            'travelers': state.travelers.length,
+          },
         ),
       );
     }
