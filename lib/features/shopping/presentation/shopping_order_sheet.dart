@@ -200,9 +200,8 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     // préremplie, elle passerait pour une date annoncée par la boutique.
     final prefill = editing != null ? editing.amount : (value ?? 0);
     _prefillAmount = prefill > 0 ? prefill : null;
-    // Commande existante, ou aucune valeur à préremplir : les détails
-    // s'ouvrent (le montant est alors à saisir).
-    _expanded.value = editing != null || _prefillAmount == null;
+    // Commande existante : ses détails sont ouverts, on vient les compléter.
+    _expanded.value = editing != null;
     _form.addListener(_revalidate);
     widget.onSubmitReady(_submit);
     widget.onDeleteReady(_delete);
@@ -435,11 +434,49 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
           requiredLabel: true,
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
+          textInputAction: TextInputAction.next,
           inputFormatters: [
             LengthLimitingTextInputFormatter(kShoppingOrderNumberMaxLength),
           ],
         ),
+        const SizedBox(height: DonySpacing.base),
+        // Envoyé avec la commande et montré ensuite comme « Montant payé » :
+        // toujours sous les yeux, jamais replié avec les détails.
+        DonyTextField(
+          key: const Key('shopping-order-amount'),
+          controller: _amount,
+          label: l.shoppingOrderAmountLabel,
+          requiredLabel: true,
+          suffixIcon: SizedBox(
+            width: 56,
+            child: Center(
+              child: Text(
+                _currency.toUpperCase(),
+                style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
+          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
+            LengthLimitingTextInputFormatter(14),
+          ],
+          textInputAction: TextInputAction.done,
+          errorText: _amount.text.trim().isNotEmpty && _parsedAmount == null
+              ? l.shoppingOrderAmountInvalid
+              : null,
+        ),
+        if (widget.editing == null && _prefillAmount != null) ...[
+          const SizedBox(height: DonySpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+            child: Text(
+              l.shoppingOrderAmountPrefilled,
+              key: const Key('shopping-order-amount-help'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+        ],
         const SizedBox(height: DonySpacing.base),
         _MoreDetailsHeader(
           expanded: expanded,
@@ -452,30 +489,6 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ] else ...[
-          const SizedBox(height: DonySpacing.base),
-          DonyTextField(
-            key: const Key('shopping-order-amount'),
-            controller: _amount,
-            label: l.shoppingOrderAmountLabel,
-            suffixIcon: SizedBox(
-              width: 56,
-              child: Center(
-                child: Text(
-                  _currency.toUpperCase(),
-                  style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ),
-            ),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-              LengthLimitingTextInputFormatter(14),
-            ],
-            textInputAction: TextInputAction.next,
-            errorText: _amount.text.trim().isNotEmpty && _parsedAmount == null
-                ? l.shoppingOrderAmountInvalid
-                : null,
-          ),
           const SizedBox(height: DonySpacing.base),
           _DateRow(
             date: _date.value,

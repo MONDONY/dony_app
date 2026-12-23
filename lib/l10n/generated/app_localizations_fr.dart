@@ -31073,10 +31073,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingOrderMoreHelp =>
-      'Montant, date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.';
+      'Date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.';
 
   @override
   String get shoppingOrderAmountLabel => 'Montant payé';
+
+  @override
+  String get shoppingOrderAmountPrefilled =>
+      'Repris de votre demande. Corrigez-le si vous avez payé un autre montant.';
 
   @override
   String get shoppingOrderAmountInvalid => 'Indiquez un montant supérieur à 0.';
@@ -31211,6 +31215,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String shoppingReceptionPhoto(int index) {
     return 'Photo $index de la réception';
+  }
+
+  @override
+  String shoppingStepperPosition(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String shoppingStepperNext(String label) {
+    return 'Ensuite : $label';
+  }
+
+  @override
+  String shoppingStepperSemantics(int step, int total, String label) {
+    return 'Étape $step sur $total : $label';
   }
 
   @override

@@ -79,6 +79,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
+  /// Chaque texte de la frise tient sur une ligne, sans mot coupé ni points de
+  /// suspension.
+  void expectWholeWords(WidgetTester tester) {
+    final texts = find.descendant(
+      of: find.byType(ShoppingStepper),
+      matching: find.byType(RichText),
+    );
+    expect(texts, findsWidgets);
+    for (final element in texts.evaluate()) {
+      final paragraph = element.renderObject! as RenderParagraph;
+      final text = paragraph.text.toPlainText();
+      expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+      final lines = paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length),
+          )
+          .map((box) => box.top.round())
+          .toSet();
+      expect(lines, hasLength(1), reason: text);
+    }
+  }
+
   group('carte d’état et frise', () {
     testWidgets('sans commande : « À commander », six étapes, la première en '
         'cours', (tester) async {
@@ -100,6 +122,20 @@ void main() {
         'Livraison',
       ]);
       expect(find.byType(ShipmentStepper), findsNothing);
+      // Six colonnes sont trop étroites pour six mots en français : la frise
+      // dit où l'on en est et ce qui suit, en entier.
+      expect(find.text('Étape 1 sur 6'), findsOneWidget);
+      expect(find.text('Ensuite : Commandé'), findsOneWidget);
+      expect(find.text('Livraison'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.label ==
+                  'Étape 1 sur 6 : À commander. Ensuite : Commandé',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Moussa a accepté : commandez chez Zara.'),
         findsOneWidget,
@@ -176,6 +212,24 @@ void main() {
         tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
         'Problème signalé',
       );
+      // La suite dépend du problème : aucune étape n'est promise.
+      expect(find.text('Étape 2 sur 6'), findsOneWidget);
+      expect(find.textContaining('Ensuite'), findsNothing);
+    });
+
+    testWidgets('livré : dernière étape, plus rien ensuite', (tester) async {
+      await pump(
+        tester,
+        ColisBillet(
+          bid: shoppingTestBid(
+            status: 'COMPLETED',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+          isSender: true,
+        ),
+      );
+      expect(find.text('Étape 6 sur 6'), findsOneWidget);
+      expect(find.textContaining('Ensuite'), findsNothing);
     });
 
     testWidgets('colis ordinaire accepté : frise et tampon habituels', (
@@ -239,7 +293,54 @@ void main() {
           size: const Size(360, 780),
         );
         expect(tester.takeException(), isNull);
+        expectWholeWords(tester);
       });
+
+      for (final (i, step) in [
+        (1, shoppingTestBid()),
+        (
+          2,
+          shoppingTestBid(
+            shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+          ),
+        ),
+        (
+          3,
+          shoppingTestBid(
+            status: 'HANDED_OVER',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+        (
+          4,
+          shoppingTestBid(
+            status: 'IN_TRANSIT',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+        (
+          5,
+          shoppingTestBid(
+            status: 'ARRIVED',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+      ]) {
+        testWidgets('« Mes colis » à 360 dp ${locale.languageCode}, étape $i : '
+            'aucun mot coupé', (tester) async {
+          await pump(
+            tester,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ShipmentCard(bid: step, onTap: () {}, index: 0),
+            ),
+            locale: locale,
+            size: const Size(360, 780),
+          );
+          expect(tester.takeException(), isNull);
+          expectWholeWords(tester);
+        });
+      }
     }
   });
 

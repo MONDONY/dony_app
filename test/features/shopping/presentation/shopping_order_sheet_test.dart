@@ -28,6 +28,9 @@ final _save = find.byKey(const Key('shopping-order-save'));
 final _delete = find.byKey(const Key('shopping-order-delete'));
 final _more = find.byKey(const Key('shopping-order-more'));
 
+const _prefilledHelp =
+    'Repris de votre demande. Corrigez-le si vous avez payé un autre montant.';
+
 Finder _field(String key) => find.descendant(
   of: find.byKey(Key(key)),
   matching: find.byType(EditableText),
@@ -120,7 +123,9 @@ void main() {
       tester.widget<DonyButton>(_save).onPressed != null;
 
   group('version minimale', () {
-    testWidgets('seul le numéro est visible, détails repliés', (tester) async {
+    testWidgets('numéro et montant visibles, autres détails repliés', (
+      tester,
+    ) async {
       await open(tester);
       expect(find.text('Votre commande Zara'), findsOneWidget);
       expect(
@@ -135,7 +140,11 @@ void main() {
         find.text('Plus de détails (facultatif)', findRichText: true),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('shopping-order-amount')), findsNothing);
+      // Le montant part avec la commande : l'acheteur le voit avant
+      // d'enregistrer, et sait d'où il vient.
+      expect(find.byKey(const Key('shopping-order-amount')), findsOneWidget);
+      expect(find.text('79,90'), findsOneWidget);
+      expect(find.text(_prefilledHelp), findsOneWidget);
       expect(find.byKey(const Key('shopping-order-tracking')), findsNothing);
       expect(find.text('Enregistrer'), findsOneWidget);
       // Le bouton est dans le pied collant, pas dans le contenu qui défile.
@@ -257,11 +266,31 @@ void main() {
       expect(sent.currency, 'XOF');
     });
 
-    testWidgets('sans valeur connue : détails ouverts, montant exigé', (
+    testWidgets(
+      'montant corrigé sans ouvrir les détails : c’est lui qui part',
+      (tester) async {
+        await open(tester);
+        await tester.enterText(_field('shopping-order-number'), 'A1');
+        await tester.enterText(_field('shopping-order-amount'), '64,50');
+        await tester.pump();
+        await tester.tap(_save);
+        await settle(tester);
+        final sent =
+            verify(
+                  () => repository.addOrder(any(), captureAny()),
+                ).captured.single
+                as ShoppingOrderInput;
+        expect(sent.amount, 64.5);
+      },
+    );
+
+    testWidgets('sans valeur connue : montant vide et exigé, sans aide', (
       tester,
     ) async {
       await open(tester, bid: shoppingTestBid(parcelValue: null));
       expect(find.byKey(const Key('shopping-order-amount')), findsOneWidget);
+      expect(find.text(_prefilledHelp), findsNothing);
+      expect(find.byKey(const Key('shopping-order-tracking')), findsNothing);
       await tester.enterText(_field('shopping-order-number'), 'A1');
       await tester.pump();
       expect(enabled(tester), isFalse);
