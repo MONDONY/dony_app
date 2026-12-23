@@ -10014,6 +10014,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'tripWizardSummaryTileKg': (l) => l.tripWizardSummaryTileKg,
   'tripWizardSummaryTileContent': (l) => l.tripWizardSummaryTileContent,
   'tripWizardSummaryTileItemPrices': (l) => l.tripWizardSummaryTileItemPrices,
+  'tripSummaryShoppingLabel': (l) => l.tripSummaryShoppingLabel,
   'tripWizardSummaryTilePayment': (l) => l.tripWizardSummaryTilePayment,
   'tripWizardSummaryHandover': (l) =>
       l.tripWizardSummaryHandover(placeholderMarker('when')),

@@ -10,6 +10,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
+import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
@@ -260,6 +261,56 @@ void main() {
       verifyNever(() => fakes.addresses.create(any()));
     });
 
+    testWidgets('adresse choisie : le complément se lit aussi', (tester) async {
+      when(() => fakes.addresses.getAll()).thenAnswer(
+        (_) async => const [
+          PickupAddress(
+            id: 'addr-1',
+            label: 'Maison',
+            street: '24 rue des Pyrénées',
+            floorApartment: 'Bât. C, code 45B12',
+            postalCode: '75020',
+            city: 'Paris',
+            country: 'FR',
+            isDefault: true,
+          ),
+        ],
+      );
+      await open(tester, current: readyShoppingOption);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('shopping-consent-saved-address')),
+          matching: find.text('Bât. C, code 45B12'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final locale in const [AppL10n.fr, Locale('en')]) {
+      testWidgets('${locale.languageCode} à 360 dp : « Code postal » tient sur '
+          'une ligne', (tester) async {
+        final l = lookupAppLocalizations(locale);
+        await open(tester, locale: locale, size: const Size(360, 900));
+        await touch(
+          tester,
+          find.byKey(const Key('shopping-consent-new-address')),
+        );
+        final label = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(const Key('shopping-consent-postal')),
+            matching: find.textContaining(
+              l.pickupAddressPostalFieldLabel,
+              findRichText: true,
+            ),
+          ),
+        );
+        expect(
+          label.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(label.size.width + 0.5),
+        );
+      });
+    }
+
     testWidgets('complément d\'adresse : jamais plus long que ce que le carnet '
         'accepte', (tester) async {
       await open(tester);
@@ -438,6 +489,11 @@ void main() {
     ) async {
       await card(tester, readyShoppingOption.withEnabled(enabled: false));
       expect(find.textContaining('Exemple : 1,5 kg = 15'), findsOneWidget);
+      // Même style que les interrupteurs voisins du récapitulatif.
+      expect(
+        tester.widget<Switch>(_switch).activeThumbColor,
+        Theme.of(tester.element(_switch)).colorScheme.primary,
+      );
       await touch(tester, _switch);
       expect(draft.state?.ready, isTrue);
       expect(find.text('Maison, 5 kg maximum'), findsOneWidget);

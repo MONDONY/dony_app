@@ -394,6 +394,53 @@ void main() {
       );
     });
 
+    testWidgets('« Vérifiez votre trajet » rappelle l\'option allumée, hors '
+        'replay ; rien éteinte ou à plusieurs étapes', (tester) async {
+      final tile = find.byKey(const Key('summary-tile-shopping'));
+      await h.pump(
+        tester,
+        stripeState: _ready,
+        data: _farData(),
+        shoppingOption: option,
+      );
+      await h.openConfirmSheet(tester);
+      expect(tile, findsOneWidget);
+      final line = find.descendant(
+        of: tile,
+        matching: find.text('Maison, 5 kg maximum'),
+      );
+      expect(line, findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.text('Achats en ligne')),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: line, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+      // Le crayon ramène au récapitulatif, où se trouve l'interrupteur.
+      final edit = find.descendant(of: tile, matching: find.byType(IconButton));
+      await tester.ensureVisible(edit);
+      await tester.tap(edit);
+      await h.settle(tester);
+      expect(tile, findsNothing);
+      expect(
+        find.byKey(const Key('shopping-option-publish-card')),
+        findsOneWidget,
+      );
+
+      option.changed(readyShoppingOption.withEnabled(enabled: false));
+      await h.openConfirmSheet(tester);
+      expect(tile, findsNothing);
+      await h.tapKey(tester, 'summary-save-draft');
+
+      option.changed(readyShoppingOption);
+      h.legs.restore([_leg()]);
+      await h.settle(tester);
+      await h.openConfirmSheet(tester);
+      expect(tile, findsNothing);
+    });
+
     testWidgets('trajet qui n\'est pas en avion : rien ne part', (
       tester,
     ) async {

@@ -396,6 +396,29 @@ void main() {
       );
     });
 
+    testWidgets('l\'adresse montrée porte le complément', (tester) async {
+      when(() => shopping.tripOption('ann1')).thenAnswer(
+        (_) async => const TripShoppingOption(
+          enabled: true,
+          pickupAddressId: 'addr-1',
+          address: ShoppingReceptionAddress(
+            street: '24 rue des Pyrénées',
+            extra: 'Bât. C',
+            postalCode: '75020',
+            city: 'Paris',
+            country: 'FR',
+            recipientName: 'Moussa Koné',
+          ),
+          recipientName: 'Moussa Koné',
+        ),
+      );
+      await open(tester);
+      expect(
+        find.text('24 rue des Pyrénées, Bât. C, 75020 Paris'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('« Accepter » suffit : l\'accord part avec son adresse, sans '
         'feuille', (tester) async {
       await open(tester);

@@ -153,6 +153,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   /// Moyens de paiement tels qu'ils partiront au submit (FLUTTER-GJ) : l'aperçu
   /// les affiche au lieu de les recalculer.
   List<String> Function()? _paymentMethods;
+  String? Function()? _shoppingSummary;
 
   /// Vérification « au moins un moyen de paiement » du formulaire
   /// (cf. `_TripFormContent.onPaymentGuardReady`).
@@ -666,6 +667,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                           onSubmitReady: (fn) => _submit = fn,
                           onContinueReady: (fn) => _tryContinue = fn,
                           onPaymentMethodsReady: (fn) => _paymentMethods = fn,
+                          onShoppingSummaryReady: (fn) => _shoppingSummary = fn,
                           onPaymentGuardReady: (fn) =>
                               _ensurePaymentMethod = fn,
                           onDraftHandlersReady: (snapshot, restore) {
@@ -906,6 +908,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                                       _currencyNotifier.value,
                                                   paymentMethods:
                                                       _paymentMethods?.call(),
+                                                  shoppingOption:
+                                                      _shoppingSummary?.call(),
                                                   // « Modifier » : en création, ou
                                                   // en modification d'un trajet
                                                   // encore sans demande (FLUTTER-KV).
@@ -986,6 +990,10 @@ class _TripFormContent extends StatefulWidget {
   final void Function(bool Function(int step))? onContinueReady;
   final void Function(List<String> Function())? onPaymentMethodsReady;
 
+  /// Résumé de « Je reçois des achats en ligne » pour l'aperçu, nul si elle ne
+  /// part pas avec le trajet.
+  final void Function(String? Function())? onShoppingSummaryReady;
+
   /// Remet au parent la vérification « au moins un moyen de paiement »,
   /// appelée avant l'aperçu (création) ou l'enregistrement (modification).
   final void Function(bool Function(String action))? onPaymentGuardReady;
@@ -1021,6 +1029,7 @@ class _TripFormContent extends StatefulWidget {
     this.onSubmitReady,
     this.onContinueReady,
     this.onPaymentMethodsReady,
+    this.onShoppingSummaryReady,
     this.onPaymentGuardReady,
     this.onDraftHandlersReady,
     this.resumedFromKycGate = false,
@@ -1368,6 +1377,7 @@ class _TripFormContentState extends State<_TripFormContent> {
     widget.onSubmitReady?.call(_submit);
     widget.onContinueReady?.call(_tryContinue);
     widget.onPaymentMethodsReady?.call(_paymentMethods);
+    widget.onShoppingSummaryReady?.call(_shoppingSummary);
     widget.onPaymentGuardReady?.call(_ensurePaymentMethod);
     widget.onDraftHandlersReady?.call(_draftSnapshot, _restoreDraft);
     final initialTemplate = widget.initialTemplate;
@@ -2149,6 +2159,14 @@ class _TripFormContentState extends State<_TripFormContent> {
   /// façon. Chaque moyen se décoche (carte : FLUTTER-FT) : la liste peut donc
   /// être vide, et [_ensurePaymentMethod] arrête alors la publication au lieu
   /// d'ajouter les espèces en silence.
+  String? _shoppingSummary() => _isEdit || _isLocked
+      ? null
+      : pendingShoppingOptionSummary(
+          context,
+          transportMode: _transportModeNotifier.value,
+          hasDepartureStore: storeIdOf(_pickupAddress) != null,
+        );
+
   List<String> _paymentMethods() {
     return acceptedPaymentMethods(
       cash: _cashEnabledNotifier.value,

@@ -14520,6 +14520,8 @@
   "@tripWizardSummaryTileContent": {"description": "Écran 9, feuille de confirmation : titre de la ligne des contenus."},
   "tripWizardSummaryTileItemPrices": "Item prices",
   "@tripWizardSummaryTileItemPrices": {},
+  "tripSummaryShoppingLabel": "Online purchases",
+  "@tripSummaryShoppingLabel": {"description": "Dernier contrôle avant de publier un trajet : titre de la ligne « Je reçois des achats en ligne », court (88 dp dans l'ancien aperçu)."},
   "tripWizardSummaryTilePayment": "Payment",
   "@tripWizardSummaryTilePayment": {},
   "tripWizardSummaryHandover": "handover by {when}",

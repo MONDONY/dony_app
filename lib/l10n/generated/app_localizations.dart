@@ -46798,6 +46798,12 @@ abstract class AppLocalizations {
   /// **'Prix par article'**
   String get tripWizardSummaryTileItemPrices;
 
+  /// Dernier contrôle avant de publier un trajet : titre de la ligne « Je reçois des achats en ligne », court (88 dp dans l'ancien aperçu).
+  ///
+  /// In fr, this message translates to:
+  /// **'Achats en ligne'**
+  String get tripSummaryShoppingLabel;
+
   /// Écran 9, feuille de confirmation : titre de la ligne des moyens de paiement acceptés.
   ///
   /// In fr, this message translates to:

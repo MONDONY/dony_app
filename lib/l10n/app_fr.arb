@@ -26985,6 +26985,8 @@
   "@tripWizardSummaryTileContent": {"description": "Écran 9, feuille de confirmation : titre de la ligne des contenus."},
   "tripWizardSummaryTileItemPrices": "Prix par article",
   "@tripWizardSummaryTileItemPrices": {"description": "Écran 9, feuille de confirmation : titre de la ligne des prix par article (le crayon ramène à l'écran 7)."},
+  "tripSummaryShoppingLabel": "Achats en ligne",
+  "@tripSummaryShoppingLabel": {"description": "Dernier contrôle avant de publier un trajet : titre de la ligne « Je reçois des achats en ligne », court (88 dp dans l'ancien aperçu)."},
   "tripWizardSummaryTilePayment": "Paiement",
   "@tripWizardSummaryTilePayment": {"description": "Écran 9, feuille de confirmation : titre de la ligne des moyens de paiement acceptés."},
   "tripWizardSummaryHandover": "remise avant le {when}",
