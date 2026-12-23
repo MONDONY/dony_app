@@ -14,6 +14,7 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_pay_guard_sheet.dart';
@@ -24,6 +25,7 @@ import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dar
 import 'package:dony/features/shopping/presentation/shopping_site_bottom_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_controller.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
+import 'package:dony/features/shopping/presentation/shopping_traveler_strip.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,7 +42,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// cadenas seulement quand la page quitte le site ouvert (banque du 3-D
 /// Secure, autre site : `shoppingIsSameSite` pour une boutique de la
 /// vitrine, hôte lié seulement pour un « Autre site ») ; les trois étapes du parcours
-/// (`ShoppingStepsBar`) ; le rappel de paiement
+/// (`ShoppingStepsBar`) ; le voyageur choisi et son dernier jour pour
+/// commander ici ([ShoppingTravelerStrip]) ; le rappel de paiement
 /// (« Vous payez Zara directement, avec votre carte… »), à la première
 /// visite seulement et fermable (`ShoppingSiteBannerMemory`, ensuite dans
 /// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
@@ -228,7 +231,10 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     );
     await context.push<Object?>(
       kShoppingTripsRoute,
-      extra: ShoppingTripsArgs(draft: draft),
+      extra: ShoppingTripsArgs(
+        draft: draft,
+        choice: ShoppingTripChoiceStore.value,
+      ),
     );
     _openingTrips = false;
   }
@@ -380,6 +386,13 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                     step: widget.args.bidId == null
                         ? ShoppingJourneyStep.choose
                         : ShoppingJourneyStep.order,
+                  ),
+                // Voyageur choisi sur l'accueil Shopping et dernier jour pour
+                // commander ici ; rien pour un colis déjà accepté.
+                if (!keyboardOpen && widget.args.bidId == null)
+                  ShoppingTravelerStrip(
+                    merchantCode: widget.args.merchantCode,
+                    merchantName: merchant?.name,
                   ),
                 // Première visite seulement ; clavier ouvert, il s'efface
                 // pour que le champ du marchand reste visible au-dessus de la

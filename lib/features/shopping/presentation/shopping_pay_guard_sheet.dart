@@ -1,6 +1,8 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingReserveLabel;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +36,7 @@ abstract final class ShoppingPayGuardSheet {
             DonyButton(
               key: const Key('shopping-pay-guard-main'),
               label: hasItems
-                  ? l.shoppingFindTraveler
+                  ? shoppingReserveLabel(l)
                   : l.shoppingPayGuardMakeList,
               iconAsset: hasItems ? 'plane' : 'list',
               onPressed: () => Navigator.of(ctx).pop(

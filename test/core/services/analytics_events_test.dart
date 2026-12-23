@@ -255,6 +255,27 @@ void main() {
     );
   });
 
+  test('noms exacts de l’accueil Shopping par voyageur', () {
+    expect(
+      [
+        AnalyticsEvents.shoppingDeparturesViewed,
+        AnalyticsEvents.shoppingDeparturesEmpty,
+        AnalyticsEvents.shoppingDeparturesFailed,
+        AnalyticsEvents.shoppingDepartureChosen,
+        AnalyticsEvents.shoppingDestinationChanged,
+        AnalyticsEvents.shoppingTripChecked,
+      ],
+      [
+        'shopping_departures_viewed',
+        'shopping_departures_empty',
+        'shopping_departures_failed',
+        'shopping_departure_chosen',
+        'shopping_destination_changed',
+        'shopping_trip_checked',
+      ],
+    );
+  });
+
   test('nom exact de « Trouver un voyageur » du site marchand', () {
     expect(
       AnalyticsEvents.shoppingFindTravelerTapped,

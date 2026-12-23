@@ -5,6 +5,7 @@ library;
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 
 /// Réception d'un achat en ligne par le voyageur (`extra` = la fiche du
@@ -80,16 +81,23 @@ const kShoppingTripsRoute = '/shopping/voyageurs';
 /// brouillon d'une seule boutique posé par « Trouver un voyageur ».
 @immutable
 class ShoppingTripsArgs {
-  const ShoppingTripsArgs({required this.draft});
+  const ShoppingTripsArgs({required this.draft, this.choice});
 
   final ShoppingCartDraft draft;
 
-  @override
-  bool operator ==(Object other) =>
-      other is ShoppingTripsArgs && identical(other.draft, draft);
+  /// Voyageur déjà choisi sur l'accueil Shopping : revérifié à l'ouverture,
+  /// la proposition s'ouvre alors avec lui. Nul (rien de choisi, ou « Trouver
+  /// un autre voyageur » après un refus) : la liste des voyageurs.
+  final ShoppingTripChoice? choice;
 
   @override
-  int get hashCode => identityHashCode(draft);
+  bool operator ==(Object other) =>
+      other is ShoppingTripsArgs &&
+      identical(other.draft, draft) &&
+      other.choice == choice;
+
+  @override
+  int get hashCode => Object.hash(identityHashCode(draft), choice);
 
   /// Le code de la boutique et le nombre d'articles seulement
   /// ([ShoppingCartDraft.toString]) : jamais un nom ni une adresse.

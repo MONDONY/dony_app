@@ -5,6 +5,7 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -106,6 +107,7 @@ class ShoppingRepository {
     required List<String> merchantCodes,
     DateTime? deliveryDate,
     String? arrivalCountry,
+    String? arrivalCity,
     int page = 0,
   }) async {
     try {
@@ -113,6 +115,7 @@ class ShoppingRepository {
         merchantCodes: merchantCodes,
         deliveryDate: deliveryDate,
         arrivalCountry: arrivalCountry,
+        arrivalCity: arrivalCity,
         page: page,
         includeCash: _config().cashAllowed,
       );
@@ -128,6 +131,45 @@ class ShoppingRepository {
       );
     }
   }
+
+  /// Trajet [tripId] relu pour une commande des boutiques [merchantCodes], ou
+  /// nul s'il ne convient plus (complet, parti, trop proche, demande déjà en
+  /// cours) : mêmes règles que [shoppingTrips], une seule recherche au back.
+  /// La date rendue est celle à envoyer avec la proposition.
+  Future<({AnnouncementModel trip, DateTime deliveryDate})?> recheckTrip(
+    String tripId, {
+    required List<String> merchantCodes,
+    String? arrivalCountry,
+    String? arrivalCity,
+  }) async {
+    final page = await _datasource.getShoppingTrips(
+      merchantCodes: merchantCodes,
+      arrivalCountry: arrivalCountry,
+      arrivalCity: arrivalCity,
+      tripId: tripId,
+      includeCash: _config().cashAllowed,
+    );
+    for (final trip in page.trips) {
+      if (trip.id == tripId) {
+        return (trip: trip, deliveryDate: page.deliveryDate);
+      }
+    }
+    return null;
+  }
+
+  /// Prochains départs vers [arrivalCity], les [size] premiers, avec le
+  /// dernier jour pour commander dans chaque boutique. Aucun repli ici : un
+  /// back sans cette route laisse l'accueil Shopping d'avant.
+  Future<ShoppingDeparturesPage> shoppingDepartures({
+    required String arrivalCity,
+    String? arrivalCountry,
+    int size = kShoppingDeparturesPageSize,
+  }) => _datasource.getShoppingDepartures(
+    arrivalCity: arrivalCity,
+    arrivalCountry: arrivalCountry,
+    size: size,
+    includeCash: _config().cashAllowed,
+  );
 
   Future<ShoppingTripsPage> _legacyShoppingTrips(
     AnnouncementRepository announcements, {

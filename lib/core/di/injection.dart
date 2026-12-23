@@ -376,6 +376,7 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
@@ -385,8 +386,10 @@ import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -993,6 +996,20 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       refreshSignal: getIt<EnvoisRefreshNotifier>(),
     ),
   );
+  // Accueil Shopping : ville de livraison (gardée sur le téléphone), prochains
+  // départs et voyageur choisi.
+  getIt.registerLazySingleton<ShoppingDestinationMemory>(
+    () => ShoppingDestinationMemory(
+      hive: getIt.isRegistered<HiveService>() ? getIt<HiveService>() : null,
+    ),
+  );
+  getIt.registerFactory<ShoppingDeparturesCubit>(
+    () => ShoppingDeparturesCubit(
+      getIt<ShoppingRepository>(),
+      getIt<ShoppingDestinationMemory>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
   // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
   // rappel de paiement (montré une seule fois, mémorisé dans Hive) et
   // mesures.
@@ -1049,6 +1066,13 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     () => ShoppingTripsCubit(
       getIt<ShoppingRepository>(),
       getIt<AuthRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Voyageur choisi sur l'accueil Shopping, revérifié au moment de réserver.
+  getIt.registerFactory<ShoppingTripCheckCubit>(
+    () => ShoppingTripCheckCubit(
+      getIt<ShoppingRepository>(),
       getIt<AnalyticsService>(),
     ),
   );

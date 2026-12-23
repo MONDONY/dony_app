@@ -47836,6 +47836,240 @@ abstract class AppLocalizations {
   /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
   String get shoppingSiteBrowserNote;
 
+  /// Accueil Shopping : pastille en tête, ville où le colis doit arriver. {city} = ville (« Abidjan »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer à {city}'**
+  String shoppingDestinationLine(String city);
+
+  /// Accueil Shopping : titre quand aucune ville n'est connue, au-dessus de « Choisir une ville ». Aussi le titre de la feuille de choix de ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où faut-il livrer ?'**
+  String get shoppingDestinationUnknown;
+
+  /// Accueil Shopping : texte sous « Où faut-il livrer ? ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre ville pour voir qui y part en avion depuis la France.'**
+  String get shoppingDestinationUnknownBody;
+
+  /// Accueil Shopping : bouton de l'état sans ville. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une ville'**
+  String get shoppingDestinationChoose;
+
+  /// Accueil Shopping : lien au bout de « Livrer à Abidjan », ouvre le choix de ville. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get shoppingDestinationChange;
+
+  /// Feuille « Où faut-il livrer ? » : libellé du champ de ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville de livraison'**
+  String get shoppingDestinationField;
+
+  /// Accueil Shopping : titre de la liste des voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui vous l\'apporte ?'**
+  String get shoppingWhoBrings;
+
+  /// Accueil Shopping : première ligne d'un voyageur. {date} = jour court (« mar. 5 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Part {date}'**
+  String shoppingDepartsOn(String date);
+
+  /// Accueil Shopping : bouton sous les trois premiers voyageurs. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus de voyageurs'**
+  String get shoppingMoreTravelers;
+
+  /// Accueil Shopping : encart sous les voyageurs quand le voyageur choisi exige un profil vérifié et que celui du client ne l'est pas. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne prend que les profils vérifiés.'**
+  String shoppingVerifiedOnly(String traveler);
+
+  /// Accueil Shopping : lien de l'encart « ne prend que les profils vérifiés », ouvre la vérification d'identité. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get shoppingVerify;
+
+  /// Accueil Shopping : titre de la grille des boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où voulez-vous acheter ?'**
+  String get shoppingWhereToBuy;
+
+  /// Accueil Shopping : phrase sous « Où voulez-vous acheter ? ». {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces boutiques livrent chez {traveler} avant son départ.'**
+  String shoppingShopsInTime(String traveler);
+
+  /// Accueil Shopping : phrase sous « Où voulez-vous acheter ? » quand personne ne part et que le client prépare sa liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez votre liste. Vous choisirez un voyageur ensuite.'**
+  String get shoppingShopsNoTraveler;
+
+  /// Accueil Shopping : dernier jour pour commander dans une boutique, ce jour compris. {date} = jour et mois abrégé (« 27 déc. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant le {date}'**
+  String shoppingOrderBefore(String date);
+
+  /// Accueil Shopping : tuile qui ouvre la feuille « Collez le lien de l'article ». Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un article'**
+  String get shoppingOneItem;
+
+  /// Accueil Shopping : sous-titre de la tuile « Un article ». Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coller son lien'**
+  String get shoppingOneItemHint;
+
+  /// Accueil Shopping : boutiques qui livreraient après le départ. {shops} = noms séparés par des virgules (« Shein, Temu »), {traveler} = prénom, ou « ce voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{shops} : trop tard pour {traveler}.'**
+  String shoppingShopsTooLate(String shops, String traveler);
+
+  /// Accueil Shopping : lien au bout de « Shein : trop tard pour Moussa », choisit un voyageur qui part plus tard. {traveler} = prénom. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir {traveler}'**
+  String shoppingSeeTraveler(String traveler);
+
+  /// Accueil Shopping : même lien quand le prénom est inconnu. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir un autre'**
+  String get shoppingSeeAnother;
+
+  /// Accueil Shopping : mention sous les boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Yadony n\'est pas partenaire de ces boutiques.'**
+  String get shoppingNotPartner;
+
+  /// Accueil Shopping : aucun départ vers la ville. {city} = ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne part vers {city} pour l\'instant'**
+  String shoppingNobodyTitle(String city);
+
+  /// Accueil Shopping : texte sous « Personne ne part vers Douala ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez une alerte. Dès qu\'un voyageur publie son trajet, nous vous prévenons et vous faites vos achats.'**
+  String get shoppingNobodyBody;
+
+  /// Accueil Shopping : second bouton quand personne ne part, montre quand même les boutiques. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer ma liste'**
+  String get shoppingPrepareList;
+
+  /// Accueil Shopping : message quand le voyageur choisi est complet ou parti. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} n\'est plus disponible. Vérifiez qui vous l\'apporte.'**
+  String shoppingTravelerGone(String traveler);
+
+  /// « Choisir un voyageur », bandeau après « Réserver » : le voyageur choisi est complet, parti ou trop proche du départ. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} n\'est plus disponible pour cette commande. Choisissez un autre voyageur, votre liste est gardée.'**
+  String shoppingTravelerGoneForOrder(String traveler);
+
+  /// Site d'un marchand : ligne sous les étapes, voyageur choisi et dernier jour pour commander. {traveler} = prénom, {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, à commander avant le {date}'**
+  String shoppingWithTravelerBefore(String traveler, String date);
+
+  /// Site d'un marchand : ligne sous les étapes quand la date limite de cette boutique n'est pas connue. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}'**
+  String shoppingWithTraveler(String traveler);
+
+  /// Site d'un marchand et feuille du lien : la boutique livrerait après le départ du voyageur choisi. {merchant} = boutique, {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour {traveler}'**
+  String shoppingShopLateFor(String merchant, String traveler);
+
+  /// Site hors vitrine, en début de phrase (« Ce site livre trop tard pour Moussa »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce site'**
+  String get shoppingThisSite;
+
+  /// Feuille du lien d'un article, ouverte par la tuile « Un article » : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez le lien de l\'article'**
+  String get shoppingLinkSheetTitle;
+
+  /// Feuille du lien d'un article : libellé du champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien'**
+  String get shoppingLinkSheetField;
+
+  /// Feuille du lien d'un article : la boutique livre à temps. {traveler} = prénom, {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, avant le {date}'**
+  String shoppingLinkInTime(String traveler, String date);
+
+  /// Feuille du lien d'un article : site hors vitrine. {days} = délai retenu, en jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous ne connaissons pas cette boutique. Nous comptons {days} jours de livraison.'**
+  String shoppingLinkUnknownShop(int days);
+
+  /// Feuille du lien d'un article, boutique en retard pour le voyageur choisi : un autre voyageur convient. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} part assez tard : à commander avant le {date}.'**
+  String shoppingLinkOtherTraveler(String traveler, String date);
+
+  /// Feuille du lien d'un article, boutique en retard : aucun voyageur ne convient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne part assez tard pour l\'instant.'**
+  String get shoppingLinkNobody;
+
+  /// Feuille du lien d'un article : bouton. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir l\'article'**
+  String get shoppingLinkOpen;
+
+  /// Feuille du lien d'un article : bouton quand un autre voyageur convient, il est alors choisi. {traveler} = prénom. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir avec {traveler}'**
+  String shoppingLinkOpenWith(String traveler);
+
+  /// Feuille du lien d'un article : bouton quand personne ne part assez tard. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir quand même'**
+  String get shoppingLinkOpenAnyway;
+
   /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Choisir un voyageur ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:

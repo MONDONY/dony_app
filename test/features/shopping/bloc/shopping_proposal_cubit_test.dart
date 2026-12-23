@@ -14,8 +14,10 @@ import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -151,6 +153,30 @@ void main() {
 
   ShoppingProposalCubit build({ShoppingImageFetcher? images}) =>
       ShoppingProposalCubit(negotiations, shopping, analytics, images: images);
+
+  test('proposition partie : le voyageur choisi est oublié ; celui d un autre '
+      'trajet, ou un refus, le garde', () async {
+    ShoppingTripChoice choice(String id) => ShoppingTripChoice(
+      tripId: id,
+      travelerName: 'Moussa D.',
+      departureDate: DateTime(2027, 1, 5),
+      destination: const ShoppingDestination(city: 'Abidjan'),
+    );
+    addTearDown(ShoppingTripChoiceStore.clear);
+
+    stubPropose(() async => throw Exception('coupure'));
+    ShoppingTripChoiceStore.choose(choice('trip-1'));
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value?.tripId, 'trip-1');
+
+    stubPropose(() async => _negotiation());
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value, isNull);
+
+    ShoppingTripChoiceStore.choose(choice('trip-2'));
+    await build().submit(_form(_draft([_item('b')])));
+    expect(ShoppingTripChoiceStore.value?.tripId, 'trip-2');
+  });
 
   test('submit never calls checkout nor Stripe : seule la proposition part, '
       'bloc shopping SENDER', () async {

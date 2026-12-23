@@ -25,6 +25,7 @@ import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -235,6 +236,11 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           ?_downloadedPaths[i.localId],
         ],
       ]);
+      // Le voyageur choisi a sa demande : l'accueil Shopping en propose un
+      // autre, sans dire que celui-ci « n'est plus disponible ».
+      if (ShoppingTripChoiceStore.value?.tripId == form.trip.id) {
+        ShoppingTripChoiceStore.clear();
+      }
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));
