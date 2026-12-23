@@ -120,6 +120,28 @@ void main() {
     });
   }
 
+  test('validation refusée : clé rendue', () async {
+    spinThrows(const ValidationException('x'));
+    await cubit.spin();
+    expect(cubit.state.phase, WheelSpinPhase.idle);
+    expect(await wheels.pendingSpin(WheelKind.normal), isNull);
+  });
+
+  for (final error in const [
+    ForbiddenException(),
+    ConflictException('x'),
+    ConflictException('x', code: 'concurrent-update'),
+    NotFoundException(),
+  ]) {
+    test('${error.runtimeType} ${error.code} : rien ne dit que le tour n\'a '
+        'pas eu lieu, la clé reste', () async {
+      spinThrows(error);
+      await cubit.spin();
+      expect(cubit.state.phase, WheelSpinPhase.failed);
+      expect((await wheels.pendingSpin(WheelKind.normal))!.key, 'cle-1');
+    });
+  }
+
   test('sans chance : aucun appel', () async {
     when(
       repository.getWheels,

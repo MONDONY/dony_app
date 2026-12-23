@@ -89,6 +89,12 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
   WheelRules? _rules;
   SpinTicket? _ticket;
   bool _lookingUp = false;
+  bool Function() _isShown = () => true;
+
+  /// La surface qui montre la roue dit si elle est encore à l'écran. Pendant
+  /// son animation de fermeture, plus aucun résultat n'est annoncé : il est
+  /// gardé pour la prochaine ouverture.
+  void attach(bool Function() isShown) => _isShown = isShown;
 
   /// À l'ouverture d'une roue, quel que soit son statut : montre le résultat
   /// d'un tour quitté, coupé, ou interrompu par la fermeture de l'app.
@@ -173,7 +179,7 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
   /// peut dater d'une autre série : on relit au lieu de l'appliquer.
   void _reveal(SpinTicket ticket, WheelSpin result) {
     if (_dropIfStale(ticket)) return;
-    if (isClosed) {
+    if (isClosed || !_isShown()) {
       _wheels.keepUnseen(ticket, result);
       return;
     }
@@ -194,12 +200,16 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
     AppException error,
     List<WheelPrize> segments,
   ) {
-    if (_dropIfStale(ticket)) return;
+    // Surface en train de se fermer : la clé reste, le tour se redemande.
+    if (_dropIfStale(ticket) || (!isClosed && !_isShown())) return;
+    // Sans code de la roue (passerelle, session, conflit d'écriture), rien ne
+    // dit que le tour n'a pas eu lieu : la clé reste.
     final refused =
-        error is ConflictException ||
-        error is ForbiddenException ||
-        error is NotFoundException ||
-        error is ValidationException;
+        error is ValidationException ||
+        ((error is ConflictException ||
+                error is ForbiddenException ||
+                error is NotFoundException) &&
+            (error.code?.startsWith('wheel-') ?? false));
     if (refused) {
       // Refus métier : aucun tour n'a eu lieu, l'état affiché est périmé.
       _wheels.settleSpin(ticket);
@@ -237,8 +247,10 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
         'late': late,
       });
 
-  /// La roue s'est arrêtée sur la case.
+  /// La roue s'est arrêtée sur la case. Surface en train de se fermer : sans
+  /// effet, [close] garde le résultat.
   void landed() {
+    if (!_isShown()) return;
     final result = state.spin;
     final ticket = _ticket;
     if (state.phase != WheelSpinPhase.landing ||
