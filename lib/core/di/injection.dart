@@ -7,6 +7,7 @@ import 'package:dony/core/di/amendment_injection.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/payer_account_injection.dart';
 import 'package:dony/core/di/pending_search_notifier.dart';
+import 'package:dony/core/di/rewards_injection.dart';
 import 'package:dony/core/di/supplement_injection.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/network/maintenance_signal.dart';
@@ -2446,6 +2447,8 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
+
+  registerRewardsDependencies(getIt);
 
   // Package request marketplace
   getIt.registerLazySingleton<PackageRequestRepository>(

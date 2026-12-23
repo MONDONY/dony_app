@@ -2436,6 +2436,37 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.block_rounded,
     ),
+    // Roue des récompenses (`POST /me/wheels/{kind}/spins`).
+    'wheel-not-ready': _Entry(
+      title: (l) => l.errorWheelNotReadyTitle,
+      message: (l) => l.errorWheelNotReadyMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.hourglass_empty_rounded,
+    ),
+    'wheel-monthly-cap': _Entry(
+      title: (l) => l.errorWheelMonthlyCapTitle,
+      message: (l) => l.errorWheelMonthlyCapMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.hourglass_empty_rounded,
+    ),
+    'wheel-suspended': _Entry(
+      title: (l) => l.wheelSuspendedTitle,
+      message: (l) => l.errorWheelSuspendedMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.pause_circle_outline_rounded,
+    ),
+    'wheel-closed': _Entry(
+      title: (l) => l.wheelClosedTitle,
+      message: (l) => l.wheelClosedBody,
+      severity: ErrorSeverity.info,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'wheel-age-required': _Entry(
+      title: (l) => l.wheelAgeTitle,
+      message: (l) => l.wheelAgeBody,
+      severity: ErrorSeverity.info,
+      icon: Icons.cake_outlined,
+    ),
     // Code de réduction personnel (récompense de parrainage) saisi au
     // paiement par un autre compte que son titulaire.
     'promo-not-owner': _Entry(

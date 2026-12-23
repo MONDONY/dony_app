@@ -395,8 +395,8 @@ class NotificationService {
   /// À appeler au premier moment où une notification a du sens pour
   /// l'utilisateur, c'est-à-dire une fois le compte créé ou la session
   /// ouverte. Sans effet si la permission a déjà été accordée ou refusée :
-  /// le système ne réaffiche pas la boîte.
-  Future<void> requestPermission() async {
+  /// le système ne réaffiche pas la boîte. Rend faux si elle est refusée.
+  Future<bool> requestPermission() async {
     final settings = await _fcm.requestPermission();
     if (kDebugMode) {
       debugPrint('[FCM] Auth status: ${settings.authorizationStatus}');
@@ -411,10 +411,9 @@ class NotificationService {
     // passer l'application en arrière-plan — `onAppResumed` n'est donc jamais
     // appelé, et rien ne rattraperait cette tentative perdue. On relance ici,
     // une fois l'autorisation connue.
-    if (settings.authorizationStatus != AuthorizationStatus.denied &&
-        _sessionProbe.hasRealSession) {
-      _scheduleTokenUpload();
-    }
+    final allowed = settings.authorizationStatus != AuthorizationStatus.denied;
+    if (allowed && _sessionProbe.hasRealSession) _scheduleTokenUpload();
+    return allowed;
   }
 
   /// Relance un upload en respectant celui déjà en vol : la garde de

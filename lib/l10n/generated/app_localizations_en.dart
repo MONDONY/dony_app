@@ -31316,4 +31316,548 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorTripCapacityTooHighMessage =>
       'This capacity is above what your trip\'s transport mode allows. Pick a lower total or decline the request.';
+
+  @override
+  String get wheelTitle => 'Rewards wheel';
+
+  @override
+  String get wheelGoldTitle => 'Golden wheel';
+
+  @override
+  String get wheelHeadline => 'Spin, it\'s free';
+
+  @override
+  String get wheelSubhead => 'Win a discount on your Yadony fees.';
+
+  @override
+  String get wheelGoldHeadline => 'The golden wheel is yours';
+
+  @override
+  String get wheelGoldSubhead =>
+      'Win Yadony balance or a discount on your fees.';
+
+  @override
+  String wheelSemantics(String prizes) {
+    return 'Rewards wheel. Prizes: $prizes.';
+  }
+
+  @override
+  String get wheelSegmentLost => 'No win';
+
+  @override
+  String get wheelSegmentFree => 'Free';
+
+  @override
+  String wheelSegmentPercent(int percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String wheelChancesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances',
+      one: '1 chance',
+      zero: 'No chances',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelSpinAction => 'Spin the wheel';
+
+  @override
+  String get wheelRulesLink => 'Rules and odds';
+
+  @override
+  String get wheelLostTitle => 'No win this time';
+
+  @override
+  String wheelLostMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have $count chances left.',
+      one: 'You have 1 chance left.',
+      zero: 'That was your last chance in this round.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelSpinFailed =>
+      'No answer from the server. Try again, your spin is kept.';
+
+  @override
+  String wheelWinFeePercent(int percent) {
+    return 'You won: up to $percent% off your fees';
+  }
+
+  @override
+  String get wheelWinFeeFree => 'You won: no fees';
+
+  @override
+  String wheelWinWallet(String amount) {
+    return 'You won: $amount in your balance';
+  }
+
+  @override
+  String get wheelWinCodeBody =>
+      'The code is saved in My rewards. It only works with your account.';
+
+  @override
+  String wheelWinExpiry(String date) {
+    return 'Use it once, before $date.';
+  }
+
+  @override
+  String get wheelWinOnce => 'Can be used once.';
+
+  @override
+  String wheelMinimumFee(String amount) {
+    return 'Minimum fee of $amount per shipment.';
+  }
+
+  @override
+  String get wheelMinimumFeeUnknown =>
+      'A minimum fee still applies to each shipment.';
+
+  @override
+  String get wheelWinWalletBody =>
+      'When you travel, this balance pays the service fees of parcels paid in cash. It can\'t be withdrawn.';
+
+  @override
+  String get wheelWinSendAction => 'Send a parcel';
+
+  @override
+  String get wheelWinWalletAction => 'See my balance';
+
+  @override
+  String wheelCopyCodeSemantics(String code) {
+    return 'Copy the code $code';
+  }
+
+  @override
+  String get wheelCodeCopied => 'Code copied';
+
+  @override
+  String wheelNextChancesIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your next $count chances in',
+      one: 'Your next chance in',
+      zero: 'Your next chances in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelCountdownDays(int days, int hours) {
+    return '${days}d ${hours}h';
+  }
+
+  @override
+  String wheelCountdownHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String wheelCountdownMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String wheelCountdownSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String wheelDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelDurationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelDurationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelReminderLabel => 'Tell me when the wheel is ready';
+
+  @override
+  String get wheelCapReachedLabel =>
+      'Monthly wins reached. The wheel is back on';
+
+  @override
+  String get wheelReplayTitle => 'Or play again right away';
+
+  @override
+  String get wheelGoldLockedTitle => 'The golden wheel is closed';
+
+  @override
+  String get wheelGoldLockedBody =>
+      'It opens with each delivered parcel, with bigger prizes.';
+
+  @override
+  String get wheelSuspendedTitle => 'The golden wheel is paused';
+
+  @override
+  String get wheelSuspendedBody =>
+      'A dispute is open on the parcel that unlocked it. Your chances come back if it is settled in favour of the delivery.';
+
+  @override
+  String get wheelAgeTitle => 'Your date of birth is missing';
+
+  @override
+  String get wheelAgeBody =>
+      'The wheel has a minimum age. Complete your profile to play.';
+
+  @override
+  String get wheelAgeAction => 'Complete my profile';
+
+  @override
+  String get wheelClosedTitle => 'The wheel isn\'t available';
+
+  @override
+  String get wheelClosedBody => 'It isn\'t open for your account right now.';
+
+  @override
+  String get wheelGoldCardTitle => 'The golden wheel';
+
+  @override
+  String get wheelGoldCardBody =>
+      'Opens with each delivered parcel, with bigger prizes.';
+
+  @override
+  String get wheelPlayAction => 'Play';
+
+  @override
+  String wheelChancesToWin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances to win',
+      one: '1 chance to win',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelBackAt(String when) {
+    return 'Next chances: $when';
+  }
+
+  @override
+  String wheelBackOn(String date) {
+    return 'Back on $date';
+  }
+
+  @override
+  String get wheelPausedShort => 'Paused';
+
+  @override
+  String get wheelObjectiveAccount => 'Finish my account';
+
+  @override
+  String get wheelObjectivePayment => 'Add a payment method';
+
+  @override
+  String get wheelObjectiveTrip => 'Create a trip';
+
+  @override
+  String wheelObjectiveOnceReward(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances, one time only',
+      one: '1 chance, one time only',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelObjectiveParcelReward(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances once it is confirmed',
+      one: '1 chance once it is confirmed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelObjectiveTripReward(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances with the first accepted parcel',
+      one: '1 chance with the first accepted parcel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelObjectiveDone => 'Chances already received';
+
+  @override
+  String get wheelNotificationsTitle => 'Allow notifications';
+
+  @override
+  String get wheelNotificationsBody =>
+      'Yadony notifications are off in your phone settings. Allow them to know when the wheel is ready.';
+
+  @override
+  String get wheelRulesTitle => 'Wheel rules';
+
+  @override
+  String get wheelRulesGoldTitle => 'Golden wheel rules';
+
+  @override
+  String get wheelRulesOdds => 'Odds, for each spin';
+
+  @override
+  String wheelOddsPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get wheelRulesHow => 'How it works';
+
+  @override
+  String get wheelRuleFree =>
+      'The wheel is free. No purchase is needed to play.';
+
+  @override
+  String get wheelRuleGoldFree =>
+      'The golden wheel is free. It opens with each delivered parcel.';
+
+  @override
+  String wheelRuleChances(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A round gives $count chances. It ends as soon as you win.',
+      one: 'A round gives 1 chance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelRuleCooldown(String duration) {
+    return 'A new round comes $duration after the previous one.';
+  }
+
+  @override
+  String wheelRuleExpiry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A chance stays valid for $count days.',
+      one: 'A chance stays valid for 1 day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelRuleCap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wins at most per month.',
+      one: '1 win at most per month.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelRuleMinimumFee(String amount) {
+    return 'Discounts apply to Yadony fees, with a minimum of $amount per shipment. Only the “No fees” prize removes them.';
+  }
+
+  @override
+  String wheelRuleCodeValidity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A code you win can be used once, within $count days.',
+      one: 'A code you win can be used once, within a day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelRuleAge(int age) {
+    return 'For people aged $age and over, in countries where it is open.';
+  }
+
+  @override
+  String get wheelRulePersonal =>
+      'Prizes are personal. They can\'t be transferred, sold or withdrawn as cash.';
+
+  @override
+  String get wheelRuleOneAccount =>
+      'One account per person. Prizes won by fraud are cancelled.';
+
+  @override
+  String get wheelRuleServer => 'The draw is made by Yadony\'s servers.';
+
+  @override
+  String get wheelRuleStores =>
+      'Apple and Google are not organisers or partners of this game.';
+
+  @override
+  String get wheelRuleOrganizer =>
+      'Organiser and contact: see the Yadony terms of use.';
+
+  @override
+  String get wheelRuleTermsLink => 'Read the terms';
+
+  @override
+  String rewardFeePercent(int percent) {
+    return 'Up to $percent% off your fees';
+  }
+
+  @override
+  String get rewardFeeFree => 'No fees';
+
+  @override
+  String rewardPricePercent(int percent) {
+    return '$percent% off your shipment';
+  }
+
+  @override
+  String rewardWalletPrize(String amount) {
+    return '$amount in your balance';
+  }
+
+  @override
+  String get rewardWalletUse =>
+      'To pay the fees of parcels paid in cash when you travel.';
+
+  @override
+  String get rewardsTitle => 'My rewards';
+
+  @override
+  String rewardsToUseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to use',
+      one: '1 to use',
+      zero: 'Your codes and prizes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rewardsTabToUse => 'To use';
+
+  @override
+  String get rewardsTabUsed => 'Used';
+
+  @override
+  String get rewardsTabExpired => 'Expired';
+
+  @override
+  String get rewardsEmptyToUse => 'No codes to use';
+
+  @override
+  String get rewardsEmptyToUseBody =>
+      'Your wheel and referral rewards show up here.';
+
+  @override
+  String get rewardsEmptyUsed => 'No rewards used yet';
+
+  @override
+  String get rewardsEmptyExpired => 'No expired rewards';
+
+  @override
+  String get rewardOriginWheel => 'Won on the wheel';
+
+  @override
+  String get rewardOriginGold => 'Won on the golden wheel';
+
+  @override
+  String get rewardOriginReferral => 'Referral reward';
+
+  @override
+  String get rewardOriginWelcome => 'Welcome gift';
+
+  @override
+  String rewardObtainedOn(String origin, String date) {
+    return '$origin, $date.';
+  }
+
+  @override
+  String rewardExpiresIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expires in $count days.',
+      one: 'Expires in 1 day.',
+      zero: 'Expires today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rewardValidUntil(String date) {
+    return 'Valid until $date.';
+  }
+
+  @override
+  String rewardUsedOn(String date) {
+    return 'Used on $date.';
+  }
+
+  @override
+  String rewardExpiredOn(String date) {
+    return 'Expired on $date.';
+  }
+
+  @override
+  String get rewardCodesTitle => 'Your codes';
+
+  @override
+  String get errorWheelNotReadyTitle => 'The wheel isn\'t ready';
+
+  @override
+  String get errorWheelNotReadyMessage =>
+      'You have no chance to play right now.';
+
+  @override
+  String get errorWheelMonthlyCapTitle => 'Monthly wins reached';
+
+  @override
+  String get errorWheelMonthlyCapMessage => 'You can play again next month.';
+
+  @override
+  String get errorWheelSuspendedMessage =>
+      'A dispute is open on the parcel that unlocked it.';
 }

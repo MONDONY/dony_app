@@ -65,6 +65,7 @@ import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/referral/data/pending_referral_code_store.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/settings/bloc/accessibility_bloc.dart';
 import 'package:dony/features/settings/bloc/app_preferences_bloc.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
@@ -672,6 +673,11 @@ class _DonyAppState extends State<DonyApp> {
                       const StripeAccountReset(),
                     );
                     context.read<ActivationCubit>().reset();
+                    // Roue et récompenses : ni l'état ni la clé d'un tour
+                    // resté sans réponse ne passent au compte suivant.
+                    if (getIt.isRegistered<WheelsCubit>()) {
+                      getIt<WheelsCubit>().reset();
+                    }
                     // Les j'aime du compte précédent ne doivent pas fuiter.
                     context.read<TripLikesCubit>().reset();
                     // « Mes colis » de l'instance globale : sans ce reset, le
