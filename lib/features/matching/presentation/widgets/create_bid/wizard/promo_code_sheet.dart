@@ -1,5 +1,6 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/rewards/presentation/widgets/reward_code_suggestions.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -109,6 +110,12 @@ class _PromoCodeBody extends StatelessWidget {
               );
             }
             return const SizedBox.shrink();
+          },
+        ),
+        RewardCodeSuggestions(
+          onSelected: (code) {
+            ctrl.text = code;
+            onApply();
           },
         ),
       ],

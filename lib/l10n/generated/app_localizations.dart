@@ -15953,6 +15953,12 @@ abstract class AppLocalizations {
   /// **'Parrainage'**
   String get walletTxTypeReferral;
 
+  /// Libellé d'une transaction WHEEL_REWARD, gain de la roue en or (wallet_screen.dart _TxTile).
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain à la roue'**
+  String get walletTxTypeWheel;
+
   /// Libellé d'une transaction TOP_UP_CODE (wallet_screen.dart _TxTile).
   ///
   /// In fr, this message translates to:
@@ -50359,6 +50365,858 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette capacité dépasse ce que le mode de transport de votre trajet permet. Choisissez un total plus bas ou refusez la demande.'**
   String get errorTripCapacityTooHighMessage;
+
+  /// Titre de l'écran de la roue et ligne de Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'Roue des récompenses'**
+  String get wheelTitle;
+
+  /// Titre de l'écran de la roue en or
+  ///
+  /// In fr, this message translates to:
+  /// **'Roue en or'**
+  String get wheelGoldTitle;
+
+  /// Titre de la roue prête
+  ///
+  /// In fr, this message translates to:
+  /// **'Tournez, c\'est gratuit'**
+  String get wheelHeadline;
+
+  /// Sous-titre de la roue prête
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagnez une réduction sur vos frais Yadony.'**
+  String get wheelSubhead;
+
+  /// Titre de la roue en or prête
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue en or est à vous'**
+  String get wheelGoldHeadline;
+
+  /// Sous-titre de la roue en or quand elle a des lots de solde
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagnez du solde Yadony ou une réduction sur vos frais.'**
+  String get wheelGoldSubhead;
+
+  /// Description de la roue pour le lecteur d'écran, avec ses lots
+  ///
+  /// In fr, this message translates to:
+  /// **'Roue des récompenses. Lots : {prizes}.'**
+  String wheelSemantics(String prizes);
+
+  /// Case perdante de la roue et ligne des chances
+  ///
+  /// In fr, this message translates to:
+  /// **'Perdu'**
+  String get wheelSegmentLost;
+
+  /// Case courte des frais offerts
+  ///
+  /// In fr, this message translates to:
+  /// **'Offerts'**
+  String get wheelSegmentFree;
+
+  /// Case courte d'une réduction des frais
+  ///
+  /// In fr, this message translates to:
+  /// **'-{percent} %'**
+  String wheelSegmentPercent(int percent);
+
+  /// Chances restantes sous la roue
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune chance} =1{1 chance} other{{count} chances}}'**
+  String wheelChancesLeft(int count);
+
+  /// Bouton de la roue
+  ///
+  /// In fr, this message translates to:
+  /// **'Tourner la roue'**
+  String get wheelSpinAction;
+
+  /// Lien vers les règles
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles et chances de gain'**
+  String get wheelRulesLink;
+
+  /// Résultat perdant
+  ///
+  /// In fr, this message translates to:
+  /// **'Perdu cette fois'**
+  String get wheelLostTitle;
+
+  /// Chances restantes après un tour perdu
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{C\'était votre dernière chance de la série.} =1{Il vous reste 1 chance.} other{Il vous reste {count} chances.}}'**
+  String wheelLostMore(int count);
+
+  /// Tour sans réponse du serveur : la même demande sera rejouée
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse du serveur. Réessayez, votre tour est gardé.'**
+  String get wheelSpinFailed;
+
+  /// Titre du gain d'une réduction des frais
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné : jusqu\'à -{percent} % sur vos frais'**
+  String wheelWinFeePercent(int percent);
+
+  /// Titre du gain des frais offerts
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné : frais offerts'**
+  String get wheelWinFeeFree;
+
+  /// Titre du gain de solde
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné : {amount} sur votre solde'**
+  String wheelWinWallet(String amount);
+
+  /// Explication du code gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code est rangé dans Mes récompenses. Il est réservé à votre compte.'**
+  String get wheelWinCodeBody;
+
+  /// Limite d'utilisation du code gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'À utiliser avant le {date}, une seule fois.'**
+  String wheelWinExpiry(String date);
+
+  /// Code gagné sans date de fin connue
+  ///
+  /// In fr, this message translates to:
+  /// **'À utiliser une seule fois.'**
+  String get wheelWinOnce;
+
+  /// Frais minimum appliqués après une réduction
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais minimum de {amount} par envoi.'**
+  String wheelMinimumFee(String amount);
+
+  /// Frais minimum, montant inconnu
+  ///
+  /// In fr, this message translates to:
+  /// **'Un minimum de frais reste dû par envoi.'**
+  String get wheelMinimumFeeUnknown;
+
+  /// Explication du solde gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous voyagez, ce solde règle les frais de service des colis payés en espèces. Il ne se retire pas en argent.'**
+  String get wheelWinWalletBody;
+
+  /// Bouton principal de la feuille du code gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un colis'**
+  String get wheelWinSendAction;
+
+  /// Bouton principal de la feuille du solde gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon solde'**
+  String get wheelWinWalletAction;
+
+  /// Bouton qui copie le code gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le code {code}'**
+  String wheelCopyCodeSemantics(String code);
+
+  /// Confirmation de la copie d'un code
+  ///
+  /// In fr, this message translates to:
+  /// **'Code copié'**
+  String get wheelCodeCopied;
+
+  /// Au-dessus du compte à rebours (0 : nombre inconnu)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Vos prochaines chances dans} =1{Votre prochaine chance dans} other{Vos {count} prochaines chances dans}}'**
+  String wheelNextChancesIn(int count);
+
+  /// Compte à rebours en jours et heures
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j {hours} h'**
+  String wheelCountdownDays(int days, int hours);
+
+  /// Compte à rebours en heures et minutes
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String wheelCountdownHours(int hours, int minutes);
+
+  /// Compte à rebours en minutes
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String wheelCountdownMinutes(int minutes);
+
+  /// Compte à rebours en secondes
+  ///
+  /// In fr, this message translates to:
+  /// **'{seconds} s'**
+  String wheelCountdownSeconds(int seconds);
+
+  /// Durée entre deux séries, en jours
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 jour} other{{count} jours}}'**
+  String wheelDurationDays(int count);
+
+  /// Durée entre deux séries, en heures
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 heure} other{{count} heures}}'**
+  String wheelDurationHours(int count);
+
+  /// Durée entre deux séries, en minutes
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String wheelDurationMinutes(int count);
+
+  /// Interrupteur du rappel
+  ///
+  /// In fr, this message translates to:
+  /// **'Me prévenir quand la roue est prête'**
+  String get wheelReminderLabel;
+
+  /// Plafond de gains du mois atteint, au-dessus de la date de retour
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains du mois atteints. La roue revient le'**
+  String get wheelCapReachedLabel;
+
+  /// Titre de la liste des objectifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou rejouez tout de suite'**
+  String get wheelReplayTitle;
+
+  /// Roue en or sans série ouverte
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue en or est fermée'**
+  String get wheelGoldLockedTitle;
+
+  /// Comment ouvrir la roue en or
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle s\'ouvre à chaque colis livré, avec de plus gros lots.'**
+  String get wheelGoldLockedBody;
+
+  /// Roue en or bloquée par un litige
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue en or est en pause'**
+  String get wheelSuspendedTitle;
+
+  /// Explication de la pause
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert sur le colis qui l\'a débloquée. Vos chances reviennent s\'il se règle en faveur de la livraison.'**
+  String get wheelSuspendedBody;
+
+  /// Majorité à confirmer pour jouer (écran de la roue, Moi, erreur wheel-age-required)
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservée aux 18 ans et plus'**
+  String get wheelAgeTitle;
+
+  /// Majorité à confirmer pour jouer (écran de la roue, Moi, erreur wheel-age-required)
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue est réservée aux personnes âgées de 18 ans ou plus.'**
+  String get wheelAgeBody;
+
+  /// Bouton : majorité confirmée, aucune date demandée
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai 18 ans ou plus'**
+  String get wheelAgeConfirm;
+
+  /// Bouton : pas encore 18 ans, quitte l'écran de la roue
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get wheelAgeDecline;
+
+  /// Roue fermée
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue n\'est pas disponible'**
+  String get wheelClosedTitle;
+
+  /// Explication de la roue fermée
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle n\'est pas ouverte pour votre compte en ce moment.'**
+  String get wheelClosedBody;
+
+  /// Carte vers la roue en or
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue en or'**
+  String get wheelGoldCardTitle;
+
+  /// Carte vers la roue en or fermée
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'ouvre à chaque colis livré, avec de plus gros lots.'**
+  String get wheelGoldCardBody;
+
+  /// Pastille d'une roue prête
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer'**
+  String get wheelPlayAction;
+
+  /// Roue prête dans Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance pour gagner} other{{count} chances pour gagner}}'**
+  String wheelChancesToWin(int count);
+
+  /// Roue en attente dans Moi ; when : heure, ou date et heure
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaines chances : {when}'**
+  String wheelBackAt(String when);
+
+  /// Plafond du mois atteint dans Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'De retour le {date}'**
+  String wheelBackOn(String date);
+
+  /// Roue en or en pause dans Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get wheelPausedShort;
+
+  /// Objectif : terminer son compte
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer mon compte'**
+  String get wheelObjectiveAccount;
+
+  /// Objectif : ajouter un moyen de paiement
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un moyen de paiement'**
+  String get wheelObjectivePayment;
+
+  /// Objectif : créer un trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un trajet'**
+  String get wheelObjectiveTrip;
+
+  /// Chances d'un objectif donné une fois
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance, une seule fois} other{{count} chances, une seule fois}}'**
+  String wheelObjectiveOnceReward(int count);
+
+  /// Chances d'un colis envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance dès qu\'il est confirmé} other{{count} chances dès qu\'il est confirmé}}'**
+  String wheelObjectiveParcelReward(int count);
+
+  /// Chances d'un trajet créé
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance au premier colis accepté} other{{count} chances au premier colis accepté}}'**
+  String wheelObjectiveTripReward(int count);
+
+  /// Objectif déjà récompensé
+  ///
+  /// In fr, this message translates to:
+  /// **'Chances déjà reçues'**
+  String get wheelObjectiveDone;
+
+  /// Rappel demandé, notifications coupées dans le téléphone
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez les notifications'**
+  String get wheelNotificationsTitle;
+
+  /// Explication des notifications coupées
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications de Yadony sont coupées dans les réglages de votre téléphone. Autorisez-les pour savoir quand la roue est prête.'**
+  String get wheelNotificationsBody;
+
+  /// Titre des règles
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles de la roue'**
+  String get wheelRulesTitle;
+
+  /// Titre des règles de la roue en or
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles de la roue en or'**
+  String get wheelRulesGoldTitle;
+
+  /// Section des probabilités
+  ///
+  /// In fr, this message translates to:
+  /// **'Chances de gain, à chaque tour'**
+  String get wheelRulesOdds;
+
+  /// Probabilité d'un lot, nombre déjà formaté
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} %'**
+  String wheelOddsPercent(String value);
+
+  /// Section du fonctionnement
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get wheelRulesHow;
+
+  /// Règle : gratuité
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue est gratuite. Aucun achat n\'est nécessaire pour jouer.'**
+  String get wheelRuleFree;
+
+  /// Règle : ouverture de la roue en or
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue en or est gratuite. Elle s\'ouvre à chaque colis livré.'**
+  String get wheelRuleGoldFree;
+
+  /// Règle : chances d'une série
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Une série donne 1 chance.} other{Une série donne {count} chances. Elle se termine dès que vous gagnez.}}'**
+  String wheelRuleChances(int count);
+
+  /// Règle : attente entre deux séries ; duration : « 5 heures »
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle série arrive {duration} après la précédente.'**
+  String wheelRuleCooldown(String duration);
+
+  /// Règle : expiration des chances
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Une chance reste valable 1 jour.} other{Une chance reste valable {count} jours.}}'**
+  String wheelRuleExpiry(int count);
+
+  /// Règle : plafond mensuel
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 gain au maximum par mois.} other{{count} gains au maximum par mois.}}'**
+  String wheelRuleCap(int count);
+
+  /// Règle : frais minimum
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réductions portent sur les frais Yadony, avec un minimum de {amount} par envoi. Seul le lot « Frais offerts » les efface.'**
+  String wheelRuleMinimumFee(String amount);
+
+  /// Règle : validité d'un code gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Un code gagné s\'utilise une fois, dans la journée.} other{Un code gagné s\'utilise une fois, dans les {count} jours.}}'**
+  String wheelRuleCodeValidity(int count);
+
+  /// Règle : âge et pays
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservée aux personnes de {age} ans et plus, dans les pays où elle est ouverte.'**
+  String wheelRuleAge(int age);
+
+  /// Règle : gains personnels
+  ///
+  /// In fr, this message translates to:
+  /// **'Les gains sont personnels. Ils ne se cèdent pas, ne se revendent pas et ne se retirent pas en argent.'**
+  String get wheelRulePersonal;
+
+  /// Règle : un compte par personne
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte par personne. Les gains obtenus par fraude sont annulés.'**
+  String get wheelRuleOneAccount;
+
+  /// Règle : tirage par le serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tirage est fait par les serveurs de Yadony.'**
+  String get wheelRuleServer;
+
+  /// Règle : mention exigée par les stores
+  ///
+  /// In fr, this message translates to:
+  /// **'Apple et Google ne sont ni organisateurs ni partenaires de ce jeu.'**
+  String get wheelRuleStores;
+
+  /// Renvoi vers les conditions pour l'organisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisateur et contact : voir les conditions d\'utilisation de Yadony.'**
+  String get wheelRuleOrganizer;
+
+  /// Lien vers les conditions
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire les conditions'**
+  String get wheelRuleTermsLink;
+
+  /// Réduction des frais, en entier
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à -{percent} % sur vos frais'**
+  String rewardFeePercent(int percent);
+
+  /// Lot des frais offerts
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais offerts'**
+  String get rewardFeeFree;
+
+  /// Réduction sur le prix d'un envoi
+  ///
+  /// In fr, this message translates to:
+  /// **'-{percent} % sur votre envoi'**
+  String rewardPricePercent(int percent);
+
+  /// Lot ou gain de solde
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} sur votre solde'**
+  String rewardWalletPrize(String amount);
+
+  /// À quoi sert le solde gagné
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour régler les frais des colis payés en espèces quand vous voyagez.'**
+  String get rewardWalletUse;
+
+  /// Titre des récompenses et ligne de Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes récompenses'**
+  String get rewardsTitle;
+
+  /// Récompenses à utiliser, dans Moi
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Vos codes et vos gains} =1{1 à utiliser} other{{count} à utiliser}}'**
+  String rewardsToUseCount(int count);
+
+  /// Onglet
+  ///
+  /// In fr, this message translates to:
+  /// **'À utiliser'**
+  String get rewardsTabToUse;
+
+  /// Onglet
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisées'**
+  String get rewardsTabUsed;
+
+  /// Onglet
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirées'**
+  String get rewardsTabExpired;
+
+  /// Onglet vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun code à utiliser'**
+  String get rewardsEmptyToUse;
+
+  /// Onglet vide, explication
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos gains de la roue et du parrainage arrivent ici.'**
+  String get rewardsEmptyToUseBody;
+
+  /// Onglet vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune récompense utilisée'**
+  String get rewardsEmptyUsed;
+
+  /// Onglet vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune récompense expirée'**
+  String get rewardsEmptyExpired;
+
+  /// Origine d'une récompense
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné à la roue'**
+  String get rewardOriginWheel;
+
+  /// Origine d'une récompense
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné à la roue en or'**
+  String get rewardOriginGold;
+
+  /// Origine d'une récompense
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompense de parrainage'**
+  String get rewardOriginReferral;
+
+  /// Origine d'une récompense
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadeau de bienvenue'**
+  String get rewardOriginWelcome;
+
+  /// Origine et date d'obtention
+  ///
+  /// In fr, this message translates to:
+  /// **'{origin}, le {date}.'**
+  String rewardObtainedOn(String origin, String date);
+
+  /// Fin proche d'un code
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Expire aujourd\'hui.} =1{Expire dans 1 jour.} other{Expire dans {count} jours.}}'**
+  String rewardExpiresIn(int count);
+
+  /// Fin lointaine d'un code
+  ///
+  /// In fr, this message translates to:
+  /// **'Valable jusqu\'au {date}.'**
+  String rewardValidUntil(String date);
+
+  /// Date d'utilisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisé le {date}.'**
+  String rewardUsedOn(String date);
+
+  /// Date d'expiration
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré le {date}.'**
+  String rewardExpiredOn(String date);
+
+  /// Codes proposés sous la saisie du code promo
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos codes'**
+  String get rewardCodesTitle;
+
+  /// Erreur 409 wheel-not-ready
+  ///
+  /// In fr, this message translates to:
+  /// **'La roue n\'est pas prête'**
+  String get errorWheelNotReadyTitle;
+
+  /// Erreur 409 wheel-not-ready
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas de chance à jouer pour le moment.'**
+  String get errorWheelNotReadyMessage;
+
+  /// Erreur 409 wheel-monthly-cap
+  ///
+  /// In fr, this message translates to:
+  /// **'Gains du mois atteints'**
+  String get errorWheelMonthlyCapTitle;
+
+  /// Erreur 409 wheel-monthly-cap
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez rejouer le mois prochain.'**
+  String get errorWheelMonthlyCapMessage;
+
+  /// Erreur 409 wheel-suspended
+  ///
+  /// In fr, this message translates to:
+  /// **'Un litige est ouvert sur le colis qui l\'a débloquée.'**
+  String get errorWheelSuspendedMessage;
+
+  /// Lot que cette version de l'app ne connaît pas
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompense'**
+  String get wheelSegmentReward;
+
+  /// Titre d'un gain que cette version de l'app ne connaît pas
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné : une récompense'**
+  String get wheelWinReward;
+
+  /// Explication d'un gain sans détail connu
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre gain est rangé dans Mes récompenses.'**
+  String get wheelWinRewardBody;
+
+  /// Bouton d'un gain sans détail connu
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes récompenses'**
+  String get wheelWinRewardAction;
+
+  /// Tour précédent, resté sans réponse, finalement perdu
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dernier tour : perdu cette fois.'**
+  String get wheelLateLost;
+
+  /// Fenêtre de la roue prête
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre roue est prête'**
+  String get wheelModalReadyTitle;
+
+  /// Fenêtre de la roue prête, explication
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance de gagner une réduction sur vos frais Yadony.} other{{count} chances de gagner une réduction sur vos frais Yadony.}}'**
+  String wheelModalReadyBody(int count);
+
+  /// Fenêtre de chances obtenues par une action
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance gagnée} other{{count} chances gagnées}}'**
+  String wheelModalEarnedTitle(int count);
+
+  /// Chances obtenues par un colis envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre envoi. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalSenderBody;
+
+  /// Chances obtenues par un voyageur, premier colis accepté
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet a son premier colis. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalTravelerBody;
+
+  /// Chances obtenues en terminant son compte
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est terminé. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalAccountBody;
+
+  /// Fenêtre après la publication d'un trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis et la roue s\'ouvre'**
+  String get wheelModalTripTitle;
+
+  /// Objectif après la publication d'un trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Dès que ce trajet reçoit son premier colis, vous gagnez 1 chance.} other{Dès que ce trajet reçoit son premier colis, vous gagnez {count} chances.}}'**
+  String wheelModalTripBody(int count);
+
+  /// Fenêtre après la publication d'une demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Un voyageur et la roue s\'ouvre'**
+  String get wheelModalRequestTitle;
+
+  /// Objectif d'un colis envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Dès que votre colis est confirmé, vous gagnez 1 chance.} other{Dès que votre colis est confirmé, vous gagnez {count} chances.}}'**
+  String wheelModalRequestBody(int count);
+
+  /// Fenêtre d'invitation à publier une demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiez votre demande'**
+  String get wheelModalSearchTitle;
+
+  /// Invitation à publier une demande après une recherche vide
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Les voyageurs vous répondent. Votre colis confirmé vous donne 1 chance à la roue.} other{Les voyageurs vous répondent. Votre colis confirmé vous donne {count} chances à la roue.}}'**
+  String wheelModalSearchBody(int count);
+
+  /// Étape franchie
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet publié'**
+  String get wheelStepTripPublished;
+
+  /// Étape à venir
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier colis accepté'**
+  String get wheelStepFirstParcel;
+
+  /// Étape de la demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande publiée'**
+  String get wheelStepRequestPublished;
+
+  /// Étape à venir
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confirmé'**
+  String get wheelStepParcelConfirmed;
+
+  /// Dernière étape
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance à la roue} other{{count} chances à la roue}}'**
+  String wheelStepChances(int count);
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon trajet'**
+  String get wheelModalShareTrip;
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager ma demande'**
+  String get wheelModalShareRequest;
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier ma demande'**
+  String get wheelModalPublishRequest;
+
+  /// Erreur 409 wheel-key-conflict : la clé du tour est rejetée
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tour n\'est pas parti'**
+  String get errorWheelKeyConflictTitle;
+
+  /// Erreur 409 wheel-key-conflict
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos chances sont intactes. Touchez le bouton pour rejouer.'**
+  String get errorWheelKeyConflictMessage;
 }
 
 class _AppLocalizationsDelegate

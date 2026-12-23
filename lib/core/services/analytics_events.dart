@@ -2494,4 +2494,36 @@ abstract final class AnalyticsEvents {
   /// l'hôte ni l'image. Émis depuis le widget (geste d'intention sans état
   /// métier).
   static const shoppingItemLinkOpened = 'shopping_item_link_opened';
+
+  /// Roue des récompenses ouverte (`WheelScreen`), une fois par écran, état
+  /// lu. Propriétés `kind` (`normal` / `gold`), `status` (statut de la roue).
+  static const wheelOpened = 'wheel_opened';
+
+  /// Résultat d'un tour montré (`WheelSpinCubit`). Propriétés `kind`,
+  /// `source` (`screen` / `modal`), `won`, `prize` (`none` / `feeCode` /
+  /// `wallet` / `unknown`), `percent` (réduction des frais seulement), `late`
+  /// (tour précédent resté sans résultat). Jamais le code ni le montant.
+  static const wheelSpun = 'wheel_spun';
+
+  /// Tour sans réponse ou refusé. Propriétés `kind`, `source`, `error_code`.
+  static const wheelSpinFailed = 'wheel_spin_failed';
+
+  /// « J'ai 18 ans ou plus » enregistré par le serveur. Aucune propriété.
+  static const wheelAgeConfirmed = 'wheel_age_confirmed';
+
+  /// Objectif touché. Propriétés `objective` (type du serveur), `source`
+  /// (`screen` / `modal`).
+  static const wheelObjectiveTapped = 'wheel_objective_tapped';
+
+  /// Code gagné copié. Propriété `source` (`win_sheet` / `rewards`). Jamais
+  /// le code.
+  static const rewardCodeCopied = 'reward_code_copied';
+
+  /// Fenêtre de la roue ouverte à un moment clé (`WheelMomentHost`).
+  /// Propriétés `moment`, `content` (`NORMAL` / `GOLD` / `OBJECTIVE`).
+  static const wheelModalShown = 'wheel_modal_shown';
+
+  /// Fenêtre de la roue refermée sans jouer ni suivre l'objectif. Propriétés
+  /// `moment`, `content`, `action` (`later` / `closed`).
+  static const wheelModalDismissed = 'wheel_modal_dismissed';
 }

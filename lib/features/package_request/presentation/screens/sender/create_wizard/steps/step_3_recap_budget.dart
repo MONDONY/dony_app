@@ -28,6 +28,7 @@ import 'package:dony/features/package_request/presentation/package_request_label
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/widgets/wizard_palette.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/widgets/wizard_summary_card.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/create_wizard/wizard_currency.dart';
+import 'package:dony/features/rewards/presentation/widgets/reward_code_suggestions.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -704,6 +705,13 @@ class Step3RecapBudgetState extends State<Step3RecapBudget> {
                         _PromoNote(promoError, color: p.red),
                     ],
                   );
+                },
+              ),
+              RewardCodeSuggestions(
+                onSelected: (code) {
+                  if (_quoteLoadingNotifier.value) return;
+                  _promoCtrl.text = code;
+                  unawaited(_applyPromoCode());
                 },
               ),
             ],

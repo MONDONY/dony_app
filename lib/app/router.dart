@@ -158,6 +158,7 @@ import 'package:dony/features/messaging/presentation/chat_photo_preview_screen.d
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
 import 'package:dony/features/messaging/presentation/chat_screen.dart';
 import 'package:dony/features/messaging/presentation/conversation_loader_screen.dart';
+import 'package:dony/features/notifications/data/notification_service.dart';
 import 'package:dony/features/notifications/presentation/announcements_inbox_screen.dart';
 import 'package:dony/features/notifications/presentation/inbox_screen.dart';
 import 'package:dony/features/notifications/presentation/notification_detail_screen.dart';
@@ -249,6 +250,16 @@ import 'package:dony/features/referral/data/pending_referral_code_store.dart';
 import 'package:dony/features/referral/data/pending_referral_redeemer.dart';
 import 'package:dony/features/referral/data/referral_repository.dart';
 import 'package:dony/features/referral/presentation/screens/referral_screen.dart';
+import 'package:dony/features/rewards/bloc/rewards_cubit.dart';
+import 'package:dony/features/rewards/bloc/wheel_rules_cubit.dart';
+import 'package:dony/features/rewards/bloc/wheel_spin_cubit.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
+import 'package:dony/features/rewards/data/models/reward.dart';
+import 'package:dony/features/rewards/data/models/wheel.dart';
+import 'package:dony/features/rewards/presentation/rewards_routes.dart';
+import 'package:dony/features/rewards/presentation/screens/rewards_screen.dart';
+import 'package:dony/features/rewards/presentation/screens/wheel_rules_screen.dart';
+import 'package:dony/features/rewards/presentation/screens/wheel_screen.dart';
 import 'package:dony/features/settings/bloc/accessibility_bloc.dart';
 import 'package:dony/features/settings/bloc/account_deletion_bloc.dart';
 import 'package:dony/features/settings/bloc/app_preferences_bloc.dart';
@@ -2020,6 +2031,46 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
 
+    // ── Roue des récompenses (hors shell) ─────────────────────────────
+    GoRoute(
+      path: kWheelRoute,
+      builder: (context, state) => MultiBlocProvider(
+        // Une clé par roue : la roue en or s'ouvre par-dessus la normale.
+        key: ValueKey(state.uri.queryParameters[kWheelKindParam]),
+        providers: [
+          BlocProvider<WheelsCubit>.value(value: getIt<WheelsCubit>()),
+          BlocProvider(
+            create: (_) => getIt<WheelSpinCubit>(
+              param1: WheelKind.fromQuery(
+                state.uri.queryParameters[kWheelKindParam],
+              ),
+            ),
+          ),
+        ],
+        child: WheelScreen(
+          requestNotifications: getIt<NotificationService>().requestPermission,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: kWheelRulesRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<WheelRulesCubit>(
+          param1: WheelKind.fromQuery(
+            state.uri.queryParameters[kWheelKindParam],
+          ),
+        )..load(),
+        child: const WheelRulesScreen(),
+      ),
+    ),
+    GoRoute(
+      path: kRewardsRoute,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<RewardsCubit>()..select(RewardStatusFilter.toUse),
+        child: const RewardsScreen(),
+      ),
+    ),
+
     // ── GP Pro : demande et statut du badge (hors shell) ──────────────
     GoRoute(
       path: '/profile/gp-pro',
@@ -2578,6 +2629,7 @@ final GoRouter appRouter = GoRouter(
               builder: (context, state) => MultiBlocProvider(
                 providers: [
                   BlocProvider(create: (_) => getIt<AccountDeletionBloc>()),
+                  BlocProvider<WheelsCubit>.value(value: getIt<WheelsCubit>()),
                   BlocProvider(
                     create: (_) => ReferralBloc(
                       getIt<ReferralRepository>(),

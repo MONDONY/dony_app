@@ -50,6 +50,18 @@ abstract final class VideoModalPresenter {
   @visibleForTesting
   static void resetForTest() => _presenting = false;
 
+  /// Ouvre une autre fenêtre du shell (la roue) sous le même verrou : jamais
+  /// deux à la fois. `null` si un modal est déjà affiché.
+  static Future<T?> exclusive<T>(Future<T> Function() body) async {
+    if (_presenting) return null;
+    _presenting = true;
+    try {
+      return await body();
+    } finally {
+      _presenting = false;
+    }
+  }
+
   /// Se termine quand la feuille et le lecteur sont refermés. Rend `true` si
   /// l'appelant peut poursuivre vers son formulaire ; `false` si une action
   /// d'information a déjà emmené la personne ailleurs (écran ou lien).

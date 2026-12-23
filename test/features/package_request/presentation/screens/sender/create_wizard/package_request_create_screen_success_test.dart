@@ -581,6 +581,8 @@ void main() {
     final successScreen = tester.widget<DonySuccessScreen>(
       find.byType(DonySuccessScreen),
     );
+    // Repris par la fenêtre de la roue ouverte sur cet écran.
+    expect(successScreen.momentShare, isNotNull);
     expect(successScreen.mascotteType, DonyMascotteType.succes);
     expect(find.text('Demande publiée !'), findsOneWidget);
     expect(
