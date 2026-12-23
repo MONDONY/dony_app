@@ -36,12 +36,17 @@ import 'package:dony/features/notifications/bloc/notification_event.dart';
 import 'package:dony/features/notifications/bloc/notification_state.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
+import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
+    show loadAppFonts;
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
@@ -115,6 +120,9 @@ AnnouncementModel _trip(
   String id, {
   String travelerId = 'other',
   int? uniqueViewerCount,
+  double availableKg = 10,
+  String? capacityUnit,
+  List<SeriesDateModel> otherDates = const [],
 }) => AnnouncementModel(
   id: id,
   travelerId: travelerId,
@@ -122,8 +130,10 @@ AnnouncementModel _trip(
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: DateTime(2026, 12, 20),
-  availableKg: 10,
-  totalKg: 20,
+  availableKg: availableKg,
+  totalKg: 23,
+  capacityUnit: capacityUnit,
+  otherDates: otherDates,
   pricePerKg: 7,
   status: 'ACTIVE',
   createdAt: DateTime(2026, 12),
@@ -195,6 +205,8 @@ void main() {
     Widget screen = const HomeHubScreen(),
     AuthState authState = _signedIn,
     Stream<AuthState> authStates = const Stream<AuthState>.empty(),
+    ValueListenable<Locale>? locale,
+    double width = 400,
   }) async {
     whenListen(
       announcements,
@@ -296,19 +308,23 @@ void main() {
           ),
       ],
     );
-    await tester.binding.setSurfaceSize(const Size(400, 2200));
+    await tester.binding.setSurfaceSize(Size(width, 2200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        theme: AppTheme.light(),
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('fr'), Locale('en')],
-        locale: const Locale('fr'),
+      ValueListenableBuilder<Locale>(
+        valueListenable: locale ?? ValueNotifier(const Locale('fr')),
+        builder: (_, locale, _) => MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.light(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('fr'), Locale('en')],
+          locale: locale,
+        ),
       ),
     );
     await tester.pump(const Duration(seconds: 2));
@@ -888,5 +904,49 @@ void main() {
 
     expect(find.byType(HomeHubScreen), findsOneWidget);
     verify(experience.resolve).called(1);
+  });
+
+  // En dernier dans le fichier : les vraies polices, sans lesquelles la carte
+  // ne grandit pas en anglais, restent chargées pour la suite.
+  group('vraies polices', () {
+    setUpAll(loadAppFonts);
+
+    testWidgets('langue changée accueil ouvert : aucune carte coupée', (
+      tester,
+    ) async {
+      final locale = ValueNotifier(const Locale('fr'));
+      addTearDown(locale.dispose);
+      await pump(
+        tester,
+        locale: locale,
+        width: 411,
+        trips: AnnouncementSearchLoaded([
+          // Données de la recette : valise de 23 kg et plusieurs départs. En
+          // anglais, la ligne des repères prend plus de place.
+          _trip(
+            'a1',
+            travelerId: 'me',
+            uniqueViewerCount: 1,
+            availableKg: 23,
+            capacityUnit: 'SUITCASE_23KG',
+            otherDates: [
+              for (final day in [25, 26, 28])
+                SeriesDateModel(
+                  announcementId: 's$day',
+                  departureDate: DateTime(2026, 12, day),
+                ),
+            ],
+          ),
+          _trip('a2'),
+        ]),
+      );
+      for (final language in ['en', 'fr']) {
+        locale.value = Locale(language);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: language);
+        final cards = find.byType(TravelerCard);
+        expect(tester.getSize(cards.at(0)), tester.getSize(cards.at(1)));
+      }
+    });
   });
 }
