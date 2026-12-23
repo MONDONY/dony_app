@@ -10627,6 +10627,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOrderOptional': (l) => l.shoppingOrderOptional,
   'shoppingOrderMoreHelp': (l) => l.shoppingOrderMoreHelp,
   'shoppingOrderAmountLabel': (l) => l.shoppingOrderAmountLabel,
+  'shoppingOrderAmountPrefilled': (l) => l.shoppingOrderAmountPrefilled,
   'shoppingOrderAmountInvalid': (l) => l.shoppingOrderAmountInvalid,
   'shoppingOrderDateLabel': (l) => l.shoppingOrderDateLabel,
   'shoppingOrderDateUnknown': (l) => l.shoppingOrderDateUnknown,
@@ -10672,6 +10673,15 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingProblemOther': (l) => l.shoppingProblemOther,
   'shoppingReceptionPhoto': (l) =>
       l.shoppingReceptionPhoto(intPlaceholderValue),
+  'shoppingStepperPosition': (l) =>
+      l.shoppingStepperPosition(intPlaceholderValue, intPlaceholderValue),
+  'shoppingStepperNext': (l) =>
+      l.shoppingStepperNext(placeholderMarker('label')),
+  'shoppingStepperSemantics': (l) => l.shoppingStepperSemantics(
+    intPlaceholderValue,
+    intPlaceholderValue,
+    placeholderMarker('label'),
+  ),
   'shoppingStepToOrder': (l) => l.shoppingStepToOrder,
   'shoppingStepOrdered': (l) => l.shoppingStepOrdered,
   'shoppingStepReceivedByYou': (l) => l.shoppingStepReceivedByYou,
@@ -12009,6 +12019,8 @@ const textParameters = <String, List<String>>{
   'shoppingReceptionTitle': ['traveler'],
   'shoppingReceptionDate': ['date'],
   'shoppingReceptionDateWeight': ['date', 'weight'],
+  'shoppingStepperNext': ['label'],
+  'shoppingStepperSemantics': ['label'],
   'shoppingLineToOrder': ['traveler', 'merchant'],
   'shoppingLineOrderedOn': ['traveler', 'date'],
   'shoppingLineOrdered': ['traveler'],

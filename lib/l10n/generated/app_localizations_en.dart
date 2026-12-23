@@ -30868,10 +30868,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderMoreHelp =>
-      'Amount, date given by the shop, tracking link and screenshot. You can add them later.';
+      'Date given by the shop, tracking link and screenshot. You can add them later.';
 
   @override
   String get shoppingOrderAmountLabel => 'Amount paid';
+
+  @override
+  String get shoppingOrderAmountPrefilled =>
+      'Taken from your request. Change it if you paid a different amount.';
 
   @override
   String get shoppingOrderAmountInvalid => 'Enter an amount above 0.';
@@ -31005,6 +31009,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingReceptionPhoto(int index) {
     return 'Receipt photo $index';
+  }
+
+  @override
+  String shoppingStepperPosition(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String shoppingStepperNext(String label) {
+    return 'Next: $label';
+  }
+
+  @override
+  String shoppingStepperSemantics(int step, int total, String label) {
+    return 'Step $step of $total: $label';
   }
 
   @override

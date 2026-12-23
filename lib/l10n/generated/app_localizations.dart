@@ -49343,7 +49343,7 @@ abstract class AppLocalizations {
   /// Feuille de commande : aide sous « Plus de détails » replié.
   ///
   /// In fr, this message translates to:
-  /// **'Montant, date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
+  /// **'Date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
   String get shoppingOrderMoreHelp;
 
   /// Feuille et carte de commande : montant payé au marchand.
@@ -49351,6 +49351,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Montant payé'**
   String get shoppingOrderAmountLabel;
+
+  /// Feuille de commande : sous le montant payé, prérempli avec la valeur donnée dans la demande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repris de votre demande. Corrigez-le si vous avez payé un autre montant.'**
+  String get shoppingOrderAmountPrefilled;
 
   /// Feuille de commande : montant vide ou nul.
   ///
@@ -49561,6 +49567,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photo {index} de la réception'**
   String shoppingReceptionPhoto(int index);
+
+  /// Frise d'un achat en ligne : place de l'étape en cours, sous les pastilles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total}'**
+  String shoppingStepperPosition(int step, int total);
+
+  /// Frise d'un achat en ligne : étape suivante, à droite de « Étape 1 sur 6 » (« Ensuite : Commandé »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite : {label}'**
+  String shoppingStepperNext(String label);
+
+  /// Frise d'un achat en ligne, lecteur d'écran : place et nom de l'étape en cours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {step} sur {total} : {label}'**
+  String shoppingStepperSemantics(int step, int total, String label);
 
   /// Frise et état d'un achat en ligne accepté sans commande.
   ///
