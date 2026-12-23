@@ -32087,4 +32087,118 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wheelLateLost => 'Votre dernier tour : perdu cette fois.';
+
+  @override
+  String get wheelModalReadyTitle => 'Votre roue est prête';
+
+  @override
+  String wheelModalReadyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances de gagner une réduction sur vos frais Yadony.',
+      one: '1 chance de gagner une réduction sur vos frais Yadony.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelModalEarnedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances gagnées',
+      one: '1 chance gagnée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalSenderBody =>
+      'Merci pour votre envoi. Jouez maintenant ou plus tard, vos chances vous attendent.';
+
+  @override
+  String get wheelModalTravelerBody =>
+      'Votre trajet a son premier colis. Jouez maintenant ou plus tard, vos chances vous attendent.';
+
+  @override
+  String get wheelModalAccountBody =>
+      'Votre compte est terminé. Jouez maintenant ou plus tard, vos chances vous attendent.';
+
+  @override
+  String get wheelModalTripTitle => 'Un colis et la roue s\'ouvre';
+
+  @override
+  String wheelModalTripBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dès que ce trajet reçoit son premier colis, vous gagnez $count chances.',
+      one: 'Dès que ce trajet reçoit son premier colis, vous gagnez 1 chance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalRequestTitle => 'Un voyageur et la roue s\'ouvre';
+
+  @override
+  String wheelModalRequestBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dès que votre colis est confirmé, vous gagnez $count chances.',
+      one: 'Dès que votre colis est confirmé, vous gagnez 1 chance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalSearchTitle => 'Publiez votre demande';
+
+  @override
+  String wheelModalSearchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Les voyageurs vous répondent. Votre colis confirmé vous donne $count chances à la roue.',
+      one:
+          'Les voyageurs vous répondent. Votre colis confirmé vous donne 1 chance à la roue.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelStepTripPublished => 'Trajet publié';
+
+  @override
+  String get wheelStepFirstParcel => 'Premier colis accepté';
+
+  @override
+  String get wheelStepRequestPublished => 'Demande publiée';
+
+  @override
+  String get wheelStepParcelConfirmed => 'Colis confirmé';
+
+  @override
+  String wheelStepChances(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances à la roue',
+      one: '1 chance à la roue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalShareTrip => 'Partager mon trajet';
+
+  @override
+  String get wheelModalShareRequest => 'Partager ma demande';
+
+  @override
+  String get wheelModalPublishRequest => 'Publier ma demande';
 }

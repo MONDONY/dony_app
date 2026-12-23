@@ -54,6 +54,13 @@ class RewardsDatasource {
   Future<void> confirmAdult() =>
       _dio.put<void>('/me/wheels/age-confirmation', data: {'adult': true});
 
+  /// Fenêtre de la roue montrée ou fermée ([action] : `SHOWN`, `PLAYED`,
+  /// `LATER`, `CLOSED`), pour les limites tenues par le serveur.
+  Future<void> recordDisplay(String moment, String action) => _dio.post<void>(
+    '/me/wheels/displays',
+    data: {'moment': moment, 'action': action},
+  );
+
   Future<void> setReminder({required bool enabled}) =>
       _dio.put<void>('/me/wheels/reminder', data: {'enabled': enabled});
 }

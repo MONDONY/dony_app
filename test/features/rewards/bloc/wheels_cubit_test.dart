@@ -12,15 +12,18 @@ import '../rewards_test_doubles.dart';
 
 void main() {
   late MockRewardsRepository repository;
+  late RecordingAnalytics analytics;
   late WheelsCubit cubit;
   // Téléphone en avance de deux heures sur le serveur.
   final phone = DateTime.utc(2026, 12, 23, 12);
 
   setUp(() {
     repository = MockRewardsRepository();
+    analytics = RecordingAnalytics();
     var keys = 0;
     cubit = WheelsCubit(
       repository,
+      analytics,
       now: () => phone,
       newKey: () => 'cle-${++keys}',
     );
@@ -82,6 +85,7 @@ void main() {
     expect(cubit.state.ageBusy, isFalse);
     expect(cubit.state.overview!.normal, kReady);
     verify(repository.confirmAdult).called(1);
+    expect(analytics.names, ['wheel_age_confirmed']);
   });
 
   test('majorité : échec rendu, rien ne change', () async {
@@ -121,6 +125,7 @@ void main() {
       var keys = 0;
       final wheels = WheelsCubit(
         repository,
+        analytics,
         accountId: account,
         newKey: () => '${account()}-${++keys}',
       );
@@ -173,6 +178,7 @@ void main() {
     test('stockage en panne : la clé vit en mémoire', () async {
       final wheels = WheelsCubit(
         repository,
+        analytics,
         accountId: () => 'awa',
         pendingSpins: PendingSpinStore(prefs: () => throw StateError('disque')),
         newKey: () => 'k',
@@ -289,6 +295,14 @@ void main() {
       expect(await cubit.pendingSpin(WheelKind.normal), isNull);
     },
   );
+
+  test('compte rendu d\'une fenêtre : un échec ne remonte jamais', () async {
+    when(
+      () => repository.recordDisplay(any(), any()),
+    ).thenThrow(const OfflineException());
+    await cubit.recordDisplay('APP_OPEN', 'SHOWN');
+    verify(() => repository.recordDisplay('APP_OPEN', 'SHOWN')).called(1);
+  });
 
   test('sans lecture : ni tour appliqué ni rappel', () async {
     cubit.applySpin(WheelKind.normal, kWin80);

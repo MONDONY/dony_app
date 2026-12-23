@@ -50763,6 +50763,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre dernier tour : perdu cette fois.'**
   String get wheelLateLost;
+
+  /// Fenêtre de la roue prête
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre roue est prête'**
+  String get wheelModalReadyTitle;
+
+  /// Fenêtre de la roue prête, explication
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance de gagner une réduction sur vos frais Yadony.} other{{count} chances de gagner une réduction sur vos frais Yadony.}}'**
+  String wheelModalReadyBody(int count);
+
+  /// Fenêtre de chances obtenues par une action
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance gagnée} other{{count} chances gagnées}}'**
+  String wheelModalEarnedTitle(int count);
+
+  /// Chances obtenues par un colis envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre envoi. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalSenderBody;
+
+  /// Chances obtenues par un voyageur, premier colis accepté
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre trajet a son premier colis. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalTravelerBody;
+
+  /// Chances obtenues en terminant son compte
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est terminé. Jouez maintenant ou plus tard, vos chances vous attendent.'**
+  String get wheelModalAccountBody;
+
+  /// Fenêtre après la publication d'un trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'Un colis et la roue s\'ouvre'**
+  String get wheelModalTripTitle;
+
+  /// Objectif après la publication d'un trajet
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Dès que ce trajet reçoit son premier colis, vous gagnez 1 chance.} other{Dès que ce trajet reçoit son premier colis, vous gagnez {count} chances.}}'**
+  String wheelModalTripBody(int count);
+
+  /// Fenêtre après la publication d'une demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Un voyageur et la roue s\'ouvre'**
+  String get wheelModalRequestTitle;
+
+  /// Objectif d'un colis envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Dès que votre colis est confirmé, vous gagnez 1 chance.} other{Dès que votre colis est confirmé, vous gagnez {count} chances.}}'**
+  String wheelModalRequestBody(int count);
+
+  /// Fenêtre d'invitation à publier une demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiez votre demande'**
+  String get wheelModalSearchTitle;
+
+  /// Invitation à publier une demande après une recherche vide
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Les voyageurs vous répondent. Votre colis confirmé vous donne 1 chance à la roue.} other{Les voyageurs vous répondent. Votre colis confirmé vous donne {count} chances à la roue.}}'**
+  String wheelModalSearchBody(int count);
+
+  /// Étape franchie
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet publié'**
+  String get wheelStepTripPublished;
+
+  /// Étape à venir
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier colis accepté'**
+  String get wheelStepFirstParcel;
+
+  /// Étape de la demande
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande publiée'**
+  String get wheelStepRequestPublished;
+
+  /// Étape à venir
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confirmé'**
+  String get wheelStepParcelConfirmed;
+
+  /// Dernière étape
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 chance à la roue} other{{count} chances à la roue}}'**
+  String wheelStepChances(int count);
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager mon trajet'**
+  String get wheelModalShareTrip;
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager ma demande'**
+  String get wheelModalShareRequest;
+
+  /// Bouton
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier ma demande'**
+  String get wheelModalPublishRequest;
 }
 
 class _AppLocalizationsDelegate

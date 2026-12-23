@@ -4,12 +4,15 @@ import 'package:dony/app/activity_indicators.dart';
 import 'package:dony/app/notification_badge_sync.dart';
 import 'package:dony/app/rating_prompt_guard.dart';
 import 'package:dony/app/resume_refresh_policy.dart';
+import 'package:dony/app/wheel_moment_guard.dart';
 import 'package:dony/app/widgets/consent_prompt_host.dart';
 import 'package:dony/app/widgets/dony_nav_item.dart';
 import 'package:dony/app/widgets/dony_nav_orb.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/di/rewards_injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/app_badge_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
@@ -46,6 +49,9 @@ import 'package:dony/features/ratings/data/models/rating_request.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_bottom_sheet.dart';
 import 'package:dony/features/ratings/presentation/widgets/rating_prompt_host.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
+import 'package:dony/features/rewards/data/datasources/wheel_moment_memory.dart';
+import 'package:dony/features/rewards/presentation/wheel_moment_host.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/stripe_account/presentation/widgets/account_rejected_banner.dart';
 import 'package:dony/features/support/bloc/support_unread_cubit.dart';
@@ -388,84 +394,93 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         // affiché, jamais par-dessus une autre feuille.
         child: VideoModalHost(
           tabIndex: widget.navigationShell.currentIndex,
-          child: RatingPromptHost(
-            cubit: _ratingPrompt,
-            enabled: () => getIt<FirebaseSessionProbe>().hasRealSession,
-            canPresent: shellCanPresentRatingSheet,
-            onLegacy: () {
-              final ratingBloc = context.read<RatingBloc>();
-              if (!ratingBloc.isClosed) {
-                ratingBloc.add(const PendingRatingChecked());
-              }
-            },
-            onSheetClosed: notifyDeliveryMomentForRatingQueue,
-            child: MultiBlocListener(
-              listeners: [
-                NotificationBadgeListener(badge: getIt<AppBadgeService>()),
-                BlocListener<RatingBloc, RatingState>(
-                  listener: (context, state) {
-                    if (state is PendingRatingFound && !_ratingPromptShown) {
-                      _ratingPromptShown = true;
-                      notifyDeliveryMomentForRatingPrompt(state);
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        RatingBottomSheet.show(
-                          context,
-                          bidId: state.bidId,
-                          travelerName: state.otherPartyName,
-                          isTravelerRating: state.isTravelerRating,
-                        );
-                      });
+          // La roue passe après les campagnes, les confirmations et les avis.
+          child: WheelMomentHost(
+            cubit: getItSafe<WheelsCubit>(),
+            memory: getItSafe<WheelMomentMemory>(),
+            accountId: currentAccountUid,
+            canPresent: shellCanPresentWheel,
+            isBusy: () =>
+                VideoModalHost.hasWaitingModal || _ratingPrompt.isBusy,
+            child: RatingPromptHost(
+              cubit: _ratingPrompt,
+              enabled: () => getIt<FirebaseSessionProbe>().hasRealSession,
+              canPresent: shellCanPresentRatingSheet,
+              onLegacy: () {
+                final ratingBloc = context.read<RatingBloc>();
+                if (!ratingBloc.isClosed) {
+                  ratingBloc.add(const PendingRatingChecked());
+                }
+              },
+              onSheetClosed: notifyDeliveryMomentForRatingQueue,
+              child: MultiBlocListener(
+                listeners: [
+                  NotificationBadgeListener(badge: getIt<AppBadgeService>()),
+                  BlocListener<RatingBloc, RatingState>(
+                    listener: (context, state) {
+                      if (state is PendingRatingFound && !_ratingPromptShown) {
+                        _ratingPromptShown = true;
+                        notifyDeliveryMomentForRatingPrompt(state);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          RatingBottomSheet.show(
+                            context,
+                            bidId: state.bidId,
+                            travelerName: state.otherPartyName,
+                            isTravelerRating: state.isTravelerRating,
+                          );
+                        });
+                      }
+                    },
+                  ),
+                ],
+                child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
+                  buildWhen: (prev, curr) {
+                    if (prev is StripeAccountReady &&
+                        curr is StripeAccountReady) {
+                      return prev.accountStatus.isRejected !=
+                          curr.accountStatus.isRejected;
                     }
+                    return prev.runtimeType != curr.runtimeType;
+                  },
+                  builder: (context, accountState) {
+                    Widget? banner;
+                    // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
+                    // terminal qui exige de contacter le support, l'utilisateur doit le
+                    // voir sans le chercher.
+                    //
+                    // Un compte simplement désactivé n'en a plus : le bandeau squattait
+                    // le haut de toutes les pages avec l'allure d'une erreur réseau,
+                    // pour un état qui se règle en reprenant l'onboarding Stripe. Le
+                    // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
+                    // au moment où il gêne vraiment.
+                    if (accountState is StripeAccountReady) {
+                      if (accountState.accountStatus.isRejected) {
+                        banner = const AccountRejectedBanner();
+                      }
+                    }
+                    return Scaffold(
+                      // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
+                      // fond s'étend sous le home indicator). Scaffold injecte la
+                      // hauteur de la nav dans MediaQuery.padding.bottom du body,
+                      // donc les écrans en SafeArea réservent l'espace.
+                      extendBody: true,
+                      body: Column(
+                        children: [
+                          ?banner,
+                          const AppUpdatePromptGate(
+                            key: ValueKey('app-update-prompt'),
+                          ),
+                          Expanded(child: widget.navigationShell),
+                        ],
+                      ),
+                      bottomNavigationBar: MainShellBottomNav(
+                        currentIndex: widget.navigationShell.currentIndex,
+                        onTap: _onTap,
+                      ),
+                    );
                   },
                 ),
-              ],
-              child: BlocBuilder<StripeAccountBloc, StripeAccountState>(
-                buildWhen: (prev, curr) {
-                  if (prev is StripeAccountReady &&
-                      curr is StripeAccountReady) {
-                    return prev.accountStatus.isRejected !=
-                        curr.accountStatus.isRejected;
-                  }
-                  return prev.runtimeType != curr.runtimeType;
-                },
-                builder: (context, accountState) {
-                  Widget? banner;
-                  // Seul un compte REJETÉ garde un bandeau permanent : c'est un état
-                  // terminal qui exige de contacter le support, l'utilisateur doit le
-                  // voir sans le chercher.
-                  //
-                  // Un compte simplement désactivé n'en a plus : le bandeau squattait
-                  // le haut de toutes les pages avec l'allure d'une erreur réseau,
-                  // pour un état qui se règle en reprenant l'onboarding Stripe. Le
-                  // gating de `/trips/create` (voir router.dart) suffit à l'annoncer
-                  // au moment où il gêne vraiment.
-                  if (accountState is StripeAccountReady) {
-                    if (accountState.accountStatus.isRejected) {
-                      banner = const AccountRejectedBanner();
-                    }
-                  }
-                  return Scaffold(
-                    // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
-                    // fond s'étend sous le home indicator). Scaffold injecte la
-                    // hauteur de la nav dans MediaQuery.padding.bottom du body,
-                    // donc les écrans en SafeArea réservent l'espace.
-                    extendBody: true,
-                    body: Column(
-                      children: [
-                        ?banner,
-                        const AppUpdatePromptGate(
-                          key: ValueKey('app-update-prompt'),
-                        ),
-                        Expanded(child: widget.navigationShell),
-                      ],
-                    ),
-                    bottomNavigationBar: MainShellBottomNav(
-                      currentIndex: widget.navigationShell.currentIndex,
-                      onTap: _onTap,
-                    ),
-                  );
-                },
               ),
             ),
           ),

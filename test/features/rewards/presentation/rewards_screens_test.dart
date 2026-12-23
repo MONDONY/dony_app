@@ -31,12 +31,16 @@ Finder _text(String text) => find.byWidgetPredicate(
 
 void main() {
   late MockRewardsRepository repository;
+  late RecordingAnalytics analytics;
 
   setUpAll(() async {
     registerRewardsFallbacks();
     await loadAppFonts();
   });
-  setUp(() => repository = MockRewardsRepository());
+  setUp(() {
+    repository = MockRewardsRepository();
+    analytics = RecordingAnalytics();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -311,7 +315,7 @@ void main() {
   group('lignes de Moi', () {
     late WheelsCubit wheels;
     setUp(() {
-      wheels = WheelsCubit(repository, now: () => kServerTime);
+      wheels = WheelsCubit(repository, analytics, now: () => kServerTime);
       addTearDown(wheels.close);
     });
 

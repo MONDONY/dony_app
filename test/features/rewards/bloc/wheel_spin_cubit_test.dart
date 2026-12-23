@@ -11,6 +11,7 @@ import '../rewards_test_doubles.dart';
 
 void main() {
   late MockRewardsRepository repository;
+  late RecordingAnalytics analytics;
   late WheelsCubit wheels;
   late WheelSpinCubit cubit;
 
@@ -18,8 +19,9 @@ void main() {
 
   setUp(() async {
     repository = MockRewardsRepository();
+    analytics = RecordingAnalytics();
     var keys = 0;
-    wheels = WheelsCubit(repository, newKey: () => 'cle-${++keys}');
+    wheels = WheelsCubit(repository, analytics, newKey: () => 'cle-${++keys}');
     when(repository.getWheels).thenAnswer((_) async => overviewOf());
     when(() => repository.getRules(any())).thenAnswer((_) async => kRules);
     await wheels.load();
@@ -286,6 +288,37 @@ void main() {
     expect(cubit.state, const WheelSpinState());
     expect(wheels.state.overview!.normal, kReady);
     expect(wheels.takeUnseen(WheelKind.normal), isNull);
+  });
+
+  group('mesure', () {
+    test('un tour, une fois, sans code ni montant', () async {
+      spinAnswers(kWin80);
+      await cubit.spin();
+      expect(analytics.names, isEmpty);
+      cubit.landed();
+      expect(analytics.events, [
+        SentEvent('wheel_spun', {
+          'kind': 'normal',
+          'source': 'screen',
+          'won': true,
+          'prize': 'feeCode',
+          'percent': 80,
+          'late': false,
+        }),
+      ]);
+    });
+
+    test('un tour sans réponse', () async {
+      spinThrows(const OfflineException());
+      await cubit.spin();
+      expect(analytics.events, [
+        SentEvent('wheel_spin_failed', {
+          'kind': 'normal',
+          'source': 'screen',
+          'error_code': 'OFFLINE',
+        }),
+      ]);
+    });
   });
 
   test('landed sans résultat : sans effet', () {

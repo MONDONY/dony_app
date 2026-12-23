@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:dony/features/rewards/data/repositories/rewards_repository.dart';
@@ -69,12 +70,19 @@ class WheelSpinState extends Equatable {
 
 /// Un tour de roue, du toucher à l'arrêt sur la case tirée par le serveur.
 class WheelSpinCubit extends Cubit<WheelSpinState> {
-  WheelSpinCubit(this._repository, this._wheels, this.kind)
-    : super(const WheelSpinState());
+  WheelSpinCubit(
+    this._repository,
+    this._wheels,
+    this.kind, {
+    this.source = 'screen',
+  }) : super(const WheelSpinState());
 
   final RewardsRepository _repository;
   final WheelsCubit _wheels;
   final WheelKind kind;
+
+  /// Surface mesurée : `screen` ou `modal`.
+  final String source;
 
   WheelRules? _rules;
   SpinTicket? _ticket;
@@ -164,6 +172,7 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
       return;
     }
     _wheels.settleSpin(ticket);
+    _track(result, late: true);
     emit(
       WheelSpinState(
         phase: WheelSpinPhase.revealed,
@@ -190,6 +199,13 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
       _wheels.settleSpin(ticket);
       unawaited(_wheels.load());
     }
+    if (segments.isNotEmpty) {
+      _wheels.track(AnalyticsEvents.wheelSpinFailed, {
+        'kind': kind.wire,
+        'source': source,
+        'error_code': error.code ?? 'unknown',
+      });
+    }
     if (isClosed) return;
     // À l'ouverture (`segments` vide), l'échec se tait : la clé reste, le
     // tour se redemande au prochain passage ou au prochain toucher.
@@ -204,6 +220,17 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
     );
   }
 
+  void _track(WheelSpin result, {required bool late}) =>
+      _wheels.track(AnalyticsEvents.wheelSpun, {
+        'kind': kind.wire,
+        'source': source,
+        'won': result.won,
+        'prize': result.prize.type.name,
+        if (result.prize.type == WheelPrizeType.feeCode)
+          'percent': result.prize.percent,
+        'late': late,
+      });
+
   /// La roue s'est arrêtée sur la case.
   void landed() {
     final result = state.spin;
@@ -215,6 +242,7 @@ class WheelSpinCubit extends Cubit<WheelSpinState> {
       return;
     }
     _wheels.settleSpin(ticket);
+    _track(result, late: false);
     emit(
       WheelSpinState(
         phase: WheelSpinPhase.settled,

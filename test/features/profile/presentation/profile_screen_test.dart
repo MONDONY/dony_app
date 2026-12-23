@@ -1355,7 +1355,7 @@ void main() {
 
     setUp(() {
       rewards = MockRewardsRepository();
-      wheels = WheelsCubit(rewards);
+      wheels = WheelsCubit(rewards, RecordingAnalytics());
       addTearDown(wheels.close);
     });
 

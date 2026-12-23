@@ -19,6 +19,9 @@ class RewardsRepository {
 
   Future<void> confirmAdult() => _datasource.confirmAdult();
 
+  Future<void> recordDisplay(String moment, String action) =>
+      _datasource.recordDisplay(moment, action);
+
   Future<void> setReminder({required bool enabled}) =>
       _datasource.setReminder(enabled: enabled);
 }

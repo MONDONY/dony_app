@@ -203,6 +203,7 @@ Future<void> showTripSavedSuccess(
                   VideoModalTrigger.tripPublished,
                   corridor: tripMomentCorridor(announcement),
                 ),
+          momentShare: isEdit ? null : sharePoster,
           analyticsContext: isEdit ? 'trip_published' : 'trip_published_v2',
           // Création : prix par article du trajet publié, ou
           // proposition des prix de la route si la grille est

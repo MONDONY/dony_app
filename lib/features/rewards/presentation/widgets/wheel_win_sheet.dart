@@ -176,7 +176,7 @@ class _CodeRow extends StatelessWidget {
             excludeSemantics: true,
             child: DonyPressable(
               key: const Key('wheel-win-copy'),
-              onTap: () => copyRewardCode(context, code),
+              onTap: () => copyRewardCode(context, code, source: 'win_sheet'),
               child: Container(
                 width: 44,
                 height: 44,

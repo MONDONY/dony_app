@@ -154,14 +154,16 @@ class RewardCard extends StatelessWidget {
                     label: l.wheelCopyCodeSemantics(code),
                     excludeSemantics: true,
                     button: true,
-                    onTap: () => copyRewardCode(context, code),
+                    onTap: () =>
+                        copyRewardCode(context, code, source: 'rewards'),
                     child: DonyButton(
                       key: Key('reward-copy-$code'),
                       label: l.commonCopy,
                       variant: DonyButtonVariant.secondary,
                       compact: true,
                       fullWidth: false,
-                      onPressed: () => copyRewardCode(context, code),
+                      onPressed: () =>
+                          copyRewardCode(context, code, source: 'rewards'),
                     ),
                   ),
                 ],

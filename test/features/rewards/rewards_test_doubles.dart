@@ -1,11 +1,36 @@
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/rewards/data/models/reward.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:dony/features/rewards/data/repositories/rewards_repository.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockRewardsRepository extends Mock implements RewardsRepository {}
+
+class SentEvent extends Equatable {
+  const SentEvent(this.name, this.properties);
+
+  final String name;
+  final Map<String, Object> properties;
+
+  @override
+  List<Object?> get props => [name, properties];
+}
+
+/// Mesures envoyées, dans l'ordre.
+class RecordingAnalytics extends Mock implements AnalyticsService {
+  final List<SentEvent> events = [];
+
+  Iterable<String> get names => events.map((e) => e.name);
+
+  @override
+  Future<void> logEvent(
+    String eventName, {
+    Map<String, Object>? properties,
+  }) async => events.add(SentEvent(eventName, properties ?? const {}));
+}
 
 void registerRewardsFallbacks() {
   registerFallbackValue(WheelKind.normal);

@@ -79,6 +79,11 @@ void main() {
     final normal = overview.wheel(WheelKind.normal);
     expect(normal.isReady, isTrue);
     expect(normal.nextAt, DateTime.utc(2026, 12, 23, 15));
+    expect(normal.isEarned, isFalse);
+    expect(
+      Wheel.fromJson(const {'seriesSource': 'PARCEL_SENT'}).isEarned,
+      isTrue,
+    );
     expect(normal.capResetsAt, DateTime.utc(2026, 12, 31, 23));
     expect(normal.segments, const [
       WheelPrize.none(),
@@ -245,6 +250,13 @@ void main() {
     expect(api.last.method, 'PUT');
     expect(api.last.path, '/me/wheels/age-confirmation');
     expect(api.last.data, {'adult': true});
+  });
+
+  test('fenêtre montrée : POST avec le moment et l\'action', () async {
+    await repository.recordDisplay('APP_OPEN', 'SHOWN');
+    expect(api.last.method, 'POST');
+    expect(api.last.path, '/me/wheels/displays');
+    expect(api.last.data, {'moment': 'APP_OPEN', 'action': 'SHOWN'});
   });
 
   test('kind de la route', () {

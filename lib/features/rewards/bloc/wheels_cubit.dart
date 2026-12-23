@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/core/services/analytics_events.dart';
+import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/app_log.dart';
 import 'package:dony/features/rewards/data/datasources/pending_spin_store.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:dony/features/rewards/data/repositories/rewards_repository.dart';
@@ -104,7 +107,8 @@ class SpinTicket {
 /// Moi, l'écran de la roue et la saisie du code promo.
 class WheelsCubit extends Cubit<WheelsState> {
   WheelsCubit(
-    this._repository, {
+    this._repository,
+    this._analytics, {
     PendingSpinStore? pendingSpins,
     String? Function()? accountId,
     DateTime Function()? now,
@@ -116,6 +120,7 @@ class WheelsCubit extends Cubit<WheelsState> {
        super(const WheelsState());
 
   final RewardsRepository _repository;
+  final AnalyticsService _analytics;
   final PendingSpinStore _pendingSpins;
   final String? Function() _accountId;
   final DateTime Function() _now;
@@ -134,6 +139,19 @@ class WheelsCubit extends Cubit<WheelsState> {
   /// Incrémenté par un tour appliqué ou un rappel réglé : une lecture partie
   /// avant porte un état périmé.
   int _revision = 0;
+
+  /// Mesure de la roue : jamais le code gagné ni l'identité.
+  void track(String event, [Map<String, Object> properties = const {}]) =>
+      unawaited(_analytics.logEvent(event, properties: properties));
+
+  /// Compte rendu au serveur, sans attendre : un échec ne change rien ici.
+  Future<void> recordDisplay(String moment, String action) async {
+    try {
+      await _repository.recordDisplay(moment, action);
+    } catch (e) {
+      AppLog.warn('wheel_display_failed', data: {'error': '$e'});
+    }
+  }
 
   DateTime serverNow() => _now().add(state.clockOffset);
 
@@ -246,6 +264,7 @@ class WheelsCubit extends Cubit<WheelsState> {
     Object? failure;
     try {
       await _repository.confirmAdult();
+      track(AnalyticsEvents.wheelAgeConfirmed);
       if (session == _session) await load();
     } catch (e) {
       failure = unwrapDioError(e);

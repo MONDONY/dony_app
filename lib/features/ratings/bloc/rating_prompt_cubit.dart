@@ -51,6 +51,9 @@ class RatingPromptCubit extends Cubit<RatingPromptState> {
   final RatingSheetThrottle _throttle;
   final DateTime Function() _now;
 
+  /// File en cours de lecture, ou feuille sur le point de s'ouvrir.
+  bool get isBusy => _checking || state is RatingPromptSheet;
+
   bool _checking = false;
   bool _legacyDone = false;
 

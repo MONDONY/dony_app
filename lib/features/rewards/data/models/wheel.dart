@@ -158,6 +158,7 @@ class Wheel extends Equatable {
     required this.status,
     this.chancesLeft = 0,
     this.chancesTotal = 0,
+    this.seriesSource,
     this.nextAt,
     this.capResetsAt,
     this.segments = const [],
@@ -172,6 +173,7 @@ class Wheel extends Equatable {
       status: WheelStatus.fromWire(raw['status']),
       chancesLeft: (raw['chancesLeft'] as num?)?.toInt() ?? 0,
       chancesTotal: (raw['chancesTotal'] as num?)?.toInt() ?? 0,
+      seriesSource: raw['seriesSource'] as String?,
       nextAt: parseRewardDate(raw['nextAt']),
       capResetsAt: parseRewardDate(raw['capResetsAt']),
       segments: _objects(raw['segments']).map(WheelPrize.fromJson).toList(),
@@ -184,6 +186,12 @@ class Wheel extends Equatable {
   final WheelStatus status;
   final int chancesLeft;
   final int chancesTotal;
+
+  /// D'où vient la série : `COOLDOWN` (attente finie) ou un objectif.
+  final String? seriesSource;
+
+  /// Chances obtenues par une action, et non par l'attente.
+  bool get isEarned => seriesSource != null && seriesSource != 'COOLDOWN';
 
   /// Fin de l'attente (`WAITING`).
   final DateTime? nextAt;
@@ -204,6 +212,7 @@ class Wheel extends Equatable {
     status,
     chancesLeft,
     chancesTotal,
+    seriesSource,
     nextAt,
     capResetsAt,
     segments,

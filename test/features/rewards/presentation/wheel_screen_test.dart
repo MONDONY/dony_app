@@ -45,6 +45,7 @@ enum WheelTestLeave { unseen, noAnswer }
 
 void main() {
   late MockRewardsRepository repository;
+  late RecordingAnalytics analytics;
   late WheelsCubit wheels;
   late _MockAuthBloc auth;
   late DateTime now;
@@ -58,9 +59,15 @@ void main() {
 
   setUp(() {
     repository = MockRewardsRepository();
+    analytics = RecordingAnalytics();
     now = kServerTime;
     notificationsAllowed = true;
-    wheels = WheelsCubit(repository, now: () => now, newKey: () => 'cle');
+    wheels = WheelsCubit(
+      repository,
+      analytics,
+      now: () => now,
+      newKey: () => 'cle',
+    );
     auth = _MockAuthBloc();
     when(() => auth.state).thenReturn(const AuthInitial());
     when(() => repository.getRules(any())).thenAnswer((_) async => kRules);
@@ -129,6 +136,9 @@ void main() {
     await open(tester);
     expect(find.text('Tournez, c\'est gratuit'), findsOneWidget);
     expect(find.text('3 chances'), findsOneWidget);
+    expect(analytics.events, [
+      SentEvent('wheel_opened', {'kind': 'normal', 'status': 'READY'}),
+    ]);
     expect(find.text('Tourner la roue'), findsOneWidget);
     await tester.tap(find.byKey(const Key('wheel-rules-link')));
     await run(tester, 500);
@@ -446,6 +456,13 @@ void main() {
       await tester.tap(tile);
       await run(tester, 600);
       expect(find.text('route:$route'), findsOneWidget);
+      expect(
+        analytics.events.last,
+        SentEvent('wheel_objective_tapped', {
+          'objective': type.wire,
+          'source': 'screen',
+        }),
+      );
       clearInteractions(repository);
       router.pop();
       await run(tester, 600);

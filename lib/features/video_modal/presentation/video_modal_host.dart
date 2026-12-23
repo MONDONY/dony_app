@@ -80,11 +80,27 @@ class VideoModalHost extends StatefulWidget {
   final Duration momentMaxAge;
   final DateTime Function()? clock;
 
+  /// Une campagne se charge ou attend de s'ouvrir : la fenêtre de la roue lui
+  /// laisse la place.
+  static bool get hasWaitingModal =>
+      _VideoModalHostState._active?._hasWaitingModal ?? false;
+
   @override
   State<VideoModalHost> createState() => _VideoModalHostState();
 }
 
 class _VideoModalHostState extends State<VideoModalHost> {
+  static _VideoModalHostState? _active;
+
+  bool get _hasWaitingModal {
+    final bloc = _bloc;
+    if (bloc == null || bloc.isClosed) return false;
+    final state = bloc.state;
+    return state.status != VideoModalStatus.ready ||
+        state.candidateFor({..._pending, ..._delayed}) != null ||
+        _moments.any((s) => _candidate(state, s.moment) != null);
+  }
+
   VideoModalBloc? _bloc;
   StreamSubscription<VideoModalState>? _subscription;
   AppLifecycleListener? _lifecycle;
@@ -126,6 +142,7 @@ class _VideoModalHostState extends State<VideoModalHost> {
     final bloc = widget.bloc ?? getItSafe<VideoModalBloc>();
     if (bloc == null || bloc.isClosed) return;
     _bloc = bloc;
+    _active = this;
     _subscription = bloc.stream.listen((s) {
       if (s.status == VideoModalStatus.ready) {
         _schedule();
@@ -175,6 +192,7 @@ class _VideoModalHostState extends State<VideoModalHost> {
 
   @override
   void dispose() {
+    if (_active == this) _active = null;
     _delayTimer?.cancel();
     _momentTimer?.cancel();
     _momentRetryTimer?.cancel();

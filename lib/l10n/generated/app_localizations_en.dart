@@ -31878,4 +31878,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wheelLateLost => 'Your last spin: no win this time.';
+
+  @override
+  String get wheelModalReadyTitle => 'Your wheel is ready';
+
+  @override
+  String wheelModalReadyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances to win a discount on your Yadony fees.',
+      one: '1 chance to win a discount on your Yadony fees.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wheelModalEarnedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You earned $count chances',
+      one: 'You earned 1 chance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalSenderBody =>
+      'Thank you for your shipment. Play now or later, your chances are waiting.';
+
+  @override
+  String get wheelModalTravelerBody =>
+      'Your trip has its first parcel. Play now or later, your chances are waiting.';
+
+  @override
+  String get wheelModalAccountBody =>
+      'Your account is complete. Play now or later, your chances are waiting.';
+
+  @override
+  String get wheelModalTripTitle => 'One parcel and the wheel opens';
+
+  @override
+  String wheelModalTripBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'As soon as this trip gets its first parcel, you earn $count chances.',
+      one: 'As soon as this trip gets its first parcel, you earn 1 chance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalRequestTitle => 'One traveler and the wheel opens';
+
+  @override
+  String wheelModalRequestBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'As soon as your parcel is confirmed, you earn $count chances.',
+      one: 'As soon as your parcel is confirmed, you earn 1 chance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalSearchTitle => 'Publish your request';
+
+  @override
+  String wheelModalSearchBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Travelers reply to you. Your confirmed parcel gives you $count chances on the wheel.',
+      one:
+          'Travelers reply to you. Your confirmed parcel gives you 1 chance on the wheel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelStepTripPublished => 'Trip published';
+
+  @override
+  String get wheelStepFirstParcel => 'First parcel accepted';
+
+  @override
+  String get wheelStepRequestPublished => 'Request published';
+
+  @override
+  String get wheelStepParcelConfirmed => 'Parcel confirmed';
+
+  @override
+  String wheelStepChances(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chances on the wheel',
+      one: '1 chance on the wheel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wheelModalShareTrip => 'Share my trip';
+
+  @override
+  String get wheelModalShareRequest => 'Share my request';
+
+  @override
+  String get wheelModalPublishRequest => 'Publish my request';
 }

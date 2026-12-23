@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/kyc/presentation/kyc_return_route.dart';
@@ -40,13 +41,25 @@ class _WheelScreenState extends State<WheelScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _refresh);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_open()));
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  Future<void> _open() async {
+    if (!mounted) return;
+    final kind = _kind;
+    await _wheels.load();
+    final status = _wheels.state.overview?.wheel(kind).status;
+    if (!mounted || status == null) return;
+    _wheels.track(AnalyticsEvents.wheelOpened, {
+      'kind': kind.wire,
+      'status': status.wire,
+    });
   }
 
   void _refresh() {
@@ -63,6 +76,10 @@ class _WheelScreenState extends State<WheelScreen> {
   }
 
   Future<void> _onObjective(WheelObjectiveType type) {
+    _wheels.track(AnalyticsEvents.wheelObjectiveTapped, {
+      'objective': type.wire,
+      'source': 'screen',
+    });
     final verified =
         context.read<AuthBloc>().state.currentUser?.isKycVerified ?? false;
     return _push(switch (type) {
