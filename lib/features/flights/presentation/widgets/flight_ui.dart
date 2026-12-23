@@ -1,4 +1,3 @@
-import 'package:dony/app/main_shell.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -12,12 +11,12 @@ import 'package:flutter/services.dart';
 /// Hauteur à réserver en bas des listes de l'écran Billets.
 ///
 /// L'écran s'ouvre dans la branche Activités du shell, monté avec
-/// `extendBody: true` : la barre d'onglets reste visible et le contenu passe
-/// dessous. Sans cette réserve, la fin de la liste des résultats
+/// `extendBody: true` : la barre d'onglets reste visible, le contenu passe
+/// dessous, et la marge basse compte déjà la hauteur de la barre. Sans cette réserve, la fin de la liste des résultats
 /// (encart « Une compagnie manque ? ») et le bouton « Alerte prix » restaient
 /// cachés sous la barre, sans pouvoir défiler plus loin.
 double flightNavBarReserve(BuildContext context) =>
-    MainShell.navBarContentHeight + MediaQuery.paddingOf(context).bottom;
+    MediaQuery.paddingOf(context).bottom;
 
 /// Style de la barre d'état des écrans de billets.
 ///

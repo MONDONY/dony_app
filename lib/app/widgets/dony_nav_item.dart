@@ -2,26 +2,19 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:flutter/material.dart';
 
-/// Item de la bottom navigation bar Yadony (île flottante).
+/// Onglet de la barre du bas de Yadony ([DonyNavCapsule]).
 ///
-/// L'état actif est signalé par deux choses : (1) une pastille bleue
-/// PARTAGÉE et glissante, peinte par le parent (`MainShellBottomNav` dans
-/// `main_shell.dart`) derrière la [Row] d'items — donne la transition
-/// « focus qui glisse » d'un onglet à l'autre au lieu d'un fondu indépendant
-/// par item (audit UX bottom nav) — et (2) la couleur de l'icône/libellé de
-/// CET item ([onPrimary]/[primary] actif, [onSurfaceVariant] inactif).
-/// [pillWidth]/[pillHeight]/[pillTopInset] sont exposés pour que le parent
-/// positionne son indicateur exactement sous l'icône, sans dépendre des
-/// métriques de police (fragile, varie selon plateforme).
+/// L'onglet choisi se lit à trois signes : la pastille bleu clair PARTAGÉE qui
+/// glisse sous lui (peinte par la capsule), l'icône pleine ou épaissie, et le
+/// libellé en gras. Il n'y a donc pas que la couleur.
 ///
-/// En mode avatar ([avatarName] renseigné), affiche la photo de profil (style
-/// Facebook) avec un anneau primary à l'état actif — pas de pastille partagée
-/// sur ce slot (le cercle avatar ne se marie pas avec une pilule).
+/// En mode avatar ([avatarName] renseigné), affiche la photo de profil avec un
+/// anneau primary à l'état choisi.
 ///
-/// Le libellé est toujours affiché sous l'icône. Rendu visuel exclu de
-/// l'arbre sémantique ([ExcludeSemantics]) pour éviter la double annonce
-/// avec le [Semantics.label] déjà posé sur tout l'item. Public pour pouvoir
-/// être testé isolément.
+/// Quand la capsule se réduit ([compactness] vers 1), le libellé s'efface et
+/// l'icône reste centrée. Le nom de l'onglet reste annoncé par le
+/// [Semantics.label] ; le libellé visible est exclu de l'arbre sémantique pour
+/// éviter la double annonce. Public pour pouvoir être testé isolément.
 class DonyNavItem extends StatelessWidget {
   const DonyNavItem({
     super.key,
@@ -37,6 +30,7 @@ class DonyNavItem extends StatelessWidget {
     this.isPro = false,
     this.avatarUrl,
     this.avatarName,
+    this.compactness = kAlwaysDismissedAnimation,
   }) : assert(
          avatarName != null ||
              iconAsset != null ||
@@ -48,8 +42,8 @@ class DonyNavItem extends StatelessWidget {
   final IconData? outlinedIcon;
 
   /// Nom d'un SVG Lucide dans `assets/icons/` (sans extension). Prioritaire sur
-  /// [icon]/[outlinedIcon] : Lucide n'a qu'une variante par icône, l'état
-  /// actif/inactif est porté par la couleur (blanc sur la pastille active).
+  /// [icon]/[outlinedIcon]. L'onglet choisi montre la variante
+  /// `<nom>-active.svg`, pleine ou au trait épaissi.
   final String? iconAsset;
   final String label;
   final int index;
@@ -70,17 +64,14 @@ class DonyNavItem extends StatelessWidget {
   final String? avatarUrl;
   final String? avatarName;
 
-  /// Largeur de la pastille icône — partagée avec l'indicateur glissant du parent.
-  static const double pillWidth = 58;
+  /// Réduction de la barre : 0 entière, 1 réduite (libellé effacé).
+  final Animation<double> compactness;
 
-  /// Hauteur de la pastille icône — idem.
-  static const double pillHeight = 38;
-
-  /// Offset vertical FIXE (non calculé/centré) entre le haut du slot et le
-  /// haut de la pastille. Garantit que l'indicateur partagé du parent tombe
-  /// pile sous l'icône, peu importe les métriques réelles de la police
-  /// (labelSmall) qui varient légèrement selon iOS/Android.
-  static const double pillTopInset = 10;
+  /// Boîte de l'icône, repère des badges.
+  static const double iconBoxWidth = 44;
+  static const double iconBoxHeight = 25;
+  static const double _iconSize = 23;
+  static const double _labelGap = 3;
 
   bool get _active => index == currentIndex;
 
@@ -88,6 +79,12 @@ class DonyNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isAvatar = avatarName != null;
+
+    final activeColor = _activeColor(context);
+    final color = _active ? activeColor : cs.onSurfaceVariant;
+    final badgeRing = Theme.of(context).brightness == Brightness.dark
+        ? DonyColors.neutralDark200
+        : cs.surface;
 
     return Semantics(
       button: true,
@@ -97,63 +94,81 @@ class DonyNavItem extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: pillTopInset),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (isAvatar) _buildAvatar(cs) else _buildIconPill(cs),
-                if (badgeCount > 0)
-                  Positioned(
-                    right: 2,
-                    top: -2,
-                    child: _NavBadge(count: badgeCount, ringColor: cs.surface),
-                  ),
-                if (showDot && badgeCount <= 0 && !isPro)
-                  Positioned(
-                    right: 6,
-                    top: -1,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: DonyColors.error,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: cs.surface, width: 2),
+            SizedBox(
+              width: iconBoxWidth,
+              height: iconBoxHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (isAvatar) _buildAvatar(context) else _buildIcon(color),
+                  if (badgeCount > 0)
+                    Positioned(
+                      left: 26,
+                      top: -5,
+                      child: _NavBadge(count: badgeCount, ringColor: badgeRing),
+                    ),
+                  if (showDot && badgeCount <= 0 && !isPro)
+                    Positioned(
+                      left: 30,
+                      top: -3,
+                      child: Container(
+                        width: 11,
+                        height: 11,
+                        decoration: BoxDecoration(
+                          color: DonyColors.error,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: badgeRing, width: 2),
+                        ),
                       ),
                     ),
-                  ),
-                if (isPro && !isAvatar)
-                  Positioned(
-                    right: 1,
-                    top: -1,
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: const BoxDecoration(
-                        color: DonyColors.warning,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const DonyIcon(
-                        'star',
-                        color: DonyColors.white,
-                        size: 9,
+                  if (isPro && !isAvatar)
+                    Positioned(
+                      left: 28,
+                      top: -3,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: const BoxDecoration(
+                          color: DonyColors.warning,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const DonyIcon(
+                          'star',
+                          color: DonyColors.white,
+                          size: 9,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 3),
-            ExcludeSemantics(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: _active ? cs.primary : cs.onSurfaceVariant,
-                    fontWeight: _active ? FontWeight.w700 : FontWeight.w600,
+            _FadingLabel(
+              compactness: compactness,
+              child: Padding(
+                padding: const EdgeInsets.only(top: _labelGap),
+                child: ExcludeSemantics(
+                  // Même règle que les barres iOS et Android : le libellé suit
+                  // peu la taille de texte du téléphone, la place est comptée.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.15,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontSize: 11,
+                          color: color,
+                          fontWeight: _active
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -164,51 +179,52 @@ class DonyNavItem extends StatelessWidget {
     );
   }
 
-  /// Icône seule — le fond (pastille bleue quand actif) est peint par le
-  /// parent via l'indicateur partagé glissant, pas ici (cf. doc de classe).
-  Widget _buildIconPill(ColorScheme cs) {
-    final iconColor = _active ? cs.onPrimary : cs.onSurfaceVariant;
-    final Widget iconWidget = iconAsset != null
-        ? DonyIcon(
-            iconAsset!,
-            key: ValueKey('${index}_${_active ? 'a' : 'i'}'),
-            size: 22,
-            color: iconColor,
-          )
-        : Icon(
-            _active ? icon : outlinedIcon,
-            key: ValueKey('${index}_${_active ? 'a' : 'i'}'),
-            size: 22,
-            color: iconColor,
-          );
+  /// Icône et libellé de l'onglet choisi, lisibles sur la pastille bleu clair
+  /// (5,2:1 en clair, 5,6:1 en sombre).
+  static Color _activeColor(BuildContext context) {
+    if (context.a11y.highContrast) return Theme.of(context).colorScheme.primary;
+    return Theme.of(context).brightness == Brightness.dark
+        ? DonyColors.blueDark300
+        : DonyColors.blue600;
+  }
 
-    return SizedBox(
-      width: pillWidth,
-      height: pillHeight,
-      child: Center(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          transitionBuilder: (child, animation) => ScaleTransition(
-            scale: animation,
-            child: FadeTransition(opacity: animation, child: child),
-          ),
-          child: iconWidget,
-        ),
+  Widget _buildIcon(Color color) {
+    final key = ValueKey('${index}_${_active ? 'a' : 'i'}');
+    final asset = iconAsset;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: animation,
+        child: FadeTransition(opacity: animation, child: child),
       ),
+      child: asset != null
+          ? DonyIcon(
+              _active ? '$asset-active' : asset,
+              key: key,
+              size: _iconSize,
+              color: color,
+            )
+          : Icon(
+              _active ? icon : outlinedIcon,
+              key: key,
+              size: _iconSize,
+              color: color,
+            ),
     );
   }
 
-  /// Photo de profil + anneau primary à l'état actif — mode avatar.
-  Widget _buildAvatar(ColorScheme cs) {
+  /// Photo de profil + anneau primary à l'état choisi — mode avatar.
+  Widget _buildAvatar(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
+      foregroundDecoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
           color: _active ? cs.primary : Colors.transparent,
           width: 2,
+          strokeAlign: BorderSide.strokeAlignOutside,
         ),
       ),
       child: DonyAvatar(
@@ -216,6 +232,33 @@ class DonyNavItem extends StatelessWidget {
         imageUrl: avatarUrl,
         size: DonyAvatarSize.xs,
       ),
+    );
+  }
+}
+
+/// Libellé qui s'efface et rend sa hauteur quand la barre se réduit.
+class _FadingLabel extends StatelessWidget {
+  const _FadingLabel({required this.compactness, required this.child});
+
+  final Animation<double> compactness;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: compactness,
+      child: child,
+      builder: (context, child) {
+        final t = compactness.value;
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1 - t,
+            // Effacé avant la moitié du trajet : jamais de texte rogné.
+            child: Opacity(opacity: (1 - 2.5 * t).clamp(0, 1), child: child),
+          ),
+        );
+      },
     );
   }
 }

@@ -250,6 +250,11 @@ abstract final class DonyColors {
   // 4.85:1.
   static const blueDark50 = Color(0xFF152238); // PrimarySoft dark
 
+  // Barre d'onglets : fond et texte de l'onglet choisi en sombre. blueDark500
+  // sur blueDark100 n'atteint que 3.59:1 ; blueDark300 y fait 5.63:1.
+  static const blueDark100 = Color(0xFF22375F);
+  static const blueDark300 = Color(0xFF8DB3FF);
+
   // Terra accent recalibré
   static const terraDark500 = Color(0xFFE8865B); // ACCENT DARK ★
   static const terraDark50 = Color(0xFF2E1F18); // Fond accent dark

@@ -270,10 +270,11 @@ class _AssistantBubbleOverlayState extends State<AssistantBubbleOverlay> {
       unawaited(router.push(assistantLocationFrom(router)));
     }
 
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
     return AssistantBubble(
       side: side,
       yFraction: y,
-      bottomInset: MainShell.navBarContentHeight,
+      bottomInset: MainShell.navBarHeight(safeBottom) - safeBottom,
       showHint: showHint,
       onTap: open,
       onMoved: (side, y) => prefs.add(AssistantBubbleMoved(side, y)),

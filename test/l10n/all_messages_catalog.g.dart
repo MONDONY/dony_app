@@ -708,7 +708,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shellTabMessages': (l) => l.shellTabMessages,
   'shellTabProfile': (l) => l.shellTabProfile,
   'shellOrbTracking': (l) => l.shellOrbTracking,
-  'shellOrbQrScanner': (l) => l.shellOrbQrScanner,
   'shellPlaceholderConfirmPayment': (l) => l.shellPlaceholderConfirmPayment,
   'shellPlaceholderAdmin': (l) => l.shellPlaceholderAdmin,
   'shellRequestsTitle': (l) => l.shellRequestsTitle,

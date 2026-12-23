@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:dony/app/activity_indicators.dart';
+import 'package:dony/app/nav_bar_compact_cubit.dart';
 import 'package:dony/app/notification_badge_sync.dart';
 import 'package:dony/app/rating_prompt_guard.dart';
 import 'package:dony/app/resume_refresh_policy.dart';
 import 'package:dony/app/wheel_moment_guard.dart';
 import 'package:dony/app/widgets/consent_prompt_host.dart';
+import 'package:dony/app/widgets/dony_nav_capsule.dart';
 import 'package:dony/app/widgets/dony_nav_item.dart';
-import 'package:dony/app/widgets/dony_nav_orb.dart';
-import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
@@ -93,13 +93,16 @@ void notifyDeliveryMomentForRatingQueue(List<RatingRequest> requests) {
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.navigationShell});
 
-  /// Hauteur du contenu de la barre d'onglets, hors safe area.
+  /// Hauteur occupée par la barre d'onglets en bas de l'écran, marge système
+  /// [safeBottom] comprise.
   ///
-  /// Le shell monte ses écrans avec `extendBody: true` : leur contenu passe
-  /// donc *sous* la barre. Un écran scrollable doit réserver
-  /// `navBarContentHeight + MediaQuery.paddingOf(context).bottom` en bas,
-  /// sinon ses derniers éléments sont masqués par la barre.
-  static const double navBarContentHeight = 66;
+  /// Réservé aux éléments posés HORS du shell (bulle de l'assistant). Les
+  /// écrans des onglets sont montés avec `extendBody: true` : leur contenu
+  /// passe *sous* la barre, et `MediaQuery.paddingOf(context).bottom` y vaut
+  /// déjà cette hauteur. Un écran scrollable réserve donc
+  /// `MediaQuery.paddingOf(context).bottom`, sans rien ajouter pour la barre.
+  static double navBarHeight(double safeBottom) =>
+      DonyNavMetrics.slotHeight(safeBottom);
 
   final StatefulNavigationShell navigationShell;
 
@@ -112,6 +115,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   StreamSubscription<int>? _badgeMessagesSub;
   StreamSubscription<int>? _badgeSupportSub;
   bool _ratingPromptShown = false;
+
+  /// Barre d'onglets réduite au défilement de l'écran affiché.
+  final NavBarCompactCubit _navBarCompact = NavBarCompactCubit();
 
   /// Invite « N avis à donner » (file d'avis), au montage et à chaque retour
   /// au premier plan, au plus une fois par 24 h. Sur un back sans la file,
@@ -318,6 +324,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Un onglet s'ouvre toujours avec la barre entière, qu'on l'ait touché ou
+    // qu'une notification y ait mené.
+    if (oldWidget.navigationShell.currentIndex !=
+        widget.navigationShell.currentIndex) {
+      _navBarCompact.expand();
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
     // Un visiteur n'a pas de compte Stripe à rafraîchir.
@@ -380,6 +397,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     _badgeMessagesSub?.cancel();
     _badgeSupportSub?.cancel();
     unawaited(_ratingPrompt.close());
+    unawaited(_navBarCompact.close());
     super.dispose();
   }
 
@@ -460,8 +478,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       }
                     }
                     return Scaffold(
-                      // Le contenu passe DERRIÈRE la bottom nav (bar ancrée dont le
-                      // fond s'étend sous le home indicator). Scaffold injecte la
+                      // Le contenu passe DERRIÈRE la capsule. Scaffold injecte la
                       // hauteur de la nav dans MediaQuery.padding.bottom du body,
                       // donc les écrans en SafeArea réservent l'espace.
                       extendBody: true,
@@ -471,12 +488,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                           const AppUpdatePromptGate(
                             key: ValueKey('app-update-prompt'),
                           ),
-                          Expanded(child: widget.navigationShell),
+                          Expanded(
+                            child: NavBarCompactListener(
+                              cubit: _navBarCompact,
+                              child: widget.navigationShell,
+                            ),
+                          ),
                         ],
                       ),
                       bottomNavigationBar: MainShellBottomNav(
                         currentIndex: widget.navigationShell.currentIndex,
                         onTap: _onTap,
+                        compact: _navBarCompact,
                       ),
                     );
                   },
@@ -490,12 +513,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 }
 
-/// Bottom nav « barre ancrée » : barre pleine opaque flush avec le bord de
-/// l'écran (pas de marge, pas de glass) — plus lisible qu'une île translucide
-/// sur les fonds chargés (carte, listes colorées) derrière. Une pastille
-/// pleine glisse sous l'onglet actif ; l'orb glossy (onglet Suivi / scan QR)
-/// est au même niveau que les 4 autres items, pas surélevé. Theme-aware :
-/// couleurs dérivées du [ColorScheme] / brightness courants.
+/// Barre d'onglets : capsule flottante ([DonyNavCapsule]) détachée des bords,
+/// qui se réduit à ses icônes quand on descend dans la page ([compact]).
+/// Le scan du colis (« Suivi ») est un onglet comme les autres.
 ///
 /// Cinq onglets avec libellés, que le flag des billets d'avion soit allumé ou
 /// non : les billets vivent dans Activités (`/announcements/flights`), plus
@@ -506,23 +526,17 @@ class MainShellBottomNav extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.compact,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  /// Diamètre de l'orb inline — plus petit que [DonyNavOrb.defaultSize]
-  /// pour tenir au même niveau que les icônes des autres items dans
-  /// [MainShell.navBarContentHeight].
-  static const double _orbInlineSize = 40;
+  /// État réduit ou entier ; sans lui, la barre reste entière.
+  final NavBarCompactCubit? compact;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
     return BlocBuilder<AuthBloc, AuthState>(
       buildWhen: (p, c) =>
           (p is AuthAuthenticated) != (c is AuthAuthenticated) ||
@@ -545,194 +559,143 @@ class MainShellBottomNav extends StatelessWidget {
             final tab1Label = context.l10n.shellTabActivity;
             const tab1IconAsset = 'layout-grid';
 
-            return DecoratedBox(
-              // Coins du haut arrondis comme les feuilles (nouveau style,
-              // lot 2) : la barre se pose sur l'écran au lieu de le couper.
-              decoration: BoxDecoration(
-                color: cs.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(DonyRadius.sheet),
+            return DonyNavCapsule(
+              currentIndex: currentIndex,
+              itemCount: 5,
+              compact: compact,
+              itemsBuilder: (compactness) => [
+                // 0 — Accueil
+                _HomeTabItem(
+                  currentIndex: currentIndex,
+                  onTap: () => onTap(0),
+                  compactness: compactness,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark
-                        ? Colors.black.withValues(alpha: 0.45)
-                        : DonyColors.ink800.withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Padding(
-                // Le fond coloré s'étend sous le home indicator ; seul le
-                // contenu (icônes/libellés) respecte la safe area, comme
-                // une tab bar iOS/Android native.
-                padding: EdgeInsets.only(bottom: bottomPadding),
-                child: SizedBox(
-                  height: MainShell.navBarContentHeight,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Stack(
-                      children: [
-                        _SlidingNavIndicator(
-                          currentIndex: currentIndex,
-                          barWidth: constraints.maxWidth,
-                          color: cs.primary,
-                        ),
-                        Row(
-                          children: [
-                            // 0 — Accueil
-                            Expanded(
-                              child: _HomeTabItem(
-                                currentIndex: currentIndex,
-                                onTap: () => onTap(0),
-                              ),
-                            ),
-                            // 1 — Activités (point d'attention = demandes reçues
-                            // + négociations actives, les deux signaux que les
-                            // cartes du hub portent aussi)
-                            //
-                            // Les notifications non lues sont volontairement
-                            // exclues : la boîte de réception s'ouvre depuis la
-                            // cloche de l'Accueil, pas depuis cet onglet. Les
-                            // compter ici allumait un point qu'aucune action de
-                            // l'onglet ne pouvait éteindre — on traitait toutes
-                            // ses demandes, les pastilles des cartes tombaient,
-                            // et le point restait jusqu'à un « Tout lire » sur
-                            // un autre onglet. La cloche porte déjà son propre
-                            // badge chiffré pour ce compteur.
-                            Expanded(
-                              child: Builder(
-                                builder: (context) {
-                                  final pendingRequests = context
-                                      .select<TravelerBidsBloc, int>(
-                                        (b) => b.state is TravelerBidsLoaded
-                                            ? (b.state as TravelerBidsLoaded)
-                                                  .pendingCount
-                                            : 0,
-                                      );
-                                  // Onglet : seulement quand c'est à
-                                  // l'utilisateur de répondre (pas quand on
-                                  // attend la partie adverse). La carte, elle,
-                                  // reste allumée via activeCount.
-                                  final activeNegos = context
-                                      .select<NegotiationListBloc, int>(
-                                        (b) => b.state.actionableCount,
-                                      );
-                                  Widget item(int tripNegos) => DonyNavItem(
-                                    iconAsset: tab1IconAsset,
-                                    label: tab1Label,
-                                    index: 1,
-                                    currentIndex: currentIndex,
-                                    onTap: () => onTap(1),
-                                    showDot:
-                                        pendingRequests > 0 ||
-                                        activeNegos > 0 ||
-                                        tripNegos > 0,
-                                  );
-                                  // Discussions sur le prix d'un trajet
-                                  // (commandes en ligne comprises), comme la
-                                  // tuile « Discussions de prix ».
-                                  if (!getIt
-                                      .isRegistered<BidNegotiationListBloc>()) {
-                                    return item(0);
-                                  }
-                                  return BlocSelector<
-                                    BidNegotiationListBloc,
-                                    BidNegotiationListState,
-                                    int
-                                  >(
-                                    bloc: getIt<BidNegotiationListBloc>(),
-                                    selector: tripNegotiationsAwaitingMe,
-                                    builder: (_, tripNegos) => item(tripNegos),
-                                  );
-                                },
-                              ),
-                            ),
-                            // 2 — Suivi / scan QR : orb au même niveau que
-                            // les autres items, pas surélevé.
-                            Expanded(
-                              child: Center(
-                                child: DonyNavOrb(
-                                  size: _orbInlineSize,
-                                  active: currentIndex == 2,
-                                  onTap: () => onTap(2),
-                                ),
-                              ),
-                            ),
-                            // 3 — Messages
-                            Expanded(
-                              child: Builder(
-                                builder: (context) {
-                                  // `hasRealSession` : un visiteur a un uid
-                                  // anonyme parfaitement valide, mais aucune
-                                  // conversation. Ouvrir le stream sur cet uid
-                                  // n'apporterait qu'une écoute Firestore
-                                  // inutile, refusée par les règles d'accès.
-                                  final uid =
-                                      getIt<FirebaseSessionProbe>()
-                                          .hasRealSession
-                                      ? FirebaseAuth.instance.currentUser?.uid
-                                      : null;
-                                  if (uid == null || uid.isEmpty) {
-                                    // Pendant le sign-out, ou pour un
-                                    // visiteur : pas de stream Firestore
-                                    // (path vide invalide).
-                                    return DonyNavItem(
-                                      iconAsset: 'message-circle',
-                                      label: context.l10n.shellTabMessages,
-                                      index: 3,
-                                      currentIndex: currentIndex,
-                                      onTap: () => onTap(3),
-                                    );
-                                  }
-                                  return StreamBuilder<int>(
-                                    stream: getIt<FirestoreChatRepository>()
-                                        .totalUnreadStream(uid),
-                                    builder: (context, snapshot) {
-                                      return BlocBuilder<
-                                        SupportUnreadCubit,
-                                        int
-                                      >(
-                                        bloc: getIt<SupportUnreadCubit>(),
-                                        builder: (context, supportUnread) {
-                                          return DonyNavItem(
-                                            iconAsset: 'message-circle',
-                                            label:
-                                                context.l10n.shellTabMessages,
-                                            index: 3,
-                                            currentIndex: currentIndex,
-                                            onTap: () => onTap(3),
-                                            badgeCount:
-                                                (snapshot.data ?? 0) +
-                                                supportUnread,
-                                          );
-                                        },
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                            ),
-                            // 4 — Moi (photo de profil style Facebook)
-                            Expanded(
-                              child: DonyNavItem(
-                                iconAsset: 'user',
-                                label: context.l10n.shellTabProfile,
-                                index: 4,
-                                currentIndex: currentIndex,
-                                onTap: () => onTap(4),
-                                isPro: isProAccount,
-                                avatarUrl: authUser?.avatarUrl,
-                                avatarName: authUser?.displayName,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                // 1 — Activités (point d'attention = demandes reçues
+                // + négociations actives, les deux signaux que les
+                // cartes du hub portent aussi)
+                //
+                // Les notifications non lues sont volontairement
+                // exclues : la boîte de réception s'ouvre depuis la
+                // cloche de l'Accueil, pas depuis cet onglet. Les
+                // compter ici allumait un point qu'aucune action de
+                // l'onglet ne pouvait éteindre — on traitait toutes
+                // ses demandes, les pastilles des cartes tombaient,
+                // et le point restait jusqu'à un « Tout lire » sur
+                // un autre onglet. La cloche porte déjà son propre
+                // badge chiffré pour ce compteur.
+                Builder(
+                  builder: (context) {
+                    final pendingRequests = context
+                        .select<TravelerBidsBloc, int>(
+                          (b) => b.state is TravelerBidsLoaded
+                              ? (b.state as TravelerBidsLoaded).pendingCount
+                              : 0,
+                        );
+                    // Onglet : seulement quand c'est à
+                    // l'utilisateur de répondre (pas quand on
+                    // attend la partie adverse). La carte, elle,
+                    // reste allumée via activeCount.
+                    final activeNegos = context
+                        .select<NegotiationListBloc, int>(
+                          (b) => b.state.actionableCount,
+                        );
+                    Widget item(int tripNegos) => DonyNavItem(
+                      iconAsset: tab1IconAsset,
+                      label: tab1Label,
+                      index: 1,
+                      currentIndex: currentIndex,
+                      onTap: () => onTap(1),
+                      compactness: compactness,
+                      showDot:
+                          pendingRequests > 0 ||
+                          activeNegos > 0 ||
+                          tripNegos > 0,
+                    );
+                    // Discussions sur le prix d'un trajet
+                    // (commandes en ligne comprises), comme la
+                    // tuile « Discussions de prix ».
+                    if (!getIt.isRegistered<BidNegotiationListBloc>()) {
+                      return item(0);
+                    }
+                    return BlocSelector<
+                      BidNegotiationListBloc,
+                      BidNegotiationListState,
+                      int
+                    >(
+                      bloc: getIt<BidNegotiationListBloc>(),
+                      selector: tripNegotiationsAwaitingMe,
+                      builder: (_, tripNegos) => item(tripNegos),
+                    );
+                  },
                 ),
-              ),
+                // 2 — Suivi / scan QR
+                DonyNavItem(
+                  iconAsset: 'scan-line',
+                  label: context.l10n.shellOrbTracking,
+                  index: 2,
+                  currentIndex: currentIndex,
+                  onTap: () => onTap(2),
+                  compactness: compactness,
+                ),
+                // 3 — Messages
+                Builder(
+                  builder: (context) {
+                    // `hasRealSession` : un visiteur a un uid
+                    // anonyme parfaitement valide, mais aucune
+                    // conversation. Ouvrir le stream sur cet uid
+                    // n'apporterait qu'une écoute Firestore
+                    // inutile, refusée par les règles d'accès.
+                    final uid = getIt<FirebaseSessionProbe>().hasRealSession
+                        ? FirebaseAuth.instance.currentUser?.uid
+                        : null;
+                    if (uid == null || uid.isEmpty) {
+                      // Pendant le sign-out, ou pour un
+                      // visiteur : pas de stream Firestore
+                      // (path vide invalide).
+                      return DonyNavItem(
+                        iconAsset: 'message-circle',
+                        label: context.l10n.shellTabMessages,
+                        index: 3,
+                        currentIndex: currentIndex,
+                        onTap: () => onTap(3),
+                        compactness: compactness,
+                      );
+                    }
+                    return StreamBuilder<int>(
+                      stream: getIt<FirestoreChatRepository>()
+                          .totalUnreadStream(uid),
+                      builder: (context, snapshot) {
+                        return BlocBuilder<SupportUnreadCubit, int>(
+                          bloc: getIt<SupportUnreadCubit>(),
+                          builder: (context, supportUnread) {
+                            return DonyNavItem(
+                              iconAsset: 'message-circle',
+                              label: context.l10n.shellTabMessages,
+                              index: 3,
+                              currentIndex: currentIndex,
+                              onTap: () => onTap(3),
+                              compactness: compactness,
+                              badgeCount: (snapshot.data ?? 0) + supportUnread,
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+                // 4 — Moi (photo de profil)
+                DonyNavItem(
+                  iconAsset: 'user',
+                  label: context.l10n.shellTabProfile,
+                  index: 4,
+                  currentIndex: currentIndex,
+                  onTap: () => onTap(4),
+                  isPro: isProAccount,
+                  avatarUrl: authUser?.avatarUrl,
+                  avatarName: authUser?.displayName,
+                  compactness: compactness,
+                ),
+              ],
             );
           },
         );
@@ -741,65 +704,18 @@ class MainShellBottomNav extends StatelessWidget {
   }
 }
 
-/// Pastille bleue partagée, glissante, peinte derrière la [Row] d'items de
-/// [MainShellBottomNav] — remplace le fondu indépendant par item pour une
-/// transition de focus continue d'un onglet à l'autre (audit UX bottom nav).
-/// Masquée sur les slots 2 (orb) et 4 (avatar) : ces deux-là ont déjà leur
-/// propre traitement d'état actif (halo / anneau) qui ne se marie pas avec
-/// une pilule pleine.
-class _SlidingNavIndicator extends StatelessWidget {
-  const _SlidingNavIndicator({
-    required this.currentIndex,
-    required this.barWidth,
-    required this.color,
-  });
-
-  final int currentIndex;
-  final double barWidth;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final itemWidth = barWidth / 5;
-    final left =
-        itemWidth * currentIndex + (itemWidth - DonyNavItem.pillWidth) / 2;
-    final visible = currentIndex != 2 && currentIndex != 4;
-
-    return AnimatedPositioned(
-      duration: const Duration(milliseconds: 420),
-      curve: Curves.easeOutCubic,
-      left: left,
-      top: DonyNavItem.pillTopInset,
-      width: DonyNavItem.pillWidth,
-      height: DonyNavItem.pillHeight,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 320),
-        opacity: visible ? 1 : 0,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(DonyRadius.full),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.32),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Premier onglet : « Rechercher » pour l'accueil actuel, « Accueil » (icône
 /// maison) pour le groupe `test` du test A/B, qui voit le nouvel accueil.
 class _HomeTabItem extends StatelessWidget {
-  const _HomeTabItem({required this.currentIndex, required this.onTap});
+  const _HomeTabItem({
+    required this.currentIndex,
+    required this.onTap,
+    required this.compactness,
+  });
 
   final int currentIndex;
   final VoidCallback onTap;
+  final Animation<double> compactness;
 
   Widget _item(BuildContext context, HomeExperience group) {
     final hub = group == HomeExperience.test;
@@ -809,6 +725,7 @@ class _HomeTabItem extends StatelessWidget {
       index: 0,
       currentIndex: currentIndex,
       onTap: onTap,
+      compactness: compactness,
     );
   }
 
