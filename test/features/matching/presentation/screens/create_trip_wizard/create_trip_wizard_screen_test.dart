@@ -1126,7 +1126,10 @@ void main() {
       addTearDown(() => getIt.unregister<TripSeriesCubit>());
 
       await pumpScreen(tester);
-      cubitOf(tester).restore(completeWizardData(), TripWizardStep.summary);
+      cubitOf(tester)
+        ..restore(completeWizardData(), TripWizardStep.summary)
+        // Saisie modifiée : la croix demanderait quoi en faire.
+        ..update((d) => d.copyWith(pricePerKg: 9.5));
       await settle(tester);
       states.add(
         AnnouncementCreated(
@@ -1155,9 +1158,9 @@ void main() {
 
       await tester.tap(find.byTooltip('Fermer'));
       await settle(tester);
+      await settle(tester);
       expect(find.byType(CreateTripWizardScreen), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
 
       answer.complete(readyShoppingOption);
       await settle(tester);

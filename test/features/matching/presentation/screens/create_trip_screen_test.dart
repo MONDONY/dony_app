@@ -77,6 +77,7 @@ import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/data/datasources/help_center_remote_config_datasource.dart';
 import 'package:dony/features/profile/data/repositories/help_center_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/bloc/traveler_status_cubit.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
@@ -1939,6 +1940,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Maison, 5 kg maximum'), findsOneWidget);
       verifyNever(() => fakes.shopping.saveTripOption(any(), any()));
+      final answer = Completer<TripShoppingOption>();
+      when(
+        () => fakes.shopping.saveTripOption(any(), any()),
+      ).thenAnswer((_) => answer.future);
 
       states.add(AnnouncementCreated(_makeFullAnnouncement()));
       await tester.pump();
@@ -1946,6 +1951,18 @@ void main() {
       verify(
         () => fakes.shopping.saveTripOption('ann-full-1', readyShoppingOption),
       ).called(1);
+      // Trajet déjà créé : la croix ne quitte pas et ne propose pas d'en garder
+      // un brouillon, il serait publié deux fois.
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.byType(CreateTripScreen), findsOneWidget);
+      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.byType(DonySuccessScreen), findsNothing);
+      answer.complete(readyShoppingOption);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(DonySuccessScreen), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 5));
