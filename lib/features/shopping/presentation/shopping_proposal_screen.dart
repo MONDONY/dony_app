@@ -51,7 +51,7 @@ typedef ShoppingProposalThreadOpener =
 const double kShoppingProposalFreeMaxKg = 99;
 
 /// « Proposer ma commande » (`/shopping/proposer`), ouvert depuis un trajet
-/// de « Voyageurs pour votre commande » ([ShoppingProposalArgs]).
+/// de « Choisir un voyageur » ([ShoppingProposalArgs]).
 ///
 /// Envoie une proposition de prix au voyageur SANS AUCUN paiement : le
 /// transport se paie après son accord, depuis le fil. Contenu défilant : les
@@ -69,7 +69,7 @@ const double kShoppingProposalFreeMaxKg = 99;
 /// en espèces seules : retour à la vue des voyageurs, relue.
 ///
 /// Succès : le fil de négociation remplace toute la pile, posé sur la
-/// vitrine Shopping ; ni cet écran ni « Voyageurs pour votre commande » (et
+/// vitrine Shopping ; ni cet écran ni « Choisir un voyageur » (et
 /// leur brouillon) ne restent derrière, la même commande ne peut pas repartir
 /// vers un autre voyageur par un retour. Date refusée : retour à
 /// la vue des voyageurs, qui se relit ([ShoppingProposalResult.reloadTrips]).

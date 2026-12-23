@@ -204,7 +204,7 @@ void main() {
     serve(_page());
     await pump(tester);
 
-    expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
+    expect(find.text('Choisir un voyageur'), findsOneWidget);
     expect(find.text('Chez le voyageur vers le 22 déc.'), findsOneWidget);
     expect(
       find.text('Zara annonce 3 à 7 jours : nous retenons la fin du délai'),

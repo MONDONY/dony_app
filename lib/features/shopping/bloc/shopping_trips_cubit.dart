@@ -18,7 +18,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// sans lui (le back retombe sur le pays du profil).
 const Duration kShoppingTripsProfileTimeout = Duration(seconds: 4);
 
-/// État de « Voyageurs pour votre commande ».
+/// État de « Choisir un voyageur ».
 sealed class ShoppingTripsState extends Equatable {
   const ShoppingTripsState();
 }
@@ -109,7 +109,7 @@ final class ShoppingTripsError extends ShoppingTripsState {
   List<Object?> get props => [code];
 }
 
-/// Pilote « Voyageurs pour votre commande » (`/shopping/voyageurs`) : les
+/// Pilote « Choisir un voyageur » (`/shopping/voyageurs`) : les
 /// trajets en avion compatibles avec la livraison d'UNE boutique
 /// ([ShoppingCartDraft.merchantCodes]), lus par
 /// [ShoppingRepository.shoppingTrips] (repli local sur un ancien back).

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/mock_analytics_backend.dart';
 
 class _MockFlagBackend extends Mock implements FeatureFlagBackend {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 void main() {
   late _MockFlagBackend flags;
@@ -56,6 +59,60 @@ void main() {
         () => flags.flag('k'),
       ).thenAnswer((_) => Completer<Object?>().future);
       expect(await service.enabled('k'), isFalse);
+    });
+
+    test('réponse arrivée après le délai : rendue à onLate', () async {
+      final service = await enabledService(
+        timeout: const Duration(milliseconds: 10),
+      );
+      final slow = Completer<Object?>();
+      final late = <bool>[];
+      when(() => flags.flag('k')).thenAnswer((_) => slow.future);
+
+      expect(await service.enabled('k', onLate: late.add), isFalse);
+      expect(late, isEmpty);
+      slow.complete(true);
+      await pumpEventQueue();
+
+      expect(late, [true]);
+    });
+
+    test('réponse à temps ou erreur tardive : onLate jamais appelé', () async {
+      final service = await enabledService(
+        timeout: const Duration(milliseconds: 10),
+      );
+      final late = <bool>[];
+      when(() => flags.flag('k')).thenAnswer((_) async => true);
+      expect(await service.enabled('k', onLate: late.add), isTrue);
+
+      final slow = Completer<Object?>();
+      when(() => flags.flag('k')).thenAnswer((_) => slow.future);
+      expect(await service.enabled('k', onLate: late.add), isFalse);
+      slow.completeError(PlatformException(code: 'x'));
+      await pumpEventQueue();
+
+      expect(late, isEmpty);
+    });
+
+    test('consentement retiré avant la réponse tardive : ignorée', () async {
+      final analytics = _MockAnalytics();
+      var granted = true;
+      when(() => analytics.isEnabled).thenAnswer((_) => granted);
+      final service = FeatureFlagsService(
+        analytics,
+        backend: flags,
+        timeout: const Duration(milliseconds: 10),
+      );
+      final slow = Completer<Object?>();
+      final late = <bool>[];
+      when(() => flags.flag('k')).thenAnswer((_) => slow.future);
+
+      expect(await service.enabled('k', onLate: late.add), isFalse);
+      granted = false;
+      slow.complete(true);
+      await pumpEventQueue();
+
+      expect(late, isEmpty);
     });
 
     test('false sans mesure active : le flag n’est pas lu', () async {

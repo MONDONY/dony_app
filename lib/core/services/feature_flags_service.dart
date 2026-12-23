@@ -53,16 +53,46 @@ class FeatureFlagsService {
   /// `true`, ou par une variante autre que `control`/`false` (un flag multivarié
   /// lu comme interrupteur). Mesure inactive, flag absent, éteint, erreur ou
   /// délai dépassé : `false`, la fonctionnalité reste cachée.
-  Future<bool> enabled(String key) async {
+  ///
+  /// [onLate] reçoit la valeur quand le SDK répond après le délai (téléphone
+  /// lent au démarrage) : sans lui, elle serait perdue jusqu'au prochain
+  /// rechargement des flags, parfois jusqu'à la prochaine ouverture de l'app.
+  /// Jamais appelé si la réponse est arrivée à temps, si elle est une erreur,
+  /// ou si la mesure a été coupée entre-temps.
+  Future<bool> enabled(String key, {void Function(bool on)? onLate}) async {
     if (!_analytics.isEnabled) return false;
+    final Future<Object?> reading;
     try {
-      final value = await _backend.flag(key).timeout(_timeout);
-      if (value is bool) return value;
-      return value is String && value.isNotEmpty && value != 'control';
+      reading = _backend.flag(key);
+    } on Object {
+      return false;
+    }
+    try {
+      return _isOn(await reading.timeout(_timeout));
+    } on TimeoutException {
+      if (onLate != null) unawaited(_relayLate(reading, onLate));
+      return false;
     } on Object {
       return false;
     }
   }
+
+  Future<void> _relayLate(
+    Future<Object?> reading,
+    void Function(bool on) onLate,
+  ) async {
+    final bool on;
+    try {
+      on = _isOn(await reading);
+    } on Object {
+      return;
+    }
+    if (_analytics.isEnabled) onLate(on);
+  }
+
+  static bool _isOn(Object? value) => value is bool
+      ? value
+      : value is String && value.isNotEmpty && value != 'control';
 
   /// Variante d'un flag multivarié (`control`, `test`…), ou `null` : mesure
   /// inactive, flag absent, éteint (`false`), booléen, erreur ou délai dépassé.

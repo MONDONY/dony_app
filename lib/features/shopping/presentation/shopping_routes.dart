@@ -70,13 +70,13 @@ class ShoppingSiteArgs {
 bool shoppingSiteRouteOpen(ShoppingSiteArgs? args) =>
     args?.bidId != null ? shoppingEnabled() : shoppingVisible();
 
-/// « Voyageurs pour votre commande » : trajets en avion compatibles avec la
+/// « Choisir un voyageur » : trajets en avion compatibles avec la
 /// livraison du marchand, ouverts par « Trouver un voyageur » de « Ma
 /// sélection » (`extra` = [ShoppingTripsArgs]). Sans `extra` (restauration,
 /// lien), renvoi à la vitrine.
 const kShoppingTripsRoute = '/shopping/voyageurs';
 
-/// Ce que l'écran « Voyageurs pour votre commande » reçoit en `extra` : le
+/// Ce que l'écran « Choisir un voyageur » reçoit en `extra` : le
 /// brouillon d'une seule boutique posé par « Trouver un voyageur ».
 @immutable
 class ShoppingTripsArgs {
@@ -103,7 +103,7 @@ class ShoppingTripsArgs {
 /// (restauration, lien), renvoi à la vitrine.
 const kShoppingProposalRoute = '/shopping/proposer';
 
-/// Ce que « Proposer ma commande » rend à « Voyageurs pour votre commande »
+/// Ce que « Proposer ma commande » rend à « Choisir un voyageur »
 /// en se fermant (`pop`).
 enum ShoppingProposalResult {
   /// La date de livraison ne tient plus (422 `shopping-delivery-too-early`

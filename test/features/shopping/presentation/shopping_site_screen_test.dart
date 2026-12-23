@@ -80,7 +80,7 @@ void main() {
   /// Carte du bas créée par l'écran (dernière instance).
   ShoppingSiteCardCubit? cardCubit;
 
-  /// `extra` reçu par « Voyageurs pour votre commande » (« Trouver un
+  /// `extra` reçu par « Choisir un voyageur » (« Trouver un
   /// voyageur »).
   Object? searchExtra;
 

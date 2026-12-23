@@ -175,6 +175,24 @@ const _accountSegmentPrefixes = [
   'motdepasse',
 ];
 
+/// Caisse d'une boutique de la vitrine que les règles générales manquent,
+/// adresses relevées dans l'app le 23/12, limitée à son hôte :
+/// - Zara : `/fr/fr/shop/<numéro de commande>/user/personal-data`, atteinte
+///   sans compte, sans aucun mot de paiement ; son panier est `/shop/cart` ;
+/// - Amazon : `/checkout/entry/cart` ouvre la caisse, malgré son nom.
+bool _isShopPaymentPage(String host, List<String> segments) {
+  if (_isHost(host, 'zara.com')) {
+    final order = segments.indexOf('shop') + 1;
+    return order > 0 &&
+        order < segments.length &&
+        _onlyDigits.hasMatch(segments[order]);
+  }
+  return _amazonHost.hasMatch(host) && segments.contains('checkout');
+}
+
+final _onlyDigits = RegExp(r'^\d+$');
+final _amazonHost = RegExp(r'(^|\.)amazon\.[a-z.]+$');
+
 /// [page] est-elle la caisse d'un marchand (choix de la livraison ou
 /// paiement) ? Ni le panier, ni la connexion, ni le compte.
 ///
@@ -186,6 +204,9 @@ bool isShoppingPaymentPage(Uri page) {
     for (final raw in page.pathSegments)
       if (raw.isNotEmpty) _stem(raw.toLowerCase()),
   ];
+  final host = page.host.toLowerCase();
+  // Avant les mots de compte : la caisse de Zara passe par `/user/`.
+  if (_isShopPaymentPage(host, segments)) return true;
   if (segments.any(
     (s) =>
         _accountSegments.contains(s) ||
@@ -195,7 +216,6 @@ bool isShoppingPaymentPage(Uri page) {
   }
   final last = segments.where((s) => s != 'index').lastOrNull;
   if (_cartSegments.contains(last)) return false;
-  final host = page.host.toLowerCase();
   return _paymentHostPrefixes.any(host.startsWith) ||
       segments.any(_paymentSegments.contains);
 }
@@ -250,7 +270,11 @@ bool isShoppingProductPageReadable(Uri page) =>
 /// [ShoppingPageRefusal.listing] ensuite : [isShoppingListingPage] ou
 /// [isShoppingHomePage].
 ShoppingPageRefusal? shoppingPageRefusal(Uri page) {
-  if (_isSensitivePage(page)) return ShoppingPageRefusal.sensitive;
+  // Une caisse n'est jamais lue, y compris celles que seule la règle de
+  // l'alerte connaît ([isShoppingPaymentPage]).
+  if (_isSensitivePage(page) || isShoppingPaymentPage(page)) {
+    return ShoppingPageRefusal.sensitive;
+  }
   if (isShoppingListingPage(page) || isShoppingHomePage(page)) {
     return ShoppingPageRefusal.listing;
   }
@@ -266,6 +290,11 @@ bool _isSensitivePage(Uri page) {
   final host = page.host.toLowerCase();
   for (final prefix in _refusedHostPrefixes) {
     if (host.startsWith(prefix)) return true;
+  }
+  // Panier d'Amazon sur téléphone ; sa fiche mobile est `/gp/aw/d/…`.
+  if (_amazonHost.hasMatch(host) &&
+      '${page.path.toLowerCase()}/'.startsWith('/gp/aw/c/')) {
+    return true;
   }
   for (final raw in page.pathSegments) {
     final segment = raw.toLowerCase();

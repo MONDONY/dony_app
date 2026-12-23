@@ -235,7 +235,7 @@ void main() {
     expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
   });
 
-  test('noms exacts de « Voyageurs pour votre commande »', () {
+  test('noms exacts de « Choisir un voyageur »', () {
     expect(AnalyticsEvents.shoppingTripsViewed, 'shopping_trips_viewed');
     expect(AnalyticsEvents.shoppingTripsEmpty, 'shopping_trips_empty');
     expect(AnalyticsEvents.shoppingTripsFailed, 'shopping_trips_failed');

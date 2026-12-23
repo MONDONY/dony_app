@@ -2297,7 +2297,7 @@ abstract final class AnalyticsEvents {
   /// « Trouver un voyageur » touché dans « Ma liste » ou dans « En
   /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
-  /// jamais de lien de panier) et « Voyageurs pour votre commande »
+  /// jamais de lien de panier) et « Choisir un voyageur »
   /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site), `items` (articles de la boutique dans le
@@ -2306,7 +2306,7 @@ abstract final class AnalyticsEvents {
   /// avant de payer », `site_bar` : « Réserver » sous le site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
-  /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
+  /// « Choisir un voyageur » (`/shopping/voyageurs`) affiché avec
   /// au moins un trajet compatible, à l'ouverture et à chaque relecture
   /// (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
   /// proposition, nombre), `slow` (boutique à livraison lente) et `count`
@@ -2327,7 +2327,7 @@ abstract final class AnalyticsEvents {
   /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
   static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
 
-  /// Trajet touché dans « Voyageurs pour votre commande » : la proposition
+  /// Trajet touché dans « Choisir un voyageur » : la proposition
   /// s'ouvre (`ShoppingTripsCubit.chooseTrip`). Propriété `rank` (place du
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';

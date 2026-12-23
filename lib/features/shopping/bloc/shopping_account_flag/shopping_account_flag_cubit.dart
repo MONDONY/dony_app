@@ -18,8 +18,9 @@ const kShoppingAccountFlag = 'shopping-achat-en-ligne';
 /// Même modèle que le groupe du nouvel accueil (`HomeExperienceCubit`) :
 /// - lu par [FeatureFlagsService.enabled] : sans mesure active (consentement
 ///   analytics refusé ou pas encore donné, build sans clé PostHog), flag
-///   inconnu, éteint, en erreur ou trop lent, la valeur est fausse et le
-///   Shopping reste caché ;
+///   inconnu, éteint ou en erreur, la valeur est fausse et le Shopping reste
+///   caché ; trop lent, il est caché puis apparaît dès que la réponse
+///   arrive ;
 /// - valeur gardée pour la session (singleton GetIt), relue à chaque
 ///   rechargement des flags ([FeatureFlagsService.reloaded], rappel
 ///   `onFeatureFlags` après l'identification) : la valeur lue pour un
@@ -54,9 +55,12 @@ class ShoppingAccountFlagCubit extends Cubit<bool> {
   /// Lit le flag pour le compte courant.
   Future<void> load() async {
     final ticket = ++_ticket;
-    final on = await _flags.enabled(kShoppingAccountFlag);
-    if (isClosed || ticket != _ticket) return;
-    _apply(on);
+    void apply(bool on) {
+      if (isClosed || ticket != _ticket) return;
+      _apply(on);
+    }
+
+    apply(await _flags.enabled(kShoppingAccountFlag, onLate: apply));
   }
 
   /// Déconnexion ou changement de compte : le Shopping redevient invisible
