@@ -1,11 +1,10 @@
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:flutter/foundation.dart';
 
-/// Départs demandés d'un coup à `GET /announcements/shopping-departures`.
-const int kShoppingDeparturesPageSize = 10;
-
-/// Plafond du back : au-delà, la liste ne s'allonge plus.
-const int kShoppingDeparturesMax = 50;
+/// Départs demandés d'un coup à `GET /announcements/shopping-departures`, le
+/// plafond du back : un voyageur qui a beaucoup de dates ne doit pas cacher les
+/// autres.
+const int kShoppingDeparturesPageSize = 50;
 
 /// Un voyageur qui part vers la ville demandée, avec le dernier jour pour
 /// commander dans chaque boutique (yadony-back, `ShoppingDeparturesResponse`).
@@ -47,6 +46,68 @@ class ShoppingDeparture {
   String toString() =>
       'ShoppingDeparture(${trip.id}, on time: ${orderBefore.length}, '
       'late: ${lateMerchants.length})';
+}
+
+/// Un voyageur et ses départs vers la ville, du plus proche au plus lointain :
+/// une seule ligne de « Qui vous l'apporte ? », quel que soit le nombre de ses
+/// dates.
+@immutable
+class ShoppingTraveler {
+  ShoppingTraveler._(List<ShoppingDeparture> departures)
+    : departures = List.unmodifiable(departures);
+
+  /// Jamais vide.
+  final List<ShoppingDeparture> departures;
+
+  /// Regroupe [departures] par voyageur, dans l'ordre de leur premier départ.
+  ///
+  /// Deux annonces du même voyageur, le même jour, depuis la même ville : une
+  /// seule date, la première du back (la moins chère), ou celle qui est déjà
+  /// choisie ([selectedId]).
+  static List<ShoppingTraveler> group(
+    List<ShoppingDeparture> departures, {
+    String? selectedId,
+  }) {
+    final byTraveler = <String, List<ShoppingDeparture>>{};
+    for (final d in departures) {
+      final id = d.trip.travelerId;
+      final own = byTraveler.putIfAbsent(
+        id.isEmpty ? 'trip-${d.trip.id}' : id,
+        () => [],
+      );
+      final twin = own.indexWhere(
+        (o) => _sameDay(o, d) && _city(o) == _city(d),
+      );
+      if (twin < 0) {
+        own.add(d);
+      } else if (d.trip.id == selectedId) {
+        own[twin] = d;
+      }
+    }
+    return [for (final own in byTraveler.values) ShoppingTraveler._(own)];
+  }
+
+  /// Départ choisi s'il est à lui.
+  ShoppingDeparture? selected(String? tripId) {
+    for (final d in departures) {
+      if (d.trip.id == tripId) return d;
+    }
+    return null;
+  }
+
+  /// Il part aussi le jour de [departure] depuis une autre ville : la date
+  /// seule ne suffit pas à les départager.
+  bool sameDayElsewhere(ShoppingDeparture departure) => departures.any(
+    (d) => _sameDay(d, departure) && _city(d) != _city(departure),
+  );
+
+  static bool _sameDay(ShoppingDeparture a, ShoppingDeparture b) {
+    final (x, y) = (a.trip.departureDate, b.trip.departureDate);
+    return x.year == y.year && x.month == y.month && x.day == y.day;
+  }
+
+  static String _city(ShoppingDeparture d) =>
+      d.trip.departureCity.trim().toLowerCase();
 }
 
 /// Première page des prochains départs, du plus proche au plus lointain.

@@ -676,6 +676,28 @@ void main() {
       expect(kept.orderBefore, {'zara': DateTime(2027, 1, 10)});
     });
 
+    testWidgets('boutique trop lente : la boutique est nommée, jamais « plus '
+        'disponible »', (tester) async {
+      final late = ShoppingTripChoice(
+        tripId: 'moussa',
+        travelerName: 'Moussa D.',
+        departureDate: DateTime(2027, 1, 5),
+        destination: abidjan,
+        lateMerchants: const {'zara'},
+      );
+      recheck(() async => null);
+      serveCity(_page(trips: [fanta().trip]));
+      await pump(tester, choice: late);
+      expect(
+        find.text(
+          'Zara livre trop tard pour Moussa (départ le 5 janv.). Choisissez '
+          'un autre départ, votre liste est gardée.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('plus disponible'), findsNothing);
+    });
+
     testWidgets('relecture impossible : la liste, sans rien affirmer', (
       tester,
     ) async {

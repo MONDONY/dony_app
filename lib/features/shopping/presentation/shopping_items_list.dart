@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -51,9 +52,14 @@ class ShoppingItemsList extends StatelessWidget {
     this.merchantName,
     this.launcher,
     this.onOpenItem,
+    this.localImages = const {},
   });
 
   final List<ShoppingItem> items;
+
+  /// Photos gardées sur le téléphone, par identifiant d'article, pour un
+  /// article que le back ne connaît pas encore (proposition pas envoyée).
+  final Map<String, String> localImages;
 
   /// Lignes montrées avant « + N autres articles ».
   final int maxRows;
@@ -80,6 +86,7 @@ class ShoppingItemsList extends StatelessWidget {
             if (i > 0) const Divider(height: DonySpacing.base),
             _ItemRow(
               item: shown[i],
+              localImage: localImages[shown[i].id],
               onOpen: () => unawaited(_open(context, shown[i])),
             ),
           ],
@@ -104,6 +111,7 @@ class ShoppingItemsList extends StatelessWidget {
       child: Builder(
         builder: (sheetContext) => ShoppingItemsList(
           items: items,
+          localImages: localImages,
           maxRows: items.length,
           forTraveler: forTraveler,
           merchantCode: merchantCode,
@@ -163,9 +171,14 @@ bool _canOpen(ShoppingItem item) =>
     isValidShoppingItemUrl(item.productUrl.toString());
 
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item, required this.onOpen});
+  const _ItemRow({
+    required this.item,
+    required this.localImage,
+    required this.onOpen,
+  });
 
   final ShoppingItem item;
+  final String? localImage;
   final VoidCallback onOpen;
 
   static const double _thumb = 56;
@@ -187,7 +200,7 @@ class _ItemRow extends StatelessWidget {
       key: Key('shopping-items-row-${item.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Thumbnail(item: item, size: _thumb),
+        _Thumbnail(item: item, localImage: localImage, size: _thumb),
         const SizedBox(width: DonySpacing.md),
         Expanded(
           child: Column(
@@ -244,16 +257,23 @@ class _ItemRow extends StatelessWidget {
 
 /// Vignette de l'article : l'image servie (URL signée d'une heure, mise en
 /// cache sur l'identifiant de l'article, donc rechargée seulement si
-/// l'article change), ou une icône sans image ou si elle ne se charge pas.
+/// l'article change), sinon celle du téléphone, ou une icône sans image ou si
+/// elle ne se charge pas.
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.item, required this.size});
+  const _Thumbnail({
+    required this.item,
+    required this.localImage,
+    required this.size,
+  });
 
   final ShoppingItem item;
+  final String? localImage;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final url = item.imageUrl;
+    final local = localImage;
     final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
     return ExcludeSemantics(
       child: ClipRRect(
@@ -261,7 +281,15 @@ class _Thumbnail extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: url == null
-              ? const _Placeholder()
+              ? local == null
+                    ? const _Placeholder()
+                    : Image.file(
+                        File(local),
+                        fit: BoxFit.cover,
+                        cacheWidth: cache,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const _Placeholder(),
+                      )
               : CachedNetworkImage(
                   imageUrl: url,
                   cacheKey: item.id.isEmpty

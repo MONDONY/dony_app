@@ -10,6 +10,8 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/parcel_value_field.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
+    show firstNameOf;
 import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart'
@@ -640,6 +642,9 @@ class _OrderCard extends StatelessWidget {
                     merchantCode: items[i].merchantCode,
                   ),
               ],
+              localImages: {
+                for (final item in items) item.localId: ?item.localImagePath,
+              },
               forTraveler: false,
               merchantCode: cart.merchantCode,
               merchantName: cart.merchantName,
@@ -650,8 +655,8 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-/// Trajet choisi et date de livraison estimée (fin du délai de la boutique),
-/// en lecture seule.
+/// Trajet et voyageur choisis, date de livraison estimée (fin du délai de la
+/// boutique), en lecture seule.
 class _TripCard extends StatelessWidget {
   const _TripCard({required this.args});
 
@@ -663,6 +668,8 @@ class _TripCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final trip = args.trip;
+    final traveler = firstNameOf(trip.traveler?.displayName);
+    final departure = shoppingEstimatedDayLabel(l, trip.departureDate);
     const tabular = [FontFeature.tabularFigures()];
     return BidFormCard(
       padding: const EdgeInsets.all(DonySpacing.base),
@@ -674,13 +681,15 @@ class _TripCard extends StatelessWidget {
             style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: DonySpacing.xxs),
-          Text(
-            l.shoppingProposalDeparture(
-              shoppingEstimatedDayLabel(l, trip.departureDate),
-            ),
-            style: tt.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontFeatures: tabular,
+          DonyReplayMask(
+            child: Text(
+              traveler.isEmpty
+                  ? l.shoppingProposalDeparture(departure)
+                  : l.shoppingProposalTraveler(traveler, departure),
+              style: tt.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontFeatures: tabular,
+              ),
             ),
           ),
           const SizedBox(height: DonySpacing.sm),

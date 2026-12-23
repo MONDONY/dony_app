@@ -20,6 +20,8 @@ import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingEstimatedDayLabel;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -53,8 +55,8 @@ typedef ShoppingTripsAlertOpener =
 /// Voyageur déjà choisi sur l'accueil Shopping ([ShoppingTripsArgs.choice]) :
 /// il est revérifié d'abord ([ShoppingTripCheckCubit]) et la proposition
 /// s'ouvre avec lui, sans montrer la liste ; elle est derrière, pour en
-/// changer. S'il n'est plus disponible, un bandeau le dit au-dessus des
-/// autres voyageurs.
+/// changer. S'il n'est plus disponible, ou si la boutique livre après son
+/// départ, un bandeau le dit au-dessus des autres voyageurs.
 ///
 /// [onTripChosen] et [openAlert] remplacent la navigation dans les tests.
 class ShoppingTripsScreen extends StatelessWidget {
@@ -132,10 +134,8 @@ class _ShoppingTripsView extends StatelessWidget {
       ? _list(context, gone: null)
       : BlocConsumer<ShoppingTripCheckCubit, ShoppingTripCheckState>(
           listener: _onChecked,
-          builder: (context, check) => _list(
-            context,
-            gone: check is ShoppingTripGone ? check.traveler : null,
-          ),
+          builder: (context, check) =>
+              _list(context, gone: check is ShoppingTripGone ? check : null),
         );
 
   /// Voyageur revérifié : la proposition avec lui, ou les autres voyageurs.
@@ -163,6 +163,21 @@ class _ShoppingTripsView extends StatelessWidget {
     }
   }
 
+  /// La boutique livre trop tard, ou le voyageur n'est plus disponible.
+  String _goneMessage(AppLocalizations l, ShoppingTripGone gone) {
+    final name = firstNameOf(gone.traveler);
+    final date = gone.tooLateFor;
+    return date == null
+        ? l.shoppingTravelerGoneForOrder(
+            name.isEmpty ? l.shoppingTravelerFallback : name,
+          )
+        : l.shoppingShopLateForOrder(
+            draft.merchantName ?? l.shoppingThisSite,
+            name.isEmpty ? l.shoppingTravelerFallbackMid : name,
+            shoppingEstimatedDayLabel(l, date),
+          );
+  }
+
   void _loadList(BuildContext context) => unawaited(
     context.read<ShoppingTripsCubit>().load(
       draft,
@@ -170,7 +185,7 @@ class _ShoppingTripsView extends StatelessWidget {
     ),
   );
 
-  Widget _list(BuildContext context, {required String? gone}) {
+  Widget _list(BuildContext context, {required ShoppingTripGone? gone}) {
     final l = context.l10n;
     final h = DonyLayout.hPadding(context);
     final state = context.watch<ShoppingTripsCubit>().state;
@@ -194,12 +209,7 @@ class _ShoppingTripsView extends StatelessWidget {
               child: DonyStatusBanner(
                 key: const Key('shopping-trips-gone'),
                 type: DonyStatusBannerType.warning,
-                message: l.shoppingTravelerGoneForOrder(switch (firstNameOf(
-                  gone,
-                )) {
-                  '' => l.shoppingTravelerFallback,
-                  final name => name,
-                }),
+                message: _goneMessage(l, gone),
               ),
             ),
           ),

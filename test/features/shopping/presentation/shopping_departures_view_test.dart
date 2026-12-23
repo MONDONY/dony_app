@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -7,6 +9,8 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
@@ -48,8 +52,12 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 
 class _MockUser extends Mock implements UserModel {}
 
+class _MockConnectivity extends MockCubit<ConnectivityState>
+    implements ConnectivityCubit {}
+
 Finder _shop(String code) => find.byKey(Key('shopping-shop-$code'));
 Finder _traveler(String id) => find.byKey(ValueKey('shopping-departure-$id'));
+Finder _date(String id) => find.byKey(ValueKey('shopping-date-$id'));
 final _oneItem = find.byKey(const Key('shopping-one-item'));
 final _late = find.byKey(const Key('shopping-late-shops'));
 final _linkField = find.descendant(
@@ -122,6 +130,7 @@ void main() {
     double textScale = 1,
     UserModel? user,
     ThemeData? theme,
+    ConnectivityCubit? network,
   }) async {
     await getIt.reset();
     getIt
@@ -164,8 +173,12 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      BlocProvider<AuthBloc>.value(
-        value: auth,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: auth),
+          if (network != null)
+            BlocProvider<ConnectivityCubit>.value(value: network),
+        ],
         child: MaterialApp.router(
           routerConfig: router,
           theme: theme ?? AppTheme.light(),
@@ -267,6 +280,143 @@ void main() {
     // Personne ne rattrape AliExpress : le constat seul.
     expect(_late, findsOneWidget);
     expect(find.textContaining('Voir '), findsNothing);
+  });
+
+  group('un voyageur, plusieurs départs', () {
+    ShoppingDeparturesState twice({
+      String selected = 'moussa',
+      List<ShoppingDeparture>? departures,
+    }) => ShoppingDeparturesState(
+      status: ShoppingDeparturesStatus.loaded,
+      destination: abidjan,
+      departures: departures ?? [moussa(), moussaLater(), fanta()],
+      selectedId: selected,
+    );
+
+    testWidgets('une seule ligne, ses dates dessous', (tester) async {
+      await pump(tester, twice());
+      expect(find.text('Moussa D.'), findsOneWidget);
+      expect(find.text('Part mar. 5 janv.'), findsOneWidget);
+      expect(find.text('5\u00a0janv.'), findsOneWidget);
+      expect(find.text('19\u00a0janv.'), findsOneWidget);
+      // Un seul départ : pas de dates à choisir.
+      expect(_date('fanta'), findsNothing);
+    });
+
+    testWidgets('autre voyageur choisi : ses dates se replient en une '
+        'phrase', (tester) async {
+      await pump(tester, twice(selected: 'fanta'));
+      expect(find.text('+ 1 autre date'), findsOneWidget);
+      expect(_date('moussa-2'), findsNothing);
+      await tester.tap(_traveler('moussa'));
+      await settle(tester);
+      expect(cubit!.state.selectedId, 'moussa');
+      expect(_date('moussa-2'), findsOneWidget);
+    });
+
+    testWidgets('date touchée : départ, boutiques et prix suivent', (
+      tester,
+    ) async {
+      await pump(tester, twice());
+      await tester.tap(_date('moussa-2'));
+      await settle(tester);
+      expect(cubit!.state.selectedId, 'moussa-2');
+      expect(find.text('Part mar. 19 janv.'), findsNWidgets(2));
+      expect(_shop('shein'), findsOneWidget);
+      verify(
+        () => analytics.logEvent(
+          'shopping_departure_chosen',
+          properties: {'rank': 1, 'source': 'date'},
+        ),
+      ).called(1);
+      // Sa propre ligne touchée : la date choisie reste.
+      await tester.tap(find.text('Moussa D.'));
+      await settle(tester);
+      expect(cubit!.state.selectedId, 'moussa-2');
+    });
+
+    testWidgets('boutique en retard : la date, jamais « trop tard pour '
+        'Moussa, voir Moussa »', (tester) async {
+      await pump(tester, twice(departures: [moussa(), moussaLater()]));
+      expect(
+        find.text('Shein, Temu : trop tard pour le 5\u00a0janv.'),
+        findsOneWidget,
+      );
+      expect(find.text('Voir Moussa'), findsNothing);
+      await tester.tap(find.text('Voir le 19\u00a0janv.'));
+      await settle(tester);
+      expect(cubit!.state.selectedId, 'moussa-2');
+      expect(
+        find.text('AliExpress : trop tard pour le 19\u00a0janv.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('même jour depuis deux villes : la ville départage', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        twice(
+          departures: [
+            moussa(),
+            moussaLater(
+              id: 'lyon',
+              departure: DateTime(2027, 1, 5),
+              departureCity: 'Lyon',
+            ),
+          ],
+        ),
+      );
+      expect(find.text('5\u00a0janv., Paris'), findsOneWidget);
+      expect(find.text('5\u00a0janv., Lyon'), findsOneWidget);
+    });
+
+    testWidgets('lien d une boutique en retard : l autre date du même '
+        'voyageur', (tester) async {
+      await pump(tester, twice(departures: [moussa(), moussaLater()]));
+      await tester.tap(_oneItem);
+      await settle(tester);
+      await tester.enterText(_linkField, 'https://fr.shein.com/robe-p-1.html');
+      await settle(tester);
+      expect(
+        find.text('Shein livre trop tard pour le 5 janv.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Moussa part aussi le 19 janv. : à commander avant le 3 janvier.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Ouvrir pour le 19 janv.'));
+      await settle(tester);
+      expect(ShoppingTripChoiceStore.value?.tripId, 'moussa-2');
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('12 dates à 360 dp, ${locale.languageCode} : aucun '
+          'débordement', (tester) async {
+        for (final scale in [1.0, 1.3]) {
+          await pump(
+            tester,
+            twice(
+              departures: [
+                moussa(),
+                for (var i = 0; i < 11; i++)
+                  moussaLater(id: 'm$i', departure: DateTime(2027, 1, 9 + i)),
+                fanta(),
+              ],
+            ),
+            locale: locale,
+            textScale: scale,
+            size: const Size(360, 2400),
+          );
+          expect(tester.takeException(), isNull, reason: '$scale');
+          expect(_date('m10'), findsOneWidget);
+        }
+      });
+    }
   });
 
   testWidgets('écran resté ouvert au-delà du dernier jour : trop tard, plus '
@@ -412,6 +562,61 @@ void main() {
     expect(find.byKey(const Key('shopping-home-search')), findsOneWidget);
     expect(find.byKey(const Key('shopping-merchant-zara')), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  group('accueil d avant après une panne : nouvel essai', () {
+    const down = ShoppingDeparturesState(
+      status: ShoppingDeparturesStatus.unavailable,
+      destination: abidjan,
+    );
+
+    void comeBack(WidgetTester tester) => tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+    testWidgets('connexion retrouvée, une fois par retour', (tester) async {
+      final network = _MockConnectivity();
+      final states = StreamController<ConnectivityState>.broadcast();
+      addTearDown(states.close);
+      whenListen(
+        network,
+        states.stream,
+        initialState: const ConnectivityState(status: ConnectivityStatus.weak),
+      );
+      await pump(tester, down, network: network);
+      expect(cubit!.retries, 0);
+      states.add(const ConnectivityState(justReconnected: true));
+      await settle(tester);
+      expect(cubit!.retries, 1);
+      // Le bandeau vert qui s'efface n'est pas un retour de plus.
+      states.add(const ConnectivityState());
+      await settle(tester);
+      expect(cubit!.retries, 1);
+    });
+
+    testWidgets('app reprise', (tester) async {
+      await pump(tester, down);
+      comeBack(tester);
+      expect(cubit!.retries, 1);
+    });
+
+    testWidgets('recherche en cours de saisie : jamais remplacée', (
+      tester,
+    ) async {
+      await pump(tester, down);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('shopping-home-search')),
+          matching: find.byType(EditableText),
+        ),
+        'zara',
+      );
+      await settle(tester);
+      comeBack(tester);
+      expect(cubit!.retries, 0);
+    });
   });
 
   testWidgets('voyageur choisi parti entre-temps : dit une fois', (
@@ -646,9 +851,18 @@ void main() {
         ShoppingDeparturesState(
           status: ShoppingDeparturesStatus.loaded,
           destination: abidjan,
-          departures: [moussa()],
+          departures: [
+            moussa(),
+            for (var i = 0; i < 4; i++)
+              moussaLater(id: 'm$i', departure: DateTime(2027, 1, 9 + i)),
+            fanta(),
+            for (var i = 0; i < 3; i++)
+              ShoppingDeparture(
+                trip: departureTrip('v$i', name: 'V$i'),
+                orderBefore: {'zara': DateTime(2026, 12, 27)},
+              ),
+          ],
           selectedId: 'moussa',
-          hasMore: true,
         ),
       ]) {
         await pump(tester, state, locale: locale);

@@ -106,6 +106,7 @@ int _matchingBrace(String text, int openIndex) {
 const _sameInBothLanguages = <String>{
   'shoppingStrayPhotosLabel', // « Photos » : même mot dans les deux langues
   'shoppingPriceApprox', // « ≈ {converted} ({original}) » : aucun mot
+  'shoppingDateFrom', // « {date}, {city} » : aucun mot
   'homeHubServiceShopping', // « Shopping » : le mot s'emploie tel quel en français
   'homeHubServiceAssistant', // « Assistant » : même mot dans les deux langues
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls

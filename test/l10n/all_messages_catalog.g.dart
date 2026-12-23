@@ -10289,6 +10289,30 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSeeTraveler': (l) =>
       l.shoppingSeeTraveler(placeholderMarker('traveler')),
   'shoppingSeeAnother': (l) => l.shoppingSeeAnother,
+  'shoppingOtherDates': (l) => l.shoppingOtherDates(intPlaceholderValue),
+  'shoppingDateFrom': (l) =>
+      l.shoppingDateFrom(placeholderMarker('date'), placeholderMarker('city')),
+  'shoppingShopsTooLateDate': (l) => l.shoppingShopsTooLateDate(
+    placeholderMarker('shops'),
+    placeholderMarker('date'),
+  ),
+  'shoppingSeeDate': (l) => l.shoppingSeeDate(placeholderMarker('date')),
+  'shoppingShopLateForOrder': (l) => l.shoppingShopLateForOrder(
+    placeholderMarker('merchant'),
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingShopLateForDate': (l) => l.shoppingShopLateForDate(
+    placeholderMarker('merchant'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkOtherDate': (l) => l.shoppingLinkOtherDate(
+    placeholderMarker('traveler'),
+    placeholderMarker('departure'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkOpenFor': (l) =>
+      l.shoppingLinkOpenFor(placeholderMarker('date')),
   'shoppingNotPartner': (l) => l.shoppingNotPartner,
   'shoppingNobodyTitle': (l) =>
       l.shoppingNobodyTitle(placeholderMarker('city')),
@@ -10363,6 +10387,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingProposalDeparture': (l) =>
       l.shoppingProposalDeparture(placeholderMarker('date')),
+  'shoppingProposalTraveler': (l) => l.shoppingProposalTraveler(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
   'shoppingProposalDelivery': (l) =>
       l.shoppingProposalDelivery(placeholderMarker('date')),
   'shoppingProposalWeightLabel': (l) => l.shoppingProposalWeightLabel,
@@ -11725,6 +11753,13 @@ const textParameters = <String, List<String>>{
   'shoppingOrderBefore': ['date'],
   'shoppingShopsTooLate': ['shops', 'traveler'],
   'shoppingSeeTraveler': ['traveler'],
+  'shoppingDateFrom': ['date', 'city'],
+  'shoppingShopsTooLateDate': ['shops', 'date'],
+  'shoppingSeeDate': ['date'],
+  'shoppingShopLateForOrder': ['merchant', 'traveler', 'date'],
+  'shoppingShopLateForDate': ['merchant', 'date'],
+  'shoppingLinkOtherDate': ['traveler', 'departure', 'date'],
+  'shoppingLinkOpenFor': ['date'],
   'shoppingNobodyTitle': ['city'],
   'shoppingTravelerGoneForOrder': ['traveler'],
   'shoppingWithTravelerBefore': ['traveler', 'date'],
@@ -11740,6 +11775,7 @@ const textParameters = <String, List<String>>{
   'shoppingProposalMerchantLine': ['merchant'],
   'shoppingProposalTripLine': ['departure', 'arrival'],
   'shoppingProposalDeparture': ['date'],
+  'shoppingProposalTraveler': ['traveler', 'date'],
   'shoppingProposalDelivery': ['date'],
   'shoppingProposalTravelerPrice': ['price'],
   'shoppingCashThreadTraveler': ['gross', 'commission'],

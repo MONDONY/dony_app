@@ -152,18 +152,23 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
     final merchant = shoppingMerchantForUrl(widget.merchants, url);
     final code = merchant?.code ?? kShoppingOtherMerchantCode;
     final other = state.firstInTimeFor([code], today: today);
+    final traveler = _travelerOf(state, selected);
     return ShoppingLinkVerdict(
       merchantCode: merchant?.code,
       merchantName: merchant?.name ?? shoppingSiteDisplayHost(url.host),
       traveler: _firstName(selected, l.shoppingTravelerFallbackMid),
       orderBefore: selected.orderDayFor(code, today: today),
       late: selected.lateOn(today).contains(code),
+      departure: traveler.departures.length > 1
+          ? selected.trip.departureDate
+          : null,
       other: other == null
           ? null
           : (
               tripId: other.trip.id,
               name: _firstName(other, l.shoppingTravelerFallbackMid),
               orderBefore: other.orderBefore[code]!,
+              departure: traveler.selected(other.trip.id)?.trip.departureDate,
             ),
     );
   }
@@ -280,6 +285,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
         ?shoppingMerchantByCode(widget.merchants, code),
     ];
     final later = state.firstInTimeFor(late.map((m) => m.code), today: today);
+    final traveler = _travelerOf(state, selected);
     return [
       _SectionTitle(l.shoppingWhoBrings),
       const SizedBox(height: DonySpacing.md),
@@ -288,15 +294,15 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: DonySpacing.sm,
           children: [
-            for (final d in state.visible)
-              _DepartureTile(
-                key: ValueKey('shopping-departure-${d.trip.id}'),
-                departure: d,
-                selected: d.trip.id == state.selectedId,
-                onTap: () => cubit.select(
-                  d.trip.id,
-                  source: ShoppingDepartureSource.list,
+            for (final t in state.visible)
+              _TravelerTile(
+                key: ValueKey(
+                  'shopping-departure-${t.departures.first.trip.id}',
                 ),
+                traveler: t,
+                selectedId: state.selectedId,
+                onSelect: (departure, source) =>
+                    cubit.select(departure.trip.id, source: source),
               ),
             if (state.canShowMore)
               DonyButton(
@@ -304,8 +310,7 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
                 label: l.shoppingMoreTravelers,
                 variant: DonyButtonVariant.ghost,
                 compact: true,
-                isLoading: state.loadingMore,
-                onPressed: () => unawaited(cubit.showMore()),
+                onPressed: cubit.showMore,
               ),
             if (needsVerification)
               _VerifyNotice(
@@ -343,15 +348,11 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
       if (late.isNotEmpty) ...[
         const SizedBox(height: DonySpacing.sm),
         _LateShops(
-          names: late.map((m) => m.name).join(', '),
-          traveler: mid,
+          text: _lateText(l, traveler, selected, late),
           other: later == null
               ? null
               : (
-                  label: switch (_firstName(later, '')) {
-                    '' => l.shoppingSeeAnother,
-                    final name => l.shoppingSeeTraveler(name),
-                  },
+                  label: _laterLabel(l, traveler, later),
                   onTap: () => cubit.select(
                     later.trip.id,
                     source: ShoppingDepartureSource.lateShop,
@@ -363,6 +364,50 @@ class _ShoppingDeparturesViewState extends State<ShoppingDeparturesView>
     ];
   }
 }
+
+/// Voyageur de [departure], avec toutes ses dates.
+ShoppingTraveler _travelerOf(
+  ShoppingDeparturesState state,
+  ShoppingDeparture departure,
+) => state.travelers.firstWhere((t) => t.selected(departure.trip.id) != null);
+
+/// « Shein, Temu : trop tard pour Moussa. », ou « … pour le 9 janv. » quand il
+/// a d'autres dates : c'est ce départ qui ne convient pas, pas lui.
+String _lateText(
+  AppLocalizations l,
+  ShoppingTraveler traveler,
+  ShoppingDeparture selected,
+  List<ShoppingMerchant> late,
+) {
+  final names = late.map((m) => m.name).join(', ');
+  return traveler.departures.length > 1
+      ? l.shoppingShopsTooLateDate(names, _day(l, selected))
+      : l.shoppingShopsTooLate(
+          names,
+          _firstName(selected, l.shoppingTravelerFallbackMid),
+        );
+}
+
+/// « Voir Fanta », ou « Voir le 23 janv. » pour une autre date du même
+/// voyageur.
+String _laterLabel(
+  AppLocalizations l,
+  ShoppingTraveler traveler,
+  ShoppingDeparture later,
+) {
+  if (traveler.selected(later.trip.id) != null) {
+    return l.shoppingSeeDate(_day(l, later));
+  }
+  final name = _firstName(later, '');
+  return name.isEmpty ? l.shoppingSeeAnother : l.shoppingSeeTraveler(name);
+}
+
+/// « 9 janv. », jamais coupé entre le jour et le mois.
+String _day(AppLocalizations l, ShoppingDeparture departure) =>
+    shoppingEstimatedDayLabel(
+      l,
+      departure.trip.departureDate,
+    ).replaceAll(' ', '\u00a0');
 
 /// « Livrer à Abidjan », et « Changer ».
 class _DestinationLine extends StatelessWidget {
@@ -460,23 +505,30 @@ class _SectionTitle extends StatelessWidget {
 
 /// Un voyageur : son départ, son prénom et sa note, son prix au kilo. Le même
 /// prix que la carte de « Choisir un voyageur » (sans frais de service).
-class _DepartureTile extends StatelessWidget {
-  const _DepartureTile({
+///
+/// Plusieurs départs : « + 3 autres dates », et une fois choisi, ses dates à
+/// toucher sous son nom. La première est prise d'office.
+class _TravelerTile extends StatelessWidget {
+  const _TravelerTile({
     super.key,
-    required this.departure,
-    required this.selected,
-    required this.onTap,
+    required this.traveler,
+    required this.selectedId,
+    required this.onSelect,
   });
 
-  final ShoppingDeparture departure;
-  final bool selected;
-  final VoidCallback onTap;
+  final ShoppingTraveler traveler;
+  final String? selectedId;
+  final void Function(ShoppingDeparture, ShoppingDepartureSource) onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final departures = this.traveler.departures;
+    final chosen = this.traveler.selected(selectedId);
+    final selected = chosen != null;
+    final departure = chosen ?? departures.first;
     final trip = departure.trip;
     final traveler = trip.traveler;
     final name = traveler?.displayName?.trim() ?? '';
@@ -492,119 +544,169 @@ class _DepartureTile extends StatelessWidget {
         currency != trip.currency;
     final radius = BorderRadius.circular(DonyRadius.xl);
     const figures = [FontFeature.tabularFigures()];
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: Material(
-        color: cs.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: selected ? cs.primary : cs.outlineVariant,
-            width: selected ? 2 : 1,
-          ),
+    return Material(
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: selected ? cs.primary : cs.outlineVariant,
+          width: selected ? 2 : 1,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DonySpacing.md,
-              vertical: DonySpacing.sm + 2,
-            ),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: DonyAvatar(
-                    name: shownName,
-                    imageUrl: traveler?.avatarUrl,
-                    verified: traveler?.kycVerified ?? false,
-                    pro: traveler?.isProAccount ?? false,
-                    gpPro: traveler?.gpPro ?? false,
-                  ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            selected: selected,
+            inMutuallyExclusiveGroup: true,
+            child: InkWell(
+              // Déjà choisi : sa date reste celle qui est cochée.
+              onTap: () => onSelect(departure, ShoppingDepartureSource.list),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DonySpacing.md,
+                  vertical: DonySpacing.sm + 2,
                 ),
-                const SizedBox(width: DonySpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l.shoppingDepartsOn(
-                          shoppingDayLabel(l, trip.departureDate),
-                        ),
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: figures,
-                        ),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: DonyAvatar(
+                        name: shownName,
+                        imageUrl: traveler?.avatarUrl,
+                        verified: traveler?.kycVerified ?? false,
+                        pro: traveler?.isProAccount ?? false,
+                        gpPro: traveler?.gpPro ?? false,
                       ),
-                      const SizedBox(height: DonySpacing.xxs),
-                      Row(
+                    ),
+                    const SizedBox(width: DonySpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Text(
-                              shownName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
+                          Text(
+                            l.shoppingDepartsOn(
+                              shoppingDayLabel(l, trip.departureDate),
+                            ),
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: figures,
                             ),
                           ),
-                          if (rating != null && rating > 0) ...[
-                            const SizedBox(width: DonySpacing.xs),
-                            DonyIcon('star-fill', size: 12, color: cs.warning),
-                            const SizedBox(width: 2),
-                            Text(
-                              rating
-                                  .toStringAsFixed(1)
-                                  .replaceAll(
-                                    '.',
-                                    l.localeName.startsWith('fr') ? ',' : '.',
+                          const SizedBox(height: DonySpacing.xxs),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  shownName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
                                   ),
+                                ),
+                              ),
+                              if (rating != null && rating > 0) ...[
+                                const SizedBox(width: DonySpacing.xs),
+                                DonyIcon(
+                                  'star-fill',
+                                  size: 12,
+                                  color: cs.warning,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  rating
+                                      .toStringAsFixed(1)
+                                      .replaceAll(
+                                        '.',
+                                        l.localeName.startsWith('fr')
+                                            ? ','
+                                            : '.',
+                                      ),
+                                  style: tt.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                    fontFeatures: figures,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (!selected && departures.length > 1) ...[
+                            const SizedBox(height: DonySpacing.xxs),
+                            Text(
+                              l.shoppingOtherDates(departures.length - 1),
                               style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
+                                color: cs.primary,
+                                fontWeight: FontWeight.w600,
                                 fontFeatures: figures,
                               ),
                             ),
                           ],
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.sm),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      price != null
-                          ? '${formatPriceIn(price, trip.currency)}/kg'
-                          : trip.pricingMode == 'MIXED'
-                          ? l.listingPriceGridLabel
-                          : l.tripPosterPriceUnavailable,
-                      style: tt.titleSmall?.copyWith(
-                        color: price != null ? cs.success : cs.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: figures,
-                      ),
                     ),
-                    if (showConverted)
-                      Text(
-                        '≈ ${formatPriceIn(converted, currency)}',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          fontFeatures: figures,
+                    const SizedBox(width: DonySpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          price != null
+                              ? '${formatPriceIn(price, trip.currency)}/kg'
+                              : trip.pricingMode == 'MIXED'
+                              ? l.listingPriceGridLabel
+                              : l.tripPosterPriceUnavailable,
+                          style: tt.titleSmall?.copyWith(
+                            color: price != null
+                                ? cs.success
+                                : cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: figures,
+                          ),
                         ),
-                      ),
+                        if (showConverted)
+                          Text(
+                            '≈ ${formatPriceIn(converted, currency)}',
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontFeatures: figures,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: DonySpacing.sm),
+                    _RadioDot(on: selected),
                   ],
                 ),
-                const SizedBox(width: DonySpacing.sm),
-                _RadioDot(on: selected),
-              ],
+              ),
             ),
           ),
-        ),
+          if (selected && departures.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DonySpacing.md,
+                0,
+                DonySpacing.md,
+                DonySpacing.sm,
+              ),
+              child: Wrap(
+                spacing: DonySpacing.sm,
+                // La zone tactile dépasse déjà la pastille de 4 dp.
+                runSpacing: DonySpacing.xs,
+                children: [
+                  for (final d in departures)
+                    DonyChip(
+                      key: ValueKey('shopping-date-${d.trip.id}'),
+                      label: this.traveler.sameDayElsewhere(d)
+                          ? l.shoppingDateFrom(_day(l, d), d.trip.departureCity)
+                          : _day(l, d),
+                      selected: d.trip.id == selectedId,
+                      onTap: () => onSelect(d, ShoppingDepartureSource.date),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -658,14 +760,9 @@ class _VerifyNotice extends StatelessWidget {
 
 /// « Shein, Temu : trop tard pour Moussa », et « Voir Fanta ».
 class _LateShops extends StatelessWidget {
-  const _LateShops({
-    required this.names,
-    required this.traveler,
-    required this.other,
-  });
+  const _LateShops({required this.text, required this.other});
 
-  final String names;
-  final String traveler;
+  final String text;
   final ({String label, VoidCallback onTap})? other;
 
   @override
@@ -676,7 +773,7 @@ class _LateShops extends StatelessWidget {
         key: const Key('shopping-late-shops'),
         color: cs.surfaceWarm,
         leading: DonyIcon('clock', size: 20, color: cs.onSurfaceVariant),
-        text: context.l10n.shoppingShopsTooLate(names, traveler),
+        text: text,
         link: other,
       ),
     );

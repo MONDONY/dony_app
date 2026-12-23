@@ -29961,6 +29961,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSeeAnother => 'See another';
 
   @override
+  String shoppingOtherDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count other dates',
+      one: '+ 1 other date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingDateFrom(String date, String city) {
+    return '$date, $city';
+  }
+
+  @override
+  String shoppingShopsTooLateDate(String shops, String date) {
+    return '$shops: too late for $date';
+  }
+
+  @override
+  String shoppingSeeDate(String date) {
+    return 'See $date';
+  }
+
+  @override
+  String shoppingShopLateForOrder(
+    String merchant,
+    String traveler,
+    String date,
+  ) {
+    return '$merchant delivers too late for $traveler (leaving $date). Choose another departure, your list is kept.';
+  }
+
+  @override
+  String shoppingShopLateForDate(String merchant, String date) {
+    return '$merchant delivers too late for $date';
+  }
+
+  @override
+  String shoppingLinkOtherDate(String traveler, String departure, String date) {
+    return '$traveler also leaves on $departure: order by $date.';
+  }
+
+  @override
+  String shoppingLinkOpenFor(String date) {
+    return 'Open for $date';
+  }
+
+  @override
   String get shoppingNotPartner => 'Yadony is not a partner of these shops.';
 
   @override
@@ -30123,6 +30173,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingProposalDeparture(String date) {
     return 'Leaving $date';
+  }
+
+  @override
+  String shoppingProposalTraveler(String traveler, String date) {
+    return 'With $traveler, leaving $date';
   }
 
   @override

@@ -32,7 +32,11 @@ void main() {
     ).thenAnswer((i) async {
       checked.add(i.namedArguments[#properties] as Map<String, Object?>?);
     });
-    cubit = ShoppingTripCheckCubit(shopping, analytics);
+    cubit = ShoppingTripCheckCubit(
+      shopping,
+      analytics,
+      clock: () => DateTime.utc(2026, 12, 22, 10),
+    );
   });
 
   tearDown(() => cubit.close());
@@ -60,13 +64,54 @@ void main() {
     ]);
   });
 
-  test('complet, parti ou trop proche : son nom, pour le dire', () async {
+  test('complet ou parti : son nom, pour le dire', () async {
     serve(() async => null);
     await cubit.check(choice, merchantCodes: const ['zara']);
-    expect((cubit.state as ShoppingTripGone).traveler, 'Moussa D.');
+    final state = cubit.state as ShoppingTripGone;
+    expect(state.traveler, 'Moussa D.');
+    expect(state.tooLateFor, isNull);
     expect(checked, [
       {'outcome': 'gone'},
     ]);
+  });
+
+  group('boutique trop lente pour lui : la boutique est en cause, pas lui', () {
+    Future<void> check(List<String> codes) async {
+      when(
+        () => shopping.recheckTrip(
+          'moussa',
+          merchantCodes: codes,
+          arrivalCountry: 'CI',
+          arrivalCity: 'Abidjan',
+        ),
+      ).thenAnswer((_) async => null);
+      await cubit.check(choice, merchantCodes: codes);
+    }
+
+    for (final (name, codes) in [
+      ('Shein', ['shein']),
+      ('site hors vitrine', <String>[]),
+    ]) {
+      test(name, () async {
+        await check(codes);
+        final state = cubit.state as ShoppingTripGone;
+        expect(state.tooLateFor, DateTime(2027, 1, 5));
+        expect(checked, [
+          {'outcome': 'late'},
+        ]);
+      });
+    }
+
+    test('dernier jour passé depuis le choix', () async {
+      await cubit.close();
+      cubit = ShoppingTripCheckCubit(
+        shopping,
+        analytics,
+        clock: () => DateTime.utc(2026, 12, 28, 10),
+      );
+      await check(['zara']);
+      expect((cubit.state as ShoppingTripGone).tooLateFor, isNotNull);
+    });
   });
 
   test('relecture impossible : la liste des voyageurs', () async {

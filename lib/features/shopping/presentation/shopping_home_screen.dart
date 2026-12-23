@@ -6,6 +6,8 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_cubit.dart';
+import 'package:dony/features/connectivity/bloc/connectivity_state.dart';
 import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
@@ -20,6 +22,7 @@ import 'package:dony/features/shopping/presentation/shopping_departures_view.dar
 import 'package:dony/features/shopping/presentation/shopping_merchant_tile.dart';
 import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_other_site_field.dart';
+import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -33,7 +36,8 @@ import 'package:go_router/go_router.dart';
 /// Voyageur d'abord ([ShoppingDeparturesView]) : ville, qui y part, boutiques
 /// à temps. Quand le back ne sait pas donner les départs
 /// ([ShoppingDeparturesStatus.unavailable] : version antérieure, panne), la
-/// vitrine d'avant s'affiche, sans message ([_Showcase]).
+/// vitrine d'avant s'affiche, sans message ([_Showcase]), et les départs se
+/// redemandent dès que possible ([_DeparturesRetry]).
 class ShoppingHomeScreen extends StatelessWidget {
   const ShoppingHomeScreen({super.key});
 
@@ -94,7 +98,7 @@ class _ShoppingHomeView extends StatelessWidget {
           const ShoppingStepsBar(step: ShoppingJourneyStep.choose),
           Expanded(
             child: unavailable
-                ? _Showcase(merchants: merchants)
+                ? _DeparturesRetry(child: _Showcase(merchants: merchants))
                 : ShoppingDeparturesView(
                     merchants: merchants,
                     onOpenMerchant: (m) => _openMerchant(context, m),
@@ -110,6 +114,68 @@ class _ShoppingHomeView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Vitrine d'avant montrée après un échec : les départs se redemandent dès que
+/// la connexion revient, au retour sur l'écran et à la reprise de l'app. Jamais
+/// pendant une recherche : l'écran changerait sous le doigt.
+class _DeparturesRetry extends StatefulWidget {
+  const _DeparturesRetry({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DeparturesRetry> createState() => _DeparturesRetryState();
+}
+
+class _DeparturesRetryState extends State<_DeparturesRetry>
+    with WidgetsBindingObserver {
+  late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
+    onReturn: _retry,
+  );
+  StreamSubscription<ConnectivityState>? _network;
+
+  /// L'app a quitté l'écran, pas un simple coup d'œil au centre de contrôle.
+  bool _wasHidden = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _network = maybeRead<ConnectivityCubit>(context)?.stream.listen((state) {
+      if (state.justReconnected && _returns.onTop) _retry();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _returns.attach(context);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden) _wasHidden = true;
+    if (state != AppLifecycleState.resumed || !_wasHidden) return;
+    _wasHidden = false;
+    if (_returns.onTop) _retry();
+  }
+
+  void _retry() {
+    if (context.read<ShoppingHomeCubit>().state.query.trim().isNotEmpty) return;
+    unawaited(context.read<ShoppingDeparturesCubit>().retry());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_network?.cancel());
+    WidgetsBinding.instance.removeObserver(this);
+    _returns.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Vitrine d'avant le choix du voyageur : l'introduction, « En cours » quand

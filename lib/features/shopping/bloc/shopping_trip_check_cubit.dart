@@ -33,9 +33,13 @@ final class ShoppingTripReady extends ShoppingTripCheckState {
 /// Complet, parti, ou trop proche du départ pour cette boutique. [traveler] :
 /// son nom affiché, vide s'il est inconnu.
 final class ShoppingTripGone extends ShoppingTripCheckState {
-  const ShoppingTripGone(this.traveler);
+  const ShoppingTripGone(this.traveler, {this.tooLateFor});
 
   final String traveler;
+
+  /// Date de son départ quand c'est la boutique qui livre trop tard : lui est
+  /// peut-être toujours disponible. Nul sinon.
+  final DateTime? tooLateFor;
 }
 
 /// Revérifie le voyageur choisi sur l'accueil Shopping au moment de réserver :
@@ -43,13 +47,19 @@ final class ShoppingTripGone extends ShoppingTripCheckState {
 /// refait la recherche des voyageurs, réduite à ce trajet
 /// ([ShoppingRepository.recheckTrip]).
 ///
-/// Mesure : `shopping_trip_checked` (`outcome` : `ready`, `gone`, `error`).
+/// Mesure : `shopping_trip_checked` (`outcome` : `ready`, `gone`, `late`,
+/// `error`).
 class ShoppingTripCheckCubit extends Cubit<ShoppingTripCheckState> {
-  ShoppingTripCheckCubit(this._shopping, this._analytics)
-    : super(const ShoppingTripCheckNone());
+  ShoppingTripCheckCubit(
+    this._shopping,
+    this._analytics, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       super(const ShoppingTripCheckNone());
 
   final ShoppingRepository _shopping;
   final AnalyticsService _analytics;
+  final DateTime Function() _clock;
 
   Future<void> check(
     ShoppingTripChoice? choice, {
@@ -65,20 +75,35 @@ class ShoppingTripCheckCubit extends Cubit<ShoppingTripCheckState> {
         arrivalCity: choice.destination.city,
       );
       if (isClosed) return;
-      _log(found == null ? 'gone' : 'ready');
+      if (found != null) {
+        _log('ready');
+        emit(
+          ShoppingTripReady(trip: found.trip, deliveryDate: found.deliveryDate),
+        );
+        return;
+      }
+      final late = _tooSlow(choice, merchantCodes);
+      _log(late ? 'late' : 'gone');
       emit(
-        found == null
-            ? ShoppingTripGone(choice.travelerName)
-            : ShoppingTripReady(
-                trip: found.trip,
-                deliveryDate: found.deliveryDate,
-              ),
+        ShoppingTripGone(
+          choice.travelerName,
+          tooLateFor: late ? choice.departureDate : null,
+        ),
       );
     } on Object catch (e) {
       if (isClosed) return;
       _log('error', code: unwrapDioError(e).code);
       emit(const ShoppingTripCheckNone());
     }
+  }
+
+  /// L'accueil disait déjà qu'une des boutiques livre après son départ.
+  bool _tooSlow(ShoppingTripChoice choice, List<String> merchantCodes) {
+    final today = _clock().toUtc();
+    final codes = merchantCodes.isEmpty ? const [null] : merchantCodes;
+    return codes.any(
+      (code) => choice.timingOf(code, today: today) is ShoppingShopLate,
+    );
   }
 
   void _log(String outcome, {String? code}) => unawaited(

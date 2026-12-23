@@ -66,7 +66,7 @@ void main() {
   test('ville du profil : le premier départ est choisi d office', () async {
     await open();
 
-    expect(asked, [('Abidjan', 'CI', 10)]);
+    expect(asked, [('Abidjan', 'CI', 50)]);
     expect(cubit.state.status, ShoppingDeparturesStatus.loaded);
     expect(cubit.state.selected?.trip.id, 'moussa');
     expect(ShoppingTripChoiceStore.value?.tripId, 'moussa');
@@ -74,7 +74,7 @@ void main() {
     expect(events, [
       [
         'shopping_departures_viewed',
-        {'count': 2},
+        {'count': 2, 'travelers': 2},
       ],
     ]);
   });
@@ -188,34 +188,145 @@ void main() {
     expect(ShoppingTripChoiceStore.value, isNull);
   });
 
-  group('voyageur choisi au-delà des dix premiers départs', () {
+  group('voyageur choisi bien plus loin que le premier départ', () {
     ShoppingDeparture at(int i) => ShoppingDeparture(
       trip: departureTrip('v$i', name: 'V$i'),
       orderBefore: {'zara': DateTime(2026, 12, 27)},
     );
 
     test('toujours là : gardé, jamais dit « plus disponible »', () async {
-      answer = (_, size) => ShoppingDeparturesPage(
-        departures: [for (var i = 0; i < size && i < 12; i++) at(i)],
-        hasMore: size < 12,
+      answer = (_, _) => ShoppingDeparturesPage(
+        departures: [for (var i = 0; i < 12; i++) at(i)],
       );
       ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(at(11), abidjan));
       await open();
       expect(cubit.state.selectedId, 'v11');
       expect(cubit.state.goneTraveler, isFalse);
       expect(ShoppingTripChoiceStore.value?.tripId, 'v11');
-      expect(asked.map((a) => a.$3), [10, 50]);
+      expect(asked, hasLength(1));
     });
 
     test('vraiment parti : dit après avoir tout lu', () async {
-      answer = (_, size) => ShoppingDeparturesPage(
-        departures: [for (var i = 0; i < size && i < 12; i++) at(i)],
-        hasMore: size < 12,
+      answer = (_, _) => ShoppingDeparturesPage(
+        departures: [for (var i = 0; i < 12; i++) at(i)],
       );
       ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(moussa(), abidjan));
       await open();
       expect(cubit.state.selectedId, 'v0');
       expect(cubit.state.goneTraveler, isTrue);
+    });
+
+    test('liste coupée par le back : jamais affirmé', () async {
+      answer = (_, size) => ShoppingDeparturesPage(
+        departures: [for (var i = 0; i < size; i++) at(i)],
+        hasMore: true,
+      );
+      ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(moussa(), abidjan));
+      await open();
+      expect(cubit.state.goneTraveler, isFalse);
+    });
+  });
+
+  group('un voyageur, plusieurs départs', () {
+    test('une seule ligne, et les autres voyageurs restent visibles', () async {
+      answer = (_, _) => ShoppingDeparturesPage(
+        departures: [
+          moussa(),
+          for (var i = 0; i < 12; i++)
+            moussaLater(id: 'm$i', departure: DateTime(2027, 1, 6 + i)),
+          fanta(),
+        ],
+      );
+      await open();
+      expect(cubit.state.travelers, hasLength(2));
+      expect(cubit.state.visible.map((t) => t.departures.first.trip.id), [
+        'moussa',
+        'fanta',
+      ]);
+      expect(cubit.state.visible.first.departures, hasLength(13));
+      expect(cubit.state.canShowMore, isFalse);
+      expect(events.last, [
+        'shopping_departures_viewed',
+        {'count': 14, 'travelers': 2},
+      ]);
+    });
+
+    test('même jour, même ville de départ : une seule date, la moins chère '
+        '(première du back), ou celle déjà choisie', () {
+      final twin = moussaLater(id: 'twin', departure: DateTime(2027, 1, 5));
+      List<String> ids(String? selected) => ShoppingDeparturesState(
+        departures: [moussa(), twin, moussaLater()],
+        selectedId: selected,
+      ).travelers.single.departures.map((d) => d.trip.id).toList();
+      expect(ids('moussa'), ['moussa', 'moussa-2']);
+      expect(ids('twin'), ['twin', 'moussa-2']);
+      expect(ids(null), ['moussa', 'moussa-2']);
+    });
+
+    test('même jour depuis une autre ville : deux dates', () {
+      final lyon = moussaLater(
+        id: 'lyon',
+        departure: DateTime(2027, 1, 5),
+        departureCity: 'Lyon',
+      );
+      final traveler = ShoppingDeparturesState(
+        departures: [moussa(), lyon],
+      ).travelers.single;
+      expect(traveler.departures, hasLength(2));
+      expect(traveler.sameDayElsewhere(lyon), isTrue);
+      expect(traveler.sameDayElsewhere(moussaLater()), isFalse);
+    });
+
+    test('autre date touchée : mesurée au rang de son voyageur', () async {
+      answer = (_, _) => ShoppingDeparturesPage(
+        departures: [fanta(), moussa(), moussaLater()],
+      );
+      await open();
+      cubit.select('moussa-2', source: ShoppingDepartureSource.date);
+      expect(ShoppingTripChoiceStore.value?.tripId, 'moussa-2');
+      expect(events.last, [
+        'shopping_departure_chosen',
+        {'rank': 2, 'source': 'date'},
+      ]);
+    });
+  });
+
+  group('accueil d avant après une panne', () {
+    test('nouvel essai réussi : les voyageurs arrivent', () async {
+      answer = (_, _) => throw Exception('502');
+      await open();
+      expect(cubit.state.status, ShoppingDeparturesStatus.unavailable);
+      final shown = <ShoppingDeparturesStatus>[];
+      final sub = cubit.stream.listen((s) => shown.add(s.status));
+      answer = (_, _) => ShoppingDeparturesPage(departures: [moussa()]);
+      await cubit.retry();
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(cubit.state.selectedId, 'moussa');
+      // Jamais d'écran de chargement par-dessus ce que le client lit.
+      expect(shown, [ShoppingDeparturesStatus.loaded]);
+    });
+
+    test('toujours en panne : rien ne bouge', () async {
+      answer = (_, _) => throw Exception('502');
+      await open();
+      await cubit.retry();
+      expect(asked, hasLength(2));
+      expect(cubit.state.status, ShoppingDeparturesStatus.unavailable);
+    });
+
+    test('ville du profil sans départ : la ville est demandée', () async {
+      answer = (_, _) => throw Exception('502');
+      await cubit.load(profileCity: 'Cocody', profileCountry: 'CI');
+      answer = (_, _) => ShoppingDeparturesPage(departures: const []);
+      await cubit.retry();
+      expect(cubit.state.status, ShoppingDeparturesStatus.needsCity);
+    });
+
+    test('voyageurs déjà affichés : aucun essai', () async {
+      await open();
+      await cubit.retry();
+      expect(asked, hasLength(1));
     });
   });
 
@@ -277,29 +388,23 @@ void main() {
     expect(cubit.state.goneTraveler, isFalse);
   });
 
-  test('« Voir plus » : déplie, puis allonge la liste', () async {
-    ShoppingDeparture at(int i) => ShoppingDeparture(
-      trip: departureTrip('v$i', name: 'V$i'),
-      orderBefore: {'zara': DateTime(2026, 12, 27)},
-    );
-    answer = (_, size) => ShoppingDeparturesPage(
-      departures: [for (var i = 0; i < size && i < 15; i++) at(i)],
-      hasMore: size < 15,
+  test('« Voir plus » : tous les voyageurs, sans nouvelle lecture', () async {
+    answer = (_, _) => ShoppingDeparturesPage(
+      departures: [
+        for (var i = 0; i < 15; i++)
+          ShoppingDeparture(
+            trip: departureTrip('v$i', name: 'V$i'),
+            orderBefore: {'zara': DateTime(2026, 12, 27)},
+          ),
+      ],
     );
     await open();
     expect(cubit.state.visible, hasLength(3));
     expect(cubit.state.canShowMore, isTrue);
-
-    await cubit.showMore();
-    expect(cubit.state.visible, hasLength(10));
-    expect(asked, hasLength(1));
-
-    await cubit.showMore();
-    expect(asked.last.$3, 20);
+    cubit.showMore();
     expect(cubit.state.visible, hasLength(15));
     expect(cubit.state.canShowMore, isFalse);
-    await cubit.showMore();
-    expect(asked, hasLength(2));
+    expect(asked, hasLength(1));
   });
 
   test('voyageur choisi au-delà des trois premiers : toujours montré', () {
@@ -314,7 +419,12 @@ void main() {
       ],
       selectedId: 'v5',
     );
-    expect(state.visible.map((d) => d.trip.id), ['v0', 'v1', 'v2', 'v5']);
+    expect(state.visible.map((t) => t.departures.single.trip.id), [
+      'v0',
+      'v1',
+      'v2',
+      'v5',
+    ]);
   });
 
   test('réponse d une ancienne ville : ignorée', () async {
