@@ -5,9 +5,11 @@ import 'dart:io';
 import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/form_draft_test_doubles.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 
 /// Trousseau en mémoire qui compte les écritures.
 class _CountingStorage extends InMemoryFormDraftStorage {
@@ -18,6 +20,24 @@ class _CountingStorage extends InMemoryFormDraftStorage {
     writes++;
     return super.write(key, value);
   }
+}
+
+/// Trousseau qui ne se lit pas tant que [failing] est vrai.
+class _FlakyReadStorage implements FormDraftStorage {
+  _FlakyReadStorage(this._inner);
+
+  final FormDraftStorage _inner;
+  bool failing = true;
+
+  @override
+  Future<String?> read(String key) =>
+      failing ? Future.error(Exception('muet')) : _inner.read(key);
+
+  @override
+  Future<void> write(String key, String value) => _inner.write(key, value);
+
+  @override
+  Future<void> delete(String key) => _inner.delete(key);
 }
 
 /// La liste d'articles survit à la fermeture de l'app (7 jours, par compte).
@@ -46,6 +66,7 @@ void main() {
 
   setUp(() async {
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     storage = _CountingStorage();
     images = await Directory.systemTemp.createTemp('shopping_vault_test');
   });
@@ -56,6 +77,7 @@ void main() {
     }
     vaults.clear();
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     if (images.existsSync()) await images.delete(recursive: true);
   });
 
@@ -84,6 +106,7 @@ void main() {
   Future<void> killApp(ShoppingSelectionVault v) async {
     await v.dispose();
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
   }
 
   String saved({
@@ -346,4 +369,121 @@ void main() {
       expect(ShoppingSelectionStore.items, [other]);
     },
   );
+
+  group('voyageur choisi', () {
+    final choice = ShoppingTripChoice.of(moussa(), abidjan);
+
+    test('gardé avec la liste, et sans elle', () async {
+      final first = vault('uid-1')..start();
+      ShoppingTripChoiceStore.choose(choice);
+      await written();
+      await killApp(first);
+
+      final second = vault('uid-1');
+      expect(await second.restore(), isTrue);
+      expect(ShoppingTripChoiceStore.value, choice);
+      expect(ShoppingSelectionStore.items, isEmpty);
+
+      second.start();
+      ShoppingSelectionStore.add(robe);
+      await written();
+      await killApp(second);
+      await vault('uid-1').restore();
+      expect(ShoppingTripChoiceStore.value, choice);
+      expect(ShoppingSelectionStore.items.single.localId, 'a');
+    });
+
+    test('un autre compte ne le voit jamais', () async {
+      final first = vault('uid-1')..start();
+      ShoppingTripChoiceStore.choose(choice);
+      await written();
+      await killApp(first);
+
+      await vault('uid-2').restore();
+      expect(ShoppingTripChoiceStore.value, isNull);
+      expect(await storage.read(key), isNull);
+    });
+
+    test('déjà parti : oublié, les articles restent', () async {
+      final first = vault('uid-1')..start();
+      ShoppingSelectionStore.add(robe);
+      ShoppingTripChoiceStore.choose(
+        ShoppingTripChoice(
+          tripId: 't',
+          travelerName: 'Moussa D.',
+          departureDate: DateTime(2026, 12, 21),
+          destination: abidjan,
+        ),
+      );
+      await written();
+      await killApp(first);
+
+      await vault('uid-1').restore();
+      expect(ShoppingTripChoiceStore.value, isNull);
+      expect(ShoppingSelectionStore.items, hasLength(1));
+    });
+
+    test('plus d article ni de voyageur : rien ne reste gardé', () async {
+      vault('uid-1').start();
+      ShoppingTripChoiceStore.choose(choice);
+      await written();
+      expect(await storage.read(key), isNotNull);
+      ShoppingTripChoiceStore.clear();
+      await written();
+      expect(await storage.read(key), isNull);
+    });
+
+    test('voyageur choisi d office avant la fin de la relecture : la liste '
+        'gardée revient quand même, et reste gardée', () async {
+      final first = vault('uid-1')..start();
+      ShoppingSelectionStore.add(robe);
+      await written();
+      await killApp(first);
+
+      ShoppingTripChoiceStore.choose(choice);
+      final second = vault('uid-1');
+      await second.restore();
+      second.start();
+      expect(ShoppingSelectionStore.items.single.localId, 'a');
+      expect(ShoppingTripChoiceStore.value, choice);
+      ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(fanta(), abidjan));
+      await written();
+      expect(await storage.read(key), contains('robe-p1'));
+    });
+
+    test('trousseau muet au lancement : un voyageur choisi d office n efface '
+        'pas la liste gardée', () async {
+      final first = vault('uid-1')..start();
+      ShoppingSelectionStore.add(robe);
+      await written();
+      await killApp(first);
+
+      final flaky = _FlakyReadStorage(storage);
+      final second = vault('uid-1', on: flaky);
+      expect(await second.restore(), isFalse);
+      second.start();
+      // Toujours muet : rien n'est écrit par-dessus.
+      ShoppingTripChoiceStore.choose(choice);
+      await written();
+      expect(await storage.read(key), contains('robe-p1'));
+      // Il répond de nouveau : la liste revient avant l'écriture.
+      flaky.failing = false;
+      ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(fanta(), abidjan));
+      await written();
+      expect(ShoppingSelectionStore.items.single.localId, 'a');
+      expect(await storage.read(key), contains('robe-p1'));
+    });
+
+    test('voyageur choisi pendant la relecture : jamais écrasé', () async {
+      final first = vault('uid-1')..start();
+      ShoppingTripChoiceStore.choose(choice);
+      await written();
+      await killApp(first);
+
+      final fresh = ShoppingTripChoice.of(fanta(), abidjan);
+      ShoppingTripChoiceStore.choose(fresh);
+      await vault('uid-1').restore();
+      expect(ShoppingTripChoiceStore.value, fresh);
+    });
+  });
 }

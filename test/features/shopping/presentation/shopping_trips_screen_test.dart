@@ -11,10 +11,13 @@ import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.d
 import 'package:dony/features/matching/data/models/address_data.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_trips_screen.dart';
@@ -28,6 +31,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 
 class _MockShopping extends Mock implements ShoppingRepository {}
 
@@ -123,7 +127,11 @@ void main() {
         i.namedArguments[#properties] as Map<String, Object?>?,
       ));
     });
+    ShoppingTripChoiceStore.clear();
     await getIt.reset();
+    getIt.registerFactory<ShoppingTripCheckCubit>(
+      () => ShoppingTripCheckCubit(shopping, analytics),
+    );
     getIt.registerFactory<ShoppingTripsCubit>(
       () => ShoppingTripsCubit(
         shopping,
@@ -134,7 +142,10 @@ void main() {
     );
   });
 
-  tearDown(getIt.reset);
+  tearDown(() {
+    ShoppingTripChoiceStore.clear();
+    return getIt.reset();
+  });
 
   void serve(ShoppingTripsPage page) {
     when(
@@ -161,30 +172,43 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     ShoppingCartDraft? draft,
+    ShoppingTripChoice? choice,
+    ShoppingDestination? destination,
     Locale locale = AppL10n.fr,
     double width = 400,
+    bool pushed = false,
   }) async {
     tester.view.physicalSize = Size(width * 3, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    final screen = ShoppingTripsScreen(
+      key: ValueKey(draft ?? _zara),
+      args: ShoppingTripsArgs(
+        draft: draft ?? _zara,
+        choice: choice,
+        destination: destination ?? choice?.destination,
+      ),
+      onTripChosen: (_, args) => chosen = args,
+      openAlert: (_, prefill) async => alert = prefill,
+    );
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          // Le pays du lecteur passe par la session dans l'app ; ici par le
-          // profil (dépôt simulé), sans AuthBloc dans l'arbre.
-          builder: (_) => ShoppingTripsScreen(
-            key: ValueKey(draft ?? _zara),
-            args: ShoppingTripsArgs(draft: draft ?? _zara),
-            onTripChosen: (_, args) => chosen = args,
-            openAlert: (_, prefill) async => alert = prefill,
-          ),
-        ),
+        // Le pays du lecteur passe par la session dans l'app ; ici par le
+        // profil (dépôt simulé), sans AuthBloc dans l'arbre.
+        home: pushed ? const Text('hôte') : screen,
       ),
     );
+    if (pushed) {
+      unawaited(
+        Navigator.of(
+          tester.element(find.text('hôte')),
+        ).push(MaterialPageRoute<void>(builder: (_) => screen)),
+      );
+    }
     // Pas de pumpAndSettle : le squelette du chargement scintille sans fin.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -579,4 +603,136 @@ void main() {
       await check(_other, slow: true);
     });
   }
+
+  group('voyageur déjà choisi sur l accueil Shopping', () {
+    final choice = ShoppingTripChoice.of(moussa(), abidjan);
+    final gone = find.byKey(const Key('shopping-trips-gone'));
+
+    void recheck(
+      Future<({AnnouncementModel trip, DateTime deliveryDate})?> Function() f,
+    ) => when(
+      () => shopping.recheckTrip(
+        'moussa',
+        merchantCodes: const ['zara'],
+        arrivalCountry: 'CI',
+        arrivalCity: 'Abidjan',
+      ),
+    ).thenAnswer((_) => f());
+
+    void serveCity(ShoppingTripsPage page) => when(
+      () => shopping.shoppingTrips(
+        merchantCodes: any(named: 'merchantCodes'),
+        deliveryDate: any(named: 'deliveryDate'),
+        arrivalCountry: 'CI',
+        arrivalCity: 'Abidjan',
+        page: any(named: 'page'),
+      ),
+    ).thenAnswer((_) async => page);
+
+    testWidgets('toujours disponible : la proposition s ouvre avec lui, la '
+        'liste n est pas lue', (tester) async {
+      recheck(
+        () async => (trip: moussa().trip, deliveryDate: DateTime(2026, 12, 29)),
+      );
+      await pump(tester, choice: choice);
+
+      expect(chosen?.trip.id, 'moussa');
+      expect(chosen?.deliveryDate, DateTime(2026, 12, 29));
+      expect(chosen?.draft, same(_zara));
+      verifyNever(
+        () => shopping.shoppingTrips(
+          merchantCodes: any(named: 'merchantCodes'),
+          deliveryDate: any(named: 'deliveryDate'),
+          arrivalCountry: any(named: 'arrivalCountry'),
+          arrivalCity: any(named: 'arrivalCity'),
+          page: any(named: 'page'),
+        ),
+      );
+    });
+
+    testWidgets('complet : dit, et les autres voyageurs vers la même ville ; '
+        'celui touché le remplace', (tester) async {
+      recheck(() async => null);
+      serveCity(_page(trips: [fanta().trip]));
+      await pump(tester, choice: choice);
+
+      expect(
+        find.text(
+          "Moussa n'est plus disponible pour cette commande. Choisissez un "
+          'autre voyageur, votre liste est gardée.',
+        ),
+        findsOneWidget,
+      );
+      expect(chosen, isNull);
+
+      await tester.tap(find.byKey(const ValueKey('shopping-trip-fanta')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(chosen?.trip.id, 'fanta');
+      final kept = ShoppingTripChoiceStore.value!;
+      expect(kept.tripId, 'fanta');
+      expect(kept.destination, abidjan);
+      // Lu le 15/12 ; départ le 19/01, premier départ accepté le 24/12 : 26
+      // jours de marge. C'est aussi 19/01 moins 2 jours moins les 7 de Zara.
+      expect(kept.orderBefore, {'zara': DateTime(2027, 1, 10)});
+    });
+
+    testWidgets('relecture impossible : la liste, sans rien affirmer', (
+      tester,
+    ) async {
+      recheck(() async => throw Exception('coupure'));
+      serveCity(_page(trips: [fanta().trip]));
+      await pump(tester, choice: choice);
+      expect(gone, findsNothing);
+      expect(find.byKey(const ValueKey('shopping-trip-fanta')), findsOneWidget);
+    });
+
+    testWidgets('personne d autre : l alerte porte la ville', (tester) async {
+      recheck(() async => null);
+      serveCity(_page(trips: const []));
+      await pump(tester, choice: choice);
+      await tester.tap(find.byKey(const Key('shopping-trips-create-alert')));
+      await tester.pump();
+      expect(alert?.arrivalCity, 'Abidjan');
+      expect(alert?.arrivalCountryCode, 'CI');
+    });
+
+    testWidgets('retour touché pendant la vérification : rien ne s ouvre', (
+      tester,
+    ) async {
+      final answer =
+          Completer<({AnnouncementModel trip, DateTime deliveryDate})?>();
+      recheck(() => answer.future);
+      await pump(tester, choice: choice, pushed: true);
+      expect(find.text('Choisir un voyageur'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Choisir un voyageur'))).pop();
+      await tester.pump(const Duration(milliseconds: 20));
+      answer.complete((
+        trip: moussa().trip,
+        deliveryDate: DateTime(2026, 12, 29),
+      ));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(chosen, isNull);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('personne ne part vers la ville de l accueil : la liste reste '
+        'sur cette ville', (tester) async {
+      serveCity(_page(trips: const []));
+      await pump(tester, destination: abidjan);
+      await tester.tap(find.byKey(const Key('shopping-trips-create-alert')));
+      await tester.pump();
+      expect(alert?.arrivalCity, 'Abidjan');
+    });
+
+    testWidgets('sans choix, un voyageur touché ne change pas l accueil', (
+      tester,
+    ) async {
+      serve(_page());
+      await pump(tester);
+      await tester.tap(find.byKey(const ValueKey('shopping-trip-a')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(chosen?.trip.id, 'a');
+      expect(ShoppingTripChoiceStore.value, isNull);
+    });
+  });
 }

@@ -5,12 +5,14 @@ import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
@@ -24,6 +26,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../helpers/shopping_selection_test_doubles.dart';
 
@@ -32,6 +35,8 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
 
 class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockShopping extends Mock implements ShoppingRepository {}
 
 ShoppingMerchant _m(
   String code,
@@ -147,7 +152,11 @@ void main() {
       ..registerFactory<ShoppingMerchantsCubit>(
         () => _SeededMerchantsCubit(repository, _merchants),
       )
-      ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics));
+      ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics))
+      // Back sans les prochains départs : la vitrine d'avant, sans message.
+      ..registerFactory<ShoppingDeparturesCubit>(
+        () => SeededDeparturesCubit(_MockShopping(), analytics),
+      );
   });
 
   tearDown(() async {

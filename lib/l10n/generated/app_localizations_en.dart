@@ -29885,6 +29885,162 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your cart doesn\'t follow you to the browser. The delivery address stays on your parcel page.';
 
   @override
+  String shoppingDestinationLine(String city) {
+    return 'Deliver to $city';
+  }
+
+  @override
+  String get shoppingDestinationUnknown => 'Where should we deliver?';
+
+  @override
+  String get shoppingDestinationUnknownBody =>
+      'Choose your city to see who flies there from France.';
+
+  @override
+  String get shoppingDestinationChoose => 'Choose a city';
+
+  @override
+  String get shoppingDestinationChange => 'Change';
+
+  @override
+  String get shoppingDestinationField => 'Delivery city';
+
+  @override
+  String get shoppingWhoBrings => 'Who brings it to you?';
+
+  @override
+  String shoppingDepartsOn(String date) {
+    return 'Leaves $date';
+  }
+
+  @override
+  String get shoppingMoreTravelers => 'See more travelers';
+
+  @override
+  String shoppingVerifiedOnly(String traveler) {
+    return '$traveler only accepts verified profiles.';
+  }
+
+  @override
+  String get shoppingVerify => 'Verify';
+
+  @override
+  String get shoppingWhereToBuy => 'Where do you want to shop?';
+
+  @override
+  String shoppingShopsInTime(String traveler) {
+    return 'These shops deliver to $traveler before departure.';
+  }
+
+  @override
+  String get shoppingShopsNoTraveler =>
+      'Prepare your list. You will choose a traveler afterwards.';
+
+  @override
+  String shoppingOrderBefore(String date) {
+    return 'By $date';
+  }
+
+  @override
+  String get shoppingOneItem => 'One item';
+
+  @override
+  String get shoppingOneItemHint => 'Paste its link';
+
+  @override
+  String shoppingShopsTooLate(String shops, String traveler) {
+    return '$shops: too late for $traveler.';
+  }
+
+  @override
+  String shoppingSeeTraveler(String traveler) {
+    return 'See $traveler';
+  }
+
+  @override
+  String get shoppingSeeAnother => 'See another';
+
+  @override
+  String get shoppingNotPartner => 'Yadony is not a partner of these shops.';
+
+  @override
+  String shoppingNobodyTitle(String city) {
+    return 'Nobody is flying to $city right now';
+  }
+
+  @override
+  String get shoppingNobodyBody =>
+      'Create an alert. As soon as a traveler publishes a trip, we let you know and you can shop.';
+
+  @override
+  String get shoppingPrepareList => 'Prepare my list';
+
+  @override
+  String get shoppingTravelerGone =>
+      'Your traveler is no longer available. Check who brings it to you.';
+
+  @override
+  String get shoppingDestinationConfirm => 'See who leaves';
+
+  @override
+  String shoppingTravelerGoneForOrder(String traveler) {
+    return '$traveler is no longer available for this order. Choose another traveler, your list is kept.';
+  }
+
+  @override
+  String shoppingWithTravelerBefore(String traveler, String date) {
+    return 'With $traveler, order by $date';
+  }
+
+  @override
+  String shoppingWithTraveler(String traveler) {
+    return 'With $traveler';
+  }
+
+  @override
+  String shoppingShopLateFor(String merchant, String traveler) {
+    return '$merchant delivers too late for $traveler';
+  }
+
+  @override
+  String get shoppingThisSite => 'This site';
+
+  @override
+  String get shoppingLinkSheetTitle => 'Paste the item link';
+
+  @override
+  String get shoppingLinkSheetField => 'Link';
+
+  @override
+  String shoppingLinkInTime(String traveler, String date) {
+    return 'With $traveler, by $date';
+  }
+
+  @override
+  String shoppingLinkUnknownShop(int days) {
+    return 'We do not know this shop. We allow $days days for delivery.';
+  }
+
+  @override
+  String shoppingLinkOtherTraveler(String traveler, String date) {
+    return '$traveler leaves late enough: order by $date.';
+  }
+
+  @override
+  String get shoppingLinkNobody => 'Nobody leaves late enough right now.';
+
+  @override
+  String get shoppingLinkOpen => 'Open the item';
+
+  @override
+  String shoppingLinkOpenWith(String traveler) {
+    return 'Open with $traveler';
+  }
+
+  @override
+  String get shoppingLinkOpenAnyway => 'Open anyway';
+
+  @override
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override

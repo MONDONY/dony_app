@@ -984,4 +984,94 @@ void main() {
       );
     });
   });
+
+  group('accueil Shopping : prochains départs', () {
+    tearDown(resetShoppingFlagForTest);
+
+    test(
+      'ville, pays et taille ; espèces seulement si le back les permet',
+      () async {
+        api.on('GET', '/announcements/shopping-departures', {
+          'departures': <Object>[],
+          'page': 0,
+          'hasMore': false,
+        });
+        final page = await repository.shoppingDepartures(
+          arrivalCity: 'Abidjan',
+          arrivalCountry: 'CI',
+          size: 20,
+        );
+        expect(page.departures, isEmpty);
+        expect(api.last.queryParameters, {
+          'arrivalCity': 'Abidjan',
+          'arrivalCountry': 'CI',
+          'page': 0,
+          'size': 20,
+        });
+
+        setShoppingConfig(
+          const ShoppingConfig(enabled: true, cashAllowed: true),
+        );
+        await repository.shoppingDepartures(arrivalCity: 'Dakar');
+        expect(api.last.queryParameters, {
+          'arrivalCity': 'Dakar',
+          'includeCash': true,
+          'page': 0,
+          'size': 10,
+        });
+      },
+    );
+
+    test('corps illisible : erreur, jamais une liste vide', () async {
+      api.on('GET', '/announcements/shopping-departures', {'x': 1});
+      await expectLater(
+        repository.shoppingDepartures(arrivalCity: 'Abidjan'),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('trajet choisi relu : lui seul, avec la date du back', () async {
+      api.on('GET', '/announcements/shopping-trips', {
+        ..._tripsBody(),
+        'trips': {
+          'content': [
+            {
+              'id': 'autre',
+              'travelerId': 't1',
+              'departureCity': 'Paris',
+              'arrivalCity': 'Abidjan',
+              'departureDate': '2027-01-05',
+              'availableKg': 8,
+              'totalKg': 20,
+              'pricePerKg': 12,
+              'status': 'ACTIVE',
+              'createdAt': '2026-12-01T10:00:00Z',
+              'updatedAt': '2026-12-01T10:00:00Z',
+            },
+          ],
+          'page': 0,
+          'size': 20,
+          'totalElements': 1,
+          'totalPages': 1,
+        },
+      });
+
+      final found = await repository.recheckTrip(
+        'autre',
+        merchantCodes: const ['zara'],
+        arrivalCountry: 'CI',
+        arrivalCity: 'Abidjan',
+      );
+      expect(found?.trip.id, 'autre');
+      expect(found?.deliveryDate, DateTime(2026, 12, 22));
+      expect(api.last.queryParameters['tripId'], 'autre');
+      expect(api.last.queryParameters['arrivalCity'], 'Abidjan');
+
+      // Un back qui ignore `tripId` rend d'autres trajets : pas le bon.
+      expect(
+        await repository.recheckTrip('moussa', merchantCodes: const ['zara']),
+        isNull,
+      );
+    });
+  });
 }

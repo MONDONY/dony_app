@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
@@ -12,6 +16,7 @@ import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_labels.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_search.dart';
 import 'package:dony/features/shopping/domain/shopping_site_url.dart';
+import 'package:dony/features/shopping/presentation/shopping_departures_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_merchant_tile.dart';
 import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_other_site_field.dart';
@@ -22,16 +27,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Vitrine Shopping (`/shopping`), ouverte par la tuile « Shopping » du
-/// nouvel accueil quand la fonction est allumée.
+/// Accueil Shopping (`/shopping`), ouvert par la tuile « Shopping » du nouvel
+/// accueil quand la fonction est allumée.
 ///
-/// De haut en bas : l'introduction, « En cours » quand l'expéditeur a un achat
-/// en route ([ShoppingOngoingSection] : colis à commander, transport à payer,
-/// sélection, discussions), « Comment ça marche » en trois étapes, le champ
-/// « Chercher une boutique ou coller un lien », les puces de catégorie
-/// et la grille des boutiques, terminée par « Autre site ». Une boutique ou un
-/// lien valide ouvre le site du marchand dans l'app (`/shopping/site`, adresse
-/// en `extra`, jamais en paramètre d'URL).
+/// Voyageur d'abord ([ShoppingDeparturesView]) : ville, qui y part, boutiques
+/// à temps. Quand le back ne sait pas donner les départs
+/// ([ShoppingDeparturesStatus.unavailable] : version antérieure, panne), la
+/// vitrine d'avant s'affiche, sans message ([_Showcase]).
 class ShoppingHomeScreen extends StatelessWidget {
   const ShoppingHomeScreen({super.key});
 
@@ -55,6 +57,20 @@ class ShoppingHomeScreen extends StatelessWidget {
         BlocProvider<ShoppingSelectionCubit>(
           create: (_) => getIt<ShoppingSelectionCubit>(),
         ),
+        BlocProvider<ShoppingDeparturesCubit>(
+          create: (_) {
+            // Ville du profil : seulement si aucune n'a encore été choisie.
+            final user = maybeRead<AuthBloc>(context)?.state.currentUser;
+            final cubit = getIt<ShoppingDeparturesCubit>();
+            unawaited(
+              cubit.load(
+                profileCity: user?.city,
+                profileCountry: user?.country,
+              ),
+            );
+            return cubit;
+          },
+        ),
       ],
       child: const _ShoppingHomeView(),
     );
@@ -66,11 +82,55 @@ class _ShoppingHomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final merchants = context.watch<ShoppingMerchantsCubit>().state;
+    final unavailable = context.select<ShoppingDeparturesCubit, bool>(
+      (c) => c.state.status == ShoppingDeparturesStatus.unavailable,
+    );
+    return Scaffold(
+      appBar: DonyAppBar(title: context.l10n.homeHubServiceShopping),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ShoppingStepsBar(step: ShoppingJourneyStep.choose),
+          Expanded(
+            child: unavailable
+                ? _Showcase(merchants: merchants)
+                : ShoppingDeparturesView(
+                    merchants: merchants,
+                    onOpenMerchant: (m) => _openMerchant(context, m),
+                    onOpenLink: (url) => _openLink(
+                      context,
+                      url,
+                      merchants,
+                      ShoppingSiteSource.otherSite,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Vitrine d'avant le choix du voyageur : l'introduction, « En cours » quand
+/// l'expéditeur a un achat en route ([ShoppingOngoingSection] : colis à
+/// commander, transport à payer, sélection, discussions), « Comment ça
+/// marche » en trois étapes, le champ « Chercher une boutique ou coller un
+/// lien », les puces de catégorie et la grille des boutiques, terminée par
+/// « Autre site ». Une boutique ou un lien valide ouvre le site du marchand
+/// dans l'app (`/shopping/site`, adresse en `extra`, jamais en paramètre
+/// d'URL).
+class _Showcase extends StatelessWidget {
+  const _Showcase({required this.merchants});
+
+  final List<ShoppingMerchant> merchants;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final h = DonyLayout.hPadding(context);
-    final merchants = context.watch<ShoppingMerchantsCubit>().state;
     final state = context.watch<ShoppingHomeCubit>().state;
     final categories = shoppingCategoriesOf(merchants);
     // Une catégorie disparue de la vitrine (relue depuis le back) vaut « Tout ».
@@ -89,111 +149,94 @@ class _ShoppingHomeView extends StatelessWidget {
     // pendant la frappe, une ligne neutre invite à valider.
     final issue = check?.issue;
 
-    return Scaffold(
-      appBar: DonyAppBar(title: l.homeHubServiceShopping),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ShoppingStepsBar(step: ShoppingJourneyStep.choose),
-          Expanded(
-            child: ListView(
-              key: const Key('shopping-home-list'),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(
-                h,
-                DonySpacing.base,
-                h,
-                DonySpacing.huge + MediaQuery.paddingOf(context).bottom,
-              ),
-              children: [
-                Text(
-                  l.shoppingHomeIntro,
-                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: DonySpacing.base),
-                ShoppingOngoingSection(merchants: merchants),
-                const _HowItWorksCard(),
-                const SizedBox(height: DonySpacing.base),
-                // Un lien collé peut porter un jeton de session : hors du replay.
-                DonyReplayMask(
-                  child: DonySearchField(
-                    key: const Key('shopping-home-search'),
-                    hint: l.shoppingHomeSearchHint,
-                    onChanged: context.read<ShoppingHomeCubit>().queryChanged,
-                    onSubmitted: (text) {
-                      if (!looksLikeShoppingLink(text)) return;
-                      final url = parseShoppingSiteUrl(text);
-                      if (url == null) {
-                        context.read<ShoppingHomeCubit>().querySubmitted();
-                        return;
-                      }
-                      _openLink(
-                        context,
-                        url,
-                        merchants,
-                        ShoppingSiteSource.searchLink,
-                      );
-                    },
-                  ),
-                ),
-                if (link != null) ...[
-                  const SizedBox(height: DonySpacing.sm),
-                  _OpenLinkCard(
-                    url: link,
-                    onTap: () => _openLink(
-                      context,
-                      link,
-                      merchants,
-                      ShoppingSiteSource.searchLink,
-                    ),
-                  ),
-                ] else if (issue != null && state.linkIssueVisible) ...[
-                  const SizedBox(height: DonySpacing.sm),
-                  DonyFieldError(
-                    message: shoppingSiteUrlIssueMessage(l, issue),
-                    textKey: const Key('shopping-link-error'),
-                  ),
-                ] else if (issue != null) ...[
-                  const SizedBox(height: DonySpacing.sm),
-                  Text(
-                    l.shoppingLinkPending,
-                    key: const Key('shopping-link-pending'),
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ],
-                if (categories.length > 1) ...[
-                  const SizedBox(height: DonySpacing.base),
-                  _CategoryChips(categories: categories, selected: category),
-                ],
-                const SizedBox(height: DonySpacing.base),
-                if (visible.isEmpty && !isLink) ...[
-                  Text(
-                    l.shoppingHomeEmpty,
-                    key: const Key('shopping-home-empty'),
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: DonySpacing.md),
-                ],
-                DonyActionTileGrid(
-                  tiles: [
-                    for (final m in visible)
-                      ShoppingMerchantTile(
-                        key: Key('shopping-merchant-${m.code}'),
-                        merchant: m,
-                        onTap: () => _openMerchant(context, m),
-                      ),
-                    ShoppingOtherSiteTile(
-                      key: const Key('shopping-other-site'),
-                      onTap: () =>
-                          unawaited(_openOtherSite(context, merchants)),
-                    ),
-                  ],
-                ),
-              ],
+    return ListView(
+      key: const Key('shopping-home-list'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(
+        h,
+        DonySpacing.base,
+        h,
+        DonySpacing.huge + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        Text(
+          l.shoppingHomeIntro,
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: DonySpacing.base),
+        ShoppingOngoingSection(merchants: merchants),
+        const _HowItWorksCard(),
+        const SizedBox(height: DonySpacing.base),
+        // Un lien collé peut porter un jeton de session : hors du replay.
+        DonyReplayMask(
+          child: DonySearchField(
+            key: const Key('shopping-home-search'),
+            hint: l.shoppingHomeSearchHint,
+            onChanged: context.read<ShoppingHomeCubit>().queryChanged,
+            onSubmitted: (text) {
+              if (!looksLikeShoppingLink(text)) return;
+              final url = parseShoppingSiteUrl(text);
+              if (url == null) {
+                context.read<ShoppingHomeCubit>().querySubmitted();
+                return;
+              }
+              _openLink(context, url, merchants, ShoppingSiteSource.searchLink);
+            },
+          ),
+        ),
+        if (link != null) ...[
+          const SizedBox(height: DonySpacing.sm),
+          _OpenLinkCard(
+            url: link,
+            onTap: () => _openLink(
+              context,
+              link,
+              merchants,
+              ShoppingSiteSource.searchLink,
             ),
           ),
+        ] else if (issue != null && state.linkIssueVisible) ...[
+          const SizedBox(height: DonySpacing.sm),
+          DonyFieldError(
+            message: shoppingSiteUrlIssueMessage(l, issue),
+            textKey: const Key('shopping-link-error'),
+          ),
+        ] else if (issue != null) ...[
+          const SizedBox(height: DonySpacing.sm),
+          Text(
+            l.shoppingLinkPending,
+            key: const Key('shopping-link-pending'),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
         ],
-      ),
+        if (categories.length > 1) ...[
+          const SizedBox(height: DonySpacing.base),
+          _CategoryChips(categories: categories, selected: category),
+        ],
+        const SizedBox(height: DonySpacing.base),
+        if (visible.isEmpty && !isLink) ...[
+          Text(
+            l.shoppingHomeEmpty,
+            key: const Key('shopping-home-empty'),
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.md),
+        ],
+        DonyActionTileGrid(
+          tiles: [
+            for (final m in visible)
+              ShoppingMerchantTile(
+                key: Key('shopping-merchant-${m.code}'),
+                merchant: m,
+                onTap: () => _openMerchant(context, m),
+              ),
+            ShoppingOtherSiteTile(
+              key: const Key('shopping-other-site'),
+              onTap: () => unawaited(_openOtherSite(context, merchants)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

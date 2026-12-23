@@ -15,8 +15,10 @@ import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
@@ -30,6 +32,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -38,6 +41,7 @@ import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/fake_web_view_platform.dart';
 import '../../../helpers/recording_url_launcher.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../helpers/shopping_selection_test_doubles.dart';
 
@@ -93,6 +97,7 @@ void main() {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne` :
     // l'interrupteur du back décide, sauf dans les tests « compte hors de la
     // liste ».
@@ -134,6 +139,7 @@ void main() {
 
   tearDown(() async {
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     resetShoppingFlagForTest();
     await getIt.reset();
   });
@@ -257,6 +263,112 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 900);
       await settle(tester);
       expect(find.byKey(const Key('shopping-steps-bar')), findsNothing);
+    });
+  });
+
+  group('voyageur choisi', () {
+    final strip = find.byKey(const Key('shopping-traveler-strip'));
+
+    /// Zara à commander dans [days] jours ; Shein trop tard.
+    ShoppingTripChoice choice({int days = 5}) {
+      final now = DateTime.now().toUtc();
+      return ShoppingTripChoice(
+        tripId: 'moussa',
+        travelerName: 'Moussa D.',
+        departureDate: DateTime(now.year, now.month, now.day + 20),
+        destination: abidjan,
+        orderBefore: {'zara': DateTime(now.year, now.month, now.day + days)},
+        lateMerchants: const {'shein'},
+      );
+    }
+
+    void visible() => setShoppingConfig(const ShoppingConfig(enabled: true));
+
+    testWidgets('rappelé sous les étapes, avec le dernier jour', (
+      tester,
+    ) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice());
+      await pump(tester);
+      final day = DateFormat.MMMd(
+        'fr',
+      ).format(choice().orderBefore.values.single);
+      expect(
+        find.text('Avec Moussa, à commander avant le $day'),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: strip, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('dernier jour passé depuis, ou boutique trop lente : dit', (
+      tester,
+    ) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice(days: -1));
+      await pump(tester);
+      expect(find.text('Zara livre trop tard pour Moussa'), findsOneWidget);
+      expect(find.textContaining('à commander avant'), findsNothing);
+    });
+
+    testWidgets('rien sans choix, pour un colis déjà accepté, ni clavier '
+        'ouvert', (tester) async {
+      visible();
+      await pump(tester);
+      expect(strip, findsNothing);
+
+      ShoppingTripChoiceStore.choose(choice());
+      await settle(tester);
+      expect(strip, findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(strip, findsNothing);
+      tester.view.viewInsets = FakeViewPadding.zero;
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      expect(strip, findsNothing);
+    });
+
+    testWidgets('compte hors de la liste : rien', (tester) async {
+      visible();
+      setShoppingAccountFlag(false);
+      ShoppingTripChoiceStore.choose(choice());
+      await pump(tester);
+      expect(strip, findsNothing);
+    });
+
+    testWidgets('« Réserver » sans voyageur : la ville de l accueil part '
+        'quand même', (tester) async {
+      visible();
+      getIt.registerSingleton<ShoppingDestinationMemory>(
+        ShoppingDestinationMemory()..use(dakar),
+      );
+      ShoppingSelectionStore.add(article('a'));
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('shopping-selection-reserve')));
+      await settle(tester);
+      final args = searchExtra! as ShoppingTripsArgs;
+      expect(args.choice, isNull);
+      expect(args.destination, dakar);
+    });
+
+    testWidgets('« Réserver » part avec lui', (tester) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice());
+      ShoppingSelectionStore.add(article('a'));
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('shopping-selection-reserve')));
+      await settle(tester);
+      expect((searchExtra! as ShoppingTripsArgs).choice?.tripId, 'moussa');
     });
   });
 
@@ -1929,6 +2041,26 @@ void main() {
         reason: 'état 1, rappel affiché : $withReminder',
       );
       expect(seen, greaterThan(withReminder));
+    });
+
+    testWidgets('voyageur choisi rappelé : la page garde 45 %, rappel de '
+        'paiement compris', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final now = DateTime.now().toUtc();
+      ShoppingTripChoiceStore.choose(
+        ShoppingTripChoice(
+          tripId: 'moussa',
+          travelerName: 'Moussa D.',
+          departureDate: DateTime(now.year, now.month, now.day + 20),
+          destination: abidjan,
+          orderBefore: {'zara': DateTime(now.year, now.month, now.day + 5)},
+        ),
+      );
+      final first = await pageHeight(tester);
+      expect(_reminder, findsOneWidget);
+      expect(first, greaterThanOrEqualTo(minPage), reason: 'rappel : $first');
+      final next = await pageHeight(tester);
+      expect(next, greaterThanOrEqualTo(minPage), reason: 'ensuite : $next');
     });
 
     testWidgets('keyboard open shows the copy bar, never the bar nor the '

@@ -8,6 +8,8 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingReserveLabel;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -87,7 +89,7 @@ abstract final class ShoppingSelectionSheet {
                 final ofSite = site != null && site.merchantKey == key;
                 return DonyButton(
                   key: const Key('shopping-selection-find-traveler'),
-                  label: context.l10n.shoppingFindTraveler,
+                  label: shoppingReserveLabel(context.l10n),
                   iconAsset: 'plane',
                   onPressed: hasItems || ofSite
                       ? () {
@@ -109,7 +111,7 @@ abstract final class ShoppingSelectionSheet {
                             unawaited(
                               router.push(
                                 kShoppingTripsRoute,
-                                extra: ShoppingTripsArgs(draft: draft),
+                                extra: ShoppingTripsArgs.forNewOrder(draft),
                               ),
                             );
                           }

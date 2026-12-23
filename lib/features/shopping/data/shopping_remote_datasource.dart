@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show ListFormat, Options;
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 
@@ -178,8 +179,9 @@ class ShoppingRemoteDatasource {
   /// Trajets compatibles avec une commande (`GET
   /// /announcements/shopping-trips`, lot 3). [merchantCodes] est répété dans
   /// la requête (`other` pour une saisie libre) ; [deliveryDate] part en
-  /// `YYYY-MM-DD`, [arrivalCountry] en ISO alpha-2. Jamais de date de départ
-  /// minimale : le back la calcule. [includeCash] ajoute les trajets payables
+  /// `YYYY-MM-DD`, [arrivalCountry] en ISO alpha-2. [arrivalCity] et [tripId]
+  /// réduisent la liste à une ville et à un trajet (un back antérieur les
+  /// ignore). Jamais de date de départ minimale : le back la calcule. [includeCash] ajoute les trajets payables
   /// en espèces seulement ; faux, le paramètre ne part pas (requête d'avant
   /// les espèces à la livraison). Les erreurs HTTP remontent typées
   /// (`feature-disabled`, `shopping-delivery-too-early`…).
@@ -187,6 +189,8 @@ class ShoppingRemoteDatasource {
     required List<String> merchantCodes,
     DateTime? deliveryDate,
     String? arrivalCountry,
+    String? arrivalCity,
+    String? tripId,
     int page = 0,
     int size = kShoppingTripsPageSize,
     bool includeCash = false,
@@ -197,6 +201,8 @@ class ShoppingRemoteDatasource {
         if (merchantCodes.isNotEmpty) 'merchantCodes': merchantCodes,
         if (deliveryDate != null) 'deliveryDate': _dateOnly(deliveryDate),
         'arrivalCountry': ?arrivalCountry,
+        'arrivalCity': ?arrivalCity,
+        'tripId': ?tripId,
         if (includeCash) 'includeCash': true,
         'page': page,
         'size': size,
@@ -209,6 +215,35 @@ class ShoppingRemoteDatasource {
       return ShoppingTripsPage.fromJson(data);
     } on TypeError {
       throw _invalidPayload();
+    } on FormatException {
+      throw _invalidPayload();
+    }
+  }
+
+  /// Prochains départs vers [arrivalCity], avec le dernier jour pour commander
+  /// dans chaque boutique (`GET /announcements/shopping-departures`) : les
+  /// [size] premiers, du plus proche au plus lointain. Un back sans cette
+  /// route répond une erreur, qui remonte telle quelle.
+  Future<ShoppingDeparturesPage> getShoppingDepartures({
+    required String arrivalCity,
+    String? arrivalCountry,
+    int size = kShoppingDeparturesPageSize,
+    bool includeCash = false,
+  }) async {
+    final response = await _apiClient.dio.get(
+      '/announcements/shopping-departures',
+      queryParameters: <String, dynamic>{
+        'arrivalCity': arrivalCity,
+        'arrivalCountry': ?arrivalCountry,
+        if (includeCash) 'includeCash': true,
+        'page': 0,
+        'size': size,
+      },
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) throw _invalidPayload();
+    try {
+      return ShoppingDeparturesPage.fromJson(data);
     } on FormatException {
       throw _invalidPayload();
     }

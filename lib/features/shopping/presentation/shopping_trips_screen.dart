@@ -8,13 +8,17 @@ import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/corridor_alerts/presentation/widgets/corridor_alert_form_sheet.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
+    show firstNameOf;
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
-    show kShoppingDefaultDeliveryCountry;
+    show kShoppingDefaultDeliveryCountry, kShoppingOtherMerchantCode;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
@@ -46,6 +50,12 @@ typedef ShoppingTripsAlertOpener =
 /// ([kShoppingProposalRoute], « Proposer ma commande »), qui relit la vue
 /// s'il revient avec [ShoppingProposalResult.reloadTrips].
 ///
+/// Voyageur déjà choisi sur l'accueil Shopping ([ShoppingTripsArgs.choice]) :
+/// il est revérifié d'abord ([ShoppingTripCheckCubit]) et la proposition
+/// s'ouvre avec lui, sans montrer la liste ; elle est derrière, pour en
+/// changer. S'il n'est plus disponible, un bandeau le dit au-dessus des
+/// autres voyageurs.
+///
 /// [onTripChosen] et [openAlert] remplacent la navigation dans les tests.
 class ShoppingTripsScreen extends StatelessWidget {
   const ShoppingTripsScreen({
@@ -63,11 +73,40 @@ class ShoppingTripsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Pays du lecteur déjà connu de la session : pas de lecture du profil.
     final country = maybeRead<AuthBloc>(context)?.state.currentUser?.country;
-    return BlocProvider<ShoppingTripsCubit>(
-      create: (_) =>
-          getIt<ShoppingTripsCubit>()..load(args.draft, readerCountry: country),
+    final choice = args.choice;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<ShoppingTripsCubit>(
+          create: (_) {
+            final cubit = getIt<ShoppingTripsCubit>();
+            // Avec un voyageur choisi, la liste ne se lit que si elle sert.
+            if (choice == null) {
+              unawaited(
+                cubit.load(
+                  args.draft,
+                  readerCountry: country,
+                  destination: args.destination,
+                ),
+              );
+            }
+            return cubit;
+          },
+        ),
+        if (choice != null)
+          BlocProvider<ShoppingTripCheckCubit>(
+            lazy: false,
+            create: (_) {
+              final cubit = getIt<ShoppingTripCheckCubit>();
+              unawaited(
+                cubit.check(choice, merchantCodes: args.draft.merchantCodes),
+              );
+              return cubit;
+            },
+          ),
+      ],
       child: _ShoppingTripsView(
         draft: args.draft,
+        choice: choice,
         onTripChosen: onTripChosen,
         openAlert: openAlert,
       ),
@@ -78,16 +117,60 @@ class ShoppingTripsScreen extends StatelessWidget {
 class _ShoppingTripsView extends StatelessWidget {
   const _ShoppingTripsView({
     required this.draft,
+    required this.choice,
     required this.onTripChosen,
     required this.openAlert,
   });
 
   final ShoppingCartDraft draft;
+  final ShoppingTripChoice? choice;
   final ShoppingTripChosenHandler? onTripChosen;
   final ShoppingTripsAlertOpener? openAlert;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => choice == null
+      ? _list(context, gone: null)
+      : BlocConsumer<ShoppingTripCheckCubit, ShoppingTripCheckState>(
+          listener: _onChecked,
+          builder: (context, check) => _list(
+            context,
+            gone: check is ShoppingTripGone ? check.traveler : null,
+          ),
+        );
+
+  /// Voyageur revérifié : la proposition avec lui, ou les autres voyageurs.
+  void _onChecked(BuildContext context, ShoppingTripCheckState check) {
+    switch (check) {
+      case ShoppingTripReady(:final trip, :final deliveryDate):
+        // Retour touché pendant la vérification : l'écran s'en va, rien ne
+        // s'ouvre par-dessus.
+        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        final args = ShoppingProposalArgs(
+          draft: draft,
+          trip: trip,
+          deliveryDate: deliveryDate,
+        );
+        final handler = onTripChosen;
+        if (handler != null) {
+          handler(context, args);
+        } else {
+          unawaited(_openProposal(context, args));
+        }
+      case ShoppingTripGone() || ShoppingTripCheckNone():
+        _loadList(context);
+      case ShoppingTripChecking():
+        break;
+    }
+  }
+
+  void _loadList(BuildContext context) => unawaited(
+    context.read<ShoppingTripsCubit>().load(
+      draft,
+      destination: choice?.destination,
+    ),
+  );
+
+  Widget _list(BuildContext context, {required String? gone}) {
     final l = context.l10n;
     final h = DonyLayout.hPadding(context);
     final state = context.watch<ShoppingTripsCubit>().state;
@@ -103,6 +186,24 @@ class _ShoppingTripsView extends StatelessWidget {
     final loading = state is ShoppingTripsLoading;
 
     final slivers = <Widget>[
+      if (gone != null)
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(h, DonySpacing.base, h, 0),
+          sliver: SliverToBoxAdapter(
+            child: DonyReplayMask(
+              child: DonyStatusBanner(
+                key: const Key('shopping-trips-gone'),
+                type: DonyStatusBannerType.warning,
+                message: l.shoppingTravelerGoneForOrder(switch (firstNameOf(
+                  gone,
+                )) {
+                  '' => l.shoppingTravelerFallback,
+                  final name => name,
+                }),
+              ),
+            ),
+          ),
+        ),
       SliverPadding(
         padding: EdgeInsets.fromLTRB(h, DonySpacing.base, h, 0),
         sliver: SliverToBoxAdapter(
@@ -235,6 +336,7 @@ class _ShoppingTripsView extends StatelessWidget {
     int rank,
   ) {
     context.read<ShoppingTripsCubit>().chooseTrip(trip, rank);
+    if (choice != null) _remember(view, trip);
     final args = ShoppingProposalArgs(
       draft: draft,
       trip: trip,
@@ -248,8 +350,38 @@ class _ShoppingTripsView extends StatelessWidget {
     unawaited(_openProposal(context, args));
   }
 
+  /// Le voyageur touché remplace celui de l'accueil Shopping : le site de la
+  /// boutique le rappelle, avec le dernier jour de cette boutique (les autres
+  /// se lisent au retour sur l'accueil). Ce jour garde la marge du back :
+  /// autant de jours après celui de la lecture que son départ en a après le
+  /// premier départ accepté.
+  void _remember(ShoppingTripsLoaded view, AnnouncementModel trip) {
+    DateTime utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+    final spare = utc(
+      trip.departureDate,
+    ).difference(utc(view.page.earliestDeparture)).inDays;
+    final end = view.page.deliveryDateMax;
+    ShoppingTripChoiceStore.choose(
+      ShoppingTripChoice(
+        tripId: trip.id,
+        travelerName: trip.traveler?.displayName?.trim() ?? '',
+        departureDate: trip.departureDate,
+        // La liste a été demandée pour cette ville.
+        destination: choice!.destination,
+        orderBefore: {
+          draft.merchantCode ?? kShoppingOtherMerchantCode: DateTime(
+            end.year,
+            end.month,
+            end.day - view.maxDays + spare,
+          ),
+        },
+      ),
+    );
+  }
+
   /// Ouvre « Proposer ma commande » ; au retour d'une date refusée, la vue
-  /// se relit (le back recalcule la fenêtre).
+  /// se relit (le back recalcule la fenêtre). Ouverte sans passer par la liste
+  /// (voyageur déjà choisi), la liste se lit au retour.
   Future<void> _openProposal(
     BuildContext context,
     ShoppingProposalArgs args,
@@ -259,7 +391,10 @@ class _ShoppingTripsView extends StatelessWidget {
       kShoppingProposalRoute,
       extra: args,
     );
-    if (result == ShoppingProposalResult.reloadTrips && !cubit.isClosed) {
+    if (cubit.isClosed || !context.mounted) return;
+    if (cubit.neverLoaded) {
+      _loadList(context);
+    } else if (result == ShoppingProposalResult.reloadTrips) {
       await cubit.retry();
     }
   }
@@ -271,7 +406,7 @@ class _ShoppingTripsView extends StatelessWidget {
     cubit.alertTapped();
     final prefill = CorridorAlertDraft(
       departureCity: '',
-      arrivalCity: '',
+      arrivalCity: cubit.arrivalCity ?? '',
       departureCountryCode: kShoppingDefaultDeliveryCountry,
       arrivalCountryCode: cubit.arrivalCountry,
       dateFrom: state.page.earliestDeparture,

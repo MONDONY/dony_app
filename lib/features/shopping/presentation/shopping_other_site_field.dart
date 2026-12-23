@@ -50,7 +50,21 @@ class ShoppingOtherSiteField extends StatefulWidget {
     super.key,
     required this.canSubmit,
     required this.onSubmitReady,
+    this.validUrl,
+    this.label,
+    this.below,
   });
+
+  /// Adresse du texte saisi dès qu'elle est recevable, nulle sinon ; possédée
+  /// et disposée par ce champ. Sert à dire ce qu'on sait du lien avant de
+  /// l'ouvrir ([below]).
+  final ValueNotifier<Uri?>? validUrl;
+
+  /// Libellé du champ, « Lien du site » par défaut.
+  final String? label;
+
+  /// Affiché sous le champ et son message d'erreur.
+  final Widget? below;
 
   /// Vrai dès qu'un texte est saisi ; possédé et disposé par ce champ.
   final ValueNotifier<bool> canSubmit;
@@ -83,6 +97,7 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
     if (text == _lastText) return;
     _lastText = text;
     widget.canSubmit.value = text.trim().isNotEmpty;
+    widget.validUrl?.value = parseShoppingSiteUrl(text);
     _issue.value = null;
   }
 
@@ -102,6 +117,7 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
     _controller.dispose();
     _issue.dispose();
     widget.canSubmit.dispose();
+    widget.validUrl?.dispose();
     super.dispose();
   }
 
@@ -119,7 +135,7 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
             DonyTextField(
               key: const Key('shopping-other-site-field'),
               controller: _controller,
-              label: l.shoppingOtherSiteFieldLabel,
+              label: widget.label ?? l.shoppingOtherSiteFieldLabel,
               hint: l.shoppingOtherSiteFieldHint,
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.go,
@@ -135,6 +151,7 @@ class _ShoppingOtherSiteFieldState extends State<ShoppingOtherSiteField> {
                 textKey: const Key('shopping-other-site-error'),
               ),
             ],
+            ?widget.below,
           ],
         ),
       ),
