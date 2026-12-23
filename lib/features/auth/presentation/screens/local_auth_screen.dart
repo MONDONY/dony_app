@@ -219,7 +219,7 @@ class _LocalAuthScreenState extends State<LocalAuthScreen> {
                                   children: [
                                     if (!isCompact) ...[
                                       const DonyMascotteAnimated(
-                                        type: DonyMascotteType.securise,
+                                        type: DonyMascotteType.identite,
                                         size: DonyMascotteSize.sm,
                                       ),
                                       const SizedBox(height: DonySpacing.md),

@@ -25460,7 +25460,7 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.bienvenue (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte accueillante, bras ouverts'**
+  /// **'Mascotte qui souhaite la bienvenue'**
   String get dsMascotteBienvenue;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.confiant (dony_mascotte.dart).
@@ -25472,13 +25472,13 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.securise (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte brandissant un badge de validation'**
+  /// **'Mascotte souriante qui fait sauter une pièce validée'**
   String get dsMascotteSecurise;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.succes (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte célébrant une réussite'**
+  /// **'Mascotte qui saute de joie'**
   String get dsMascotteSucces;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.enCourse (dony_mascotte.dart).
@@ -25496,13 +25496,13 @@ abstract class AppLocalizations {
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.aucunResultat (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte perplexe devant une carte, aucun résultat'**
+  /// **'Mascotte qui hausse les épaules, aucun résultat'**
   String get dsMascotteAucunResultat;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.attente (dony_mascotte.dart).
   ///
   /// In fr, this message translates to:
-  /// **'Mascotte patientant devant une horloge'**
+  /// **'Mascotte assise qui patiente'**
   String get dsMascotteAttente;
 
   /// Libellé d'accessibilité de la mascotte DonyMascotteType.erreur (dony_mascotte.dart).
@@ -25516,6 +25516,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mascotte signalant un souci mineur'**
   String get dsMascotteErreurLegere;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.colisScanne (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui scanne un colis'**
+  String get dsMascotteColisScanne;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.colisLivre (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui remet un colis'**
+  String get dsMascotteColisLivre;
+
+  /// Libellé d'accessibilité de la mascotte DonyMascotteType.identite (dony_mascotte.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mascotte qui montre son passeport'**
+  String get dsMascotteIdentite;
 
   /// Texte du badge urgent quand les étiquettes sont renforcées (dony_urgent_badge.dart).
   ///
@@ -47842,97 +47860,389 @@ abstract class AppLocalizations {
   /// **'Votre panier ne suit pas dans le navigateur. L\'adresse de livraison reste sur la fiche de votre colis.'**
   String get shoppingSiteBrowserNote;
 
-  /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Voyageurs pour votre commande ». Une ligne à 360 dp, avec une icône d'avion.
+  /// Accueil Shopping : pastille en tête, ville où le colis doit arriver. {city} = ville (« Abidjan »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrer à {city}'**
+  String shoppingDestinationLine(String city);
+
+  /// Accueil Shopping : titre quand aucune ville n'est connue, au-dessus de « Choisir une ville ». Aussi le titre de la feuille de choix de ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où faut-il livrer ?'**
+  String get shoppingDestinationUnknown;
+
+  /// Accueil Shopping : texte sous « Où faut-il livrer ? ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre ville pour voir qui y part en avion depuis la France.'**
+  String get shoppingDestinationUnknownBody;
+
+  /// Accueil Shopping : bouton de l'état sans ville. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une ville'**
+  String get shoppingDestinationChoose;
+
+  /// Accueil Shopping : lien au bout de « Livrer à Abidjan », ouvre le choix de ville. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get shoppingDestinationChange;
+
+  /// Feuille « Où faut-il livrer ? » : libellé du champ de ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville de livraison'**
+  String get shoppingDestinationField;
+
+  /// Accueil Shopping : titre de la liste des voyageurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui vous l\'apporte ?'**
+  String get shoppingWhoBrings;
+
+  /// Accueil Shopping : première ligne d'un voyageur. {date} = jour court (« mar. 5 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Part {date}'**
+  String shoppingDepartsOn(String date);
+
+  /// Accueil Shopping : bouton sous les trois premiers voyageurs. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus de voyageurs'**
+  String get shoppingMoreTravelers;
+
+  /// Accueil Shopping : encart sous les voyageurs quand le voyageur choisi exige un profil vérifié et que celui du client ne l'est pas. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne prend que les profils vérifiés.'**
+  String shoppingVerifiedOnly(String traveler);
+
+  /// Accueil Shopping : lien de l'encart « ne prend que les profils vérifiés », ouvre la vérification d'identité. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get shoppingVerify;
+
+  /// Accueil Shopping : titre de la grille des boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où voulez-vous acheter ?'**
+  String get shoppingWhereToBuy;
+
+  /// Accueil Shopping : phrase sous « Où voulez-vous acheter ? ». {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces boutiques livrent chez {traveler} avant son départ.'**
+  String shoppingShopsInTime(String traveler);
+
+  /// Accueil Shopping : phrase sous « Où voulez-vous acheter ? » quand personne ne part et que le client prépare sa liste.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez votre liste. Vous choisirez un voyageur ensuite.'**
+  String get shoppingShopsNoTraveler;
+
+  /// Accueil Shopping : dernier jour pour commander dans une boutique, ce jour compris. {date} = jour et mois abrégé (« 27 déc. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant le {date}'**
+  String shoppingOrderBefore(String date);
+
+  /// Accueil Shopping : tuile qui ouvre la feuille « Collez le lien de l'article ». Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un article'**
+  String get shoppingOneItem;
+
+  /// Accueil Shopping : sous-titre de la tuile « Un article ». Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coller son lien'**
+  String get shoppingOneItemHint;
+
+  /// Accueil Shopping : boutiques qui livreraient après le départ. {shops} = noms séparés par des virgules (« Shein, Temu »), {traveler} = prénom, ou « ce voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{shops} : trop tard pour {traveler}.'**
+  String shoppingShopsTooLate(String shops, String traveler);
+
+  /// Accueil Shopping : lien au bout de « Shein : trop tard pour Moussa », choisit un voyageur qui part plus tard. {traveler} = prénom. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir {traveler}'**
+  String shoppingSeeTraveler(String traveler);
+
+  /// Accueil Shopping : même lien quand le prénom est inconnu. Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir un autre'**
+  String get shoppingSeeAnother;
+
+  /// Accueil Shopping : sous le nom d'un voyageur non choisi qui a plusieurs départs. {count} = dates en plus de celle affichée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{+ 1 autre date} other{+ {count} autres dates}}'**
+  String shoppingOtherDates(int count);
+
+  /// Accueil Shopping : pastille d'une date quand le voyageur part le même jour depuis deux villes. {date} = « 9 janv. », {city} = ville de départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, {city}'**
+  String shoppingDateFrom(String date, String city);
+
+  /// Accueil Shopping : boutiques qui livreraient après le départ choisi, quand le voyageur en a plusieurs. Sans point final : « janv. » en porte déjà un. {shops} = noms séparés par des virgules, {date} = date du départ (« 9 janv. »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{shops} : trop tard pour le {date}'**
+  String shoppingShopsTooLateDate(String shops, String date);
+
+  /// Accueil Shopping : lien au bout de « Shein : trop tard pour le 9 janv. », choisit un départ plus tardif du même voyageur. {date} = « 23 janv. ». Une ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le {date}'**
+  String shoppingSeeDate(String date);
+
+  /// « Choisir un voyageur », bandeau après « Réserver » : la boutique livrerait après le départ choisi. {merchant} = boutique ou « Ce site », {traveler} = prénom, {date} = « 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour {traveler} (départ le {date}). Choisissez un autre départ, votre liste est gardée.'**
+  String shoppingShopLateForOrder(
+    String merchant,
+    String traveler,
+    String date,
+  );
+
+  /// Feuille du lien d'un article : la boutique livrerait après le départ choisi, quand le voyageur en a plusieurs. {merchant} = boutique ou « Ce site », {date} = « 9 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour le {date}'**
+  String shoppingShopLateForDate(String merchant, String date);
+
+  /// Feuille du lien d'un article, boutique en retard : une autre date du même voyageur convient. {traveler} = prénom, {departure} = « 23 janv. », {date} = dernier jour pour commander (« 7 janvier »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} part aussi le {departure} : à commander avant le {date}.'**
+  String shoppingLinkOtherDate(String traveler, String departure, String date);
+
+  /// Feuille du lien d'un article : bouton qui choisit l'autre date du même voyageur puis ouvre le site. {date} = « 23 janv. ». Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir pour le {date}'**
+  String shoppingLinkOpenFor(String date);
+
+  /// Accueil Shopping : mention sous les boutiques.
+  ///
+  /// In fr, this message translates to:
+  /// **'Yadony n\'est pas partenaire de ces boutiques.'**
+  String get shoppingNotPartner;
+
+  /// Accueil Shopping : aucun départ vers la ville. {city} = ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne part vers {city} pour l\'instant'**
+  String shoppingNobodyTitle(String city);
+
+  /// Accueil Shopping : texte sous « Personne ne part vers Douala ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez une alerte. Dès qu\'un voyageur publie son trajet, nous vous prévenons et vous faites vos achats.'**
+  String get shoppingNobodyBody;
+
+  /// Accueil Shopping : second bouton quand personne ne part, montre quand même les boutiques. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparer ma liste'**
+  String get shoppingPrepareList;
+
+  /// Accueil Shopping : message quand le voyageur choisi est complet ou parti. Sans son prénom : le message n'est pas masqué du replay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre voyageur n\'est plus disponible. Vérifiez qui vous l\'apporte.'**
+  String get shoppingTravelerGone;
+
+  /// Feuille « Où faut-il livrer ? » : bouton, actif une fois la ville choisie dans la liste. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir qui part'**
+  String get shoppingDestinationConfirm;
+
+  /// « Choisir un voyageur », bandeau après « Réserver » : le voyageur choisi est complet, parti ou trop proche du départ. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} n\'est plus disponible pour cette commande. Choisissez un autre voyageur, votre liste est gardée.'**
+  String shoppingTravelerGoneForOrder(String traveler);
+
+  /// Site d'un marchand : ligne sous les étapes, voyageur choisi et dernier jour pour commander. {traveler} = prénom, {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, à commander avant le {date}'**
+  String shoppingWithTravelerBefore(String traveler, String date);
+
+  /// Site d'un marchand : ligne sous les étapes quand la date limite de cette boutique n'est pas connue. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}'**
+  String shoppingWithTraveler(String traveler);
+
+  /// Site d'un marchand et feuille du lien : la boutique livrerait après le départ du voyageur choisi. {merchant} = boutique, {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{merchant} livre trop tard pour {traveler}'**
+  String shoppingShopLateFor(String merchant, String traveler);
+
+  /// Site hors vitrine, en début de phrase (« Ce site livre trop tard pour Moussa »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce site'**
+  String get shoppingThisSite;
+
+  /// Feuille du lien d'un article, ouverte par la tuile « Un article » : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez le lien de l\'article'**
+  String get shoppingLinkSheetTitle;
+
+  /// Feuille du lien d'un article : libellé du champ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien'**
+  String get shoppingLinkSheetField;
+
+  /// Feuille du lien d'un article : la boutique livre à temps. {traveler} = prénom, {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, avant le {date}'**
+  String shoppingLinkInTime(String traveler, String date);
+
+  /// Feuille du lien d'un article : site hors vitrine. {days} = délai retenu, en jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous ne connaissons pas cette boutique. Nous comptons {days} jours de livraison.'**
+  String shoppingLinkUnknownShop(int days);
+
+  /// Feuille du lien d'un article, boutique en retard pour le voyageur choisi : un autre voyageur convient. {traveler} = prénom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} part assez tard : à commander avant le {date}.'**
+  String shoppingLinkOtherTraveler(String traveler, String date);
+
+  /// Feuille du lien d'un article, boutique en retard : aucun voyageur ne convient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne part assez tard pour l\'instant.'**
+  String get shoppingLinkNobody;
+
+  /// Feuille du lien d'un article : bouton. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir l\'article'**
+  String get shoppingLinkOpen;
+
+  /// Feuille du lien d'un article : bouton quand un autre voyageur convient, il est alors choisi. {traveler} = prénom. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir avec {traveler}'**
+  String shoppingLinkOpenWith(String traveler);
+
+  /// Feuille du lien d'un article : bouton quand personne ne part assez tard. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir quand même'**
+  String get shoppingLinkOpenAnyway;
+
+  /// Bouton du pied collant de « Ma liste » (site d'un marchand dans l'app) et de la carte de sélection d'« En cours » (vitrine Shopping). Garde l'achat en brouillon (une boutique et ses articles) et ouvre « Choisir un voyageur ». Une ligne à 360 dp, avec une icône d'avion.
   ///
   /// In fr, this message translates to:
   /// **'Trouver un voyageur'**
   String get shoppingFindTraveler;
 
-  /// Titre de l'écran « Voyageurs pour votre commande » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma liste » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
+  /// Titre de l'écran « Choisir un voyageur » (/shopping/voyageurs), ouvert par « Trouver un voyageur » de « Ma liste » : trajets en avion compatibles avec la livraison du marchand. Une ligne à 360 dp dans la barre du haut.
   ///
   /// In fr, this message translates to:
-  /// **'Voyageurs pour votre commande'**
+  /// **'Choisir un voyageur'**
   String get shoppingTripsTitle;
 
-  /// Voyageurs pour votre commande, en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
+  /// Choisir un voyageur (Shopping), en-tête : date de livraison de la commande chez le voyageur, toujours la fin du délai de la boutique, donc une estimation (« vers le »). {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Chez le voyageur vers le {date}'**
   String shoppingTripsDeliveryDate(String date);
 
-  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
+  /// Choisir un voyageur (Shopping), en-tête : délai annoncé par la boutique et date que Yadony en retient (la fin du délai). {merchant} = nom de la boutique (« Zara »), {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
   /// **'{merchant} annonce {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsMerchantRange(String merchant, int min, int max);
 
-  /// Voyageurs pour votre commande, en-tête : délai annoncé par la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
+  /// Choisir un voyageur (Shopping), en-tête : délai annoncé par la boutique quand la fourchette tient en un seul nombre. {merchant} = nom de la boutique.
   ///
   /// In fr, this message translates to:
   /// **'{merchant} annonce {days, plural, =1{1 jour} other{{days} jours}}'**
   String shoppingTripsMerchantDays(String merchant, int days);
 
-  /// Voyageurs pour votre commande, en-tête : délai d'un site hors de la vitrine (« Autre site ») et date que Yadony en retient (la fin du délai). {min} et {max} = jours.
+  /// Choisir un voyageur (Shopping), en-tête : délai d'un site hors de la vitrine (« Autre site ») et date que Yadony en retient (la fin du délai). {min} et {max} = jours.
   ///
   /// In fr, this message translates to:
   /// **'Un autre site livre souvent en {min} à {max} jours : nous retenons la fin du délai'**
   String shoppingTripsOtherSiteRange(int min, int max);
 
-  /// Voyageurs pour votre commande : pastille d'une boutique lente (Temu, AliExpress, autre site).
+  /// Choisir un voyageur (Shopping) : pastille d'une boutique lente (Temu, AliExpress, autre site).
   ///
   /// In fr, this message translates to:
   /// **'Livraison lente'**
   String get shoppingTripsSlowBadge;
 
-  /// Voyageurs pour votre commande : avertissement sous la date d'une boutique lente.
+  /// Choisir un voyageur (Shopping) : avertissement sous la date d'une boutique lente.
   ///
   /// In fr, this message translates to:
   /// **'Les colis de cette boutique arrivent souvent en retard'**
   String get shoppingTripsSlowNote;
 
-  /// Voyageurs pour votre commande : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois abrégé (« 25 déc. »).
+  /// Choisir un voyageur (Shopping) : quels trajets sont listés. {country} = pays de départ (« France »), {date} = premier départ accepté, jour et mois abrégé (« 25 déc. »).
   ///
   /// In fr, this message translates to:
   /// **'Trajets en avion au départ de {country} à partir du {date}'**
   String shoppingTripsDepartureNote(String country, String date);
 
-  /// Voyageurs pour votre commande : titre de l'état vide.
+  /// Choisir un voyageur (Shopping) : titre de l'état vide.
   ///
   /// In fr, this message translates to:
   /// **'Aucun voyageur ne part assez tard pour cette commande'**
   String get shoppingTripsEmptyTitle;
 
-  /// Voyageurs pour votre commande : texte de l'état vide, au-dessus de « Créer une alerte ».
+  /// Choisir un voyageur (Shopping) : texte de l'état vide, au-dessus de « Créer une alerte ».
   ///
   /// In fr, this message translates to:
   /// **'Créez une alerte : nous vous prévenons dès qu\'un voyageur part en avion après cette date.'**
   String get shoppingTripsEmptyBody;
 
-  /// Voyageurs pour votre commande : bouton de l'état vide, ouvre le formulaire d'alerte de trajets prérempli. Une ligne à 360 dp.
+  /// Choisir un voyageur (Shopping) : bouton de l'état vide, ouvre le formulaire d'alerte de trajets prérempli. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Créer une alerte'**
   String get shoppingTripsCreateAlert;
 
-  /// Voyageurs pour votre commande : titre de l'erreur de lecture.
+  /// Choisir un voyageur (Shopping) : titre de l'erreur de lecture.
   ///
   /// In fr, this message translates to:
   /// **'Impossible d\'afficher les voyageurs'**
   String get shoppingTripsErrorTitle;
 
-  /// Voyageurs pour votre commande : texte de l'erreur de lecture, au-dessus de « Réessayer ».
+  /// Choisir un voyageur (Shopping) : texte de l'erreur de lecture, au-dessus de « Réessayer ».
   ///
   /// In fr, this message translates to:
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get shoppingTripsErrorBody;
 
-  /// Voyageurs pour votre commande : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
+  /// Choisir un voyageur (Shopping) : fin de liste quand la page suivante n'a pas pu être lue, au-dessus du bouton « Réessayer ».
   ///
   /// In fr, this message translates to:
   /// **'Impossible d\'afficher la suite des voyageurs.'**
   String get shoppingTripsLoadMoreFailed;
 
-  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Voyageurs pour votre commande ».
+  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Choisir un voyageur ».
   ///
   /// In fr, this message translates to:
   /// **'Proposer ma commande'**
@@ -47962,7 +48272,13 @@ abstract class AppLocalizations {
   /// **'Départ le {date}'**
   String shoppingProposalDeparture(String date);
 
-  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Voyageurs pour votre commande », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
+  /// Proposer ma commande : voyageur choisi et date de son départ. {traveler} = prénom, {date} = « 22 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec {traveler}, départ le {date}'**
+  String shoppingProposalTraveler(String traveler, String date);
+
+  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Choisir un voyageur », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Livraison estimée chez le voyageur vers le {date}'**
@@ -48058,7 +48374,7 @@ abstract class AppLocalizations {
   /// **'Proposition envoyée. Vous pouvez discuter avec le voyageur.'**
   String get shoppingProposalSentMessage;
 
-  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Voyageurs pour votre commande », relue.
+  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'La date de livraison a changé. Choisissez de nouveau votre voyageur.'**
@@ -48082,7 +48398,7 @@ abstract class AppLocalizations {
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.'**
   String get shoppingProposalCashNotAllowed;
 
-  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Voyageurs pour votre commande », relue.
+  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre voyageur.'**

@@ -134,6 +134,72 @@ void main() {
     expect(shoppingVisible(), isFalse);
   });
 
+  group('réponse après le délai (téléphone lent au démarrage)', () {
+    late List<Completer<Object?>> reads;
+
+    setUp(() async {
+      reads = [];
+      when(() => flags.flag(kShoppingAccountFlag)).thenAnswer((_) {
+        final read = Completer<Object?>();
+        reads.add(read);
+        return read.future;
+      });
+      final analytics = makeEnabledAnalytics(MockAnalyticsBackend());
+      await analytics.onConfigured();
+      service = FeatureFlagsService(
+        analytics,
+        backend: flags,
+        timeout: const Duration(milliseconds: 10),
+      );
+    });
+
+    // Redmi, 23/12 : réponse en 4 s environ, délai de 2 s ; la tuile Shopping
+    // restait cachée jusqu'à la prochaine ouverture de l'app.
+    test('le Shopping apparaît dès qu’elle arrive', () async {
+      await build().load();
+      expect(shoppingVisible(), isFalse);
+
+      reads.single.complete(true);
+      await pumpEventQueue();
+
+      expect(cubit!.state, isTrue);
+      expect(shoppingVisible(), isTrue);
+    });
+
+    test('ignorée après une déconnexion', () async {
+      await build().load();
+      cubit!.reset();
+
+      reads.single.complete(true);
+      await pumpEventQueue();
+
+      expect(cubit!.state, isFalse);
+      expect(shoppingVisible(), isFalse);
+    });
+
+    test('ignorée si une lecture plus récente a répondu', () async {
+      await build().load();
+      final newer = cubit!.load();
+      reads.last.complete(false);
+      await newer;
+
+      reads.first.complete(true);
+      await pumpEventQueue();
+
+      expect(cubit!.state, isFalse);
+    });
+
+    test('ignorée une fois le cubit fermé', () async {
+      await build().load();
+      await cubit!.close();
+
+      reads.single.complete(true);
+      await pumpEventQueue();
+
+      expect(shoppingAccountFlag(), isFalse);
+    });
+  });
+
   test('consentement analytics refusé : le flag n’est pas lu, Shopping '
       'invisible même pour un compte de la liste', () async {
     final analytics = _MockAnalytics();

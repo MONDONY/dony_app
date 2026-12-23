@@ -577,7 +577,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const DonyMascotteAnimated(
-              type: DonyMascotteType.confiant,
+              type: DonyMascotteType.colisScanne,
               size: DonyMascotteSize.lg,
             ),
             const SizedBox(height: DonySpacing.base),
@@ -627,7 +627,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           buildWhen: (a, b) => a.busy != b.busy,
           builder: (_, ratingState) => DonySuccessScreen(
             ctaLoading: ratingState.busy,
-            mascotteType: DonyMascotteType.succes,
+            mascotteType: DonyMascotteType.colisLivre,
             title: l.scanParcelDeliveredTitle,
             subtitle: label,
             ctaLabel: l.scanTerminateButton,

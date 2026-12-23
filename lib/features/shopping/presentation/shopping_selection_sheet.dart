@@ -8,6 +8,8 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingReserveLabel;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +30,7 @@ import 'package:go_router/go_router.dart';
 /// voyageur n'a pas accepté. ». Pied collant : « Trouver un voyageur », seul
 /// endroit où il vit, qui garde l'achat en brouillon avec les articles de la
 /// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre
-/// « Voyageurs pour votre commande » (`kShoppingTripsRoute`, poussée par-dessus
+/// « Choisir un voyageur » (`kShoppingTripsRoute`, poussée par-dessus
 /// le site : le retour y ramène). Actif si la boutique affichée a des
 /// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
 /// capture du panier reste la preuve de secours) ; grisé sinon.
@@ -87,7 +89,7 @@ abstract final class ShoppingSelectionSheet {
                 final ofSite = site != null && site.merchantKey == key;
                 return DonyButton(
                   key: const Key('shopping-selection-find-traveler'),
-                  label: context.l10n.shoppingFindTraveler,
+                  label: shoppingReserveLabel(context.l10n),
                   iconAsset: 'plane',
                   onPressed: hasItems || ofSite
                       ? () {
@@ -109,7 +111,7 @@ abstract final class ShoppingSelectionSheet {
                             unawaited(
                               router.push(
                                 kShoppingTripsRoute,
-                                extra: ShoppingTripsArgs(draft: draft),
+                                extra: ShoppingTripsArgs.forNewOrder(draft),
                               ),
                             );
                           }

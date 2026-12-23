@@ -4,11 +4,12 @@ import 'dart:io';
 
 import 'package:dony/core/storage/form_draft_store.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 
-/// Garde la liste d'articles ([ShoppingSelectionStore]) sur le téléphone,
-/// chiffrée (trousseau iOS, Keystore Android), 7 jours après son dernier
-/// changement : le téléphone peut fermer l'app pendant la validation
+/// Garde la liste d'articles ([ShoppingSelectionStore]) et le voyageur choisi
+/// ([ShoppingTripChoiceStore]) sur le téléphone, chiffrés (trousseau iOS,
+/// Keystore Android), 7 jours après leur dernier changement : le téléphone peut fermer l'app pendant la validation
 /// bancaire ou la recherche d'un voyageur sans faire perdre les articles.
 ///
 /// La liste est celle d'un compte : son identifiant est écrit avec elle, et
@@ -65,9 +66,14 @@ class ShoppingSelectionVault {
   /// rien.
   int _generation = 0;
 
-  /// Remet la liste gardée dans [ShoppingSelectionStore]. Rien si la
-  /// session a déjà des articles, si la liste est celle d'un autre compte,
-  /// trop vieille ou illisible (elle est alors effacée).
+  /// Le contenu gardé a été relu (ou n'est plus à relire) : écrire par-dessus
+  /// n'en perd rien.
+  bool _settled = false;
+
+  /// Remet la liste gardée dans [ShoppingSelectionStore] et le voyageur dans
+  /// [ShoppingTripChoiceStore], chacun seulement si la session n'a pas déjà le
+  /// sien. Rien si le contenu est celui d'un autre compte, trop vieux ou
+  /// illisible (il est alors effacé).
   ///
   /// Rend faux si le trousseau n'a pas répondu : la liste gardée existe
   /// peut-être encore, ses photos ne doivent pas être effacées.
@@ -81,38 +87,43 @@ class ShoppingSelectionVault {
   }
 
   Future<bool> _restore() async {
-    if (ShoppingSelectionStore.items.isNotEmpty) return true;
     final uid = _uid();
     final generation = _generation;
     try {
       final raw = await _storage.read(_key);
-      if (raw == null) return true;
-      final items = await _read(raw);
-      if (items == null) {
+      if (raw == null) return _settled = true;
+      final saved = await _read(raw);
+      if (saved == null) {
         await _storage.delete(_key);
-        return true;
+        return _settled = true;
       }
       // Dernier contrôle, sans attente avant de rendre les articles.
-      if (generation != _generation ||
-          uid != _uid() ||
-          ShoppingSelectionStore.items.isNotEmpty) {
-        return true;
-      }
+      if (generation != _generation || uid != _uid()) return true;
       _restoring = true;
       try {
-        ShoppingSelectionStore.restore(items);
+        // Un voyageur est choisi d'office dès l'accueil : sa présence ne doit
+        // pas faire perdre les articles relus après lui.
+        if (ShoppingSelectionStore.items.isEmpty) {
+          ShoppingSelectionStore.restore(saved.items);
+        }
+        final trip = saved.trip;
+        if (trip != null && ShoppingTripChoiceStore.value == null) {
+          ShoppingTripChoiceStore.choose(trip);
+        }
       } finally {
         _restoring = false;
       }
-      return true;
+      return _settled = true;
     } on Object catch (e) {
       _log('restore', e);
       return false;
     }
   }
 
-  /// Articles de [raw], ou `null` si rien n'est à garder.
-  Future<List<ShoppingSelectionItem>?> _read(String raw) async {
+  /// Articles et voyageur de [raw], ou `null` si rien n'est à garder. Un
+  /// voyageur déjà parti est écarté, les articles restent.
+  Future<({List<ShoppingSelectionItem> items, ShoppingTripChoice? trip})?>
+  _read(String raw) async {
     final Object? json;
     try {
       json = jsonDecode(raw);
@@ -146,15 +157,26 @@ class ShoppingSelectionVault {
             : item.withoutImage(),
       );
     }
-    return read;
+    final trip = ShoppingTripChoice.fromJsonOrNull(json['trip']);
+    final now = _clock().toUtc();
+    final left =
+        trip != null &&
+        trip.departureDate.isBefore(DateTime(now.year, now.month, now.day));
+    return (items: read, trip: left ? null : trip);
   }
 
-  /// Écrit la liste à chaque changement, [_writeDelay] après le dernier.
+  /// Écrit la liste et le voyageur à chaque changement, [_writeDelay] après
+  /// le dernier.
   void start() {
     if (_listening) return;
     _listening = true;
-    ShoppingSelectionStore.listenable.addListener(_onChanged);
+    _changes.addListener(_onChanged);
   }
+
+  static final Listenable _changes = Listenable.merge([
+    ShoppingSelectionStore.listenable,
+    ShoppingTripChoiceStore.listenable,
+  ]);
 
   void _onChanged() {
     if (_restoring) return;
@@ -166,8 +188,22 @@ class ShoppingSelectionVault {
   }
 
   Future<void> _write(String? uid) async {
+    // Trousseau muet au lancement : la liste gardée se relit avant d'être
+    // remplacée. Toujours muet, une session sans article n'écrit rien.
+    if (!_settled &&
+        ShoppingSelectionStore.items.isEmpty &&
+        uid != null &&
+        uid == _uid() &&
+        !await _restore()) {
+      return;
+    }
     final items = ShoppingSelectionStore.items;
-    if (items.isEmpty) return _storage.delete(_key);
+    final trip = ShoppingTripChoiceStore.value;
+    if (items.isEmpty && trip == null) {
+      await _storage.delete(_key);
+      _settled = true;
+      return;
+    }
     if (uid == null || uid != _uid()) return;
     await _storage.write(
       _key,
@@ -176,14 +212,17 @@ class ShoppingSelectionVault {
         'uid': uid,
         'savedAt': _clock().toIso8601String(),
         'items': [for (final item in items) item.toJson()],
+        'trip': ?trip?.toJson(),
       }),
     );
+    _settled = true;
   }
 
   /// Efface la liste gardée (déconnexion, changement de compte), sans
   /// attendre qu'un changement la vide. Ne lève jamais.
   Future<void> forget() {
     _generation++;
+    _settled = true;
     _timer?.cancel();
     _timer = null;
     return _enqueue(() => _storage.delete(_key));
@@ -193,7 +232,7 @@ class ShoppingSelectionVault {
     _timer?.cancel();
     _timer = null;
     if (_listening) {
-      ShoppingSelectionStore.listenable.removeListener(_onChanged);
+      _changes.removeListener(_onChanged);
       _listening = false;
     }
     await _last;

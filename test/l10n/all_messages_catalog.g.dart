@@ -5433,6 +5433,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'dsMascotteAttente': (l) => l.dsMascotteAttente,
   'dsMascotteErreur': (l) => l.dsMascotteErreur,
   'dsMascotteErreurLegere': (l) => l.dsMascotteErreurLegere,
+  'dsMascotteColisScanne': (l) => l.dsMascotteColisScanne,
+  'dsMascotteColisLivre': (l) => l.dsMascotteColisLivre,
+  'dsMascotteIdentite': (l) => l.dsMascotteIdentite,
   'dsUrgentImminent': (l) => l.dsUrgentImminent,
   'dsUrgent': (l) => l.dsUrgent,
   'feedbackSheetTitle': (l) => l.feedbackSheetTitle,
@@ -10259,6 +10262,95 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingSiteOpenInBrowser': (l) => l.shoppingSiteOpenInBrowser,
   'shoppingSiteBrowserFailed': (l) => l.shoppingSiteBrowserFailed,
   'shoppingSiteBrowserNote': (l) => l.shoppingSiteBrowserNote,
+  'shoppingDestinationLine': (l) =>
+      l.shoppingDestinationLine(placeholderMarker('city')),
+  'shoppingDestinationUnknown': (l) => l.shoppingDestinationUnknown,
+  'shoppingDestinationUnknownBody': (l) => l.shoppingDestinationUnknownBody,
+  'shoppingDestinationChoose': (l) => l.shoppingDestinationChoose,
+  'shoppingDestinationChange': (l) => l.shoppingDestinationChange,
+  'shoppingDestinationField': (l) => l.shoppingDestinationField,
+  'shoppingWhoBrings': (l) => l.shoppingWhoBrings,
+  'shoppingDepartsOn': (l) => l.shoppingDepartsOn(placeholderMarker('date')),
+  'shoppingMoreTravelers': (l) => l.shoppingMoreTravelers,
+  'shoppingVerifiedOnly': (l) =>
+      l.shoppingVerifiedOnly(placeholderMarker('traveler')),
+  'shoppingVerify': (l) => l.shoppingVerify,
+  'shoppingWhereToBuy': (l) => l.shoppingWhereToBuy,
+  'shoppingShopsInTime': (l) =>
+      l.shoppingShopsInTime(placeholderMarker('traveler')),
+  'shoppingShopsNoTraveler': (l) => l.shoppingShopsNoTraveler,
+  'shoppingOrderBefore': (l) =>
+      l.shoppingOrderBefore(placeholderMarker('date')),
+  'shoppingOneItem': (l) => l.shoppingOneItem,
+  'shoppingOneItemHint': (l) => l.shoppingOneItemHint,
+  'shoppingShopsTooLate': (l) => l.shoppingShopsTooLate(
+    placeholderMarker('shops'),
+    placeholderMarker('traveler'),
+  ),
+  'shoppingSeeTraveler': (l) =>
+      l.shoppingSeeTraveler(placeholderMarker('traveler')),
+  'shoppingSeeAnother': (l) => l.shoppingSeeAnother,
+  'shoppingOtherDates': (l) => l.shoppingOtherDates(intPlaceholderValue),
+  'shoppingDateFrom': (l) =>
+      l.shoppingDateFrom(placeholderMarker('date'), placeholderMarker('city')),
+  'shoppingShopsTooLateDate': (l) => l.shoppingShopsTooLateDate(
+    placeholderMarker('shops'),
+    placeholderMarker('date'),
+  ),
+  'shoppingSeeDate': (l) => l.shoppingSeeDate(placeholderMarker('date')),
+  'shoppingShopLateForOrder': (l) => l.shoppingShopLateForOrder(
+    placeholderMarker('merchant'),
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingShopLateForDate': (l) => l.shoppingShopLateForDate(
+    placeholderMarker('merchant'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkOtherDate': (l) => l.shoppingLinkOtherDate(
+    placeholderMarker('traveler'),
+    placeholderMarker('departure'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkOpenFor': (l) =>
+      l.shoppingLinkOpenFor(placeholderMarker('date')),
+  'shoppingNotPartner': (l) => l.shoppingNotPartner,
+  'shoppingNobodyTitle': (l) =>
+      l.shoppingNobodyTitle(placeholderMarker('city')),
+  'shoppingNobodyBody': (l) => l.shoppingNobodyBody,
+  'shoppingPrepareList': (l) => l.shoppingPrepareList,
+  'shoppingTravelerGone': (l) => l.shoppingTravelerGone,
+  'shoppingDestinationConfirm': (l) => l.shoppingDestinationConfirm,
+  'shoppingTravelerGoneForOrder': (l) =>
+      l.shoppingTravelerGoneForOrder(placeholderMarker('traveler')),
+  'shoppingWithTravelerBefore': (l) => l.shoppingWithTravelerBefore(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingWithTraveler': (l) =>
+      l.shoppingWithTraveler(placeholderMarker('traveler')),
+  'shoppingShopLateFor': (l) => l.shoppingShopLateFor(
+    placeholderMarker('merchant'),
+    placeholderMarker('traveler'),
+  ),
+  'shoppingThisSite': (l) => l.shoppingThisSite,
+  'shoppingLinkSheetTitle': (l) => l.shoppingLinkSheetTitle,
+  'shoppingLinkSheetField': (l) => l.shoppingLinkSheetField,
+  'shoppingLinkInTime': (l) => l.shoppingLinkInTime(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkUnknownShop': (l) =>
+      l.shoppingLinkUnknownShop(intPlaceholderValue),
+  'shoppingLinkOtherTraveler': (l) => l.shoppingLinkOtherTraveler(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingLinkNobody': (l) => l.shoppingLinkNobody,
+  'shoppingLinkOpen': (l) => l.shoppingLinkOpen,
+  'shoppingLinkOpenWith': (l) =>
+      l.shoppingLinkOpenWith(placeholderMarker('traveler')),
+  'shoppingLinkOpenAnyway': (l) => l.shoppingLinkOpenAnyway,
   'shoppingFindTraveler': (l) => l.shoppingFindTraveler,
   'shoppingTripsTitle': (l) => l.shoppingTripsTitle,
   'shoppingTripsDeliveryDate': (l) =>
@@ -10296,6 +10388,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingProposalDeparture': (l) =>
       l.shoppingProposalDeparture(placeholderMarker('date')),
+  'shoppingProposalTraveler': (l) => l.shoppingProposalTraveler(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
   'shoppingProposalDelivery': (l) =>
       l.shoppingProposalDelivery(placeholderMarker('date')),
   'shoppingProposalWeightLabel': (l) => l.shoppingProposalWeightLabel,
@@ -11804,6 +11900,28 @@ const textParameters = <String, List<String>>{
   'shoppingOngoingConfirming': ['traveler'],
   'shoppingSiteHostLine': ['host'],
   'shoppingSiteReminder': ['merchant'],
+  'shoppingDestinationLine': ['city'],
+  'shoppingDepartsOn': ['date'],
+  'shoppingVerifiedOnly': ['traveler'],
+  'shoppingShopsInTime': ['traveler'],
+  'shoppingOrderBefore': ['date'],
+  'shoppingShopsTooLate': ['shops', 'traveler'],
+  'shoppingSeeTraveler': ['traveler'],
+  'shoppingDateFrom': ['date', 'city'],
+  'shoppingShopsTooLateDate': ['shops', 'date'],
+  'shoppingSeeDate': ['date'],
+  'shoppingShopLateForOrder': ['merchant', 'traveler', 'date'],
+  'shoppingShopLateForDate': ['merchant', 'date'],
+  'shoppingLinkOtherDate': ['traveler', 'departure', 'date'],
+  'shoppingLinkOpenFor': ['date'],
+  'shoppingNobodyTitle': ['city'],
+  'shoppingTravelerGoneForOrder': ['traveler'],
+  'shoppingWithTravelerBefore': ['traveler', 'date'],
+  'shoppingWithTraveler': ['traveler'],
+  'shoppingShopLateFor': ['merchant', 'traveler'],
+  'shoppingLinkInTime': ['traveler', 'date'],
+  'shoppingLinkOtherTraveler': ['traveler', 'date'],
+  'shoppingLinkOpenWith': ['traveler'],
   'shoppingTripsDeliveryDate': ['date'],
   'shoppingTripsMerchantRange': ['merchant'],
   'shoppingTripsMerchantDays': ['merchant'],
@@ -11811,6 +11929,7 @@ const textParameters = <String, List<String>>{
   'shoppingProposalMerchantLine': ['merchant'],
   'shoppingProposalTripLine': ['departure', 'arrival'],
   'shoppingProposalDeparture': ['date'],
+  'shoppingProposalTraveler': ['traveler', 'date'],
   'shoppingProposalDelivery': ['date'],
   'shoppingProposalTravelerPrice': ['price'],
   'shoppingCashThreadTraveler': ['gross', 'commission'],

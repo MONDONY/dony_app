@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -19,6 +21,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///   images, dans le dossier `shopping_selection` de l'app : vidé sans
 ///   attente, ses échecs tus ([deleteShoppingSelectionFiles]) ; la liste
 ///   gardée sur le téléphone part avec ([selectionVault]) ;
+/// - voyageur choisi ([ShoppingTripChoiceStore], gardé dans le même coffre
+///   que la liste) et ville de livraison ([destinationMemory]) ;
 /// - rappel de paiement du site marchand déjà vu ([bannerMemory], clé Hive
 ///   `shopping_payment_reminder_seen` comprise ; nul si la mémoire n'est pas
 ///   enregistrée) : le compte suivant le revoit à sa première visite ;
@@ -30,10 +34,13 @@ import 'package:webview_flutter/webview_flutter.dart';
 void resetShoppingSessionMemory({
   ShoppingSiteBannerMemory? bannerMemory,
   ShoppingSelectionVault? selectionVault,
+  ShoppingDestinationMemory? destinationMemory,
 }) {
   resetShoppingConsentMemory();
   unawaited(selectionVault?.forget());
   ShoppingSelectionStore.clear();
+  ShoppingTripChoiceStore.clear();
+  destinationMemory?.reset();
   unawaited(deleteShoppingSelectionFiles());
   bannerMemory?.reset();
   unawaited(clearShoppingSiteCookies());

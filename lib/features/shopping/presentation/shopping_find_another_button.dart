@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 
 /// « Trouver un autre voyageur » d'un colis achat en ligne : le brouillon est
 /// refait à partir de ses articles ([shoppingDraftFromParcel]) et
-/// « Voyageurs pour votre commande » s'ouvre par-dessus (le retour revient
+/// « Choisir un voyageur » s'ouvre par-dessus (le retour revient
 /// ici). Sans article exploitable : « Refaire ma liste », vers la vitrine
 /// Shopping.
 ///

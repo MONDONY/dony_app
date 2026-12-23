@@ -629,12 +629,11 @@ void main() {
     bool enabled(WidgetTester tester) =>
         tester.widget<DonyButton>(_reserve).onPressed != null;
 
-    testWidgets('grisé tant que la liste de cette boutique est vide, même si '
-        'une autre boutique en a', (tester) async {
-      addItem('x', merchant: 'amazon');
+    testWidgets('grisé seulement tant que toute la liste est vide', (
+      tester,
+    ) async {
       var reserved = 0;
-      await pump(tester, onReserve: () => reserved++);
-      expect(find.text('Ma liste : 1 article'), findsOneWidget);
+      await pump(tester, onReserve: () => reserved++, onOpenSelection: () {});
       expect(enabled(tester), isFalse);
 
       addItem('z');
@@ -646,6 +645,27 @@ void main() {
       ShoppingSelectionStore.remove('z');
       await settle(tester);
       expect(enabled(tester), isFalse);
+    });
+
+    // Essai du 23/12 : chez Amazon avec un article Zara, la barre disait
+    // « Ma liste : 1 article » et « Réserver » restait grisé sans raison.
+    testWidgets('rien de cette boutique mais un article d’une autre : ouvre '
+        '« Ma liste »', (tester) async {
+      addItem('x', merchant: 'amazon');
+      var reserved = 0;
+      var opened = 0;
+      await pump(
+        tester,
+        onReserve: () => reserved++,
+        onOpenSelection: () => opened++,
+      );
+      expect(find.text('Ma liste : 1 article'), findsOneWidget);
+      expect(enabled(tester), isTrue);
+
+      await tester.tap(_reserve);
+
+      expect(opened, 1);
+      expect(reserved, 0);
     });
 
     testWidgets('même largeur que « Ajouter »', (tester) async {

@@ -4,6 +4,7 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -51,6 +52,13 @@ String shoppingDayLabel(AppLocalizations l, DateTime date) =>
 /// départ posé à côté d'elle (voyageurs, proposition).
 String shoppingEstimatedDayLabel(AppLocalizations l, DateTime date) =>
     DateFormat.MMMd(l.localeName).format(date);
+
+/// Bouton qui envoie une liste vers un voyageur : « Réserver » quand il est
+/// déjà choisi sur l'accueil Shopping, « Trouver un voyageur » sinon.
+String shoppingReserveLabel(AppLocalizations l) =>
+    ShoppingTripChoiceStore.value == null
+    ? l.shoppingFindTraveler
+    : l.shoppingSelectionReserve;
 
 /// Libellé du tampon d'un achat en ligne.
 String shoppingStampLabel(AppLocalizations l, ShoppingStamp stamp) =>

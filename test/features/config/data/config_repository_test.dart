@@ -700,6 +700,20 @@ void main() {
       );
     });
 
+    test('logosEnabled is read only as a true boolean', () async {
+      for (final (raw, expected) in <(Object?, bool)>[
+        (true, true),
+        (null, false),
+        ('true', false),
+      ]) {
+        when(
+          () => mockDio.get('/config/shopping-enabled'),
+        ).thenAnswer((_) async => ok({'enabled': true, 'logosEnabled': raw}));
+        final c = await repository.getShoppingConfig();
+        expect(c.logosEnabled, expected, reason: '$raw');
+      }
+    });
+
     test('cashAllowed is read only as a true boolean', () async {
       for (final (raw, expected) in <(Object?, bool)>[
         (true, true),

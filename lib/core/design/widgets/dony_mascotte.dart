@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:dony/core/design/tokens/animation_tokens.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-/// Côté de décodage des PNG, en pixels.
+/// Côté de décodage des images, en pixels : c'est aussi leur taille réelle.
 ///
 /// La plus grande taille de rendu réellement employée est [DonyMascotteSize.lg]
 /// (160 pt) ; 480 px la couvre jusqu'à un ratio de 3. Volontairement constant
@@ -12,7 +14,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// décodées du même fichier dans l'`ImageCache`.
 const int _kDecodeSize = 480;
 
-/// Types de mascotte disponibles — 11 situations alignées sur les assets.
+/// Situations de la mascotte 3D. Chacune a une boucle animée ([animatedPath])
+/// et une image fixe ([assetPath]), exportées depuis le modèle 3D.
 enum DonyMascotteType {
   joyeux,
   bienvenue,
@@ -24,21 +27,30 @@ enum DonyMascotteType {
   aucunResultat,
   attente,
   erreur,
-  erreurLegere;
+  erreurLegere,
+  colisScanne,
+  colisLivre,
+  identite;
 
-  String get assetPath => switch (this) {
-    joyeux => 'assets/mascotte/hello.png',
-    bienvenue => 'assets/mascotte/welcome.png',
-    confiant => 'assets/mascotte/travel.png',
-    securise => 'assets/mascotte/success.png',
-    succes => 'assets/mascotte/success_celebration.png',
-    enCourse => 'assets/mascotte/travel.png',
-    assis => 'assets/mascotte/search.png',
-    aucunResultat => 'assets/mascotte/no_result.png',
-    attente => 'assets/mascotte/waiting.png',
-    erreur => 'assets/mascotte/error.png',
-    erreurLegere => 'assets/mascotte/error_light.png',
+  String get _geste => switch (this) {
+    joyeux || bienvenue => 'coucou',
+    confiant || enCourse => 'valise',
+    securise => 'piece',
+    succes => 'saut',
+    assis => 'loupe',
+    aucunResultat => 'epaules',
+    attente => 'attente',
+    erreur || erreurLegere => 'oups',
+    colisScanne => 'scan',
+    colisLivre => 'livraison',
+    identite => 'passeport',
   };
+
+  /// Image fixe : mouvement réduit, ou mascotte animée par son parent.
+  String get assetPath => 'assets/mascotte/${_geste}_fixe.webp';
+
+  /// Boucle animée (WebP à fond transparent, 15 images par seconde).
+  String get animatedPath => 'assets/mascotte/$_geste.webp';
 
   String semanticLabel(AppLocalizations l) => switch (this) {
     joyeux => l.dsMascotteJoyeux,
@@ -52,11 +64,10 @@ enum DonyMascotteType {
     attente => l.dsMascotteAttente,
     erreur => l.dsMascotteErreur,
     erreurLegere => l.dsMascotteErreurLegere,
+    colisScanne => l.dsMascotteColisScanne,
+    colisLivre => l.dsMascotteColisLivre,
+    identite => l.dsMascotteIdentite,
   };
-
-  /// Vrai pour les types dont l'animation tourne tant que la mascotte est
-  /// visible, au lieu de se jouer une fois à l'entrée.
-  bool get loops => this == attente;
 }
 
 enum DonyMascotteSize {
@@ -69,7 +80,7 @@ enum DonyMascotteSize {
   final double dimension;
 }
 
-/// Widget statique — rendu direct de l'image sans animation.
+/// Widget de base : l'image fixe, ou la boucle animée si [animated] est vrai.
 /// Préférer [DonyMascotteAnimated] pour tout nouvel usage.
 /// Ne jamais utiliser `Image.asset('assets/mascotte/...')` directement.
 class DonyMascotte extends StatelessWidget {
@@ -80,6 +91,7 @@ class DonyMascotte extends StatelessWidget {
     this.customDimension,
     this.fit = BoxFit.contain,
     this.borderRadius,
+    this.animated = false,
   });
 
   final DonyMascotteType type;
@@ -93,18 +105,25 @@ class DonyMascotte extends StatelessWidget {
   /// Applique un ClipRRect si non null.
   final BorderRadius? borderRadius;
 
+  /// Joue le geste une dizaine de secondes, puis se pose. Ignoré quand la
+  /// réduction du mouvement est active : l'image fixe le remplace. Le geste est
+  /// suspendu sous un écran qui le recouvre (`TickerMode`).
+  final bool animated;
+
   @override
   Widget build(BuildContext context) {
     final dim = customDimension ?? size.dimension;
-    final image = Image.asset(
-      type.assetPath,
-      width: dim,
-      height: dim,
-      fit: fit,
-      cacheWidth: _kDecodeSize,
-      cacheHeight: _kDecodeSize,
-      semanticLabel: type.semanticLabel(context.l10n),
-    );
+    final plays = animated && !MediaQuery.disableAnimationsOf(context);
+    final label = type.semanticLabel(context.l10n);
+    final image = plays
+        ? _Boucle(
+            key: ValueKey(type.animatedPath),
+            path: type.animatedPath,
+            dimension: dim,
+            fit: fit,
+            semanticLabel: label,
+          )
+        : _image(type.assetPath, dim, fit, label);
     if (borderRadius != null) {
       return ClipRRect(borderRadius: borderRadius!, child: image);
     }
@@ -112,11 +131,71 @@ class DonyMascotte extends StatelessWidget {
   }
 }
 
+Image _image(String path, double dim, BoxFit fit, String label) => Image.asset(
+  path,
+  width: dim,
+  height: dim,
+  fit: fit,
+  cacheWidth: _kDecodeSize,
+  cacheHeight: _kDecodeSize,
+  semanticLabel: label,
+);
+
+/// Boucle d'un geste. Le fichier porte son nombre de tours (une dizaine de
+/// secondes, trente pour l'attente) : la mascotte se pose ensuite sur sa
+/// dernière image. Sans cette fin, elle occupait 71 % d'un cœur du Redmi A5
+/// aussi longtemps qu'une liste vide restait ouverte (mesuré le 23/12/2026).
+class _Boucle extends StatefulWidget {
+  const _Boucle({
+    super.key,
+    required this.path,
+    required this.dimension,
+    required this.fit,
+    required this.semanticLabel,
+  });
+
+  final String path;
+  final double dimension;
+  final BoxFit fit;
+  final String semanticLabel;
+
+  @override
+  State<_Boucle> createState() => _BoucleState();
+}
+
+class _BoucleState extends State<_Boucle> {
+  @override
+  void dispose() {
+    // Une boucle terminée reste terminée dans l'`ImageCache` : sans ce retrait,
+    // la mascotte serait figée dès la deuxième visite de l'écran.
+    unawaited(
+      ResizeImage(
+        AssetImage(widget.path),
+        width: _kDecodeSize,
+        height: _kDecodeSize,
+      ).evict(),
+    );
+    super.dispose();
+  }
+
+  // Une image nouvelle 15 fois par seconde : sans frontière de repeinture, elle
+  // ferait redessiner toute la couche parente à chaque fois.
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: _image(
+      widget.path,
+      widget.dimension,
+      widget.fit,
+      widget.semanticLabel,
+    ),
+  );
+}
+
 /// Wrapper animé autour de [DonyMascotte] avec presets flutter_animate par type.
 ///
-/// La plupart des types jouent une entrée unique (< 500 ms). [DonyMascotteType]
-/// expose `loops` pour ceux qui respirent en continu ; leur animation est
-/// coupée quand l'utilisateur a demandé la réduction du mouvement.
+/// Le preset ne joue que l'entrée (< 500 ms) ; ensuite, c'est le geste 3D qui
+/// vit une dizaine de secondes, puis la mascotte se pose. Quand l'utilisateur a demandé la réduction du mouvement,
+/// l'image fixe remplace la boucle.
 ///
 /// ```dart
 /// // Entrée standard
@@ -146,25 +225,13 @@ class DonyMascotteAnimated extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget mascot = DonyMascotte(
+    final mascot = DonyMascotte(
       type: type,
       size: size,
       customDimension: customDimension,
       fit: fit,
+      animated: true,
     );
-
-    if (type.loops) {
-      // Une boucle infinie sans frontière de repeinture ferait ré-enregistrer
-      // toute la couche parente à chaque vsync, aussi longtemps que l'écran
-      // reste ouvert — précisément le cas des surfaces d'attente.
-      mascot = RepaintBoundary(child: mascot);
-      // `Animate.defaultDuration`, que l'app pose pour la réduction du
-      // mouvement, ne s'applique pas aux durées explicites et n'arrête pas un
-      // `repeat()` : le réglage doit être consulté ici.
-      if (MediaQuery.disableAnimationsOf(context)) {
-        return _wrapGlow(context, mascot);
-      }
-    }
 
     return _wrapGlow(context, _animate(mascot));
   }
@@ -233,16 +300,6 @@ class DonyMascotteAnimated extends StatelessWidget {
           );
   }
 
-  /// Respiration continue — pour les états qui durent.
-  Widget _breathe(Widget child, {required int duration}) => child
-      .animate(onPlay: (c) => c.repeat(reverse: true))
-      .scaleXY(
-        begin: 0.98,
-        end: 1.02,
-        duration: duration.ms,
-        curve: Curves.easeInOut,
-      );
-
   Widget _animate(Widget child) => switch (type) {
     DonyMascotteType.joyeux => _scaleIn(
       child,
@@ -256,19 +313,19 @@ class DonyMascotteAnimated extends StatelessWidget {
       fade: 350,
       scale: 450,
     ),
-    DonyMascotteType.securise => _scaleIn(
+    DonyMascotteType.securise || DonyMascotteType.identite => _scaleIn(
       child,
       begin: 0.88,
       fade: 300,
       scale: 480,
     ),
-    DonyMascotteType.succes => _scaleIn(
+    DonyMascotteType.succes || DonyMascotteType.colisLivre => _scaleIn(
       child,
       begin: 0.80,
       fade: 300,
       scale: 480,
     ),
-    DonyMascotteType.assis => _scaleIn(
+    DonyMascotteType.assis || DonyMascotteType.attente => _scaleIn(
       child,
       begin: 0.92,
       fade: 450,
@@ -282,12 +339,12 @@ class DonyMascotteAnimated extends StatelessWidget {
       scale: 420,
       curve: DonyCurve.enter,
     ),
-    DonyMascotteType.confiant => _slideIn(
+    DonyMascotteType.confiant || DonyMascotteType.colisScanne => _slideIn(
       child,
       fade: 250,
       slide: 350,
       dy: 0.06,
-    ).animate().shimmer(duration: 600.ms, delay: 300.ms),
+    ),
     DonyMascotteType.erreurLegere => _slideIn(
       child,
       fade: 300,
@@ -306,6 +363,5 @@ class DonyMascotteAnimated extends StatelessWidget {
       slide: 320,
       dx: -0.03,
     ),
-    DonyMascotteType.attente => _breathe(child, duration: 1200),
   };
 }

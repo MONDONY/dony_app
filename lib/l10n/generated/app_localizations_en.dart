@@ -15364,16 +15364,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsMascotteJoyeux => 'Mascot waving hello';
 
   @override
-  String get dsMascotteBienvenue => 'Welcoming mascot, arms wide open';
+  String get dsMascotteBienvenue => 'Mascot saying welcome';
 
   @override
   String get dsMascotteConfiant => 'Mascot ready to travel';
 
   @override
-  String get dsMascotteSecurise => 'Mascot holding up a verified badge';
+  String get dsMascotteSecurise => 'Smiling mascot tossing a verified coin';
 
   @override
-  String get dsMascotteSucces => 'Mascot celebrating a success';
+  String get dsMascotteSucces => 'Mascot jumping for joy';
 
   @override
   String get dsMascotteEnCourse => 'Parcel in transit';
@@ -15382,17 +15382,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsMascotteAssis => 'Curious mascot with a magnifying glass';
 
   @override
-  String get dsMascotteAucunResultat =>
-      'Puzzled mascot looking at a map, no results';
+  String get dsMascotteAucunResultat => 'Mascot shrugging, no results';
 
   @override
-  String get dsMascotteAttente => 'Mascot waiting by a clock';
+  String get dsMascotteAttente => 'Seated mascot waiting';
 
   @override
   String get dsMascotteErreur => 'Worried mascot, an error occurred';
 
   @override
   String get dsMascotteErreurLegere => 'Mascot flagging a minor issue';
+
+  @override
+  String get dsMascotteColisScanne => 'Mascot scanning a parcel';
+
+  @override
+  String get dsMascotteColisLivre => 'Mascot handing over a parcel';
+
+  @override
+  String get dsMascotteIdentite => 'Mascot showing its passport';
 
   @override
   String get dsUrgentImminent => '🔥 Imminent departure';
@@ -29880,10 +29888,216 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your cart doesn\'t follow you to the browser. The delivery address stays on your parcel page.';
 
   @override
+  String shoppingDestinationLine(String city) {
+    return 'Deliver to $city';
+  }
+
+  @override
+  String get shoppingDestinationUnknown => 'Where should we deliver?';
+
+  @override
+  String get shoppingDestinationUnknownBody =>
+      'Choose your city to see who flies there from France.';
+
+  @override
+  String get shoppingDestinationChoose => 'Choose a city';
+
+  @override
+  String get shoppingDestinationChange => 'Change';
+
+  @override
+  String get shoppingDestinationField => 'Delivery city';
+
+  @override
+  String get shoppingWhoBrings => 'Who brings it to you?';
+
+  @override
+  String shoppingDepartsOn(String date) {
+    return 'Leaves $date';
+  }
+
+  @override
+  String get shoppingMoreTravelers => 'See more travelers';
+
+  @override
+  String shoppingVerifiedOnly(String traveler) {
+    return '$traveler only accepts verified profiles.';
+  }
+
+  @override
+  String get shoppingVerify => 'Verify';
+
+  @override
+  String get shoppingWhereToBuy => 'Where do you want to shop?';
+
+  @override
+  String shoppingShopsInTime(String traveler) {
+    return 'These shops deliver to $traveler before departure.';
+  }
+
+  @override
+  String get shoppingShopsNoTraveler =>
+      'Prepare your list. You will choose a traveler afterwards.';
+
+  @override
+  String shoppingOrderBefore(String date) {
+    return 'By $date';
+  }
+
+  @override
+  String get shoppingOneItem => 'One item';
+
+  @override
+  String get shoppingOneItemHint => 'Paste its link';
+
+  @override
+  String shoppingShopsTooLate(String shops, String traveler) {
+    return '$shops: too late for $traveler.';
+  }
+
+  @override
+  String shoppingSeeTraveler(String traveler) {
+    return 'See $traveler';
+  }
+
+  @override
+  String get shoppingSeeAnother => 'See another';
+
+  @override
+  String shoppingOtherDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count other dates',
+      one: '+ 1 other date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingDateFrom(String date, String city) {
+    return '$date, $city';
+  }
+
+  @override
+  String shoppingShopsTooLateDate(String shops, String date) {
+    return '$shops: too late for $date';
+  }
+
+  @override
+  String shoppingSeeDate(String date) {
+    return 'See $date';
+  }
+
+  @override
+  String shoppingShopLateForOrder(
+    String merchant,
+    String traveler,
+    String date,
+  ) {
+    return '$merchant delivers too late for $traveler (leaving $date). Choose another departure, your list is kept.';
+  }
+
+  @override
+  String shoppingShopLateForDate(String merchant, String date) {
+    return '$merchant delivers too late for $date';
+  }
+
+  @override
+  String shoppingLinkOtherDate(String traveler, String departure, String date) {
+    return '$traveler also leaves on $departure: order by $date.';
+  }
+
+  @override
+  String shoppingLinkOpenFor(String date) {
+    return 'Open for $date';
+  }
+
+  @override
+  String get shoppingNotPartner => 'Yadony is not a partner of these shops.';
+
+  @override
+  String shoppingNobodyTitle(String city) {
+    return 'Nobody is flying to $city right now';
+  }
+
+  @override
+  String get shoppingNobodyBody =>
+      'Create an alert. As soon as a traveler publishes a trip, we let you know and you can shop.';
+
+  @override
+  String get shoppingPrepareList => 'Prepare my list';
+
+  @override
+  String get shoppingTravelerGone =>
+      'Your traveler is no longer available. Check who brings it to you.';
+
+  @override
+  String get shoppingDestinationConfirm => 'See who leaves';
+
+  @override
+  String shoppingTravelerGoneForOrder(String traveler) {
+    return '$traveler is no longer available for this order. Choose another traveler, your list is kept.';
+  }
+
+  @override
+  String shoppingWithTravelerBefore(String traveler, String date) {
+    return 'With $traveler, order by $date';
+  }
+
+  @override
+  String shoppingWithTraveler(String traveler) {
+    return 'With $traveler';
+  }
+
+  @override
+  String shoppingShopLateFor(String merchant, String traveler) {
+    return '$merchant delivers too late for $traveler';
+  }
+
+  @override
+  String get shoppingThisSite => 'This site';
+
+  @override
+  String get shoppingLinkSheetTitle => 'Paste the item link';
+
+  @override
+  String get shoppingLinkSheetField => 'Link';
+
+  @override
+  String shoppingLinkInTime(String traveler, String date) {
+    return 'With $traveler, by $date';
+  }
+
+  @override
+  String shoppingLinkUnknownShop(int days) {
+    return 'We do not know this shop. We allow $days days for delivery.';
+  }
+
+  @override
+  String shoppingLinkOtherTraveler(String traveler, String date) {
+    return '$traveler leaves late enough: order by $date.';
+  }
+
+  @override
+  String get shoppingLinkNobody => 'Nobody leaves late enough right now.';
+
+  @override
+  String get shoppingLinkOpen => 'Open the item';
+
+  @override
+  String shoppingLinkOpenWith(String traveler) {
+    return 'Open with $traveler';
+  }
+
+  @override
+  String get shoppingLinkOpenAnyway => 'Open anyway';
+
+  @override
   String get shoppingFindTraveler => 'Find a traveler';
 
   @override
-  String get shoppingTripsTitle => 'Travelers for your order';
+  String get shoppingTripsTitle => 'Choose a traveler';
 
   @override
   String shoppingTripsDeliveryDate(String date) {
@@ -29962,6 +30176,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingProposalDeparture(String date) {
     return 'Leaving $date';
+  }
+
+  @override
+  String shoppingProposalTraveler(String traveler, String date) {
+    return 'With $traveler, leaving $date';
   }
 
   @override

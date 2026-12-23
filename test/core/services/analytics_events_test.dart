@@ -235,7 +235,7 @@ void main() {
     expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
   });
 
-  test('noms exacts de « Voyageurs pour votre commande »', () {
+  test('noms exacts de « Choisir un voyageur »', () {
     expect(AnalyticsEvents.shoppingTripsViewed, 'shopping_trips_viewed');
     expect(AnalyticsEvents.shoppingTripsEmpty, 'shopping_trips_empty');
     expect(AnalyticsEvents.shoppingTripsFailed, 'shopping_trips_failed');
@@ -252,6 +252,27 @@ void main() {
     expect(
       AnalyticsEvents.shoppingThreadChatOpened,
       'shopping_thread_chat_opened',
+    );
+  });
+
+  test('noms exacts de l’accueil Shopping par voyageur', () {
+    expect(
+      [
+        AnalyticsEvents.shoppingDeparturesViewed,
+        AnalyticsEvents.shoppingDeparturesEmpty,
+        AnalyticsEvents.shoppingDeparturesFailed,
+        AnalyticsEvents.shoppingDepartureChosen,
+        AnalyticsEvents.shoppingDestinationChanged,
+        AnalyticsEvents.shoppingTripChecked,
+      ],
+      [
+        'shopping_departures_viewed',
+        'shopping_departures_empty',
+        'shopping_departures_failed',
+        'shopping_departure_chosen',
+        'shopping_destination_changed',
+        'shopping_trip_checked',
+      ],
     );
   });
 

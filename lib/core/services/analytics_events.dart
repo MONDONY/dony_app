@@ -2297,7 +2297,7 @@ abstract final class AnalyticsEvents {
   /// « Trouver un voyageur » touché dans « Ma liste » ou dans « En
   /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
-  /// jamais de lien de panier) et « Voyageurs pour votre commande »
+  /// jamais de lien de panier) et « Choisir un voyageur »
   /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site), `items` (articles de la boutique dans le
@@ -2306,7 +2306,38 @@ abstract final class AnalyticsEvents {
   /// avant de payer », `site_bar` : « Réserver » sous le site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
-  /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
+  /// Accueil Shopping : au moins un voyageur part vers la ville choisie
+  /// (`ShoppingDeparturesCubit`, à l'ouverture et à chaque changement de
+  /// ville ; jamais sur la relecture silencieuse du retour). Propriété `count`
+  /// (départs lus). Jamais la ville, un trajet ni un nom.
+  static const shoppingDeparturesViewed = 'shopping_departures_viewed';
+
+  /// Même lecture sans aucun départ : « Personne ne part vers… ». Aucune
+  /// propriété, jamais la ville.
+  static const shoppingDeparturesEmpty = 'shopping_departures_empty';
+
+  /// Prochains départs illisibles : à la première lecture, l'accueil d'avant
+  /// s'affiche sans message ; ensuite, la liste reste. Propriété `error_code`
+  /// (`AppException.code`, `unknown` sans code).
+  static const shoppingDeparturesFailed = 'shopping_departures_failed';
+
+  /// Voyageur choisi sur l'accueil Shopping (jamais le premier, choisi
+  /// d'office). Propriétés `rank` (place dans la liste, à partir de 1) et
+  /// `source` : `list` (touché), `late_shop` (raccourci d'une boutique en
+  /// retard), `link` (feuille du lien d'un article).
+  static const shoppingDepartureChosen = 'shopping_departure_chosen';
+
+  /// Autre ville de livraison choisie sur l'accueil Shopping. Aucune
+  /// propriété, jamais la ville.
+  static const shoppingDestinationChanged = 'shopping_destination_changed';
+
+  /// Voyageur choisi revérifié à « Réserver » (`ShoppingTripCheckCubit`).
+  /// Propriétés `outcome` : `ready` (la proposition s'ouvre), `gone` (complet,
+  /// parti ou trop proche : les autres voyageurs), `error` (illisible : la
+  /// liste), et `error_code` pour `error`.
+  static const shoppingTripChecked = 'shopping_trip_checked';
+
+  /// « Choisir un voyageur » (`/shopping/voyageurs`) affiché avec
   /// au moins un trajet compatible, à l'ouverture et à chaque relecture
   /// (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
   /// proposition, nombre), `slow` (boutique à livraison lente) et `count`
@@ -2327,7 +2358,7 @@ abstract final class AnalyticsEvents {
   /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
   static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
 
-  /// Trajet touché dans « Voyageurs pour votre commande » : la proposition
+  /// Trajet touché dans « Choisir un voyageur » : la proposition
   /// s'ouvre (`ShoppingTripsCubit.chooseTrip`). Propriété `rank` (place du
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';

@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -13,6 +15,7 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 import '../../../helpers/fake_web_view_platform.dart';
 import '../../../helpers/form_draft_test_doubles.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 
 /// Dossiers du téléphone, pointés sur des dossiers de test.
 class _FakePathProvider extends PathProviderPlatform {
@@ -118,8 +121,17 @@ void main() {
     );
     await eventually(() => storage.values.isNotEmpty);
 
-    resetShoppingSessionMemory(bannerMemory: memory, selectionVault: v);
+    ShoppingTripChoiceStore.choose(ShoppingTripChoice.of(moussa(), abidjan));
+    final city = ShoppingDestinationMemory()..remember(abidjan);
 
+    resetShoppingSessionMemory(
+      bannerMemory: memory,
+      selectionVault: v,
+      destinationMemory: city,
+    );
+
+    expect(ShoppingTripChoiceStore.value, isNull);
+    expect(city.last, isNull);
     expect(ShoppingSelectionStore.items, isEmpty);
     await eventually(
       () =>

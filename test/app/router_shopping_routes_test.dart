@@ -9,6 +9,7 @@ import 'package:dony/features/auth/data/repositories/auth_repository.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
@@ -36,6 +37,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../helpers/fake_web_view_platform.dart';
+import '../helpers/shopping_departures_test_helpers.dart';
 import '../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
@@ -251,6 +253,9 @@ void main() {
         ..registerFactory<ShoppingMerchantsCubit>(
           () => ShoppingMerchantsCubit(repository),
         )
+        ..registerFactory<ShoppingDeparturesCubit>(
+          () => SeededDeparturesCubit(_MockShoppingRepository(), analytics),
+        )
         ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics))
         ..registerFactory<ShoppingSiteCubit>(
           () => ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory()),
@@ -266,7 +271,7 @@ void main() {
         ..registerFactory<ShoppingSelectionCubit>(
           () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
         )
-        // « Voyageurs pour votre commande » : aucun trajet, pays du profil.
+        // « Choisir un voyageur » : aucun trajet, pays du profil.
         ..registerFactory<ShoppingTripsCubit>(
           () => ShoppingTripsCubit(shopping, auth, analytics),
         )
@@ -560,7 +565,7 @@ void main() {
       }
 
       expect(find.byType(ShoppingTripsScreen), findsOneWidget);
-      expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
+      expect(find.text('Choisir un voyageur'), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingTripsRoute,

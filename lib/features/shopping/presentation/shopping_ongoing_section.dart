@@ -263,7 +263,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
       merchantKey,
       surface: 'home',
     );
-    _push(kShoppingTripsRoute, extra: ShoppingTripsArgs(draft: draft));
+    _push(kShoppingTripsRoute, extra: ShoppingTripsArgs.forNewOrder(draft));
   });
 
   @override
@@ -596,7 +596,7 @@ class _SelectionCard extends StatelessWidget {
           const SizedBox(height: DonySpacing.sm),
           DonyButton(
             key: Key('shopping-ongoing-find-$key'),
-            label: l.shoppingFindTraveler,
+            label: shoppingReserveLabel(l),
             iconAsset: 'plane',
             flat: true,
             onPressed: onFindTraveler,

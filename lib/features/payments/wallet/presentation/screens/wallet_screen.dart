@@ -394,7 +394,7 @@ class _LoadedView extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const DonyMascotteAnimated(
-                          type: DonyMascotteType.assis,
+                          type: DonyMascotteType.securise,
                           size: DonyMascotteSize.lg,
                         ),
                         const SizedBox(height: DonySpacing.base),

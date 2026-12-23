@@ -272,7 +272,43 @@ void main() {
       find.text('Livraison estimée chez le voyageur vers le 22 déc.'),
       findsOneWidget,
     );
-    expect(find.text('Départ le 30 déc.'), findsOneWidget);
+    expect(find.text('Avec Moussa, départ le 30 déc.'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Avec Moussa, départ le 30 déc.'),
+        matching: find.byType(DonyReplayMask),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('photo gardée sur le téléphone : montrée avant l envoi', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      args: _args(
+        items: [
+          _item('a').copyWith(localImagePath: '/tmp/a.jpg'),
+          _item('b'),
+        ],
+      ),
+    );
+    final row = find.byKey(const Key('shopping-items-row-a'));
+    final image = tester.widget<Image>(
+      find.descendant(of: row, matching: find.byType(Image)),
+    );
+    final provider = image.image;
+    final file = provider is ResizeImage ? provider.imageProvider : provider;
+    expect((file as FileImage).file.path, '/tmp/a.jpg');
+    // Sans photo : l'icône.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shopping-items-row-b')),
+        matching: find.byKey(const Key('shopping-items-placeholder')),
+      ),
+      findsOneWidget,
+    );
   });
 
   // Back antérieur (sans `cashAllowed`) ou interrupteur fermé.
