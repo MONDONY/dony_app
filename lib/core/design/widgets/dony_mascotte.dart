@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dony/core/design/tokens/animation_tokens.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -103,29 +105,25 @@ class DonyMascotte extends StatelessWidget {
   /// Applique un ClipRRect si non null.
   final BorderRadius? borderRadius;
 
-  /// Joue la boucle du geste. Ignoré quand la réduction du mouvement est
-  /// active : l'image fixe la remplace. La boucle s'arrête d'elle-même sous un
-  /// écran qui la recouvre (`TickerMode`).
+  /// Joue le geste une dizaine de secondes, puis se pose. Ignoré quand la
+  /// réduction du mouvement est active : l'image fixe le remplace. Le geste est
+  /// suspendu sous un écran qui le recouvre (`TickerMode`).
   final bool animated;
 
   @override
   Widget build(BuildContext context) {
     final dim = customDimension ?? size.dimension;
     final plays = animated && !MediaQuery.disableAnimationsOf(context);
-    Widget image = Image.asset(
-      plays ? type.animatedPath : type.assetPath,
-      width: dim,
-      height: dim,
-      fit: fit,
-      cacheWidth: _kDecodeSize,
-      cacheHeight: _kDecodeSize,
-      semanticLabel: type.semanticLabel(context.l10n),
-    );
-    if (plays) {
-      // Une image nouvelle 15 fois par seconde : sans frontière de repeinture,
-      // elle ferait redessiner toute la couche parente à chaque fois.
-      image = RepaintBoundary(child: image);
-    }
+    final label = type.semanticLabel(context.l10n);
+    final image = plays
+        ? _Boucle(
+            key: ValueKey(type.animatedPath),
+            path: type.animatedPath,
+            dimension: dim,
+            fit: fit,
+            semanticLabel: label,
+          )
+        : _image(type.assetPath, dim, fit, label);
     if (borderRadius != null) {
       return ClipRRect(borderRadius: borderRadius!, child: image);
     }
@@ -133,10 +131,70 @@ class DonyMascotte extends StatelessWidget {
   }
 }
 
+Image _image(String path, double dim, BoxFit fit, String label) => Image.asset(
+  path,
+  width: dim,
+  height: dim,
+  fit: fit,
+  cacheWidth: _kDecodeSize,
+  cacheHeight: _kDecodeSize,
+  semanticLabel: label,
+);
+
+/// Boucle d'un geste. Le fichier porte son nombre de tours (une dizaine de
+/// secondes, trente pour l'attente) : la mascotte se pose ensuite sur sa
+/// dernière image. Sans cette fin, elle occupait 71 % d'un cœur du Redmi A5
+/// aussi longtemps qu'une liste vide restait ouverte (mesuré le 23/12/2026).
+class _Boucle extends StatefulWidget {
+  const _Boucle({
+    super.key,
+    required this.path,
+    required this.dimension,
+    required this.fit,
+    required this.semanticLabel,
+  });
+
+  final String path;
+  final double dimension;
+  final BoxFit fit;
+  final String semanticLabel;
+
+  @override
+  State<_Boucle> createState() => _BoucleState();
+}
+
+class _BoucleState extends State<_Boucle> {
+  @override
+  void dispose() {
+    // Une boucle terminée reste terminée dans l'`ImageCache` : sans ce retrait,
+    // la mascotte serait figée dès la deuxième visite de l'écran.
+    unawaited(
+      ResizeImage(
+        AssetImage(widget.path),
+        width: _kDecodeSize,
+        height: _kDecodeSize,
+      ).evict(),
+    );
+    super.dispose();
+  }
+
+  // Une image nouvelle 15 fois par seconde : sans frontière de repeinture, elle
+  // ferait redessiner toute la couche parente à chaque fois.
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: _image(
+      widget.path,
+      widget.dimension,
+      widget.fit,
+      widget.semanticLabel,
+    ),
+  );
+}
+
 /// Wrapper animé autour de [DonyMascotte] avec presets flutter_animate par type.
 ///
-/// Le preset ne joue que l'entrée (< 500 ms) ; ensuite, c'est la boucle 3D du
-/// geste qui vit. Quand l'utilisateur a demandé la réduction du mouvement,
+/// Le preset ne joue que l'entrée (< 500 ms) ; ensuite, c'est le geste 3D qui
+/// vit une dizaine de secondes, puis la mascotte se pose. Quand l'utilisateur a demandé la réduction du mouvement,
 /// l'image fixe remplace la boucle.
 ///
 /// ```dart

@@ -324,7 +324,10 @@ aussi si un fichier du dossier n'est référencé par aucun type : un asset
 embarqué mais inutilisé pèse dans l'APK sans jamais s'afficher. Il borne aussi
 le poids (750 Ko par boucle, 40 Ko par image fixe).
 
-**Boucles :** `DonyMascotteAnimated` joue la boucle derrière un
+**Boucles :** `DonyMascotteAnimated` joue le geste une dizaine de secondes
+(trente pour `attente`), puis la mascotte se pose ; elle rejoue à la visite
+suivante. Le nombre de tours est inscrit dans le fichier WebP : jamais de boucle
+sans fin, elle occupait 71 % d'un cœur du Redmi A5. La boucle vit derrière un
 `RepaintBoundary`. Quand la réduction du mouvement est active, l'image fixe la
 remplace. `Image` suspend la boucle sous un écran qui la recouvre
 (`TickerMode`).

@@ -96,7 +96,13 @@ void main() {
         final loopCodec = await instantiateImageCodec(loop);
         final stillCodec = await instantiateImageCodec(still);
         expect(loopCodec.frameCount, greaterThan(15), reason: t.animatedPath);
-        expect(loopCodec.repetitionCount, -1, reason: t.animatedPath);
+        // Jamais de boucle sans fin (-1) : elle use la batterie tant que
+        // l'écran reste ouvert.
+        expect(
+          loopCodec.repetitionCount,
+          inInclusiveRange(1, 10),
+          reason: t.animatedPath,
+        );
         expect(stillCodec.frameCount, 1, reason: t.assetPath);
         final frame = (await loopCodec.getNextFrame()).image;
         expect((frame.width, frame.height), (480, 480));
@@ -332,6 +338,37 @@ void main() {
         );
       }
       await _drainAndDispose(tester, 500);
+    });
+
+    testWidgets('quittée, la boucle sort du cache pour rejouer ensuite', (
+      tester,
+    ) async {
+      final key = ResizeImage(
+        AssetImage(DonyMascotteType.assis.animatedPath),
+        width: 480,
+        height: 480,
+      );
+      Future<bool> cached() async =>
+          imageCache.containsKey(await key.obtainKey(ImageConfiguration.empty));
+      // Une image animée n'avance qu'au passage d'une frame.
+      Future<void> settle() async {
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await tester.pumpWidget(
+        _wrap(const DonyMascotteAnimated(type: DonyMascotteType.assis)),
+      );
+      await settle();
+      expect(await tester.runAsync(cached), isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await settle();
+      expect(await tester.runAsync(cached), isFalse);
     });
 
     testWidgets('mouvement réduit : l\'image fixe remplace la boucle', (
