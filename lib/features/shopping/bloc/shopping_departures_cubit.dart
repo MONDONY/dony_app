@@ -185,22 +185,33 @@ class ShoppingDeparturesCubit extends Cubit<ShoppingDeparturesState> {
   int _generation = 0;
 
   Future<void> load({String? profileCity, String? profileCountry}) async {
+    final known = _memory.last;
     final destination =
-        _memory.last ??
+        known ??
         ShoppingDestination.fromProfile(
           city: profileCity,
           country: profileCountry,
         );
     if (destination == null) {
-      emit(
-        const ShoppingDeparturesState(
-          status: ShoppingDeparturesStatus.needsCity,
-        ),
-      );
+      _askCity();
       return;
     }
     await _open(destination);
+    // La ville du profil se tape à la main (« Cocody », « Thies ») : sans
+    // départ, elle est peut-être mal nommée. La demander vaut mieux que
+    // d'affirmer que personne ne part.
+    if (known == null &&
+        !isClosed &&
+        state.destination == destination &&
+        state.status == ShoppingDeparturesStatus.empty) {
+      _memory.reset();
+      _askCity();
+    }
   }
+
+  void _askCity() => emit(
+    const ShoppingDeparturesState(status: ShoppingDeparturesStatus.needsCity),
+  );
 
   /// Nouvelle ville : tout se relit, le voyageur de l'ancienne est oublié.
   Future<void> chooseDestination(ShoppingDestination destination) async {

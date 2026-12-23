@@ -146,6 +146,22 @@ void main() {
     expect(cubit.state.goneTraveler, isFalse);
   });
 
+  test('ville du profil sans départ (tapée à la main, « Cocody ») : la ville '
+      'est demandée, jamais « personne ne part »', () async {
+    answer = (_, _) => ShoppingDeparturesPage(departures: const []);
+    await cubit.load(profileCity: 'Cocody', profileCountry: 'CI');
+    expect(cubit.state.status, ShoppingDeparturesStatus.needsCity);
+    expect(cubit.state.destination, isNull);
+    // « Réserver » ne cherche pas non plus vers cette ville-là.
+    expect(memory.last, isNull);
+
+    // Choisie dans la liste, la même réponse se dit.
+    await cubit.chooseDestination(
+      const ShoppingDestination(city: 'Douala', countryCode: 'CM'),
+    );
+    expect(cubit.state.status, ShoppingDeparturesStatus.empty);
+  });
+
   test('ville sans départ, puis ville servie : le voyageur est celui de la '
       'seconde', () async {
     await open();
