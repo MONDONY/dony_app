@@ -14,8 +14,10 @@ import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
     show kShoppingDefaultDeliveryCountry;
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_date_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +32,7 @@ typedef ShoppingTripsAlertOpener =
     Future<void> Function(BuildContext context, CorridorAlertDraft prefill);
 
 /// « Voyageurs pour votre commande » (`/shopping/voyageurs`), ouvert par
-/// « Trouver un voyageur » de « Ma sélection » avec le brouillon d'UNE
+/// « Trouver un voyageur » de « Ma liste » avec le brouillon d'UNE
 /// boutique ([ShoppingTripsArgs]).
 ///
 /// En tête, la date de livraison estimée chez le voyageur
@@ -211,9 +213,17 @@ class _ShoppingTripsView extends StatelessWidget {
 
     return Scaffold(
       appBar: DonyAppBar(title: l.shoppingTripsTitle),
-      body: CustomScrollView(
-        key: const Key('shopping-trips-list'),
-        slivers: slivers,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ShoppingStepsBar(step: ShoppingJourneyStep.reserve),
+          Expanded(
+            child: CustomScrollView(
+              key: const Key('shopping-trips-list'),
+              slivers: slivers,
+            ),
+          ),
+        ],
       ),
     );
   }

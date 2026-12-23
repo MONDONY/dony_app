@@ -149,7 +149,7 @@ void main() {
   });
 
   ShoppingImageFetcher fetcher() =>
-      ShoppingImageFetcher(dio: dio, tempRoot: () async => root);
+      ShoppingImageFetcher(dio: dio, root: () async => root);
 
   Directory selectionDir() =>
       Directory('${root.path}/$kShoppingSelectionFolderName');
@@ -316,7 +316,7 @@ void main() {
       final hanging = _Adapter()..hang = true;
       final f = ShoppingImageFetcher(
         dio: Dio()..httpClientAdapter = hanging,
-        tempRoot: () async => root,
+        root: () async => root,
       );
       ShoppingImageFetch? result;
       unawaited(
@@ -354,7 +354,7 @@ void main() {
       ..['https://cdn.zara.net/robe.jpg'] = _Reply.image('image/jpeg', _jpeg);
     final result = await ShoppingImageFetcher(
       dio: appLike,
-      tempRoot: () async => root,
+      root: () async => root,
     ).fetch(Uri.parse(_image), localId: 'a');
 
     expect(result, isA<ShoppingImageFetched>());
@@ -414,7 +414,7 @@ void main() {
 
     final failing = Dio()
       ..httpClientAdapter = _ThrowingAdapter(DioExceptionType.connectionError);
-    final down = ShoppingImageFetcher(dio: failing, tempRoot: () async => root);
+    final down = ShoppingImageFetcher(dio: failing, root: () async => root);
     expect(
       failure(await down.fetch(Uri.parse(_image), localId: 'a')),
       ShoppingImageFailure.network,
@@ -422,7 +422,7 @@ void main() {
     final slow = ShoppingImageFetcher(
       dio: Dio()
         ..httpClientAdapter = _ThrowingAdapter(DioExceptionType.receiveTimeout),
-      tempRoot: () async => root,
+      root: () async => root,
     );
     expect(
       failure(await slow.fetch(Uri.parse(_image), localId: 'a')),
@@ -701,17 +701,43 @@ void main() {
         selectionDir().createSync(recursive: true);
         File('${selectionDir().path}/a.jpg').writeAsBytesSync(_jpeg);
 
-        await deleteShoppingSelectionFiles(tempRoot: () async => root);
+        await deleteShoppingSelectionFiles(root: () async => root);
         expect(selectionDir().existsSync(), isFalse);
         // Déjà vide, ou dossier temporaire illisible : rien ne remonte.
         await expectLater(
-          deleteShoppingSelectionFiles(tempRoot: () async => root),
+          deleteShoppingSelectionFiles(root: () async => root),
           completes,
         );
         await expectLater(
           deleteShoppingSelectionFiles(
-            tempRoot: () async => throw const FileSystemException('refusé'),
+            root: () async => throw const FileSystemException('refusé'),
           ),
+          completes,
+        );
+      },
+    );
+
+    test(
+      'deleteUnusedShoppingImages : seules les photos citées restent',
+      () async {
+        selectionDir().createSync(recursive: true);
+        for (final name in ['a.jpg', 'b.png', 'c.0.part']) {
+          File('${selectionDir().path}/$name').writeAsBytesSync(_jpeg);
+        }
+
+        await deleteUnusedShoppingImages({'a.jpg'}, root: () async => root);
+
+        expect(selectionDir().listSync().map((f) => f.path.split('/').last), [
+          'a.jpg',
+        ]);
+
+        // Plus aucun article : le dossier part avec.
+        await deleteUnusedShoppingImages(const {}, root: () async => root);
+        expect(selectionDir().existsSync(), isFalse);
+        await expectLater(
+          deleteUnusedShoppingImages(const {
+            'a.jpg',
+          }, root: () async => throw const FileSystemException('refusé')),
           completes,
         );
       },

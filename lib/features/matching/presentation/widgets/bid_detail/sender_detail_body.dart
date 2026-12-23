@@ -31,12 +31,12 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
-import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
-import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_stray_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
@@ -439,19 +439,20 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
 
     // Achat en ligne : étape du parcours et son titre (rien pour un colis
     // ordinaire, ni une fois le colis arrivé : la frise du billet le dit).
-    final shoppingProgress = shoppingSenderProgress(bid);
+    final shoppingJourney = shoppingJourneyOf(bid);
 
     // Chaque section porte une clé : l'apparition ou la disparition de
     // « À traiter » ne remonte ni le voyageur, ni le paiement, ni la grille.
     final children = <(String, Widget)>[
-      // Achat en ligne : « Étape N sur 6 », puis l'attente de la réponse du
-      // voyageur (étape 2) ou le rappel d'enregistrer la commande (étape 3).
-      if (shoppingProgress != null)
+      // Achat en ligne : les trois étapes et l'état du colis, puis l'attente
+      // de la réponse du voyageur ou le rappel d'enregistrer la commande.
+      if (shoppingJourney != null)
         (
           'shopping-progress',
-          ShoppingProgressHeader(
-            step: shoppingProgress.step,
-            title: shoppingProgress.title,
+          ShoppingStepsHeader(
+            step: shoppingJourney.step,
+            done: shoppingJourney.done,
+            title: shoppingJourney.title,
           ),
         ),
       if (ShoppingWaitingCard.shows(bid))

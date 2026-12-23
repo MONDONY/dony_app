@@ -262,7 +262,7 @@ void main() {
             hasRealSession: () => true,
           ),
         )
-        // Drapeau allumé : la barre « Ajouter à ma sélection » lit ce cubit.
+        // Drapeau allumé : la barre « Ajouter » lit ce cubit.
         ..registerFactory<ShoppingSelectionCubit>(
           () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
         )
@@ -496,7 +496,7 @@ void main() {
             .merchantCode,
         'shein',
       );
-      expect(find.text('Ma sélection'), findsNothing);
+      expect(find.text('Ma liste'), findsNothing);
       expect(depth(), before);
       expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z1']);
       expect(FakeWebViewPlatform.loadedUrls.last.host, 'fr.shein.com');
@@ -666,7 +666,7 @@ void main() {
       });
 
       testWidgets('« Commander chez » d un colis déjà créé : le site s ouvre '
-          'quand même, sans « Ma sélection »', (tester) async {
+          'quand même, sans « Ma liste »', (tester) async {
         final router = await pump(tester, '/host');
         router.go(
           kShoppingSiteRoute,

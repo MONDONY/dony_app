@@ -120,6 +120,86 @@ const _refusedSegmentPrefixes = [
   'reset-',
 ];
 
+// ── Page de paiement ────────────────────────────────────────────────────────
+
+/// Débuts d'hôte d'une page de paiement.
+const _paymentHostPrefixes = ['secure.', 'checkout.', 'pay.', 'payment.'];
+
+/// Segments d'une page de paiement, comparés entiers (avec ou sans
+/// extension) : `checkout-shirt` est un article. `checkouts` : Shopify ;
+/// `commande`, `commander` : WooCommerce et PrestaShop en français.
+const _paymentSegments = {
+  'checkout',
+  'checkouts',
+  'caisse',
+  'payment',
+  'paiement',
+  'buy',
+  'commande',
+  'commander',
+};
+
+/// Panier : pas encore la caisse, même sous `/checkout/cart/` (Magento). Seul
+/// le dernier segment compte : `/cart/checkout` est la caisse.
+const _cartSegments = {'cart', 'panier', 'basket', 'bag', 'warenkorb'};
+
+/// Connexion ou compte : jamais une page de paiement, même sur un hôte
+/// `secure.` (la connexion d'ASOS) ou sous une commande passée
+/// (`/mon-compte/commande/123`).
+const _accountSegments = {
+  'login',
+  'signin',
+  'sign-in',
+  'connexion',
+  'identity',
+  'register',
+  'inscription',
+  'account',
+  'myaccount',
+  'my-account',
+  'mon-compte',
+  'compte',
+  'user',
+  'users',
+  'logon',
+};
+
+/// Débuts de segment d'une connexion (`authentification`, `login-form`,
+/// `mot-de-passe-oublie`).
+const _accountSegmentPrefixes = [
+  'auth',
+  'login',
+  'signin',
+  'password',
+  'mot-de-passe',
+  'motdepasse',
+];
+
+/// [page] est-elle la caisse d'un marchand (choix de la livraison ou
+/// paiement) ? Ni le panier, ni la connexion, ni le compte.
+///
+/// L'adresse seule le dit : une boutique dont l'adresse ne change pas au
+/// paiement n'est pas reconnue.
+bool isShoppingPaymentPage(Uri page) {
+  if (page.scheme.toLowerCase() != 'https' || page.host.isEmpty) return false;
+  final segments = [
+    for (final raw in page.pathSegments)
+      if (raw.isNotEmpty) _stem(raw.toLowerCase()),
+  ];
+  if (segments.any(
+    (s) =>
+        _accountSegments.contains(s) ||
+        _accountSegmentPrefixes.any(s.startsWith),
+  )) {
+    return false;
+  }
+  final last = segments.where((s) => s != 'index').lastOrNull;
+  if (_cartSegments.contains(last)) return false;
+  final host = page.host.toLowerCase();
+  return _paymentHostPrefixes.any(host.startsWith) ||
+      segments.any(_paymentSegments.contains);
+}
+
 /// `order` ouvre une page de commandes seulement s'il est seul ou suivi de
 /// `-`, `_`, `.` ou `s` (`order`, `order-history`, `order_detail`,
 /// `order.html`, `orders`, `orderstatus`) : `ordinateur-portable`,
@@ -133,7 +213,7 @@ bool _isOrderSegment(String segment) {
   return _orderBoundaries.contains(segment[_orderPrefix.length]);
 }
 
-/// Pourquoi « Ajouter à ma sélection » ne lit pas une page.
+/// Pourquoi « Ajouter » ne lit pas une page.
 enum ShoppingPageRefusal {
   /// Panier, caisse, paiement, connexion ou compte : jamais lue (D1).
   sensitive,

@@ -21,5 +21,16 @@ void main() {
     final block = source.substring(start, start + 2500);
     expect(block, contains('resetShoppingSessionMemory('));
     expect(block, contains('getIt<ShoppingSiteBannerMemory>()'));
+    expect(block, contains('getIt<ShoppingSelectionVault>()'));
+  });
+
+  test('lancement : la liste gardée se relit avant le drapeau', () {
+    final source = File('lib/main.dart').readAsStringSync();
+    final start = source.indexOf('loadShoppingConfigAtLaunch(');
+    expect(start, isNot(-1));
+    expect(
+      source.substring(start, start + 200),
+      contains('vault: getIt<ShoppingSelectionVault>()'),
+    );
   });
 }

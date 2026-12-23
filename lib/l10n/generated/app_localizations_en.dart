@@ -29752,7 +29752,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingOngoingSelectionTitle(String merchant) {
-    return 'Your picks from $merchant';
+    return 'Your list at $merchant';
   }
 
   @override
@@ -29884,7 +29884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingTripsDeliveryDate(String date) {
-    return 'Estimated delivery around $date';
+    return 'At the traveler\'s around $date';
   }
 
   @override
@@ -30014,7 +30014,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingProposalNoItems =>
-      'No item from this shop in your selection. Add one to propose your order.';
+      'No item from this shop in your list. Add one to book.';
 
   @override
   String get shoppingProposalSentMessage =>
@@ -30200,26 +30200,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Loading your parcel';
 
   @override
-  String get shoppingSelectionAdd => 'Add to my selection';
+  String get shoppingSelectionAdd => 'Add';
 
   @override
   String shoppingSelectionOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'My selection, $count items',
-      one: 'My selection, 1 item',
-      zero: 'My selection, no items',
+      other: 'My list: $count items',
+      one: 'My list: 1 item',
+      zero: 'My list: no items',
     );
     return '$_temp0';
   }
 
   @override
-  String get shoppingSelectionAdded => 'Added to your selection';
+  String get shoppingSelectionAdded => 'Added to your list';
 
   @override
   String get shoppingSelectionFull =>
-      'Your selection already has 20 items. Remove one to add another.';
+      'Your list already has 20 items. Remove one to add another.';
 
   @override
   String get shoppingSelectionNotProductPage =>
@@ -30237,18 +30237,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t read this page. Try again.';
 
   @override
-  String get shoppingSelectionTitle => 'My selection';
+  String get shoppingSelectionTitle => 'My list';
 
   @override
   String get shoppingSelectionEmpty =>
-      'Your selection is empty. Open an item\'s page and tap Add to my selection.';
+      'Your list is empty. Open an item\'s page and tap Add.';
 
   @override
   String get shoppingSelectionSwitchTitle => 'Keep shopping';
 
   @override
   String get shoppingSelectionSwitchHint =>
-      'Switch shops without losing your selection';
+      'Switch shops without losing your list';
 
   @override
   String get shoppingSiteHelpTitle => 'Buy with Yadony';
@@ -30295,10 +30295,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Same item, same details: the quantity has been updated';
 
   @override
-  String get shoppingSelectionAlready => 'Already added';
+  String get shoppingSelectionAlready => 'Added';
 
   @override
-  String get shoppingPageLinesTitle => 'In your selection';
+  String get shoppingSelectionReserve => 'Book';
+
+  @override
+  String get shoppingPageLinesTitle => 'In your list';
 
   @override
   String get shoppingPageLinesAddAnother => 'Add another size';
@@ -30332,11 +30335,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingItemsOf(String elide, String name) {
     String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
-    return '$_temp0$name\'s selection';
+    return '$_temp0$name\'s list';
   }
 
   @override
-  String get shoppingItemsYours => 'Your selection';
+  String get shoppingItemsYours => 'Your list';
 
   @override
   String get shoppingItemOpen => 'View the item';
@@ -30517,7 +30520,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFindAnother => 'Find another traveler';
 
   @override
-  String get shoppingRedoSelection => 'Choose items again';
+  String get shoppingRedoSelection => 'Redo my list';
 
   @override
   String shoppingDeliverTo(String traveler) {
@@ -31122,17 +31125,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'The traveler received the parcel despite the cancellation. The deadline has passed, and support is taking over.';
 
   @override
-  String shoppingProgressStep(int step, int total) {
-    return 'Step $step of $total';
+  String get shoppingJourneyChoose => 'Choose';
+
+  @override
+  String get shoppingJourneyReserve => 'Book';
+
+  @override
+  String get shoppingJourneyOrder => 'Order';
+
+  @override
+  String shoppingJourneySemantics(int step, String title) {
+    return 'Step $step of 3: $title';
   }
 
   @override
-  String shoppingProgressSemantics(int step, int total, String title) {
-    return 'Step $step of $total: $title';
-  }
+  String get shoppingJourneyDone => 'All 3 steps are done';
 
   @override
-  String get shoppingProgressCart => 'Your cart';
+  String get shoppingPayGuardTitle => 'Wait before you pay';
+
+  @override
+  String get shoppingPayGuardBody =>
+      'You don\'t have a traveler\'s address yet. Without it, your order won\'t reach you.';
+
+  @override
+  String get shoppingPayGuardStep1 => 'Book a traveler, nothing to pay.';
+
+  @override
+  String get shoppingPayGuardStep2 => 'They accept and give you their address.';
+
+  @override
+  String get shoppingPayGuardStep3 => 'You come back here to pay.';
+
+  @override
+  String get shoppingPayGuardMakeList => 'Make my list';
+
+  @override
+  String get shoppingPayGuardPay => 'Pay without Yadony';
 
   @override
   String get shoppingProgressTravelerReplies => 'The traveler replies';
@@ -31169,7 +31198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingWaitingBody(String traveler) {
-    return '$traveler is looking at your cart. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
+    return '$traveler is looking at your list. You\'ll be notified as soon as they reply. You don\'t pay for your items until then.';
   }
 
   @override

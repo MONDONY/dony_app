@@ -2,7 +2,7 @@ import 'package:dony/core/config/shopping_flag.dart';
 import 'package:flutter/widgets.dart';
 
 /// Point d'entrée vers un nouvel achat en ligne (« Trouver un autre
-/// voyageur », « Refaire ma sélection ») posé dans un affichage d'achat
+/// voyageur », « Refaire ma liste ») posé dans un affichage d'achat
 /// existant : [child] n'est rendu que si le Shopping est visible pour ce
 /// compte ([shoppingVisible] : interrupteur du back ET drapeau PostHog
 /// `shopping-achat-en-ligne`), et apparaît ou disparaît dès que l'un des

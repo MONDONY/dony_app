@@ -29946,7 +29946,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingOngoingSelectionTitle(String merchant) {
-    return 'Votre sélection chez $merchant';
+    return 'Votre liste chez $merchant';
   }
 
   @override
@@ -30078,7 +30078,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingTripsDeliveryDate(String date) {
-    return 'Livraison estimée vers le $date';
+    return 'Chez le voyageur vers le $date';
   }
 
   @override
@@ -30210,7 +30210,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingProposalNoItems =>
-      'Aucun article de cette boutique dans votre sélection. Ajoutez-en un pour proposer votre commande.';
+      'Aucun article de cette boutique dans votre liste. Ajoutez-en un pour réserver.';
 
   @override
   String get shoppingProposalSentMessage =>
@@ -30397,26 +30397,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSiteCardLoading => 'Chargement de votre colis';
 
   @override
-  String get shoppingSelectionAdd => 'Ajouter à ma sélection';
+  String get shoppingSelectionAdd => 'Ajouter';
 
   @override
   String shoppingSelectionOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ma sélection, $count articles',
-      one: 'Ma sélection, 1 article',
-      zero: 'Ma sélection, aucun article',
+      other: 'Ma liste : $count articles',
+      one: 'Ma liste : 1 article',
+      zero: 'Ma liste : aucun article',
     );
     return '$_temp0';
   }
 
   @override
-  String get shoppingSelectionAdded => 'Ajouté à votre sélection';
+  String get shoppingSelectionAdded => 'Ajouté à votre liste';
 
   @override
   String get shoppingSelectionFull =>
-      'Votre sélection compte déjà 20 articles. Retirez-en un pour en ajouter un autre.';
+      'Votre liste compte déjà 20 articles. Retirez-en un pour en ajouter un autre.';
 
   @override
   String get shoppingSelectionNotProductPage =>
@@ -30435,18 +30435,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de lire cette page. Réessayez.';
 
   @override
-  String get shoppingSelectionTitle => 'Ma sélection';
+  String get shoppingSelectionTitle => 'Ma liste';
 
   @override
   String get shoppingSelectionEmpty =>
-      'Votre sélection est vide. Ouvrez la page d\'un article et touchez Ajouter à ma sélection.';
+      'Votre liste est vide. Ouvrez la page d\'un article et touchez Ajouter.';
 
   @override
   String get shoppingSelectionSwitchTitle => 'Continuer vos achats';
 
   @override
   String get shoppingSelectionSwitchHint =>
-      'Changez de boutique sans perdre votre sélection';
+      'Changez de boutique sans perdre votre liste';
 
   @override
   String get shoppingSiteHelpTitle => 'Acheter avec Yadony';
@@ -30493,10 +30493,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Même article, mêmes précisions : la quantité est mise à jour';
 
   @override
-  String get shoppingSelectionAlready => 'Déjà ajouté';
+  String get shoppingSelectionAlready => 'Ajouté';
 
   @override
-  String get shoppingPageLinesTitle => 'Dans votre sélection';
+  String get shoppingSelectionReserve => 'Réserver';
+
+  @override
+  String get shoppingPageLinesTitle => 'Dans votre liste';
 
   @override
   String get shoppingPageLinesAddAnother => 'Ajouter une autre taille';
@@ -30534,11 +30537,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'yes': 'd\'',
       'other': 'de ',
     });
-    return 'Sélection $_temp0$name';
+    return 'Liste $_temp0$name';
   }
 
   @override
-  String get shoppingItemsYours => 'Votre sélection';
+  String get shoppingItemsYours => 'Votre liste';
 
   @override
   String get shoppingItemOpen => 'Voir l\'article';
@@ -30722,7 +30725,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingFindAnother => 'Trouver un autre voyageur';
 
   @override
-  String get shoppingRedoSelection => 'Refaire ma sélection';
+  String get shoppingRedoSelection => 'Refaire ma liste';
 
   @override
   String shoppingDeliverTo(String traveler) {
@@ -31328,17 +31331,43 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le voyageur a reçu le colis malgré l\'annulation. Le délai est écoulé, le support prend le relais.';
 
   @override
-  String shoppingProgressStep(int step, int total) {
-    return 'Étape $step sur $total';
+  String get shoppingJourneyChoose => 'Choisir';
+
+  @override
+  String get shoppingJourneyReserve => 'Réserver';
+
+  @override
+  String get shoppingJourneyOrder => 'Commander';
+
+  @override
+  String shoppingJourneySemantics(int step, String title) {
+    return 'Étape $step sur 3 : $title';
   }
 
   @override
-  String shoppingProgressSemantics(int step, int total, String title) {
-    return 'Étape $step sur $total : $title';
-  }
+  String get shoppingJourneyDone => 'Les 3 étapes sont faites';
 
   @override
-  String get shoppingProgressCart => 'Votre panier';
+  String get shoppingPayGuardTitle => 'Attendez avant de payer';
+
+  @override
+  String get shoppingPayGuardBody =>
+      'Vous n\'avez pas encore l\'adresse d\'un voyageur. Sans elle, votre commande n\'arrivera pas.';
+
+  @override
+  String get shoppingPayGuardStep1 => 'Réservez un voyageur, sans rien payer.';
+
+  @override
+  String get shoppingPayGuardStep2 => 'Il accepte et vous donne son adresse.';
+
+  @override
+  String get shoppingPayGuardStep3 => 'Vous revenez payer ici.';
+
+  @override
+  String get shoppingPayGuardMakeList => 'Faire ma liste';
+
+  @override
+  String get shoppingPayGuardPay => 'Payer sans Yadony';
 
   @override
   String get shoppingProgressTravelerReplies => 'Le voyageur répond';
@@ -31375,7 +31404,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingWaitingBody(String traveler) {
-    return '$traveler regarde votre panier. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
+    return '$traveler regarde votre liste. Vous serez prévenu dès sa réponse. Vous ne payez pas vos articles en attendant.';
   }
 
   @override

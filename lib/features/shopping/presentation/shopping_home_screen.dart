@@ -8,6 +8,7 @@ import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_labels.dart';
 import 'package:dony/features/shopping/domain/shopping_merchant_search.dart';
 import 'package:dony/features/shopping/domain/shopping_site_url.dart';
@@ -15,6 +16,7 @@ import 'package:dony/features/shopping/presentation/shopping_merchant_tile.dart'
 import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_other_site_field.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -89,97 +91,106 @@ class _ShoppingHomeView extends StatelessWidget {
 
     return Scaffold(
       appBar: DonyAppBar(title: l.homeHubServiceShopping),
-      body: ListView(
-        key: const Key('shopping-home-list'),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(
-          h,
-          DonySpacing.base,
-          h,
-          DonySpacing.huge + MediaQuery.paddingOf(context).bottom,
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.shoppingHomeIntro,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(height: DonySpacing.base),
-          ShoppingOngoingSection(merchants: merchants),
-          const _HowItWorksCard(),
-          const SizedBox(height: DonySpacing.base),
-          // Un lien collé peut porter un jeton de session : hors du replay.
-          DonyReplayMask(
-            child: DonySearchField(
-              key: const Key('shopping-home-search'),
-              hint: l.shoppingHomeSearchHint,
-              onChanged: context.read<ShoppingHomeCubit>().queryChanged,
-              onSubmitted: (text) {
-                if (!looksLikeShoppingLink(text)) return;
-                final url = parseShoppingSiteUrl(text);
-                if (url == null) {
-                  context.read<ShoppingHomeCubit>().querySubmitted();
-                  return;
-                }
-                _openLink(
-                  context,
-                  url,
-                  merchants,
-                  ShoppingSiteSource.searchLink,
-                );
-              },
-            ),
-          ),
-          if (link != null) ...[
-            const SizedBox(height: DonySpacing.sm),
-            _OpenLinkCard(
-              url: link,
-              onTap: () => _openLink(
-                context,
-                link,
-                merchants,
-                ShoppingSiteSource.searchLink,
+          const ShoppingStepsBar(step: ShoppingJourneyStep.choose),
+          Expanded(
+            child: ListView(
+              key: const Key('shopping-home-list'),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                h,
+                DonySpacing.base,
+                h,
+                DonySpacing.huge + MediaQuery.paddingOf(context).bottom,
               ),
-            ),
-          ] else if (issue != null && state.linkIssueVisible) ...[
-            const SizedBox(height: DonySpacing.sm),
-            DonyFieldError(
-              message: shoppingSiteUrlIssueMessage(l, issue),
-              textKey: const Key('shopping-link-error'),
-            ),
-          ] else if (issue != null) ...[
-            const SizedBox(height: DonySpacing.sm),
-            Text(
-              l.shoppingLinkPending,
-              key: const Key('shopping-link-pending'),
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-          if (categories.length > 1) ...[
-            const SizedBox(height: DonySpacing.base),
-            _CategoryChips(categories: categories, selected: category),
-          ],
-          const SizedBox(height: DonySpacing.base),
-          if (visible.isEmpty && !isLink) ...[
-            Text(
-              l.shoppingHomeEmpty,
-              key: const Key('shopping-home-empty'),
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-            const SizedBox(height: DonySpacing.md),
-          ],
-          DonyActionTileGrid(
-            tiles: [
-              for (final m in visible)
-                ShoppingMerchantTile(
-                  key: Key('shopping-merchant-${m.code}'),
-                  merchant: m,
-                  onTap: () => _openMerchant(context, m),
+              children: [
+                Text(
+                  l.shoppingHomeIntro,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                 ),
-              ShoppingOtherSiteTile(
-                key: const Key('shopping-other-site'),
-                onTap: () => unawaited(_openOtherSite(context, merchants)),
-              ),
-            ],
+                const SizedBox(height: DonySpacing.base),
+                ShoppingOngoingSection(merchants: merchants),
+                const _HowItWorksCard(),
+                const SizedBox(height: DonySpacing.base),
+                // Un lien collé peut porter un jeton de session : hors du replay.
+                DonyReplayMask(
+                  child: DonySearchField(
+                    key: const Key('shopping-home-search'),
+                    hint: l.shoppingHomeSearchHint,
+                    onChanged: context.read<ShoppingHomeCubit>().queryChanged,
+                    onSubmitted: (text) {
+                      if (!looksLikeShoppingLink(text)) return;
+                      final url = parseShoppingSiteUrl(text);
+                      if (url == null) {
+                        context.read<ShoppingHomeCubit>().querySubmitted();
+                        return;
+                      }
+                      _openLink(
+                        context,
+                        url,
+                        merchants,
+                        ShoppingSiteSource.searchLink,
+                      );
+                    },
+                  ),
+                ),
+                if (link != null) ...[
+                  const SizedBox(height: DonySpacing.sm),
+                  _OpenLinkCard(
+                    url: link,
+                    onTap: () => _openLink(
+                      context,
+                      link,
+                      merchants,
+                      ShoppingSiteSource.searchLink,
+                    ),
+                  ),
+                ] else if (issue != null && state.linkIssueVisible) ...[
+                  const SizedBox(height: DonySpacing.sm),
+                  DonyFieldError(
+                    message: shoppingSiteUrlIssueMessage(l, issue),
+                    textKey: const Key('shopping-link-error'),
+                  ),
+                ] else if (issue != null) ...[
+                  const SizedBox(height: DonySpacing.sm),
+                  Text(
+                    l.shoppingLinkPending,
+                    key: const Key('shopping-link-pending'),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
+                if (categories.length > 1) ...[
+                  const SizedBox(height: DonySpacing.base),
+                  _CategoryChips(categories: categories, selected: category),
+                ],
+                const SizedBox(height: DonySpacing.base),
+                if (visible.isEmpty && !isLink) ...[
+                  Text(
+                    l.shoppingHomeEmpty,
+                    key: const Key('shopping-home-empty'),
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: DonySpacing.md),
+                ],
+                DonyActionTileGrid(
+                  tiles: [
+                    for (final m in visible)
+                      ShoppingMerchantTile(
+                        key: Key('shopping-merchant-${m.code}'),
+                        merchant: m,
+                        onTap: () => _openMerchant(context, m),
+                      ),
+                    ShoppingOtherSiteTile(
+                      key: const Key('shopping-other-site'),
+                      onTap: () =>
+                          unawaited(_openOtherSite(context, merchants)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
+import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,15 +12,20 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../../../helpers/fake_web_view_platform.dart';
+import '../../../helpers/form_draft_test_doubles.dart';
 
-/// Dossier temporaire du téléphone, pointé sur un dossier de test.
+/// Dossiers du téléphone, pointés sur des dossiers de test.
 class _FakePathProvider extends PathProviderPlatform {
-  _FakePathProvider(this.root);
+  _FakePathProvider({required this.support, required this.temporary});
 
-  final String root;
+  final String support;
+  final String temporary;
 
   @override
-  Future<String?> getTemporaryPath() async => root;
+  Future<String?> getApplicationSupportPath() async => support;
+
+  @override
+  Future<String?> getTemporaryPath() async => temporary;
 }
 
 /// Ce que la partie Shopping garde pour le compte qui part s'oublie à la
@@ -28,18 +34,31 @@ class _FakePathProvider extends PathProviderPlatform {
 /// connecté comme le premier.
 void main() {
   late ShoppingSiteBannerMemory memory;
+
+  /// Dossier de l'app : les photos des articles y restent d'un lancement à
+  /// l'autre.
+  late Directory support;
+
+  /// Dossier temporaire : les photos y étaient avant la liste gardée 7 jours.
   late Directory temp;
+  late InMemoryFormDraftStorage storage;
+  late ShoppingSelectionItem article;
   late PathProviderPlatform originalPaths;
 
   setUpAll(() => WebViewPlatform.instance = FakeWebViewPlatform());
 
   setUp(() async {
     FakeWebViewPlatform.reset();
-    temp = await Directory.systemTemp.createTemp('shopping_reset_test');
+    support = await Directory.systemTemp.createTemp('shopping_reset_app');
+    temp = await Directory.systemTemp.createTemp('shopping_reset_temp');
+    storage = InMemoryFormDraftStorage();
     originalPaths = PathProviderPlatform.instance;
-    PathProviderPlatform.instance = _FakePathProvider(temp.path);
+    PathProviderPlatform.instance = _FakePathProvider(
+      support: support.path,
+      temporary: temp.path,
+    );
     memory = ShoppingSiteBannerMemory()..markSeen();
-    final item = ShoppingSelectionItem(
+    article = ShoppingSelectionItem(
       localId: 'a',
       merchantKey: 'amazon',
       merchantCode: 'amazon',
@@ -52,30 +71,63 @@ void main() {
       source: ShoppingItemSource.page,
       addedAt: DateTime(2026, 12, 14, 10),
     );
-    ShoppingSelectionStore.add(item);
+    ShoppingSelectionStore.add(article);
   });
 
   tearDown(() async {
     ShoppingSelectionStore.clear();
     PathProviderPlatform.instance = originalPaths;
-    if (temp.existsSync()) await temp.delete(recursive: true);
+    for (final d in [support, temp]) {
+      if (d.existsSync()) await d.delete(recursive: true);
+    }
   });
 
-  test('reset clears the selection and deletes its folder', () async {
-    final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
-      ..createSync(recursive: true);
-    final image = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
+  Directory folder([Directory? root]) =>
+      Directory('${(root ?? support).path}/$kShoppingSelectionFolderName');
 
-    resetShoppingSessionMemory(bannerMemory: memory);
+  File photo(String name, {Directory? root}) =>
+      File('${folder(root).path}/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1, 2, 3]);
 
-    expect(ShoppingSelectionStore.items, isEmpty);
-    // Vidage du dossier sans attente : il finit sans rien lever.
-    for (var i = 0; i < 100 && folder.existsSync(); i++) {
+  ShoppingSelectionVault vault({String? uid = 'uid-1'}) {
+    final v = ShoppingSelectionVault(
+      storage: storage,
+      currentUid: () => uid,
+      imageDirectory: shoppingSelectionDirectory,
+      writeDelay: Duration.zero,
+    );
+    addTearDown(v.dispose);
+    return v;
+  }
+
+  Future<void> eventually(bool Function() done) async {
+    for (var i = 0; i < 100 && !done(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
-    expect(image.existsSync(), isFalse);
-    expect(folder.existsSync(), isFalse);
-    // Le reste du dossier temporaire du téléphone n'est pas touché.
+    expect(done(), isTrue);
+  }
+
+  test('déconnexion : liste, photos et liste gardée effacées', () async {
+    final image = photo('a.jpg');
+    // Photo laissée par une version d'avant dans le dossier temporaire.
+    final legacy = photo('b.jpg', root: temp);
+    final v = vault()..start();
+    ShoppingSelectionStore.update(
+      ShoppingSelectionStore.items.single.copyWith(quantity: 2),
+    );
+    await eventually(() => storage.values.isNotEmpty);
+
+    resetShoppingSessionMemory(bannerMemory: memory, selectionVault: v);
+
+    expect(ShoppingSelectionStore.items, isEmpty);
+    await eventually(
+      () =>
+          storage.values.isEmpty && !image.existsSync() && !legacy.existsSync(),
+    );
+    expect(folder().existsSync(), isFalse);
+    // Le reste des dossiers du téléphone n'est pas touché.
+    expect(support.existsSync(), isTrue);
     expect(temp.existsSync(), isTrue);
   });
 
@@ -132,32 +184,45 @@ void main() {
   );
 
   group('lancement de l app', () {
-    test('images laissées par une session arrêtée sans déconnexion : le '
-        'dossier est vidé, le reste du dossier temporaire gardé', () async {
-      // Lancement : la sélection, en mémoire, est vide.
+    test('la liste revient ; photo utilisée gardée, photo orpheline et '
+        'ancien dossier temporaire effacés', () async {
+      final used = photo('a.jpg');
+      final first = vault()..start();
+      ShoppingSelectionStore.update(
+        ShoppingSelectionStore.items.single.copyWith(localImagePath: used.path),
+      );
+      await eventually(() => storage.values.isNotEmpty);
+      // L'app est tuée sans déconnexion.
+      await first.dispose();
       ShoppingSelectionStore.clear();
-      final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
-        ..createSync(recursive: true);
-      final orphan = File('${folder.path}/1765700000-1.jpg')
-        ..writeAsBytesSync([1, 2, 3]);
+      final orphan = photo('1765700000-1.jpg');
+      final legacy = photo('vieux.jpg', root: temp);
       final other = File('${temp.path}/autre.tmp')..writeAsBytesSync([4]);
 
-      await deleteShoppingFilesOfPreviousRun();
+      await restoreShoppingSelectionAtLaunch(vault: vault());
 
+      expect(ShoppingSelectionStore.items.single.localImagePath, used.path);
+      expect(used.existsSync(), isTrue);
       expect(orphan.existsSync(), isFalse);
-      expect(folder.existsSync(), isFalse);
+      expect(legacy.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);
     });
 
-    test('la sélection compte déjà un article : rien n est effacé', () async {
-      expect(ShoppingSelectionStore.items, isNotEmpty);
-      final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
-        ..createSync(recursive: true);
-      final image = File('${folder.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
+    test('trousseau illisible : aucune photo n est effacée', () async {
+      ShoppingSelectionStore.clear();
+      final image = photo('a.jpg');
+      storage.failReads = true;
 
-      await deleteShoppingFilesOfPreviousRun();
+      await restoreShoppingSelectionAtLaunch(vault: vault());
 
       expect(image.existsSync(), isTrue);
+    });
+
+    test('après le lancement, un ajout se garde', () async {
+      ShoppingSelectionStore.clear();
+      await restoreShoppingSelectionAtLaunch(vault: vault());
+      ShoppingSelectionStore.add(article);
+      await eventually(() => storage.values.isNotEmpty);
     });
 
     group('premier chargement du drapeau', () {
@@ -165,22 +230,19 @@ void main() {
 
       test('le drapeau ne s allume qu une fois le dossier vidé', () async {
         ShoppingSelectionStore.clear();
-        final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
-          ..createSync(recursive: true);
-        final orphan = File('${folder.path}/1765700000-1.jpg')
-          ..writeAsBytesSync([1, 2, 3]);
+        final orphan = photo('1765700000-1.jpg');
         final root = Completer<Directory>();
 
         final launch = loadShoppingConfigAtLaunch(
           () async => const ShoppingConfig(enabled: true),
-          tempRoot: () => root.future,
+          root: () => root.future,
         );
         await pumpEventQueue();
         // Drapeau lu, nettoyage pas fini : toujours éteint.
         expect(shoppingEnabled(), isFalse);
         expect(orphan.existsSync(), isTrue);
 
-        root.complete(temp);
+        root.complete(support);
         await launch;
         expect(orphan.existsSync(), isFalse);
         expect(shoppingEnabled(), isTrue);
@@ -192,7 +254,7 @@ void main() {
         await loadShoppingConfigAtLaunch(
           () async => const ShoppingConfig(enabled: true),
           cleanupTimeout: const Duration(milliseconds: 20),
-          tempRoot: () => Completer<Directory>().future,
+          root: () => Completer<Directory>().future,
         );
         expect(shoppingEnabled(), isTrue);
       });
@@ -200,27 +262,23 @@ void main() {
       test('lecture du drapeau en échec : éteint, rien ne remonte, le '
           'dossier est quand même vidé', () async {
         ShoppingSelectionStore.clear();
-        final folder = Directory('${temp.path}/$kShoppingSelectionFolderName')
-          ..createSync(recursive: true);
+        photo('1765700000-1.jpg');
         await expectLater(
           loadShoppingConfigAtLaunch(() async => throw StateError('404')),
           completes,
         );
         expect(shoppingEnabled(), isFalse);
-        for (var i = 0; i < 100 && folder.existsSync(); i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-        expect(folder.existsSync(), isFalse);
+        await eventually(() => !folder().existsSync());
       });
     });
 
-    test('dossier absent ou dossier temporaire illisible : rien ne '
+    test('dossier absent ou dossier de l app illisible : rien ne '
         'remonte', () async {
       ShoppingSelectionStore.clear();
-      await expectLater(deleteShoppingFilesOfPreviousRun(), completes);
+      await expectLater(restoreShoppingSelectionAtLaunch(), completes);
       await expectLater(
-        deleteShoppingFilesOfPreviousRun(
-          tempRoot: () async => throw const FileSystemException('refusé'),
+        restoreShoppingSelectionAtLaunch(
+          root: () async => throw const FileSystemException('refusé'),
         ),
         completes,
       );

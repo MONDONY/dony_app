@@ -235,6 +235,13 @@ void main() {
   }
 
   group('contenu', () {
+    testWidgets('étape en cours : Choisir', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(find.bySemanticsLabel('Étape 1 sur 3 : Choisir'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('titre, trois étapes, champ et boutiques du cubit', (
       tester,
     ) async {
@@ -394,7 +401,7 @@ void main() {
           find.textContaining('Commandez sur vos sites préférés'),
           title,
           find.text('À commander chez Zara'),
-          find.text('Votre sélection chez Zara'),
+          find.text('Votre liste chez Zara'),
           find.text('Comment ça marche'),
         ])
           tester.getTopLeft(finder).dy,

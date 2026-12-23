@@ -15,7 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// modale), quand un colis attend sa commande :
 ///
 /// 1. aucun colis n'attend de commande : rien (la page garde la place ;
-///    « Trouver un voyageur » est dans « Ma sélection ») ;
+///    « Trouver un voyageur » est dans « Ma liste ») ;
 /// 2. un colis attend sa commande : « Livrer chez [prénom] », l'adresse à
 ///    recopier chez le marchand (`ShoppingDeliveryCard`) et « J'ai passé
 ///    commande » ;

@@ -58,7 +58,7 @@ ShoppingSelectionItem _item(
   options: options,
 );
 
-/// Feuille « Ma sélection » : articles de la boutique choisie, retrait,
+/// Feuille « Ma liste » : articles de la boutique choisie, retrait,
 /// « Trouver un voyageur » dans le pied collant.
 void main() {
   late _MockAnalytics analytics;
@@ -175,7 +175,7 @@ void main() {
     );
     await pump(tester);
 
-    expect(find.text('Ma sélection'), findsOneWidget);
+    expect(find.text('Ma liste'), findsOneWidget);
     // Une puce par boutique, la boutique du site choisie.
     expect(
       find.byKey(const Key('shopping-selection-merchant-zara')),
@@ -272,8 +272,8 @@ void main() {
     await pump(tester);
     expect(
       find.text(
-        "Votre sélection est vide. Ouvrez la page d'un article et touchez "
-        'Ajouter à ma sélection.',
+        "Votre liste est vide. Ouvrez la page d'un article et touchez "
+        'Ajouter.',
       ),
       findsOneWidget,
     );
@@ -295,7 +295,7 @@ void main() {
     expect(draft.merchantKey, 'zara');
     expect(draft.items.map((i) => i.localId), ['z1']);
     expect(location, kShoppingTripsRoute);
-    expect(find.text('Ma sélection'), findsNothing);
+    expect(find.text('Ma liste'), findsNothing);
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
       'items': 1,
@@ -420,7 +420,7 @@ void main() {
 
   group('lot 2c : changer de boutique', () {
     Key chip(String code) => Key('shopping-selection-switch-$code');
-    const switchHintFr = 'Changez de boutique sans perdre votre sélection';
+    const switchHintFr = 'Changez de boutique sans perdre votre liste';
 
     testWidgets('switch row lists the vitrine shops except the open one', (
       tester,
@@ -496,7 +496,7 @@ void main() {
       await tester.tap(find.byKey(chip('shein')), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      expect(find.text('Ma sélection'), findsNothing);
+      expect(find.text('Ma liste'), findsNothing);
       expect(
         siteArgs,
         ShoppingSiteArgs(merchantCode: 'shein', startUrl: shein.startUrl),

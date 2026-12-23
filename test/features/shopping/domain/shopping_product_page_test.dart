@@ -436,7 +436,7 @@ void main() {
     ]);
   });
 
-  // Recette du 17/12 (FICHE-09) : « Ajouter à ma sélection » sur l'accueil de
+  // Recette du 17/12 (FICHE-09) : « Ajouter » sur l'accueil de
   // Zara ajoutait un article « ZARA France | Nouvelle Collection en ligne ».
   group('home page of a shop', () {
     const homes = [
@@ -527,6 +527,50 @@ void main() {
       'https://fr.shein.com/Robe-a-fleurs-p-12345678.html',
     ]) {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
+  test('page de paiement : oui pour la caisse, non pour le panier, la '
+      'connexion et le compte', () {
+    for (final url in [
+      'https://www.zalando.fr/checkout/confirm',
+      'https://www2.hm.com/fr_fr/checkout',
+      'https://www.amazon.fr/gp/buy/spc/handlers/display.html',
+      'https://secure.asos.com/',
+      'https://CHECKOUT.shopify.com/c/123',
+      'https://boutique.exemple.fr/checkouts/cn/abc',
+      'https://boutique.exemple.fr/caisse.html',
+      'https://boutique.exemple.fr/paiement',
+      'https://boutique.exemple.fr/fr/commande',
+      'https://boutique.exemple.fr/commander/',
+      // Le panier est derrière, la caisse est ouverte.
+      'https://boutique.exemple.fr/cart/checkout',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isTrue, reason: url);
+    }
+    for (final url in [
+      'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.asos.com/fr/bag',
+      'https://www.amazon.fr/ap/signin',
+      'https://secure.asos.com/fr/identity/login',
+      // Panier de Magento, ou panier et connexion sur un hôte sécurisé.
+      'https://boutique.exemple.fr/checkout/cart/',
+      'https://boutique.exemple.fr/checkout/cart/index.html',
+      'https://secure.exemple.com/panier',
+      'https://secure.exemple.com/authentification',
+      'https://secure.exemple.com/fr/logon',
+      'https://secure.exemple.com/user/password',
+      'https://secure.exemple.com/mot-de-passe-oublie',
+      'https://www.zalando.fr/myaccount',
+      'https://boutique.exemple.fr/mon-compte/commande/123',
+      'https://www.zara.com/fr/fr/robe-p07827777.html',
+      'https://www.exemple.fr/checkout-shirt-p-12345.html',
+      'https://www.exemple.fr/buy-one-get-one',
+      'https://www.exemple.fr/suivi-commande',
+      'http://boutique.exemple.fr/checkout',
+      'about:blank',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isFalse, reason: url);
     }
   });
 }

@@ -392,6 +392,7 @@ import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
@@ -1018,11 +1019,23 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
   // Images des articles de la sélection : un Dio nu (sans jeton ni
-  // intercepteur de l'app), borné, fichiers dans le dossier temporaire
+  // intercepteur de l'app), borné, fichiers dans le dossier de l'app,
   // `shopping_selection`.
   getIt.registerLazySingleton<ShoppingImageFetcher>(ShoppingImageFetcher.new);
-  // « Ajouter à ma sélection » du site marchand : sélection de la session
-  // (`ShoppingSelectionStore`, en mémoire), images et mesures.
+  // Liste d'articles gardée 7 jours sur le téléphone, chiffrée, par compte
+  // (jamais pour un visiteur).
+  getIt.registerLazySingleton<ShoppingSelectionVault>(
+    () => ShoppingSelectionVault(
+      storage: SecureFormDraftStorage(),
+      currentUid: () {
+        final user = FirebaseAuth.instance.currentUser;
+        return user == null || user.isAnonymous ? null : user.uid;
+      },
+      imageDirectory: shoppingSelectionDirectory,
+    ),
+  );
+  // « Ajouter » du site marchand : sélection de la session
+  // (`ShoppingSelectionStore`), images et mesures.
   getIt.registerFactory<ShoppingSelectionCubit>(
     () => ShoppingSelectionCubit(
       getIt<AnalyticsService>(),

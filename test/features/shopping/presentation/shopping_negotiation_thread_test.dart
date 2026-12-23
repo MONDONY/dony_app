@@ -253,7 +253,7 @@ void main() {
         ),
       );
 
-      expect(find.text("Sélection d'Awa · 2 articles"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 2 articles"), findsOneWidget);
       expect(find.text('Robe en lin'), findsNWidgets(2));
       expect(find.text("Voir l'article"), findsNWidgets(2));
       expect(find.text('Ouvrir le panier'), findsNothing);
@@ -448,11 +448,11 @@ void main() {
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
       // Sans article exploitable, la sélection est à refaire (bouton caché :
       // ce compte n'est pas dans la liste du drapeau).
-      expect(find.text('Refaire ma sélection'), findsNothing);
+      expect(find.text('Refaire ma liste'), findsNothing);
 
       setShoppingAccountFlag(true);
       await tester.pump();
-      expect(find.text('Refaire ma sélection'), findsOneWidget);
+      expect(find.text('Refaire ma liste'), findsOneWidget);
     });
 
     testWidgets('discussion fermée, colis ordinaire ou vue voyageur : pas '

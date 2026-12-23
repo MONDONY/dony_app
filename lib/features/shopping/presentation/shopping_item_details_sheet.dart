@@ -22,7 +22,7 @@ typedef _SubmitState = ({bool valid, bool busy});
 /// Feuille de précisions d'un article de la sélection Yadony (C4, lot 2c ;
 /// ancienne feuille d'ajout à la main), ouverte après CHAQUE ajout depuis
 /// le site d'un marchand :
-/// - titre « Ajouté à votre sélection » juste après un ajout ([justAdded],
+/// - titre « Ajouté à votre liste » juste après un ajout ([justAdded],
 ///   c'est la confirmation de l'ajout), sinon « Précisions de l'article » ;
 /// - aperçu : nom de l'article et son lien, déjà nettoyé
 ///   (`ShoppingSelectionItem.productUrl` : suivi et session retirés ; jamais

@@ -1,0 +1,219 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dony/core/storage/form_draft_store.dart';
+import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:flutter/foundation.dart';
+
+/// Garde la liste d'articles ([ShoppingSelectionStore]) sur le téléphone,
+/// chiffrée (trousseau iOS, Keystore Android), 7 jours après son dernier
+/// changement : le téléphone peut fermer l'app pendant la validation
+/// bancaire ou la recherche d'un voyageur sans faire perdre les articles.
+///
+/// La liste est celle d'un compte : son identifiant est écrit avec elle, et
+/// un autre compte ne la lit jamais (elle est alors effacée). Sans compte
+/// connecté, rien n'est écrit. Les photos restent des fichiers
+/// (`ShoppingImageFetcher`) ; seul leur nom est gardé, le dossier de l'app
+/// change de chemin à une mise à jour iOS.
+///
+/// Toute erreur du trousseau est avalée : la liste marche alors en mémoire,
+/// comme sans ce coffre. Jamais un article dans un journal.
+class ShoppingSelectionVault {
+  ShoppingSelectionVault({
+    required FormDraftStorage storage,
+    required String? Function() currentUid,
+    required Future<Directory> Function() imageDirectory,
+    DateTime Function()? clock,
+    Duration writeDelay = const Duration(milliseconds: 400),
+  }) : _storage = storage,
+       _currentUid = currentUid,
+       _imageDirectory = imageDirectory,
+       _clock = clock ?? DateTime.now,
+       _writeDelay = writeDelay;
+
+  /// Au-delà, la liste ne revient plus : prix et dates de départ ont changé.
+  static const maxAge = Duration(days: 7);
+
+  static const _key = 'shopping_selection';
+  static const _formatVersion = 1;
+
+  final FormDraftStorage _storage;
+
+  /// Compte connecté, nul sans compte (visiteur compris).
+  final String? Function() _currentUid;
+
+  /// Dossier où sont les photos des articles.
+  final Future<Directory> Function() _imageDirectory;
+  final DateTime Function() _clock;
+
+  /// Attente après le dernier changement avant d'écrire.
+  final Duration _writeDelay;
+
+  bool _listening = false;
+
+  /// Vrai pendant [restore] : la liste relue ne se réécrit pas, ses 7 jours
+  /// courent depuis le vrai dernier changement.
+  bool _restoring = false;
+  Timer? _timer;
+
+  /// Accès au trousseau, un par un : un effacement ne double jamais une
+  /// lecture ni une écriture lancée avant lui.
+  Future<void> _last = Future.value();
+
+  /// Avance à chaque [forget] : une relecture commencée avant ne rend plus
+  /// rien.
+  int _generation = 0;
+
+  /// Remet la liste gardée dans [ShoppingSelectionStore]. Rien si la
+  /// session a déjà des articles, si la liste est celle d'un autre compte,
+  /// trop vieille ou illisible (elle est alors effacée).
+  ///
+  /// Rend faux si le trousseau n'a pas répondu : la liste gardée existe
+  /// peut-être encore, ses photos ne doivent pas être effacées.
+  ///
+  /// Une déconnexion ou un changement de compte pendant la relecture la rend
+  /// sans effet : la liste du compte parti ne revient jamais.
+  Future<bool> restore() async {
+    var readable = true;
+    await _enqueue(() async => readable = await _restore());
+    return readable;
+  }
+
+  Future<bool> _restore() async {
+    if (ShoppingSelectionStore.items.isNotEmpty) return true;
+    final uid = _uid();
+    final generation = _generation;
+    try {
+      final raw = await _storage.read(_key);
+      if (raw == null) return true;
+      final items = await _read(raw);
+      if (items == null) {
+        await _storage.delete(_key);
+        return true;
+      }
+      // Dernier contrôle, sans attente avant de rendre les articles.
+      if (generation != _generation ||
+          uid != _uid() ||
+          ShoppingSelectionStore.items.isNotEmpty) {
+        return true;
+      }
+      _restoring = true;
+      try {
+        ShoppingSelectionStore.restore(items);
+      } finally {
+        _restoring = false;
+      }
+      return true;
+    } on Object catch (e) {
+      _log('restore', e);
+      return false;
+    }
+  }
+
+  /// Articles de [raw], ou `null` si rien n'est à garder.
+  Future<List<ShoppingSelectionItem>?> _read(String raw) async {
+    final Object? json;
+    try {
+      json = jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
+    if (json is! Map<String, dynamic>) return null;
+    final uid = _uid();
+    final savedAt = DateTime.tryParse('${json['savedAt']}');
+    final items = json['items'];
+    if (json['v'] != _formatVersion ||
+        uid == null ||
+        json['uid'] != uid ||
+        savedAt == null ||
+        _clock().difference(savedAt) > maxAge ||
+        items is! List) {
+      return null;
+    }
+    final directory = await _imageDirectory();
+    final read = <ShoppingSelectionItem>[];
+    for (final entry in items) {
+      final item = ShoppingSelectionItem.fromJsonOrNull(
+        entry,
+        imageDirectory: directory.path,
+      );
+      if (item == null) continue;
+      final image = item.localImagePath;
+      read.add(
+        image == null || await File(image).exists()
+            ? item
+            : item.withoutImage(),
+      );
+    }
+    return read;
+  }
+
+  /// Écrit la liste à chaque changement, [_writeDelay] après le dernier.
+  void start() {
+    if (_listening) return;
+    _listening = true;
+    ShoppingSelectionStore.listenable.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (_restoring) return;
+    // Compte de ce changement : s'il part avant l'écriture, sa liste ne
+    // s'écrit jamais au nom du suivant.
+    final uid = _uid();
+    _timer?.cancel();
+    _timer = Timer(_writeDelay, () => unawaited(_enqueue(() => _write(uid))));
+  }
+
+  Future<void> _write(String? uid) async {
+    final items = ShoppingSelectionStore.items;
+    if (items.isEmpty) return _storage.delete(_key);
+    if (uid == null || uid != _uid()) return;
+    await _storage.write(
+      _key,
+      jsonEncode({
+        'v': _formatVersion,
+        'uid': uid,
+        'savedAt': _clock().toIso8601String(),
+        'items': [for (final item in items) item.toJson()],
+      }),
+    );
+  }
+
+  /// Efface la liste gardée (déconnexion, changement de compte), sans
+  /// attendre qu'un changement la vide. Ne lève jamais.
+  Future<void> forget() {
+    _generation++;
+    _timer?.cancel();
+    _timer = null;
+    return _enqueue(() => _storage.delete(_key));
+  }
+
+  Future<void> dispose() async {
+    _timer?.cancel();
+    _timer = null;
+    if (_listening) {
+      ShoppingSelectionStore.listenable.removeListener(_onChanged);
+      _listening = false;
+    }
+    await _last;
+  }
+
+  Future<void> _enqueue(Future<void> Function() action) =>
+      _last = _last.then((_) async {
+        try {
+          await action();
+        } on Object catch (e) {
+          _log('write', e);
+        }
+      });
+
+  String? _uid() {
+    final uid = _currentUid();
+    return uid == null || uid.isEmpty ? null : uid;
+  }
+
+  /// Jamais `$e` : une FormatException recopie la source, donc les articles.
+  void _log(String action, Object e) =>
+      debugPrint('ShoppingSelectionVault.$action failed: ${e.runtimeType}');
+}

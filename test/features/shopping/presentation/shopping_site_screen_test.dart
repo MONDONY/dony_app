@@ -205,10 +205,60 @@ void main() {
     await settle(tester);
   }
 
+  ShoppingSelectionItem article(
+    String id, {
+    String merchant = 'zara',
+    String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  }) => ShoppingSelectionItem(
+    localId: id,
+    merchantKey: merchant,
+    merchantCode: merchant,
+    merchantName: merchant,
+    name: 'Article $id',
+    priceAmount: 39.95,
+    priceCurrency: 'EUR',
+    productUrl: Uri.parse(url),
+    imageSourceUrl: null,
+    source: ShoppingItemSource.page,
+    addedAt: DateTime(2026, 12, 14, 10),
+  );
+
   List<Map<String, Object>> emitted(String event) => verify(
     () =>
         analytics.logEvent(event, properties: captureAny(named: 'properties')),
   ).captured.cast<Map<String, Object>>();
+
+  group('étapes', () {
+    testWidgets('Choisir ; Commander quand le site s’ouvre pour un colis', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(find.bySemanticsLabel('Étape 1 sur 3 : Choisir'), findsOneWidget);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Étape 3 sur 3 : Commander'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('effacées clavier ouvert', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsNothing);
+    });
+  });
 
   group('barre du haut', () {
     testWidgets('boutique connue : son nom ; sur son propre site, pas de '
@@ -860,7 +910,44 @@ void main() {
 
     setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
 
-    testWidgets('jamais sous la page : seulement dans « Ma sélection »', (
+    testWidgets('« Réserver » : les voyageurs avec les seuls articles de la '
+        'boutique, une fois même en double appui', (tester) async {
+      ShoppingSelectionStore.add(item('z1'));
+      ShoppingSelectionStore.add(item('o1', key: 'shop.example.com'));
+      await pump(tester);
+      await pageLoaded(tester);
+
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await tester.tap(reserve, warnIfMissed: false);
+      await settle(tester);
+
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.merchantKey, 'zara');
+      expect(draft.items.map((i) => i.localId), ['z1']);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped), [
+        {'merchant': 'zara', 'items': 1, 'surface': 'site_bar'},
+      ]);
+    });
+
+    testWidgets('« Réserver » au retour des voyageurs : marche de nouveau', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(item('z1'));
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await settle(tester);
+      router.pop();
+      await settle(tester);
+      await tester.tap(reserve);
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+    });
+
+    testWidgets('« Trouver un voyageur » : seulement dans « Ma liste »', (
       tester,
     ) async {
       await pump(tester);
@@ -873,7 +960,7 @@ void main() {
       expect(findTraveler, findsOneWidget);
     });
 
-    testWidgets('dans « Ma sélection » : garde les articles de la boutique, '
+    testWidgets('dans « Ma liste » : garde les articles de la boutique, '
         'ne lit pas l adresse de la page, ouvre les voyageurs de la commande', (
       tester,
     ) async {
@@ -1061,7 +1148,7 @@ void main() {
 
     testWidgets('compte hors de la liste du drapeau PostHog (back allumé), '
         'ouvert par « Commander chez » : la carte du colis accepté et son '
-        'adresse restent, sans « Ma sélection »', (tester) async {
+        'adresse restent, sans « Ma liste »', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       setShoppingAccountFlag(false);
       when(
@@ -1108,14 +1195,16 @@ void main() {
       expect(_selectionBar, findsNothing);
     });
 
-    testWidgets('state 1 shows the 52 dp bar and no card', (tester) async {
+    testWidgets('state 1 shows the bar at the bottom and no card', (
+      tester,
+    ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       await pump(tester);
       await pageLoaded(tester);
 
       expect(card, findsNothing);
       expect(_selectionBar, findsOneWidget);
-      expect(tester.getSize(_selectionBar).height, 52);
+      expect(tester.getSize(_selectionBar).height, lessThanOrEqualTo(108));
       // La barre est tout en bas, sous la page.
       expect(
         tester.getTopLeft(_selectionBar).dy,
@@ -1408,7 +1497,7 @@ void main() {
       expect(item.merchantName, 'Zara');
       expect(item.name, 'Robe midi satinée');
       // La feuille de précisions s'ouvre : son titre confirme l'ajout.
-      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.text('Ajouté à votre liste'), findsOneWidget);
       expect(
         emitted(AnalyticsEvents.shoppingSelectionItemAdded).single['merchant'],
         'zara',
@@ -1466,14 +1555,14 @@ void main() {
         find.text("Ouvrez la fiche d'un article pour l'ajouter."),
         findsOneWidget,
       );
-      expect(find.text('Ajouté à votre sélection'), findsNothing);
+      expect(find.text('Ajouté à votre liste'), findsNothing);
       expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
         'merchant': 'zara',
         'reason': 'listingPage',
       });
     });
 
-    testWidgets('le sac ouvre « Ma sélection » sur la boutique du site', (
+    testWidgets('le sac ouvre « Ma liste » sur la boutique du site', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
@@ -1498,7 +1587,7 @@ void main() {
       await tester.tap(find.byKey(const Key('shopping-selection-open')));
       await settle(tester);
 
-      expect(find.text('Ma sélection'), findsOneWidget);
+      expect(find.text('Ma liste'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-selection-item-z1')),
         findsOneWidget,
@@ -1594,7 +1683,196 @@ void main() {
     }
   });
 
+  group('alerte avant de payer sans voyageur', () {
+    final guard = find.text('Attendez avant de payer');
+
+    /// Le site passe à la page de paiement sans recharger la page.
+    Future<void> toCheckout(
+      WidgetTester tester, {
+      String url = 'https://www.zara.com/fr/checkout',
+    }) async {
+      FakeWebViewPlatform.onUrlChange!(UrlChange(url: url));
+      await settle(tester);
+    }
+
+    Future<void> toArticle(WidgetTester tester) async {
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://www.zara.com/fr/robe-p1.html'),
+      );
+      await settle(tester);
+    }
+
+    BidModel parcel({bool address = false}) => shoppingTestBid(
+      id: 'a',
+      shopping: address
+          ? shoppingTestView()
+          : shoppingTestView(receptionAddress: null),
+    );
+
+    void acceptedAtZara() {
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [parcel()]);
+      when(
+        () => bids.getBidById('a'),
+      ).thenAnswer((_) async => parcel(address: true));
+    }
+
+    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+
+    testWidgets('aucun colis accepté : la feuille s’ouvre, mesurée une fois', (
+      tester,
+    ) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(guard, findsNothing);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+      expect(emitted(AnalyticsEvents.shoppingPayGuardShown), [
+        {'merchant': 'zara'},
+      ]);
+    });
+
+    testWidgets('colis Zara accepté : rien chez Zara, la feuille chez Amazon', (
+      tester,
+    ) async {
+      acceptedAtZara();
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'amazon',
+          startUrl: Uri.parse('https://www.amazon.fr/'),
+        ),
+      );
+      await toCheckout(tester, url: 'https://www.amazon.fr/gp/buy/spc');
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('site ouvert par « Commander chez » : rien', (tester) async {
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'a',
+        ),
+      );
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('colis encore en lecture : la feuille attend la réponse', (
+      tester,
+    ) async {
+      final listed = Completer<List<BidModel>>();
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) => listed.future);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      listed.complete(const []);
+      await settle(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('« Payer sans Yadony » : elle ne revient pas pendant cette '
+        'visite', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.byKey(const Key('shopping-pay-guard-pay')));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(
+        emitted(AnalyticsEvents.shoppingPayGuardChoice).single['choice'],
+        'pay_anyway',
+      );
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('page de la banque (3-D Secure) : jamais, la validation '
+        'n’est pas coupée', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester, url: 'https://secure.banque.fr/payment/3ds');
+      expect(guard, findsNothing);
+      // L'alerte n'a pas été consommée : la vraie caisse prévient.
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('un autre écran est devant : rien, et l’alerte reste '
+        'disponible', (tester) async {
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      unawaited(router.push<Object?>(kShoppingTripsRoute));
+      await settle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      router.pop();
+      await settle(tester);
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('compte hors du drapeau : rien', (tester) async {
+      setShoppingAccountFlag(false);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('« Trouver un voyageur » : les voyageurs, avec les articles '
+        'de la boutique', (tester) async {
+      ShoppingSelectionStore.add(article('a'));
+      ShoppingSelectionStore.add(
+        article('b', merchant: 'amazon', url: 'https://www.amazon.fr/dp/B1'),
+      );
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.text('Trouver un voyageur'));
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.items.map((i) => i.localId), ['a']);
+      expect(
+        emitted(AnalyticsEvents.shoppingFindTravelerTapped).single['surface'],
+        'pay_guard',
+      );
+    });
+
+    testWidgets('liste vide : « Faire ma liste » ramène à l’entrée de la '
+        'boutique', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      FakeWebViewPlatform.loadedUrls.clear();
+      await tester.tap(find.text('Faire ma liste'));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(FakeWebViewPlatform.loadedUrls, [_zaraArgs.startUrl]);
+    });
+  });
+
   group('hauteur de la page à 360×640', () {
+    // Les étapes et « Réserver » toujours visible (Shopping en 3 étapes,
+    // lot 1) prennent de la place à la page : elle garde au moins 45 % de
+    // l'écran, carte du colis repliée.
+    const minPage = 640 * 0.45;
+
     /// Colis accepté à commander : liste sans adresse, fiche avec.
     void oneParcel() {
       when(
@@ -1622,19 +1900,19 @@ void main() {
     // Avant le lot 2c (même mesure, commit eeec8db72) : état 1 271 dp avec
     // le rappel déplié (295 replié), état 2 99 dp carte dépliée (385
     // repliée), clavier ouvert (280 dp) 223 dp.
-    testWidgets('page keeps at least 450 dp at 360x640 in states 1 and 2', (
+    testWidgets('page keeps at least 45 % of 360x640 in states 1 and 2', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       memory.markSeen();
 
       final state1 = await pageHeight(tester);
-      expect(state1, greaterThanOrEqualTo(450), reason: 'état 1 : $state1');
+      expect(state1, greaterThanOrEqualTo(minPage), reason: 'état 1 : $state1');
 
       oneParcel();
       final state2 = await pageHeight(tester);
       expect(find.text('Livrer chez Moussa'), findsOneWidget);
-      expect(state2, greaterThanOrEqualTo(450), reason: 'état 2 : $state2');
+      expect(state2, greaterThanOrEqualTo(minPage), reason: 'état 2 : $state2');
     });
 
     testWidgets('first visit : the reminder costs its height once', (
@@ -1647,7 +1925,7 @@ void main() {
       expect(_reminder, findsNothing);
       expect(
         withReminder,
-        greaterThanOrEqualTo(450),
+        greaterThanOrEqualTo(minPage),
         reason: 'état 1, rappel affiché : $withReminder',
       );
       expect(seen, greaterThan(withReminder));

@@ -127,7 +127,7 @@ Uri? _httpsUri(String? url) {
 /// (décision D1 du propriétaire, écart assumé), c'est « un seul script
 /// constant, lu au tap, structure fermée » : [runReaderScript] lance
 /// `kShoppingProductReaderScript` et rien d'autre, seulement quand
-/// l'utilisateur touche « Ajouter à ma sélection », jamais sur un panier,
+/// l'utilisateur touche « Ajouter », jamais sur un panier,
 /// une caisse, un paiement, une connexion ou un compte
 /// (`ShoppingProductReader` contrôle l'adresse avant), et ne rend qu'une
 /// enveloppe fermée (nom, prix, lien et image de l'article tirés des
@@ -409,6 +409,15 @@ class ShoppingSiteController {
       }
     } catch (_) {
       // WebView détruite pendant l'appel : rien à recharger.
+    }
+  }
+
+  /// Revient à l'entrée de la boutique ([startUrl]).
+  Future<void> goToStart() async {
+    try {
+      await webView.loadRequest(startUrl);
+    } catch (_) {
+      // WebView détruite pendant l'appel : rien à charger.
     }
   }
 

@@ -220,6 +220,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('étape en cours : Réserver, effacée clavier ouvert', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+    expect(find.bySemanticsLabel('Étape 2 sur 3 : Réserver'), findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shopping-steps-bar')), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('price prefilled to price per kg times weight, service fee '
       'included', (tester) async {
     await pump(tester);

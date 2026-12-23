@@ -9,7 +9,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Feuille « Dans votre sélection », ouverte par « Déjà ajouté » de la barre
+/// Feuille « Dans votre liste », ouverte par « Ajouté » de la barre
 /// du site d'un marchand quand la page affichée est déjà dans la sélection
 /// (C5, lot 2c) : les lignes de cette page
 /// (`ShoppingSelectionStore.linesForPage`, une par taille ou couleur),
