@@ -1958,7 +1958,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
       }
       expect(find.byType(CreateTripScreen), findsOneWidget);
-      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.text('Continuer la saisie'), findsNothing);
       expect(find.byType(DonySuccessScreen), findsNothing);
       answer.complete(readyShoppingOption);
       await tester.pump();

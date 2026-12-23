@@ -1160,7 +1160,7 @@ void main() {
       await settle(tester);
       await settle(tester);
       expect(find.byType(CreateTripWizardScreen), findsOneWidget);
-      expect(find.text('Quitter sans enregistrer ?'), findsNothing);
+      expect(find.text('Continuer la saisie'), findsNothing);
 
       answer.complete(readyShoppingOption);
       await settle(tester);
