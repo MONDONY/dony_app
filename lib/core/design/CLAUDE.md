@@ -280,29 +280,35 @@ DonyMascotteAnimated(
 
 // Succès avec halo ambient (écrans confirmation/KYC)
 DonyMascotteAnimated(
-  type: DonyMascotteType.securise,
+  type: DonyMascotteType.identite,
   withGlow: true,
 )
 ```
 
 **Mapping des mascottes (assets/mascotte/) :**
 
-La mascotte est une valise personnifiée. `confiant` et `enCourse` partagent
-délibérément `travel.png` : c'est leur animation qui les distingue.
+La mascotte est une valise personnifiée, en 3D. Chaque geste a deux fichiers :
+la boucle `<geste>.webp` (480 px, 15 images/s, fond transparent) et l'image fixe
+`<geste>_fixe.webp`. Ils sortent du modèle 3D (dépôt `yadony-video`,
+`hyperframes/mascotte-3d`, `node work/webp.mjs <dossier> <Action>`), jamais
+d'un dessin fait à la main.
 
-| Type | Asset | Animation | Usage recommandé |
-|------|-------|-----------|------------------|
-| `joyeux` | `hello.png` | scaleXY easeOutBack | Auth, accueil, parrainage |
-| `bienvenue` | `welcome.png` | scaleXY easeOutBack | Onboarding, premier lancement |
-| `confiant` | `travel.png` | slideY + shimmer | OTP / étapes de vérification |
-| `securise` | `success.png` | scaleXY easeOutBack | PIN setup, escrow, KYC validé |
-| `succes` | `success_celebration.png` | scaleXY easeOutBack ample | Succès terminal (`DonySuccessScreen`) |
-| `enCourse` | `travel.png` | slideX | Tracking en transit |
-| `assis` | `search.png` | fadeIn + scaleXY | `DonyEmptyState` vide (aucun contenu) |
-| `aucunResultat` | `no_result.png` | fadeIn + scaleXY | Recherche ou filtres sans résultat |
-| `attente` | `waiting.png` | respiration répétée | Vérification en cours, statut pending |
-| `erreur` | `error.png` | fadeIn + slideX | Erreur sans issue (pas de bouton d'action) |
-| `erreurLegere` | `error_light.png` | fadeIn + slideY | Erreur récupérable (« Réessayer ») |
+| Type | Geste | Entrée | Usage recommandé |
+|------|-------|--------|------------------|
+| `joyeux` | `coucou` | scaleXY easeOutBack | Auth, accueil, assistant |
+| `bienvenue` | `coucou` | scaleXY easeOutBack | Onboarding, premier lancement |
+| `confiant` | `valise` (tire sa valise) | slideY | Invitation à se lancer (GP Pro…) |
+| `enCourse` | `valise` | slideX | Trajet, retrait, transit |
+| `securise` | `piece` (pièce validée) | scaleXY easeOutBack | Argent : paiement, séquestre, portefeuille |
+| `identite` | `passeport` | scaleXY easeOutBack | KYC validé, déverrouillage |
+| `succes` | `saut` | scaleXY easeOutBack ample | Succès terminal (`DonySuccessScreen`) |
+| `colisScanne` | `scan` | slideY | Lecture d'un QR enregistrée |
+| `colisLivre` | `livraison` (tend un colis) | scaleXY easeOutBack ample | Colis livré, réception |
+| `assis` | `loupe` | fadeIn + scaleXY | `DonyEmptyState` vide (aucun contenu) |
+| `aucunResultat` | `epaules` | fadeIn + scaleXY | Recherche ou filtres sans résultat |
+| `attente` | `attente` (assise) | fadeIn + scaleXY | Vérification en cours, statut pending |
+| `erreur` | `oups` | fadeIn + slideX | Erreur sans issue (pas de bouton d'action) |
+| `erreurLegere` | `oups` | fadeIn + slideY | Erreur récupérable (« Réessayer ») |
 
 **Choisir entre `erreur` et `erreurLegere` :** si l'écran propose une action de
 reprise, prendre `erreurLegere` (ton léger) ; sinon `erreur` (ton inquiet).
@@ -312,20 +318,21 @@ encore » (liste vierge, premier lancement) — son illustration est neutre et
 curieuse, pas découragée. `aucunResultat` pour « ta recherche n'a rien donné »,
 là où l'utilisateur a saisi des critères.
 
-**Tout nouveau type doit avoir son propre asset.** Le test
+**Fichiers et types se recouvrent exactement.** Le test
 `dony_mascotte_test.dart` échoue si un type pointe vers un fichier absent, et
 aussi si un fichier du dossier n'est référencé par aucun type : un asset
-embarqué mais inutilisé pèse dans l'APK sans jamais s'afficher.
+embarqué mais inutilisé pèse dans l'APK sans jamais s'afficher. Il borne aussi
+le poids (750 Ko par boucle, 40 Ko par image fixe).
 
-**Animations en boucle :** `DonyMascotteType.loops` marque les types qui
-respirent en continu (aujourd'hui `attente` seul). `DonyMascotteAnimated` les
-isole derrière un `RepaintBoundary` et coupe la boucle quand la réduction du
-mouvement est active — `Animate.defaultDuration`, que l'app pose globalement,
-n'agit ni sur les durées explicites ni sur un `repeat()`.
+**Boucles :** `DonyMascotteAnimated` joue la boucle derrière un
+`RepaintBoundary`. Quand la réduction du mouvement est active, l'image fixe la
+remplace. `Image` suspend la boucle sous un écran qui la recouvre
+(`TickerMode`).
 
 ### `DonyMascotte` (widget statique — usage restreint)
 
-À utiliser uniquement quand l'animation est indésirable (ex: liste dense).
+Image fixe. À utiliser uniquement quand l'animation est indésirable (liste
+dense, ou mascotte déjà animée par son parent comme `AssistantMascottePeek`).
 
 ```dart
 DonyMascotte(
