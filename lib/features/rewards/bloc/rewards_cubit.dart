@@ -36,13 +36,20 @@ class RewardsCubit extends Cubit<RewardsState> {
   /// Une réponse d'un onglet quitté ou d'une lecture remplacée est ignorée.
   int _request = 0;
 
-  Future<void> select(RewardStatusFilter filter) async {
+  /// Ouvre un onglet, ou relit celui qui est affiché (la liste reste). Rend
+  /// l'erreur d'une relecture ratée, que la liste gardée ne montre pas.
+  Future<Object?> select(RewardStatusFilter filter) async {
     final request = ++_request;
-    // Même onglet (tirer pour rafraîchir) : la liste reste affichée.
-    if (filter != state.filter || state.rewards == null) {
+    final shown = filter == state.filter ? state.rewards : null;
+    if (shown == null) {
       emit(RewardsState(filter: filter));
+    } else if (state.loadingMore) {
+      // La page suivante en route est abandonnée avec l'ancienne liste.
+      emit(_with(state));
     }
-    RewardsState next;
+    _refreshing = true;
+    RewardsState? next;
+    Object? failure;
     try {
       final page = await _repository.getRewards(filter);
       next = RewardsState(
@@ -51,44 +58,59 @@ class RewardsCubit extends Cubit<RewardsState> {
         last: page.last,
       );
     } catch (e) {
-      if (state.rewards != null && state.filter == filter) return;
-      next = RewardsState(filter: filter, error: unwrapDioError(e));
+      failure = unwrapDioError(e);
+      if (shown == null) next = RewardsState(filter: filter, error: failure);
     }
-    if (!isClosed && request == _request) emit(next);
+    if (isClosed || request != _request) return null;
+    _refreshing = false;
+    if (next != null) {
+      emit(next);
+      return null;
+    }
+    return failure;
   }
+
+  bool _refreshing = false;
+
+  static RewardsState _with(
+    RewardsState s, {
+    List<Reward>? items,
+    int? page,
+    bool? last,
+    bool loadingMore = false,
+  }) => RewardsState(
+    filter: s.filter,
+    rewards: items ?? s.rewards,
+    page: page ?? s.page,
+    last: last ?? s.last,
+    loadingMore: loadingMore,
+  );
 
   Future<void> loadMore() async {
     final current = state;
     final rewards = current.rewards;
-    if (rewards == null || current.last || current.loadingMore) return;
+    if (rewards == null || current.last || current.loadingMore || _refreshing) {
+      return;
+    }
     final request = _request;
-    RewardsState at({
-      List<Reward>? items,
-      int? page,
-      bool? last,
-      bool loadingMore = false,
-    }) => RewardsState(
-      filter: current.filter,
-      rewards: items ?? rewards,
-      page: page ?? current.page,
-      last: last ?? current.last,
-      loadingMore: loadingMore,
-    );
-    emit(at(loadingMore: true));
+    emit(_with(current, loadingMore: true));
     RewardsState next;
     try {
       final result = await _repository.getRewards(
         current.filter,
         page: current.page + 1,
       );
-      next = at(
-        items: [...rewards, ...result.content],
+      // Un code obtenu entre deux pages décale la suivante d'une ligne.
+      final known = {for (final r in rewards) r.id};
+      next = _with(
+        current,
+        items: [...rewards, ...result.content.where((r) => known.add(r.id))],
         page: current.page + 1,
         last: result.last,
       );
     } catch (_) {
       // La suite se redemande au prochain défilement.
-      next = at();
+      next = _with(current);
     }
     if (!isClosed && request == _request) emit(next);
   }

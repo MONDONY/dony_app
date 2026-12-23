@@ -32072,4 +32072,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorWheelSuspendedMessage =>
       'Un litige est ouvert sur le colis qui l\'a débloquée.';
+
+  @override
+  String get wheelSegmentReward => 'Récompense';
+
+  @override
+  String get wheelWinReward => 'Gagné : une récompense';
+
+  @override
+  String get wheelWinRewardBody => 'Votre gain est rangé dans Mes récompenses.';
+
+  @override
+  String get wheelWinRewardAction => 'Voir mes récompenses';
+
+  @override
+  String get wheelLateLost => 'Votre dernier tour : perdu cette fois.';
 }

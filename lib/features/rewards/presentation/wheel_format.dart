@@ -19,6 +19,7 @@ String formatRewardAmount(
 /// Libellé court écrit sur une case de la roue.
 String wheelSegmentLabel(AppLocalizations l, WheelPrize prize) =>
     switch (prize.type) {
+      WheelPrizeType.unknown => l.wheelSegmentReward,
       WheelPrizeType.none => l.wheelSegmentLost,
       WheelPrizeType.feeCode when prize.percent >= 100 => l.wheelSegmentFree,
       WheelPrizeType.feeCode => l.wheelSegmentPercent(prize.percent),
@@ -36,6 +37,7 @@ String feeDiscountLabel(AppLocalizations l, int percent) =>
 /// Lot écrit en entier (chances de gain).
 String wheelPrizeLabel(AppLocalizations l, WheelPrize prize) =>
     switch (prize.type) {
+      WheelPrizeType.unknown => l.wheelSegmentReward,
       WheelPrizeType.none => l.wheelSegmentLost,
       WheelPrizeType.feeCode => feeDiscountLabel(l, prize.percent),
       WheelPrizeType.wallet => l.rewardWalletPrize(
@@ -106,6 +108,7 @@ String formatWheelReturn(AppLocalizations l, DateTime at, DateTime now) {
 /// « Gagné : jusqu'à -80 % sur vos frais ».
 String wheelWinTitle(AppLocalizations l, WheelPrize prize) =>
     switch (prize.type) {
+      WheelPrizeType.unknown => l.wheelWinReward,
       WheelPrizeType.none => l.wheelLostTitle,
       WheelPrizeType.feeCode when prize.percent >= 100 => l.wheelWinFeeFree,
       WheelPrizeType.feeCode => l.wheelWinFeePercent(prize.percent),

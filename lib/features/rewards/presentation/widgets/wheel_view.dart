@@ -134,10 +134,12 @@ class _WheelViewState extends State<WheelView>
         _start();
       case WheelSpinPhase.landing:
         _land();
-      case WheelSpinPhase.failed || WheelSpinPhase.idle:
+      case WheelSpinPhase.failed ||
+          WheelSpinPhase.idle ||
+          WheelSpinPhase.revealed:
         _dimmed.value = false;
         if (_ticker.isActive) _motion.stop(_seconds);
-      case WheelSpinPhase.settled:
+      case WheelSpinPhase.settled || WheelSpinPhase.resolving:
         break;
     }
   }
@@ -158,7 +160,9 @@ class _WheelViewState extends State<WheelView>
 
   void _land() {
     final target = _targetAngle(widget.targetIndex ?? 0);
-    if (_ticker.isActive) {
+    if (!_reduceMotion) {
+      // Réponse arrivée avant la première image du tour.
+      if (!_ticker.isActive) _start();
       _motion.land(_seconds, target, minTurns: 1.5);
       return;
     }
@@ -302,6 +306,10 @@ class WheelColors {
   WheelSliceColors of(WheelPrize prize, {required double topAmount}) =>
       switch (prize.type) {
         WheelPrizeType.none => lost,
+        WheelPrizeType.unknown => (
+          fill: DonyColors.blue100,
+          label: DonyColors.blue700,
+        ),
         WheelPrizeType.wallet when prize.amount >= topAmount => (
           fill: DonyColors.neutral0,
           label: DonyColors.ink800,

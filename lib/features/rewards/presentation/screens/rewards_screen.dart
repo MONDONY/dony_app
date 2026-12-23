@@ -109,7 +109,12 @@ class _RewardsList extends StatelessWidget {
       );
     }
     return RefreshIndicator(
-      onRefresh: () => cubit.select(state.filter),
+      onRefresh: () async {
+        final failure = await cubit.select(state.filter);
+        if (failure != null && context.mounted) {
+          unawaited(ErrorPresenter.show(context, failure));
+        }
+      },
       child: NotificationListener<ScrollNotification>(
         onNotification: (scroll) {
           if (scroll.metrics.extentAfter < 300) unawaited(cubit.loadMore());

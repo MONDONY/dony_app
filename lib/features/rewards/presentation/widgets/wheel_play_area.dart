@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/error/error_presenter.dart';
@@ -14,50 +13,81 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// La roue, ses chances et le résultat d'un tour, sans bouton : celui-ci est
-/// un [WheelSpinButton] posé à part, dans la barre du bas d'un écran ou dans
-/// le `stickyBottom` d'une feuille. Les deux lisent le même [WheelSpinCubit].
-class WheelPlayArea extends StatelessWidget {
-  const WheelPlayArea({super.key, required this.onWon, this.maxSize = 320});
+/// Entoure toute surface qui montre la roue (écran, feuille), jouable ou en
+/// attente : à l'ouverture, redemande un tour resté sans résultat montré, puis
+/// annonce chaque résultat. L'appelant montre le gain dans [onWon] et appelle
+/// [WheelSpinCubit.acknowledge].
+class WheelSurface extends StatefulWidget {
+  const WheelSurface({super.key, required this.onWon, required this.child});
 
-  /// Lot gagné, roue arrêtée. L'appelant montre le gain puis appelle
-  /// [WheelSpinCubit.acknowledge].
   final void Function(WheelSpin spin, WheelRules? rules) onWon;
+  final Widget child;
 
-  /// Côté maximal de la roue.
-  final double maxSize;
+  @override
+  State<WheelSurface> createState() => _WheelSurfaceState();
+}
+
+class _WheelSurfaceState extends State<WheelSurface> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(context.read<WheelSpinCubit>().resolvePending());
+  }
 
   void _onState(BuildContext context, WheelSpinState state) {
     final l = context.l10n;
     final spin = state.spin;
-    if (state.phase == WheelSpinPhase.settled && spin != null) {
-      unawaited(
-        spin.won ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact(),
-      );
-      _announce(context, spin.won ? wheelWinTitle(l, spin.prize) : null);
-      if (spin.won) onWon(spin, state.rules);
-    } else if (state.phase == WheelSpinPhase.failed) {
-      _announce(context, l.wheelSpinFailed);
-    } else if (state.phase == WheelSpinPhase.idle && state.error != null) {
-      unawaited(ErrorPresenter.show(context, state.error));
+    switch (state.phase) {
+      case WheelSpinPhase.settled || WheelSpinPhase.revealed when spin != null:
+        final late = state.phase == WheelSpinPhase.revealed;
+        if (spin.won) {
+          unawaited(HapticFeedback.mediumImpact());
+          _announce(context, wheelWinTitle(l, spin.prize));
+          widget.onWon(spin, state.rules);
+        } else if (late) {
+          DonySnackbar.show(context, message: l.wheelLateLost);
+          context.read<WheelSpinCubit>().acknowledge();
+        } else {
+          unawaited(HapticFeedback.lightImpact());
+          _announce(
+            context,
+            '${l.wheelLostTitle}. ${l.wheelLostMore(spin.wheel.chancesLeft)}', // i18n-ignore : format, valeurs déjà localisées
+          );
+        }
+      case WheelSpinPhase.failed:
+        _announce(context, l.wheelSpinFailed);
+      case WheelSpinPhase.idle when state.error != null:
+        unawaited(ErrorPresenter.show(context, state.error));
+      default:
+        break;
     }
   }
 
-  void _announce(BuildContext context, String? message) {
-    final kind = context.read<WheelSpinCubit>().kind;
-    final left =
-        context.read<WheelsCubit>().state.overview?.wheel(kind).chancesLeft ??
-        0;
-    final l = context.l10n;
-    unawaited(
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        message ??
-            '${l.wheelLostTitle}. ${l.wheelLostMore(math.max(0, left - 1))}', // i18n-ignore : format, valeurs déjà localisées
-        Directionality.of(context),
-      ),
-    );
-  }
+  void _announce(BuildContext context, String message) => unawaited(
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.of(context),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocListener<WheelSpinCubit, WheelSpinState>(
+        listener: _onState,
+        child: widget.child,
+      );
+}
+
+/// La roue, ses chances et le résultat d'un tour, sans bouton : celui-ci est
+/// un [WheelSpinButton] posé à part, dans la barre du bas d'un écran ou dans
+/// le `stickyBottom` d'une feuille. Les deux lisent le même [WheelSpinCubit],
+/// sous une [WheelSurface].
+class WheelPlayArea extends StatelessWidget {
+  const WheelPlayArea({super.key, this.maxSize = 320});
+
+  /// Côté maximal de la roue.
+  final double maxSize;
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +96,7 @@ class WheelPlayArea extends StatelessWidget {
     final wheel = context.select<WheelsCubit, Wheel?>(
       (c) => c.state.overview?.wheel(kind),
     );
-    return BlocConsumer<WheelSpinCubit, WheelSpinState>(
-      listener: _onState,
+    return BlocBuilder<WheelSpinCubit, WheelSpinState>(
       builder: (context, state) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -148,7 +177,7 @@ class _Caption extends StatelessWidget {
       ),
       WheelSpinPhase.settled => (
         l.wheelLostTitle,
-        l.wheelLostMore(chancesLeft),
+        l.wheelLostMore(spin?.wheel.chancesLeft ?? chancesLeft),
       ),
       WheelSpinPhase.failed => (l.wheelSpinFailed, null),
       _ => (l.wheelChancesLeft(chancesLeft), null),

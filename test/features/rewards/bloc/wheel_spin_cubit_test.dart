@@ -86,7 +86,7 @@ void main() {
       spinThrows(error);
       await cubit.spin();
       expect(cubit.state.phase, WheelSpinPhase.failed);
-      expect(wheels.spinKey(WheelKind.normal), 'cle-1');
+      expect((await wheels.pendingSpin(WheelKind.normal))!.key, 'cle-1');
     });
   }
 
@@ -111,7 +111,7 @@ void main() {
       await cubit.spin();
       expect(cubit.state.phase, WheelSpinPhase.idle);
       expect(cubit.state.error, error);
-      expect(wheels.spinKey(WheelKind.normal), 'cle-2');
+      expect(await wheels.pendingSpin(WheelKind.normal), isNull);
       verify(repository.getWheels).called(1);
     });
   }
@@ -134,36 +134,158 @@ void main() {
     expect(cubit.state.rules, isNull);
   });
 
-  test('case hors de la roue : aucun résultat inventé', () async {
-    spinAnswers(
+  for (final (name, spin) in [
+    (
+      'case hors de la roue',
       WheelSpin(
         segmentIndex: 12,
-        won: false,
-        prize: const WheelPrize.none(),
+        won: true,
+        prize: const WheelPrize.feeCode(80),
         wheel: waiting(),
       ),
+    ),
+    (
+      'case qui porte un autre lot',
+      WheelSpin(
+        segmentIndex: 0,
+        won: true,
+        prize: const WheelPrize.feeCode(80),
+        wheel: waiting(),
+      ),
+    ),
+  ]) {
+    test('$name : gain montré sans y poser la flèche, état relu', () async {
+      spinAnswers(spin);
+      clearInteractions(repository);
+      await cubit.spin();
+      expect(cubit.state.phase, WheelSpinPhase.revealed);
+      expect(cubit.state.spin, spin);
+      // Jamais l'état de roue porté par la réponse.
+      expect(wheels.state.overview!.normal, kReady);
+      verify(repository.getWheels).called(1);
+      expect(await wheels.pendingSpin(WheelKind.normal), isNull);
+      cubit.acknowledge();
+      expect(cubit.state, const WheelSpinState());
+    });
+  }
+
+  test('devise absente du lot : la case reste la bonne', () async {
+    when(
+      repository.getWheels,
+    ).thenAnswer((_) async => overviewOf(gold: kGoldReady));
+    await wheels.load();
+    final gold = WheelSpinCubit(repository, wheels, WheelKind.gold);
+    addTearDown(gold.close);
+    spinAnswers(
+      const WheelSpin(
+        segmentIndex: 4,
+        won: true,
+        prize: WheelPrize.wallet(2),
+        wheel: kGoldLocked,
+      ),
     );
-    await cubit.spin();
-    expect(cubit.state.phase, WheelSpinPhase.idle);
-    expect(wheels.state.overview!.normal.status, WheelStatus.waiting);
+    await gold.spin();
+    expect(gold.state.phase, WheelSpinPhase.landing);
   });
 
-  test('écran quitté pendant le ralentissement : le tour compte', () async {
+  group('résultat pas vu', () {
+    Future<WheelSpinCubit> reopen() async {
+      final next = WheelSpinCubit(repository, wheels, WheelKind.normal);
+      addTearDown(next.close);
+      await next.resolvePending();
+      return next;
+    }
+
+    test('quittée pendant le ralentissement : montré au retour', () async {
+      spinAnswers(kWin80);
+      await cubit.spin();
+      await cubit.close();
+      final next = await reopen();
+      expect(next.state.phase, WheelSpinPhase.revealed);
+      expect(next.state.spin, kWin80);
+      expect(next.state.rules, kRules);
+      expect(usedKeys(), ['cle-1']);
+      // Une seule fois.
+      expect((await reopen()).state.phase, WheelSpinPhase.idle);
+    });
+
+    test('quittée avant la réponse : montré au retour', () async {
+      final answer = Completer<WheelSpin>();
+      when(
+        () => repository.spin(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      final spinning = cubit.spin();
+      await Future<void>.delayed(Duration.zero);
+      await cubit.close();
+      answer.complete(kWin80);
+      await spinning;
+      expect((await reopen()).state.spin, kWin80);
+    });
+
+    test('roue en attente : la clé se rejoue quand même', () async {
+      spinThrows(const TimeoutException());
+      await cubit.spin();
+      await cubit.close();
+      when(
+        repository.getWheels,
+      ).thenAnswer((_) async => overviewOf(normal: waiting()));
+      await wheels.load();
+      spinAnswers(kWin80);
+      final next = await reopen();
+      expect(next.state.phase, WheelSpinPhase.revealed);
+      expect(usedKeys(), ['cle-1', 'cle-1']);
+    });
+
+    test('toujours hors ligne : en silence, la clé reste', () async {
+      spinThrows(const OfflineException());
+      await cubit.spin();
+      await cubit.close();
+      final next = await reopen();
+      expect(next.state, const WheelSpinState());
+      expect((await wheels.pendingSpin(WheelKind.normal))!.key, 'cle-1');
+    });
+
+    test('tour refusé : jamais joué, la clé est rendue', () async {
+      spinThrows(const OfflineException());
+      await cubit.spin();
+      await cubit.close();
+      spinThrows(const ConflictException('x', code: 'wheel-not-ready'));
+      final next = await reopen();
+      expect(next.state, const WheelSpinState());
+      expect(await wheels.pendingSpin(WheelKind.normal), isNull);
+    });
+
+    test('rien en attente : aucun appel', () async {
+      final next = await reopen();
+      expect(next.state, const WheelSpinState());
+      verifyNever(() => repository.spin(any(), any()));
+    });
+  });
+
+  test('nouvel essai arrêté sur la case : l\'état se relit', () async {
+    spinThrows(const OfflineException());
+    await cubit.spin();
     spinAnswers(kWin80);
     await cubit.spin();
-    await cubit.close();
-    expect(wheels.state.overview!.normal.status, WheelStatus.waiting);
+    clearInteractions(repository);
+    cubit.landed();
+    expect(cubit.state.phase, WheelSpinPhase.settled);
+    expect(wheels.state.overview!.normal, kReady);
+    verify(repository.getWheels).called(1);
   });
 
-  test('écran quitté avant la réponse : le tour compte', () async {
+  test('compte changé pendant le tour : réponse ignorée', () async {
     final answer = Completer<WheelSpin>();
     when(() => repository.spin(any(), any())).thenAnswer((_) => answer.future);
     final spinning = cubit.spin();
-    await cubit.close();
+    await Future<void>.delayed(Duration.zero);
+    wheels.reset();
+    await wheels.load();
     answer.complete(kWin80);
     await spinning;
-    expect(wheels.state.overview!.normal.status, WheelStatus.waiting);
-    expect(wheels.state.overview!.rewardsToUse, 1);
+    expect(cubit.state, const WheelSpinState());
+    expect(wheels.state.overview!.normal, kReady);
+    expect(wheels.takeUnseen(WheelKind.normal), isNull);
   });
 
   test('landed sans résultat : sans effet', () {

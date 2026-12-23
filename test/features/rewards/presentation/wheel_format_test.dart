@@ -82,6 +82,17 @@ void main() {
     expect(wheelSegmentLabel(_en, const WheelPrize.wallet(1, 'EUR')), '€1');
   });
 
+  test('lot inconnu : une récompense, jamais « perdu »', () {
+    const prize = WheelPrize.unknown();
+    expect(wheelSegmentLabel(_fr, prize), 'Récompense');
+    expect(wheelPrizeLabel(_en, prize), 'Reward');
+    expect(wheelWinTitle(_fr, prize), 'Gagné : une récompense');
+    expect(
+      rewardTitle(_fr, const Reward(id: 'x', type: RewardType.unknown)),
+      'Récompense',
+    );
+  });
+
   test('fin d\'un code', () {
     final now = DateTime(2026, 12, 23, 22);
     String? end(DateTime? at) => rewardExpiryLabel(

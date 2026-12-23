@@ -147,6 +147,25 @@ void main() {
     expect(spin.code, isNull);
   });
 
+  test('lot inconnu ou absent mais gagné : jamais lu comme perdu', () async {
+    for (final prize in [
+      {'type': 'BILLET'},
+      null,
+      {'type': 'NONE'},
+    ]) {
+      api.on('POST', '/me/wheels/normal/spins', {
+        'won': true,
+        'prize': ?prize,
+        'wheel': {'status': 'WAITING'},
+      });
+      final spin = await repository.spin(WheelKind.normal, 'k');
+      expect(spin.won, isTrue);
+      expect(spin.prize, const WheelPrize.unknown());
+      expect(spin.prize.isWin, isTrue);
+      expect(spin.segmentIndex, -1);
+    }
+  });
+
   test('règles : « perdu » en dernier, réglages absents à null', () async {
     api.on('GET', '/me/wheels/gold/rules', {
       'chances': 3,
@@ -155,6 +174,7 @@ void main() {
       'odds': [
         {'type': 'NONE', 'probabilityBp': 6000},
         {'type': 'FEE_CODE', 'percent': 100, 'probabilityBp': 200},
+        {'type': 'BILLET', 'probabilityBp': 100},
       ],
     });
     final rules = await repository.getRules(WheelKind.gold);
@@ -162,6 +182,7 @@ void main() {
     expect(rules.minimumFeeAmount, 1);
     expect(rules.odds, const [
       WheelOdds(prize: WheelPrize.feeCode(100), probabilityBp: 200),
+      WheelOdds(prize: WheelPrize.unknown(), probabilityBp: 100),
       WheelOdds(prize: WheelPrize.none(), probabilityBp: 6000),
     ]);
   });
@@ -188,6 +209,7 @@ void main() {
           'currency': 'EUR',
         },
         {'id': 'd', 'type': 'INCONNU'},
+        {'type': 'FEE_CODE'},
       ],
       'number': 1,
       'last': false,
@@ -202,7 +224,8 @@ void main() {
     });
     expect(page.page, 1);
     expect(page.last, isFalse);
-    expect(page.content.map((r) => r.id), ['a', 'b', 'c']);
+    expect(page.content.map((r) => r.id), ['a', 'b', 'c', 'd']);
+    expect(page.content[3].type, RewardType.unknown);
     expect(page.content[0].percent, 80);
     expect(page.content[1].percent, 5);
     expect(page.content[1].origin, isNull);

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/rewards/data/datasources/pending_spin_store.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:dony/features/rewards/data/repositories/rewards_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -78,37 +81,109 @@ class WheelsState extends Equatable {
   ];
 }
 
+/// Tour demandé au serveur : sa clé, et le compte qui l'a joué.
+class SpinTicket {
+  const SpinTicket._(
+    this.kind,
+    this.key,
+    this._account,
+    this._session, {
+    required this.replayed,
+  });
+
+  final WheelKind kind;
+  final String key;
+
+  /// La clé avait déjà servi : la réponse peut venir d'une autre série.
+  final bool replayed;
+  final String? _account;
+  final int _session;
+}
+
 /// État des roues du compte connecté, partagé (singleton GetIt) entre l'onglet
 /// Moi, l'écran de la roue et la saisie du code promo.
 class WheelsCubit extends Cubit<WheelsState> {
   WheelsCubit(
     this._repository, {
+    PendingSpinStore? pendingSpins,
+    String? Function()? accountId,
     DateTime Function()? now,
     String Function()? newKey,
-  }) : _now = now ?? DateTime.now,
+  }) : _pendingSpins = pendingSpins ?? PendingSpinStore(),
+       _accountId = accountId ?? (() => null),
+       _now = now ?? DateTime.now,
        _newKey = newKey ?? const Uuid().v4,
        super(const WheelsState());
 
   final RewardsRepository _repository;
+  final PendingSpinStore _pendingSpins;
+  final String? Function() _accountId;
   final DateTime Function() _now;
   final String Function() _newKey;
 
-  /// Clé d'un tour resté sans réponse, par roue. Gardée ici et non par
-  /// l'écran : quitter la roue puis revenir rejoue le même tour.
+  /// Clé d'un tour dont le résultat n'a pas été montré, par roue (copie en
+  /// mémoire de [PendingSpinStore]).
   final Map<WheelKind, String> _pendingKeys = {};
+
+  /// Résultat reçu mais pas montré (écran quitté pendant le tour), par roue.
+  final Map<WheelKind, WheelSpin> _unseen = {};
 
   /// Incrémenté par [reset] : une réponse du compte précédent est ignorée.
   int _session = 0;
 
-  /// Incrémenté quand un tour est appliqué : une lecture partie avant lui
-  /// porte un état périmé.
+  /// Incrémenté par un tour appliqué ou un rappel réglé : une lecture partie
+  /// avant porte un état périmé.
   int _revision = 0;
 
   DateTime serverNow() => _now().add(state.clockOffset);
 
-  String spinKey(WheelKind kind) => _pendingKeys.putIfAbsent(kind, _newKey);
+  /// Tour resté sans résultat montré, à rejouer tel quel ; `null` sinon.
+  Future<SpinTicket?> pendingSpin(WheelKind kind) async {
+    final session = _session;
+    final account = _accountId();
+    final key =
+        _pendingKeys[kind] ??
+        (account == null ? null : await _pendingSpins.read(account, kind));
+    if (key == null || session != _session) return null;
+    _pendingKeys[kind] = key;
+    return SpinTicket._(kind, key, account, session, replayed: true);
+  }
 
-  void clearSpinKey(WheelKind kind) => _pendingKeys.remove(kind);
+  /// Ouvre un tour. La clé est écrite avant l'appel : fermer l'app de force
+  /// ne perd pas un gain.
+  Future<SpinTicket> beginSpin(WheelKind kind) async {
+    final pending = await pendingSpin(kind);
+    if (pending != null) return pending;
+    final session = _session;
+    final account = _accountId();
+    final key = _newKey();
+    _pendingKeys[kind] = key;
+    if (account != null) await _pendingSpins.write(account, kind, key);
+    return SpinTicket._(kind, key, account, session, replayed: false);
+  }
+
+  /// Faux après un changement de compte : la réponse ne concerne plus
+  /// personne ici, la clé reste au compte qui a joué.
+  bool isCurrent(SpinTicket ticket) => !isClosed && ticket._session == _session;
+
+  /// Résultat montré, ou tour refusé : la clé ne servira plus.
+  void settleSpin(SpinTicket ticket) {
+    final account = ticket._account;
+    if (account != null) {
+      unawaited(_pendingSpins.write(account, ticket.kind, null));
+    }
+    if (isCurrent(ticket)) _pendingKeys.remove(ticket.kind);
+  }
+
+  /// Écran quitté avant de voir le résultat : il sera montré à la prochaine
+  /// ouverture d'une roue.
+  void keepUnseen(SpinTicket ticket, WheelSpin spin) {
+    if (!isCurrent(ticket)) return;
+    _unseen[ticket.kind] = spin;
+    unawaited(load());
+  }
+
+  WheelSpin? takeUnseen(WheelKind kind) => _unseen.remove(kind);
 
   Future<void> load() async {
     final session = _session;
@@ -154,11 +229,12 @@ class WheelsCubit extends Cubit<WheelsState> {
         overview: overview.copyWith(
           normal: kind == WheelKind.normal ? spin.wheel : null,
           gold: kind == WheelKind.gold ? spin.wheel : null,
-          rewardsToUse: overview.rewardsToUse + (spin.code == null ? 0 : 1),
         ),
         hadRewards: spin.won ? true : null,
       ),
     );
+    // Le nombre de récompenses à utiliser vient du serveur.
+    if (spin.won) unawaited(load());
   }
 
   /// « J'ai 18 ans ou plus » : enregistre la confirmation puis relit la roue.
@@ -185,6 +261,8 @@ class WheelsCubit extends Cubit<WheelsState> {
     final overview = state.overview;
     if (overview == null || state.reminderBusy) return null;
     final session = _session;
+    // Une lecture partie avant ce geste porte l'ancien réglage.
+    _revision++;
     emit(
       state.copyWith(
         overview: overview.copyWith(reminderEnabled: enabled),
@@ -198,6 +276,7 @@ class WheelsCubit extends Cubit<WheelsState> {
       failure = unwrapDioError(e);
     }
     if (isClosed || session != _session) return null;
+    _revision++;
     emit(
       state.copyWith(
         overview: state.overview?.copyWith(
@@ -213,6 +292,7 @@ class WheelsCubit extends Cubit<WheelsState> {
   void reset() {
     _session++;
     _pendingKeys.clear();
+    _unseen.clear();
     emit(const WheelsState());
   }
 }

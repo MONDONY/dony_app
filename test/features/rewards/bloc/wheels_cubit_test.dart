@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
+import 'package:dony/features/rewards/data/datasources/pending_spin_store.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../rewards_test_doubles.dart';
 
@@ -114,25 +116,109 @@ void main() {
     expect(cubit.state.wheelVisible, isTrue);
   });
 
-  test('la clé d\'un tour est gardée jusqu\'à sa réponse, par roue', () {
-    expect(cubit.spinKey(WheelKind.normal), 'cle-1');
-    expect(cubit.spinKey(WheelKind.normal), 'cle-1');
-    expect(cubit.spinKey(WheelKind.gold), 'cle-2');
-    cubit.clearSpinKey(WheelKind.normal);
-    expect(cubit.spinKey(WheelKind.normal), 'cle-3');
+  group('clé d\'un tour', () {
+    WheelsCubit forAccount(String? Function() account) {
+      var keys = 0;
+      final wheels = WheelsCubit(
+        repository,
+        accountId: account,
+        newKey: () => '${account()}-${++keys}',
+      );
+      addTearDown(wheels.close);
+      return wheels;
+    }
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('gardée jusqu\'au résultat montré, par roue', () async {
+      final first = await cubit.beginSpin(WheelKind.normal);
+      expect(first.key, 'cle-1');
+      expect(first.replayed, isFalse);
+      final again = await cubit.beginSpin(WheelKind.normal);
+      expect(again.key, 'cle-1');
+      expect(again.replayed, isTrue);
+      expect((await cubit.beginSpin(WheelKind.gold)).key, 'cle-2');
+      cubit.settleSpin(again);
+      expect(await cubit.pendingSpin(WheelKind.normal), isNull);
+      expect((await cubit.beginSpin(WheelKind.normal)).key, 'cle-3');
+    });
+
+    test('survit à l\'app fermée, jamais au changement de compte', () async {
+      var account = 'awa';
+      final before = forAccount(() => account);
+      await before.beginSpin(WheelKind.normal);
+
+      final after = forAccount(() => account);
+      final ticket = (await after.pendingSpin(WheelKind.normal))!;
+      expect(ticket.key, 'awa-1');
+      expect(ticket.replayed, isTrue);
+      expect(await after.pendingSpin(WheelKind.gold), isNull);
+
+      account = 'moussa';
+      after.reset();
+      expect(await after.pendingSpin(WheelKind.normal), isNull);
+      expect(after.isCurrent(ticket), isFalse);
+
+      account = 'awa';
+      final back = forAccount(() => account);
+      final kept = (await back.pendingSpin(WheelKind.normal))!;
+      back.settleSpin(kept);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        await forAccount(() => account).pendingSpin(WheelKind.normal),
+        isNull,
+      );
+    });
+
+    test('stockage en panne : la clé vit en mémoire', () async {
+      final wheels = WheelsCubit(
+        repository,
+        accountId: () => 'awa',
+        pendingSpins: PendingSpinStore(prefs: () => throw StateError('disque')),
+        newKey: () => 'k',
+      );
+      addTearDown(wheels.close);
+      await wheels.beginSpin(WheelKind.normal);
+      expect((await wheels.pendingSpin(WheelKind.normal))!.key, 'k');
+    });
   });
 
-  test('un tour gagné avance la roue et compte le code', () async {
+  test(
+    'résultat pas vu : gardé une fois, oublié au changement de compte',
+    () async {
+      answer(overviewOf());
+      final ticket = await cubit.beginSpin(WheelKind.normal);
+      cubit.keepUnseen(ticket, kWin80);
+      expect(cubit.takeUnseen(WheelKind.normal), kWin80);
+      expect(cubit.takeUnseen(WheelKind.normal), isNull);
+      cubit
+        ..keepUnseen(ticket, kWin80)
+        ..reset();
+      expect(cubit.takeUnseen(WheelKind.normal), isNull);
+      cubit.keepUnseen(ticket, kWin80);
+      expect(cubit.takeUnseen(WheelKind.normal), isNull);
+    },
+  );
+
+  test('un gain avance la roue, puis relit les récompenses', () async {
     answer(overviewOf(rewardsToUse: 1));
     await cubit.load();
+    answer(overviewOf(normal: waiting(), rewardsToUse: 5));
     cubit.applySpin(WheelKind.normal, kWin80);
     expect(cubit.state.overview!.normal.status, WheelStatus.waiting);
     expect(cubit.state.overview!.gold, kGoldLocked);
-    expect(cubit.state.overview!.rewardsToUse, 2);
+    expect(cubit.state.overview!.rewardsToUse, 1);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.overview!.rewardsToUse, 5);
+  });
 
+  test('un tour perdu avance la roue sans rien relire', () async {
+    answer(overviewOf());
+    await cubit.load();
+    clearInteractions(repository);
     cubit.applySpin(WheelKind.gold, lostWith(kGoldReady));
     expect(cubit.state.overview!.gold, kGoldReady);
-    expect(cubit.state.overview!.rewardsToUse, 2);
+    verifyNever(repository.getWheels);
   });
 
   test('une lecture partie avant le tour ne l\'écrase pas', () async {
@@ -141,7 +227,7 @@ void main() {
     final late = Completer<WheelsOverview>();
     when(repository.getWheels).thenAnswer((_) => late.future);
     final loading = cubit.load();
-    cubit.applySpin(WheelKind.normal, kWin80);
+    cubit.applySpin(WheelKind.normal, lostWith(waiting()));
     late.complete(overviewOf());
     await loading;
     expect(cubit.state.overview!.normal.status, WheelStatus.waiting);
@@ -167,6 +253,19 @@ void main() {
       expect(cubit.state.overview!.reminderEnabled, isTrue);
     });
 
+    test('gagne sur une lecture partie avant', () async {
+      final late = Completer<WheelsOverview>();
+      when(repository.getWheels).thenAnswer((_) => late.future);
+      final loading = cubit.load();
+      when(
+        () => repository.setReminder(enabled: true),
+      ).thenAnswer((_) async {});
+      await cubit.setReminder(enabled: true);
+      late.complete(overviewOf());
+      await loading;
+      expect(cubit.state.overview!.reminderEnabled, isTrue);
+    });
+
     test('revient si le serveur refuse', () async {
       when(
         () => repository.setReminder(enabled: true),
@@ -182,13 +281,12 @@ void main() {
       final late = Completer<WheelsOverview>();
       when(repository.getWheels).thenAnswer((_) => late.future);
       final loading = cubit.load();
-      cubit
-        ..spinKey(WheelKind.normal)
-        ..reset();
+      await cubit.beginSpin(WheelKind.normal);
+      cubit.reset();
       late.complete(overviewOf());
       await loading;
       expect(cubit.state, const WheelsState());
-      expect(cubit.spinKey(WheelKind.normal), 'cle-2');
+      expect(await cubit.pendingSpin(WheelKind.normal), isNull);
     },
   );
 

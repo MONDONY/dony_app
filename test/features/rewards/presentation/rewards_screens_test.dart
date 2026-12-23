@@ -277,6 +277,23 @@ void main() {
       expect(find.text('ROUE-AISS7K'), findsOneWidget);
     });
 
+    testWidgets('tirer pour rafraîchir sans réseau : le dit, garde la liste', (
+      tester,
+    ) async {
+      page(RewardStatusFilter.toUse, RewardPage(content: [kCode]));
+      await pump(tester, screen);
+      when(
+        () => repository.getRewards(any()),
+      ).thenThrow(const OfflineException());
+      await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text('ROUE-AISS7K'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('360 dp en ${locale.languageCode}, sombre', (tester) async {
         useSmallPhone(tester);

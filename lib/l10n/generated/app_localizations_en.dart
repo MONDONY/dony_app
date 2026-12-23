@@ -31863,4 +31863,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorWheelSuspendedMessage =>
       'A dispute is open on the parcel that unlocked it.';
+
+  @override
+  String get wheelSegmentReward => 'Reward';
+
+  @override
+  String get wheelWinReward => 'You won a reward';
+
+  @override
+  String get wheelWinRewardBody => 'Your prize is saved in My rewards.';
+
+  @override
+  String get wheelWinRewardAction => 'See my rewards';
+
+  @override
+  String get wheelLateLost => 'Your last spin: no win this time.';
 }

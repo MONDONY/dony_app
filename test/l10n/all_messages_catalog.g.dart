@@ -10892,6 +10892,11 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorWheelMonthlyCapTitle': (l) => l.errorWheelMonthlyCapTitle,
   'errorWheelMonthlyCapMessage': (l) => l.errorWheelMonthlyCapMessage,
   'errorWheelSuspendedMessage': (l) => l.errorWheelSuspendedMessage,
+  'wheelSegmentReward': (l) => l.wheelSegmentReward,
+  'wheelWinReward': (l) => l.wheelWinReward,
+  'wheelWinRewardBody': (l) => l.wheelWinRewardBody,
+  'wheelWinRewardAction': (l) => l.wheelWinRewardAction,
+  'wheelLateLost': (l) => l.wheelLateLost,
 };
 
 /// Paramètres texte (`String` ou non typés) de chaque message qui

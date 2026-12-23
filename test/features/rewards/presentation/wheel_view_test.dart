@@ -183,6 +183,8 @@ void main() {
     ) async {
       await tester.pumpWidget(view(WheelSpinPhase.landing, target: 4));
       await tester.pump(const Duration(milliseconds: 200));
+      // Réponse reçue avant la première image : la roue tourne quand même.
+      expect(landed, 0);
       await tester.pumpAndSettle();
       expect(landed, 1);
     });

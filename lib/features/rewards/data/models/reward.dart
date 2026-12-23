@@ -15,7 +15,10 @@ enum RewardOrigin {
 enum RewardType {
   feeCode('FEE_CODE'),
   priceCode('PRICE_CODE'),
-  wallet('WALLET');
+  wallet('WALLET'),
+
+  /// Récompense d'une version plus récente du serveur.
+  unknown('');
 
   const RewardType(this.wire);
 
@@ -62,13 +65,13 @@ class Reward extends Equatable {
   final DateTime? expiresAt;
   final DateTime? usedAt;
 
-  /// `null` pour un type inconnu : la ligne est ignorée plutôt que fausse.
   static Reward? tryParse(Map<String, dynamic> json) {
-    final type = RewardType.values
-        .where((t) => t.wire == json['type'])
-        .firstOrNull;
+    final type = RewardType.values.firstWhere(
+      (t) => t.wire == json['type'],
+      orElse: () => RewardType.unknown,
+    );
     final id = json['id'];
-    if (type == null || id is! String) return null;
+    if (id is! String) return null;
     final percent = type == RewardType.priceCode
         ? json['pricePercent']
         : json['feePercent'];

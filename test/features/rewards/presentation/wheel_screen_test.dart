@@ -41,6 +41,8 @@ Finder _text(String text) => find.byWidgetPredicate(
   (w) => w is Text && w.data != null && _plain(w.data!) == text,
 );
 
+enum WheelTestLeave { unseen, noAnswer }
+
 void main() {
   late MockRewardsRepository repository;
   late WheelsCubit wheels;
@@ -155,6 +157,7 @@ void main() {
     overview(overviewOf());
     when(() => repository.spin(any(), any())).thenAnswer((_) async => kWin80);
     await open(tester);
+    overview(overviewOf(normal: waiting(), rewardsToUse: 1));
     await spin(tester);
 
     final title = tester.widget<Text>(find.byKey(const Key('wheel-win-title')));
@@ -173,7 +176,6 @@ void main() {
     await run(tester, 300);
     expect(copied, ['ROUE-AISS-7K2F']);
 
-    overview(overviewOf(normal: waiting(), rewardsToUse: 1));
     await tester.tap(find.byKey(const Key('wheel-win-later')));
     await run(tester, 600);
     expect(_text('5 h 0 min'), findsOneWidget);
@@ -248,6 +250,118 @@ void main() {
     await tester.tap(find.text('Continuer'));
     await run(tester, 300);
     expect(find.byKey(const Key('wheel-countdown')), findsOneWidget);
+  });
+
+  testWidgets('lecteur d\'écran : le nombre de chances restantes est juste', (
+    tester,
+  ) async {
+    overview(overviewOf());
+    when(() => repository.spin(any(), any())).thenAnswer(
+      (_) async => lostWith(
+        const Wheel(
+          status: WheelStatus.ready,
+          chancesLeft: 2,
+          chancesTotal: 3,
+          segments: kSegments,
+        ),
+      ),
+    );
+    await open(tester);
+    await spin(tester);
+    expect(
+      tester.takeAnnouncements().map((a) => a.message),
+      contains('Perdu cette fois. Il vous reste 2 chances.'),
+    );
+  });
+
+  group('tour resté sans résultat', () {
+    Future<void> leaveOne(WheelTestLeave how) async {
+      final ticket = await wheels.beginSpin(WheelKind.normal);
+      if (how == WheelTestLeave.unseen) wheels.keepUnseen(ticket, kWin80);
+    }
+
+    testWidgets('gain pas vu : la feuille s\'ouvre à la prochaine ouverture', (
+      tester,
+    ) async {
+      overview(overviewOf(normal: waiting()));
+      await leaveOne(WheelTestLeave.unseen);
+      await open(tester);
+      await run(tester, 800);
+      expect(find.byKey(const Key('wheel-win-title')), findsOneWidget);
+      verifyNever(() => repository.spin(any(), any()));
+      await tester.tap(find.byKey(const Key('wheel-win-later')));
+      await run(tester, 600);
+      expect(find.byKey(const Key('wheel-countdown')), findsOneWidget);
+    });
+
+    testWidgets('clé en attente, roue en attente : rejouée, gain montré', (
+      tester,
+    ) async {
+      overview(overviewOf(normal: waiting()));
+      when(() => repository.spin(any(), any())).thenAnswer((_) async => kWin80);
+      await leaveOne(WheelTestLeave.noAnswer);
+      await open(tester);
+      await run(tester, 800);
+      verify(() => repository.spin(WheelKind.normal, 'cle')).called(1);
+      expect(find.byKey(const Key('wheel-win-title')), findsOneWidget);
+    });
+
+    testWidgets('finalement perdu : dit sans tourner la roue', (tester) async {
+      overview(overviewOf(normal: waiting()));
+      when(
+        () => repository.spin(any(), any()),
+      ).thenAnswer((_) async => lostWith(kReady));
+      await leaveOne(WheelTestLeave.noAnswer);
+      await open(tester);
+      await run(tester, 500);
+      expect(
+        find.text('Votre dernier tour : perdu cette fois.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('wheel-countdown')), findsOneWidget);
+      await run(tester, 5000);
+    });
+
+    testWidgets('retour pendant le tour : jamais bloqué, gain gardé', (
+      tester,
+    ) async {
+      overview(overviewOf());
+      when(() => repository.spin(any(), any())).thenAnswer((_) async => kWin80);
+      await open(tester);
+      await tester.tap(find.byKey(const Key('wheel-spin-button')));
+      await run(tester, 800);
+      router.go('/ailleurs');
+      await run(tester, 800);
+      expect(find.text('route:/ailleurs'), findsOneWidget);
+      router.go('/wheel');
+      await run(tester, 1200);
+      expect(find.byKey(const Key('wheel-win-title')), findsOneWidget);
+    });
+  });
+
+  testWidgets('lot inconnu : une récompense, vers « Mes récompenses »', (
+    tester,
+  ) async {
+    overview(overviewOf());
+    when(() => repository.spin(any(), any())).thenAnswer(
+      (_) async => WheelSpin(
+        segmentIndex: 3,
+        won: true,
+        prize: const WheelPrize.unknown(),
+        wheel: waiting(),
+      ),
+    );
+    await open(tester);
+    await spin(tester);
+    expect(find.text('Gagné : une récompense'), findsWidgets);
+    expect(
+      find.text('Votre gain est rangé dans Mes récompenses.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('wheel-win-terms')), findsNothing);
+    await tester.tap(find.text('Voir mes récompenses'));
+    await run(tester, 600);
+    expect(find.text('route:/profile/rewards'), findsOneWidget);
   });
 
   testWidgets('hors ligne : aucun résultat, « Réessayer » rejoue', (

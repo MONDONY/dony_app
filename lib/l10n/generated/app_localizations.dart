@@ -50733,6 +50733,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un litige est ouvert sur le colis qui l\'a débloquée.'**
   String get errorWheelSuspendedMessage;
+
+  /// Lot que cette version de l'app ne connaît pas
+  ///
+  /// In fr, this message translates to:
+  /// **'Récompense'**
+  String get wheelSegmentReward;
+
+  /// Titre d'un gain que cette version de l'app ne connaît pas
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagné : une récompense'**
+  String get wheelWinReward;
+
+  /// Explication d'un gain sans détail connu
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre gain est rangé dans Mes récompenses.'**
+  String get wheelWinRewardBody;
+
+  /// Bouton d'un gain sans détail connu
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes récompenses'**
+  String get wheelWinRewardAction;
+
+  /// Tour précédent, resté sans réponse, finalement perdu
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dernier tour : perdu cette fois.'**
+  String get wheelLateLost;
 }
 
 class _AppLocalizationsDelegate

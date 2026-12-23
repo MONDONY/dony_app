@@ -1,20 +1,26 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
+import 'package:dony/features/rewards/presentation/rewards_routes.dart';
 import 'package:dony/features/rewards/presentation/wheel_format.dart';
 import 'package:dony/features/rewards/presentation/widgets/reward_copy.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// Feuille du gain. Rend `true` quand la personne choisit d'en profiter tout
-/// de suite (envoyer un colis, voir son solde) : l'appelant navigue.
-Future<bool> showWheelWinSheet(
+/// Feuille du gain. Rend l'écran à ouvrir quand la personne choisit d'en
+/// profiter tout de suite (envoyer un colis, voir son solde), `null` sinon.
+Future<String?> showWheelWinSheet(
   BuildContext context, {
   required WheelSpin spin,
   WheelRules? rules,
 }) async {
   final l = context.l10n;
-  final isWallet = spin.prize.type == WheelPrizeType.wallet;
+  final (label, route) = switch (spin.prize.type) {
+    WheelPrizeType.wallet => (l.wheelWinWalletAction, '/payments/wallet'),
+    WheelPrizeType.unknown ||
+    WheelPrizeType.none => (l.wheelWinRewardAction, kRewardsRoute),
+    WheelPrizeType.feeCode => (l.wheelWinSendAction, '/parcels/send-intro'),
+  };
   final used = await DonyBottomSheet.show<bool>(
     context,
     analyticsName: 'wheel/win',
@@ -24,7 +30,7 @@ Future<bool> showWheelWinSheet(
         children: [
           DonyButton(
             key: const Key('wheel-win-use'),
-            label: isWallet ? l.wheelWinWalletAction : l.wheelWinSendAction,
+            label: label,
             onPressed: () => Navigator.of(sheet).pop(true),
           ),
           const SizedBox(height: DonySpacing.sm),
@@ -39,7 +45,7 @@ Future<bool> showWheelWinSheet(
     ),
     child: _WinContent(spin: spin, rules: rules),
   );
-  return used ?? false;
+  return (used ?? false) ? route : null;
 }
 
 class _WinContent extends StatelessWidget {
@@ -71,6 +77,7 @@ class _WinContent extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final isWallet = spin.prize.type == WheelPrizeType.wallet;
+    final isCode = spin.prize.type == WheelPrizeType.feeCode;
     final code = spin.code;
     final muted = tt.bodyMedium?.copyWith(
       color: cs.onSurfaceVariant,
@@ -88,7 +95,11 @@ class _WinContent extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: DonyIcon(
-            isWallet ? 'wallet' : 'ticket',
+            isWallet
+                ? 'wallet'
+                : isCode
+                ? 'ticket'
+                : 'gift',
             size: 26,
             color: isWallet ? cs.secondary : cs.primary,
           ),
@@ -102,15 +113,19 @@ class _WinContent extends StatelessWidget {
         ),
         const SizedBox(height: DonySpacing.sm),
         Text(
-          isWallet ? l.wheelWinWalletBody : l.wheelWinCodeBody,
+          isWallet
+              ? l.wheelWinWalletBody
+              : isCode
+              ? l.wheelWinCodeBody
+              : l.wheelWinRewardBody,
           textAlign: TextAlign.center,
           style: muted,
         ),
-        if (!isWallet) ...[
-          if (code != null) ...[
-            const SizedBox(height: DonySpacing.base),
-            _CodeRow(code: code),
-          ],
+        if (code != null) ...[
+          const SizedBox(height: DonySpacing.base),
+          _CodeRow(code: code),
+        ],
+        if (isCode) ...[
           const SizedBox(height: DonySpacing.base),
           Text(
             _terms(l),

@@ -15538,5 +15538,10 @@
   "errorWheelNotReadyMessage": "You have no chance to play right now.",
   "errorWheelMonthlyCapTitle": "Monthly wins reached",
   "errorWheelMonthlyCapMessage": "You can play again next month.",
-  "errorWheelSuspendedMessage": "A dispute is open on the parcel that unlocked it."
+  "errorWheelSuspendedMessage": "A dispute is open on the parcel that unlocked it.",
+  "wheelSegmentReward": "Reward",
+  "wheelWinReward": "You won a reward",
+  "wheelWinRewardBody": "Your prize is saved in My rewards.",
+  "wheelWinRewardAction": "See my rewards",
+  "wheelLateLost": "Your last spin: no win this time."
 }

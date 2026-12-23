@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 /// solde ».
 String rewardTitle(AppLocalizations l, Reward reward) => switch (reward.type) {
   RewardType.feeCode => feeDiscountLabel(l, reward.percent),
+  RewardType.unknown => l.wheelSegmentReward,
   RewardType.priceCode => l.rewardPricePercent(reward.percent),
   RewardType.wallet => l.rewardWalletPrize(
     formatRewardAmount(l, reward.amount, reward.currency),

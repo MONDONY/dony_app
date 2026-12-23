@@ -42,20 +42,29 @@ enum WheelStatus {
 enum WheelPrizeType {
   none('NONE'),
   feeCode('FEE_CODE'),
-  wallet('WALLET');
+  wallet('WALLET'),
+
+  /// Lot d'une version plus récente du serveur : un gain, sans détail.
+  unknown('');
 
   const WheelPrizeType(this.wire);
 
   final String wire;
 
   static WheelPrizeType fromWire(Object? raw) =>
-      values.firstWhere((t) => t.wire == raw, orElse: () => none);
+      values.firstWhere((t) => t.wire == raw, orElse: () => unknown);
 }
 
 /// Lot d'une case, d'un tirage ou d'une ligne des chances de gain.
 class WheelPrize extends Equatable {
   const WheelPrize.none()
     : type = WheelPrizeType.none,
+      percent = 0,
+      amount = 0,
+      currency = null;
+
+  const WheelPrize.unknown()
+    : type = WheelPrizeType.unknown,
       percent = 0,
       amount = 0,
       currency = null;
@@ -72,6 +81,7 @@ class WheelPrize extends Equatable {
   factory WheelPrize.fromJson(Map<String, dynamic> json) =>
       switch (WheelPrizeType.fromWire(json['type'])) {
         WheelPrizeType.none => const WheelPrize.none(),
+        WheelPrizeType.unknown => const WheelPrize.unknown(),
         WheelPrizeType.feeCode => WheelPrize.feeCode(
           (json['percent'] as num?)?.round() ?? 0,
         ),
@@ -91,6 +101,10 @@ class WheelPrize extends Equatable {
   final String? currency;
 
   bool get isWin => type != WheelPrizeType.none;
+
+  /// Même lot, devise non comparée : la réponse d'un tour peut l'omettre.
+  bool isSameLot(WheelPrize other) =>
+      type == other.type && percent == other.percent && amount == other.amount;
 
   @override
   List<Object?> get props => [type, percent, amount, currency];
@@ -303,13 +317,16 @@ class WheelSpin extends Equatable {
     final fields = reward is Map<String, dynamic>
         ? reward
         : const <String, dynamic>{};
-    final prize = json['prize'];
+    final rawPrize = json['prize'];
+    final won = json['won'] == true;
+    final prize = rawPrize is Map<String, dynamic>
+        ? WheelPrize.fromJson(rawPrize)
+        : const WheelPrize.none();
     return WheelSpin(
-      segmentIndex: (json['segmentIndex'] as num).toInt(),
-      won: json['won'] == true,
-      prize: prize is Map<String, dynamic>
-          ? WheelPrize.fromJson(prize)
-          : const WheelPrize.none(),
+      segmentIndex: (json['segmentIndex'] as num?)?.toInt() ?? -1,
+      won: won,
+      // Gagné sans lot lisible : un gain quand même, jamais « perdu ».
+      prize: won && !prize.isWin ? const WheelPrize.unknown() : prize,
       code: fields['code'] as String?,
       expiresAt: parseRewardDate(fields['expiresAt']),
       wheel: Wheel.fromJson(json['wheel']),

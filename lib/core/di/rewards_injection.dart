@@ -7,7 +7,19 @@ import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/rewards/data/datasources/rewards_datasource.dart';
 import 'package:dony/features/rewards/data/models/wheel.dart';
 import 'package:dony/features/rewards/data/repositories/rewards_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+
+/// Compte connecté, visiteur exclu : range par compte ce que la roue garde sur
+/// le téléphone.
+String? currentAccountUid() {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    return user == null || user.isAnonymous ? null : user.uid;
+  } on Object {
+    return null;
+  }
+}
 
 /// Roue des récompenses et « Mes récompenses ». Appelé par
 /// `setupDependencies` (`lib/core/di/injection.dart`).
@@ -19,7 +31,8 @@ void registerRewardsDependencies(GetIt getIt) {
     // Partagé par Moi, la roue et ses fenêtres ; vidé avec le compte
     // (`AccountResetGuard`, app.dart).
     ..registerLazySingleton<WheelsCubit>(
-      () => WheelsCubit(getIt<RewardsRepository>()),
+      () =>
+          WheelsCubit(getIt<RewardsRepository>(), accountId: currentAccountUid),
       dispose: (cubit) => cubit.close(),
     )
     ..registerFactoryParam<WheelSpinCubit, WheelKind, void>(

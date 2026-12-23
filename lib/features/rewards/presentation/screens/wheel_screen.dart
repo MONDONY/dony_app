@@ -50,7 +50,10 @@ class _WheelScreenState extends State<WheelScreen> {
   }
 
   void _refresh() {
-    if (mounted) unawaited(_wheels.load());
+    if (!mounted) return;
+    unawaited(_wheels.load());
+    // Un tour coupé se redemande dès que l'app revient ou que le réseau suit.
+    unawaited(context.read<WheelSpinCubit>().resolvePending());
   }
 
   /// Ouvre un écran qui peut donner des chances, puis relit la roue.
@@ -93,15 +96,10 @@ class _WheelScreenState extends State<WheelScreen> {
 
   Future<void> _onWon(WheelSpin spin, WheelRules? rules) async {
     final cubit = context.read<WheelSpinCubit>();
-    final useNow = await showWheelWinSheet(context, spin: spin, rules: rules);
+    final route = await showWheelWinSheet(context, spin: spin, rules: rules);
     if (!mounted) return;
     cubit.acknowledge();
-    if (!useNow) return;
-    await _push(
-      spin.prize.type == WheelPrizeType.wallet
-          ? '/payments/wallet'
-          : '/parcels/send-intro',
-    );
+    if (route != null) await _push(route);
   }
 
   @override
@@ -116,12 +114,16 @@ class _WheelScreenState extends State<WheelScreen> {
             child: SizedBox.shrink(),
           ),
         ),
-        body: BlocBuilder<WheelsCubit, WheelsState>(
-          builder: (context, state) =>
-              BlocSelector<WheelSpinCubit, WheelSpinState, bool>(
-                selector: (spin) => spin.phase != WheelSpinPhase.idle,
-                builder: (context, spinning) => _body(context, state, spinning),
-              ),
+        body: WheelSurface(
+          onWon: (spin, rules) => unawaited(_onWon(spin, rules)),
+          child: BlocBuilder<WheelsCubit, WheelsState>(
+            builder: (context, state) =>
+                BlocSelector<WheelSpinCubit, WheelSpinState, bool>(
+                  selector: (spin) => spin.isOnWheel,
+                  builder: (context, spinning) =>
+                      _body(context, state, spinning),
+                ),
+          ),
         ),
       ),
     );
@@ -225,7 +227,6 @@ class _WheelScreenState extends State<WheelScreen> {
                           220,
                           math.min(320, box.maxHeight * 0.5),
                         ),
-                        onWon: (spin, rules) => unawaited(_onWon(spin, rules)),
                       ),
                     ),
                     if (!gold && overview.gold.isReady) ...[

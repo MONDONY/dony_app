@@ -28286,5 +28286,15 @@
   "errorWheelMonthlyCapMessage": "Vous pourrez rejouer le mois prochain.",
   "@errorWheelMonthlyCapMessage": {"description": "Erreur 409 wheel-monthly-cap"},
   "errorWheelSuspendedMessage": "Un litige est ouvert sur le colis qui l'a débloquée.",
-  "@errorWheelSuspendedMessage": {"description": "Erreur 409 wheel-suspended"}
+  "@errorWheelSuspendedMessage": {"description": "Erreur 409 wheel-suspended"},
+  "wheelSegmentReward": "Récompense",
+  "@wheelSegmentReward": {"description": "Lot que cette version de l'app ne connaît pas"},
+  "wheelWinReward": "Gagné : une récompense",
+  "@wheelWinReward": {"description": "Titre d'un gain que cette version de l'app ne connaît pas"},
+  "wheelWinRewardBody": "Votre gain est rangé dans Mes récompenses.",
+  "@wheelWinRewardBody": {"description": "Explication d'un gain sans détail connu"},
+  "wheelWinRewardAction": "Voir mes récompenses",
+  "@wheelWinRewardAction": {"description": "Bouton d'un gain sans détail connu"},
+  "wheelLateLost": "Votre dernier tour : perdu cette fois.",
+  "@wheelLateLost": {"description": "Tour précédent, resté sans réponse, finalement perdu"}
 }
