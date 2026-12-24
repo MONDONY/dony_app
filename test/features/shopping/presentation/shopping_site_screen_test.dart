@@ -312,7 +312,7 @@ void main() {
         'fr',
       ).format(choice().orderBefore.values.single);
       expect(
-        find.text('Avec Moussa, à commander avant le $day'),
+        find.text("Avec Moussa, à commander jusqu'au $day"),
         findsOneWidget,
       );
       expect(

@@ -334,6 +334,7 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
           loading:
               contact is ContactRevealLoading &&
               progress.current == ShoppingCopyField.phone,
+          phoneHidden: phoneHidden,
           onCopy: (field, value) {
             if (value != null) {
               _copy(field, value, fields: fields);
@@ -358,6 +359,7 @@ class _CurrentLine extends StatelessWidget {
     required this.field,
     required this.value,
     required this.loading,
+    required this.phoneHidden,
     required this.onCopy,
   });
 
@@ -368,6 +370,10 @@ class _CurrentLine extends StatelessWidget {
 
   /// Numéro en cours de demande.
   final bool loading;
+
+  /// Le voyageur ne montre pas son numéro : la boutique en demande un, le
+  /// client donne le sien.
+  final bool phoneHidden;
   final void Function(ShoppingCopyField field, String? value) onCopy;
 
   static String _label(AppLocalizations l, ShoppingCopyField field) =>
@@ -417,7 +423,9 @@ class _CurrentLine extends StatelessWidget {
                     ),
                     Text(
                       field == null
-                          ? l.shoppingCopyCompleteBody
+                          ? phoneHidden
+                                ? l.shoppingCopyGivePhone
+                                : l.shoppingCopyCompleteBody
                           : value ??
                                 (asksPhone ? l.shoppingCopyPhoneOnTap : ''),
                       maxLines: 1,

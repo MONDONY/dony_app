@@ -209,14 +209,14 @@ void main() {
     expect(
       find.descendant(
         of: _shop('zara'),
-        matching: find.text('Avant le 27\u00a0déc.'),
+        matching: find.text("Jusqu'au 27\u00a0déc."),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: _shop('amazon'),
-        matching: find.text('Avant le 29\u00a0déc.'),
+        matching: find.text("Jusqu'au 29\u00a0déc."),
       ),
       findsOneWidget,
     );
@@ -226,16 +226,20 @@ void main() {
       find.text("Yadony n'est pas partenaire de ces boutiques."),
       findsOneWidget,
     );
-    // À 360 dp, la date tient sur une ligne.
+    // À 360 dp, la date tient sur une ligne, même en septembre (la plus
+    // longue).
     final date = tester.renderObject<RenderParagraph>(
-      find.text('Avant le 27\u00a0déc.'),
+      find.text("Jusqu'au 27\u00a0déc."),
     );
-    expect(
-      date.getBoxesForSelection(
-        const TextSelection(baseOffset: 0, extentOffset: 16),
+    final longest = TextPainter(
+      text: TextSpan(
+        text: "Jusqu'au 28\u00a0sept.",
+        style: (date.text as TextSpan).style,
       ),
-      hasLength(1),
-    );
+      textDirection: TextDirection.ltr,
+    )..layout();
+    addTearDown(longest.dispose);
+    expect(longest.width, lessThanOrEqualTo(date.constraints.maxWidth));
     // Ni la recherche ni les catégories de la vitrine d'avant.
     expect(find.byKey(const Key('shopping-home-search')), findsNothing);
   });
@@ -249,7 +253,7 @@ void main() {
     expect(
       find.descendant(
         of: _shop('shein'),
-        matching: find.text('Avant le 3\u00a0janv.'),
+        matching: find.text("Jusqu'au 3\u00a0janv."),
       ),
       findsOneWidget,
     );
@@ -385,7 +389,7 @@ void main() {
       );
       expect(
         find.text(
-          'Moussa part aussi le 19 janv. : à commander avant le 3 janvier.',
+          "Moussa part aussi le 19 janv. : à commander jusqu'au 3 janvier.",
         ),
         findsOneWidget,
       );
@@ -524,7 +528,7 @@ void main() {
       await settle(tester);
       expect(_shop('zara'), findsOneWidget);
       expect(_shop('aliexpress'), findsOneWidget);
-      expect(find.textContaining('Avant le'), findsNothing);
+      expect(find.textContaining("Jusqu'au"), findsNothing);
       expect(find.byKey(const Key('shopping-prepare-list')), findsNothing);
     });
 
@@ -656,7 +660,7 @@ void main() {
     ) async {
       await pump(tester, loaded());
       await paste(tester, 'https://www.zara.com/fr/fr/robe-p1.html');
-      expect(find.text('Avec Moussa, avant le 27 déc.'), findsOneWidget);
+      expect(find.text("Avec Moussa, jusqu'au 27 déc."), findsOneWidget);
       expect(find.text("Ouvrir l'article"), findsOneWidget);
       await tester.tap(_linkOpen);
       await settle(tester);
@@ -670,7 +674,7 @@ void main() {
       await paste(tester, 'https://fr.shein.com/robe-p-1.html');
       expect(find.text('Shein livre trop tard pour Moussa'), findsOneWidget);
       expect(
-        find.text('Fanta part assez tard : à commander avant le 3 janvier.'),
+        find.text("Fanta part assez tard : à commander jusqu'au 3 janvier."),
         findsOneWidget,
       );
       expect(opened, isEmpty);

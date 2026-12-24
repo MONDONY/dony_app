@@ -9,7 +9,7 @@ import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// « Avec Moussa, à commander avant le 27 déc. », sous les étapes du site d'un
+/// « Avec Moussa, à commander jusqu'au 27 déc. », sous les étapes du site d'un
 /// marchand : le voyageur choisi sur l'accueil Shopping
 /// ([ShoppingTripChoiceStore]) et le dernier jour de cette boutique. Boutique
 /// trop lente, ou dernier jour passé depuis : la ligne le dit en orange, et

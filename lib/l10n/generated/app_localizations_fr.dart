@@ -30150,7 +30150,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingOrderBefore(String date) {
-    return 'Avant le $date';
+    return 'Jusqu\'au $date';
   }
 
   @override
@@ -30214,7 +30214,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingLinkOtherDate(String traveler, String departure, String date) {
-    return '$traveler part aussi le $departure : à commander avant le $date.';
+    return '$traveler part aussi le $departure : à commander jusqu\'au $date.';
   }
 
   @override
@@ -30252,7 +30252,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingWithTravelerBefore(String traveler, String date) {
-    return 'Avec $traveler, à commander avant le $date';
+    return 'Avec $traveler, à commander jusqu\'au $date';
   }
 
   @override
@@ -30276,7 +30276,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingLinkInTime(String traveler, String date) {
-    return 'Avec $traveler, avant le $date';
+    return 'Avec $traveler, jusqu\'au $date';
   }
 
   @override
@@ -30286,7 +30286,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingLinkOtherTraveler(String traveler, String date) {
-    return '$traveler part assez tard : à commander avant le $date.';
+    return '$traveler part assez tard : à commander jusqu\'au $date.';
   }
 
   @override
@@ -30735,7 +30735,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingRequestStepOrderHint(String date) {
-    return 'Avant le $date';
+    return 'Jusqu\'au $date';
   }
 
   @override
@@ -30957,7 +30957,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingAddressOrderBefore(String date) {
-    return 'À commander avant le $date';
+    return 'À commander jusqu\'au $date';
   }
 
   @override
@@ -31672,13 +31672,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingSiteAddressButton => 'Son adresse';
 
   @override
-  String get shoppingCopyPhoneOnTap => 'S\'affiche quand vous le copiez';
+  String get shoppingCopyPhoneOnTap => 'S\'affiche à la copie';
 
   @override
   String get shoppingCopyComplete => 'Adresse complète';
 
   @override
   String get shoppingCopyCompleteBody => 'Vous pouvez payer la boutique';
+
+  @override
+  String get shoppingCopyGivePhone => 'Téléphone : donnez le vôtre';
 
   @override
   String shoppingCopyChipCopied(String field) {

@@ -10846,6 +10846,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingCopyPhoneOnTap': (l) => l.shoppingCopyPhoneOnTap,
   'shoppingCopyComplete': (l) => l.shoppingCopyComplete,
   'shoppingCopyCompleteBody': (l) => l.shoppingCopyCompleteBody,
+  'shoppingCopyGivePhone': (l) => l.shoppingCopyGivePhone,
   'shoppingCopyChipCopied': (l) =>
       l.shoppingCopyChipCopied(placeholderMarker('field')),
   'shoppingTrackToTraveler': (l) =>

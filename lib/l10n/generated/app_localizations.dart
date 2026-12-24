@@ -47971,7 +47971,7 @@ abstract class AppLocalizations {
   /// Accueil Shopping : dernier jour pour commander dans une boutique, ce jour compris. {date} = jour et mois abrégé (« 27 déc. »).
   ///
   /// In fr, this message translates to:
-  /// **'Avant le {date}'**
+  /// **'Jusqu\'au {date}'**
   String shoppingOrderBefore(String date);
 
   /// Accueil Shopping : tuile qui ouvre la feuille « Collez le lien de l'article ». Très court.
@@ -48047,7 +48047,7 @@ abstract class AppLocalizations {
   /// Feuille du lien d'un article, boutique en retard : une autre date du même voyageur convient. {traveler} = prénom, {departure} = « 23 janv. », {date} = dernier jour pour commander (« 7 janvier »).
   ///
   /// In fr, this message translates to:
-  /// **'{traveler} part aussi le {departure} : à commander avant le {date}.'**
+  /// **'{traveler} part aussi le {departure} : à commander jusqu\'au {date}.'**
   String shoppingLinkOtherDate(String traveler, String departure, String date);
 
   /// Feuille du lien d'un article : bouton qui choisit l'autre date du même voyageur puis ouvre le site. {date} = « 23 janv. ». Une ligne à 360 dp.
@@ -48101,7 +48101,7 @@ abstract class AppLocalizations {
   /// Site d'un marchand : ligne sous les étapes, voyageur choisi et dernier jour pour commander. {traveler} = prénom, {date} = « 27 déc. ».
   ///
   /// In fr, this message translates to:
-  /// **'Avec {traveler}, à commander avant le {date}'**
+  /// **'Avec {traveler}, à commander jusqu\'au {date}'**
   String shoppingWithTravelerBefore(String traveler, String date);
 
   /// Site d'un marchand : ligne sous les étapes quand la date limite de cette boutique n'est pas connue. {traveler} = prénom.
@@ -48137,7 +48137,7 @@ abstract class AppLocalizations {
   /// Feuille du lien d'un article : la boutique livre à temps. {traveler} = prénom, {date} = « 27 déc. ».
   ///
   /// In fr, this message translates to:
-  /// **'Avec {traveler}, avant le {date}'**
+  /// **'Avec {traveler}, jusqu\'au {date}'**
   String shoppingLinkInTime(String traveler, String date);
 
   /// Feuille du lien d'un article : site hors vitrine. {days} = délai retenu, en jours.
@@ -48149,7 +48149,7 @@ abstract class AppLocalizations {
   /// Feuille du lien d'un article, boutique en retard pour le voyageur choisi : un autre voyageur convient. {traveler} = prénom.
   ///
   /// In fr, this message translates to:
-  /// **'{traveler} part assez tard : à commander avant le {date}.'**
+  /// **'{traveler} part assez tard : à commander jusqu\'au {date}.'**
   String shoppingLinkOtherTraveler(String traveler, String date);
 
   /// Feuille du lien d'un article, boutique en retard : aucun voyageur ne convient.
@@ -48791,7 +48791,7 @@ abstract class AppLocalizations {
   /// Votre demande : dernier jour pour commander.
   ///
   /// In fr, this message translates to:
-  /// **'Avant le {date}'**
+  /// **'Jusqu\'au {date}'**
   String shoppingRequestStepOrderHint(String date);
 
   /// Votre demande, espèces : étape faite.
@@ -49121,7 +49121,7 @@ abstract class AppLocalizations {
   /// Adresse du voyageur : au-dessus de « Commander chez ». {date} = « 27 déc. ».
   ///
   /// In fr, this message translates to:
-  /// **'À commander avant le {date}'**
+  /// **'À commander jusqu\'au {date}'**
   String shoppingAddressOrderBefore(String date);
 
   /// Adresse du voyageur : ouvre la fiche du colis.
@@ -50237,7 +50237,7 @@ abstract class AppLocalizations {
   /// Barre de copie, ligne du téléphone pas encore demandé au serveur.
   ///
   /// In fr, this message translates to:
-  /// **'S\'affiche quand vous le copiez'**
+  /// **'S\'affiche à la copie'**
   String get shoppingCopyPhoneOnTap;
 
   /// Barre de copie : toutes les lignes ont été copiées.
@@ -50251,6 +50251,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous pouvez payer la boutique'**
   String get shoppingCopyCompleteBody;
+
+  /// Barre de copie, tout est copié mais le voyageur cache son numéro : la boutique en demande un.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone : donnez le vôtre'**
+  String get shoppingCopyGivePhone;
 
   /// Barre de copie : pastille d'une ligne copiée (lecteur d'écran).
   ///

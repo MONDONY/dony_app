@@ -471,7 +471,13 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isNew) ...[capture, const SizedBox(height: DonySpacing.base)],
+        // Modification : le numéro ouvre la feuille ; sans cette place, son
+        // libellé flottant est rogné par l'en-tête.
+        if (isNew) ...[
+          capture,
+          const SizedBox(height: DonySpacing.base),
+        ] else
+          const SizedBox(height: DonySpacing.sm),
         DonyTextField(
           key: const Key('shopping-order-number'),
           controller: _number,

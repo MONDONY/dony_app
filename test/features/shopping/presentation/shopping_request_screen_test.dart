@@ -231,7 +231,7 @@ void main() {
       expect(find.text('Vous payez le transport'), findsOneWidget);
       expect(find.text('Vous recevez son adresse'), findsOneWidget);
       expect(find.text('Vous commandez chez Zara'), findsOneWidget);
-      expect(find.text('Avant le 27 déc.'), findsOneWidget);
+      expect(find.text("Jusqu'au 27 déc."), findsOneWidget);
       final due = tester.widget<Text>(
         find.descendant(
           of: k('shopping-request-reply-due'),
@@ -250,7 +250,7 @@ void main() {
     ) async {
       await pump(tester, requestThread());
       expect(k('shopping-request-reply-due'), findsNothing);
-      expect(find.textContaining('Avant le'), findsNothing);
+      expect(find.textContaining("Jusqu'au"), findsNothing);
       expect(find.text('Vous pourrez alors commander'), findsOneWidget);
     });
 

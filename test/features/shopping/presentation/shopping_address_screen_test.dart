@@ -190,7 +190,7 @@ void main() {
       expect(find.text(line), findsOneWidget, reason: line);
     }
     expect(k('shopping-copy-street'), findsOneWidget);
-    expect(find.textContaining('À commander avant le '), findsOneWidget);
+    expect(find.textContaining("À commander jusqu'au "), findsOneWidget);
     expect(find.text('Commander chez Zara'), findsOneWidget);
     // Le numéro n'est demandé au serveur qu'au toucher.
     verifyNever(() => contact.add(any()));

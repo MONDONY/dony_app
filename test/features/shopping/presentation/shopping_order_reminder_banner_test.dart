@@ -52,7 +52,7 @@ void main() {
     BidModel until(DateTime? day) =>
         shoppingTestBid(shopping: shoppingTestView(orderBefore: day));
     await pump(tester, until(DateTime(2100, 1, 14)));
-    expect(find.text('À commander avant le 14 janv.'), findsOneWidget);
+    expect(find.text("À commander jusqu'au 14 janv."), findsOneWidget);
     await pump(tester, until(DateTime(2020, 1, 14)));
     expect(
       tester.widget<Text>(line).data,
