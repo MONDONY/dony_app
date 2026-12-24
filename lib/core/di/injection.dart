@@ -376,6 +376,7 @@ import 'package:dony/features/settings/data/repositories/notification_prefs_repo
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
@@ -1080,8 +1081,12 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
-  // « Proposer ma commande » (`/shopping/proposer`) : proposition SANS
-  // paiement (négociation), images des articles, mesures.
+  // « Faites livrer chez Moussa » (`/shopping/adresse/:bidId`).
+  getIt.registerFactory<ShoppingAddressCubit>(
+    () => ShoppingAddressCubit(getIt<BidRepository>()),
+  );
+  // « Réserver » (`/shopping/proposer`) : demande SANS paiement
+  // (négociation), images des articles, mesures.
   getIt.registerFactory<ShoppingProposalCubit>(
     () => ShoppingProposalCubit(
       getIt<BidNegotiationRepository>(),

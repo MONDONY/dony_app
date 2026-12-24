@@ -358,6 +358,12 @@ void main() {
               ),
             ),
             GoRoute(
+              path: '/shopping/adresse/:bidId',
+              builder: (_, state) => Scaffold(
+                body: Text('adresse:${state.pathParameters['bidId']}'),
+              ),
+            ),
+            GoRoute(
               path: '/bids/:bidId/accepted',
               builder: (_, state) => Scaffold(
                 body: Text('accepted:${state.pathParameters['bidId']}'),
@@ -1390,14 +1396,10 @@ void main() {
       await tester.pump(_kSettle);
       await tester.pump(_kSettle);
 
-      expect(find.text('Accord conclu'), findsOneWidget);
-      expect(
-        find.textContaining(
-          'en espèces à la livraison. Ne commandez pas encore : le voyageur '
-          'doit d\'abord confirmer le colis.',
-        ),
-        findsOneWidget,
-      );
+      // L'écran reste, et dit lui-même d'attendre.
+      expect(find.byType(BidNegotiationThreadScreen), findsOneWidget);
+      expect(find.text('Accord conclu'), findsNothing);
+      expect(find.textContaining('Ne commandez rien chez'), findsOneWidget);
       expect(find.textContaining('à la remise'), findsNothing);
     });
 
@@ -1417,15 +1419,11 @@ void main() {
 
       expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
       expect(find.byKey(const Key('nego-pay-mobile-money-btn')), findsNothing);
-      expect(find.text('Payer le transport'), findsNothing);
       expect(
-        find.text(
-          'Prix accepté. Le voyageur doit confirmer le colis : ne commandez '
-          'rien avant. Vous n\'avez rien à payer ici.',
-        ),
+        find.textContaining('Le colis doit encore être confirmé'),
         findsOneWidget,
       );
-      // Le bandeau du haut le dit aussi, avec le montant.
+      // Qui paiera, et combien.
       expect(find.byKey(const Key('shopping-cash-notice')), findsOneWidget);
     });
 
@@ -1908,9 +1906,9 @@ void main() {
                     const BidNegotiationThreadScreen(bidId: 'bid1'),
               ),
               GoRoute(
-                path: '/bids/:bidId',
+                path: '/shopping/adresse/:bidId',
                 builder: (_, state) => Scaffold(
-                  body: Text('fiche:${state.pathParameters['bidId']}'),
+                  body: Text('adresse:${state.pathParameters['bidId']}'),
                 ),
               ),
               GoRoute(
@@ -2015,15 +2013,15 @@ void main() {
       expect(find.text('Ouvrir'), findsOneWidget);
     });
 
-    testWidgets('commande en ligne payee : la fiche du colis prend la place '
-        'du fil', (tester) async {
+    testWidgets('commande en ligne payee : l adresse du voyageur prend la '
+        'place du fil', (tester) async {
       await openThread(tester, paid: true, parcelKind: 'SHOPPING');
-      await tester.tap(find.byKey(const Key('nego-pay-mobile-money-btn')));
+      await tester.tap(find.byKey(const Key('nego-pay-btn')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('fake-mm-done')));
       await tester.pumpAndSettle();
 
-      expect(find.text('fiche:bid1'), findsOneWidget);
+      expect(find.text('adresse:bid1'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Ouvrir'), findsOneWidget);
@@ -2163,7 +2161,10 @@ void main() {
           await tester.pump(_kSettle);
           // Commande en ligne : la fiche porte l'étape suivante (commander).
           expect(find.byType(BidNegotiationThreadScreen), findsNothing);
-          expect(find.text(shopping ? 'fiche:bid1' : 'Ouvrir'), findsOneWidget);
+          expect(
+            find.text(shopping ? 'adresse:bid1' : 'Ouvrir'),
+            findsOneWidget,
+          );
         },
       );
     }

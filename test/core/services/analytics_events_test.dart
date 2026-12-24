@@ -246,7 +246,7 @@ void main() {
     expect(AnalyticsEvents.shoppingTripChosen, 'shopping_trip_chosen');
   });
 
-  test('noms exacts de « Proposer ma commande »', () {
+  test('noms exacts de « Réserver »', () {
     expect(AnalyticsEvents.shoppingProposalSent, 'shopping_proposal_sent');
     expect(AnalyticsEvents.shoppingProposalFailed, 'shopping_proposal_failed');
     expect(

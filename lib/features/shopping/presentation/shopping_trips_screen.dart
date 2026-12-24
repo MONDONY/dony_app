@@ -49,7 +49,7 @@ typedef ShoppingTripsAlertOpener =
 /// téléphone), page suivante lue en arrivant en bas. Sans trajet : « Aucun
 /// voyageur ne part assez tard pour cette commande » et « Créer une
 /// alerte ». Un tap sur un trajet ouvre la proposition
-/// ([kShoppingProposalRoute], « Proposer ma commande »), qui relit la vue
+/// ([kShoppingProposalRoute], « Réserver »), qui relit la vue
 /// s'il revient avec [ShoppingProposalResult.reloadTrips].
 ///
 /// Voyageur déjà choisi sur l'accueil Shopping ([ShoppingTripsArgs.choice]) :
@@ -391,7 +391,7 @@ class _ShoppingTripsView extends StatelessWidget {
     );
   }
 
-  /// Ouvre « Proposer ma commande » ; au retour d'une date refusée, la vue
+  /// Ouvre « Réserver » ; au retour d'une date refusée, la vue
   /// se relit (le back recalcule la fenêtre). Ouverte sans passer par la liste
   /// (voyageur déjà choisi), la liste se lit au retour.
   Future<void> _openProposal(

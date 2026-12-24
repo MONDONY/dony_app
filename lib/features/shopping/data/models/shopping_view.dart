@@ -416,6 +416,11 @@ class ShoppingView {
   /// L'app lit cette valeur, jamais « l'expéditeur achète » en dur.
   final String purchaser;
 
+  /// Dernier jour pour commander chez le marchand (lot 4), servi à
+  /// l'expéditeur sur la fiche d'un colis isolé. Nul sinon, et avec un back
+  /// antérieur : la ligne « À commander avant le… » n'existe pas.
+  final DateTime? orderBefore;
+
   const ShoppingView({
     required this.state,
     this.merchantCode,
@@ -432,6 +437,7 @@ class ShoppingView {
     this.strayArrivalAt,
     this.strayDeclarable = false,
     this.purchaser = kShoppingPurchaserSender,
+    this.orderBefore,
   });
 
   /// Faux quand le back n'a pas envoyé la date de livraison attendue (la date
@@ -466,6 +472,7 @@ class ShoppingView {
       purchaser:
           _nonBlank(json['purchaser'])?.toUpperCase() ??
           kShoppingPurchaserSender,
+      orderBefore: _asDate(json['orderBefore']),
     );
   }
 
@@ -487,6 +494,7 @@ class ShoppingView {
     'strayArrivalAt': ?strayArrivalAt?.toUtc().toIso8601String(),
     'strayDeclarable': strayDeclarable,
     'purchaser': purchaser,
+    if (orderBefore case final day?) 'orderBefore': ?_dateOnly(day),
   };
 }
 

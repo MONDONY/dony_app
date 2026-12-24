@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// Achat laissé par « Trouver un voyageur » : UNE boutique et ses articles
 /// de la sélection Yadony, passés en `extra` le temps de choisir un trajet. Une
 /// sélection de plusieurs boutiques se propose boutique par boutique.
-/// « Choisir un voyageur » et « Proposer ma commande » s'en
+/// « Choisir un voyageur » et « Réserver » s'en
 /// servent.
 ///
 /// Plus jamais de lien de panier (lot 2b) : un panier de marchand est lié à

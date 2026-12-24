@@ -2155,8 +2155,8 @@ abstract final class AnalyticsEvents {
   // `weight` (kg), `conform`, `reason` (motif de problème) et `error_code`
   // (`shoppingEventProperties`, `features/shopping/domain/shopping_analytics.dart`).
 
-  /// Demande de colis achat en ligne créée avec succès : « Proposer ma
-  /// commande » (`ShoppingProposalCubit.submit`), seul chemin depuis le
+  /// Demande de colis achat en ligne créée avec succès : « Réserver »
+  /// (`ShoppingProposalCubit.submit`), seul chemin depuis le
   /// lot 3 (le formulaire « Faire une demande » n'achète plus en ligne).
   /// Propriétés `merchant`, `weight`, `items` (articles de la sélection
   /// envoyés, 0 possible) et `proof` (`items`, `capture` ou `both` : ce qui
@@ -2369,15 +2369,17 @@ abstract final class AnalyticsEvents {
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';
 
-  /// Proposition d'une commande en ligne envoyée au voyageur, SANS AUCUN
-  /// paiement (`ShoppingProposalCubit.submit`, écran « Proposer ma
-  /// commande » `/shopping/proposer`, `POST
+  /// Demande d'un achat en ligne envoyée au voyageur, SANS AUCUN paiement
+  /// (`ShoppingProposalCubit.submit`, écran « Réserver »
+  /// `/shopping/proposer`, `POST
   /// /announcements/{id}/bids/negotiation` avec le bloc `shopping`). Le
   /// transport se paie après l'accord du voyageur. Propriétés `items`
   /// (articles envoyés), `merchants` (boutiques, 1), `method` (`card` /
-  /// `mobile_money`, jamais `cash`) et `bid_id` (identifiant technique du
-  /// fil, le même que `trip_negotiation_accepted.bid_id` : relie l'accord,
-  /// souvent donné par le voyageur). Jamais un nom d'article, un lien, un
+  /// `mobile_money` / `cash`), `weight_by_hand` (le client a changé le poids
+  /// proposé), `price_offered` (il a proposé son prix) et `bid_id`
+  /// (identifiant technique du fil, le même que
+  /// `trip_negotiation_accepted.bid_id` : relie l'accord, souvent donné par
+  /// le voyageur). Jamais un nom d'article, un lien, un
   /// prix ni un destinataire.
   static const shoppingProposalSent = 'shopping_proposal_sent';
 
