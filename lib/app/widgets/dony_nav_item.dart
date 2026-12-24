@@ -69,8 +69,8 @@ class DonyNavItem extends StatelessWidget {
 
   /// Boîte de l'icône, repère des badges.
   static const double iconBoxWidth = 44;
-  static const double iconBoxHeight = 21;
-  static const double _iconSize = 19;
+  static const double iconBoxHeight = 23;
+  static const double _iconSize = 21;
 
   bool get _active => index == currentIndex;
 
@@ -158,6 +158,7 @@ class DonyNavItem extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontSize: 11,
                         color: color,
                         fontWeight: _active ? FontWeight.w700 : FontWeight.w600,
                       ),

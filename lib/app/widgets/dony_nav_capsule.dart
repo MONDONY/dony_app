@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 
 /// Mesures de la capsule flottante de la barre d'onglets.
 abstract final class DonyNavMetrics {
-  static const double height = 48;
-  static const double compactHeight = 38;
+  static const double height = 54;
+  static const double compactHeight = 42;
   static const double compactWidth = 268;
 
   /// Hauteur touchable des onglets, même quand la capsule est plus fine.
-  static const double touchHeight = 48;
+  static const double touchHeight = height;
 
   /// Marge intérieure entre le bord de la capsule et la pastille.
   static const double inset = 4;
