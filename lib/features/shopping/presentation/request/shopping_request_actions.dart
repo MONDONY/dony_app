@@ -97,7 +97,8 @@ class ShoppingRequestActions extends StatelessWidget {
           onPressed: onPay,
         ),
       ],
-      ShoppingRequestStage.cashToConfirm => [_write(l)],
+      ShoppingRequestStage.cashToConfirm ||
+      ShoppingRequestStage.paidToConfirm => [_write(l)],
       ShoppingRequestStage.booked => [
         DonyButton(
           key: const Key('shopping-request-address'),
@@ -180,7 +181,7 @@ Future<bool> confirmShoppingRequestCancel(
     ),
     child: Builder(
       builder: (context) => Text(
-        l.shoppingRequestCancelBody(requestTravelerStart(l, negotiation)),
+        l.shoppingRequestCancelBody(requestTravelerMid(l, negotiation)),
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
           height: 1.45,

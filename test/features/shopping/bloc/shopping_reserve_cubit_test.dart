@@ -94,6 +94,14 @@ void main() {
       expect(open().state.weightKg, 3);
     });
 
+    test('la demande qu on repropose ne reprend pas le poids de la liste', () {
+      open().setWeight(8);
+      final again = open(items: [reserveItem('Robe').asParcel()]);
+      expect(again.state.weightKg, 0.5);
+      again.setWeight(1);
+      expect(open().state.weightKg, 8);
+    });
+
     test('proposé par l app : il suit la liste', () {
       reserveList.forEach(ShoppingSelectionStore.add);
       final cubit = open();
@@ -191,6 +199,8 @@ void main() {
     test('espèces refusées : la carte les remplace, sinon plus rien', () {
       final cubit = open()..setMethod(BidPaymentMethod.cash);
       expect(cubit.removeCash(), isTrue);
+      // Rouvrir le trajet ne les représélectionne pas.
+      expect(open().state.method, BidPaymentMethod.stripe);
       expect(cubit.state.methods, [BidPaymentMethod.stripe]);
       expect(cubit.state.method, BidPaymentMethod.stripe);
       final only = open(trip: reserveTrip(methods: {BidPaymentMethod.cash}));

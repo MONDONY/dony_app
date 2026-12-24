@@ -1,3 +1,4 @@
+import 'package:dony/core/config/shopping_flag.dart' show shoppingVisible;
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/utils/format_weight.dart';
@@ -90,7 +91,10 @@ class ShoppingRequestView extends StatelessWidget {
       ShoppingRequestStage.overdue => _Hero(
         lead: _Round(icon: 'clock', color: cs.warning, fill: cs.warningLight),
         title: l.shoppingRequestOverdueTitle(start),
-        body: l.shoppingRequestOverdueBody,
+        // Shopping fermé pour ce compte : aucun autre voyageur à proposer.
+        body: shoppingVisible()
+            ? l.shoppingRequestOverdueBody
+            : l.shoppingRequestOverdueWaitBody,
       ),
       ShoppingRequestStage.counterOffer => _Hero(
         lead: avatar,
@@ -106,7 +110,9 @@ class ShoppingRequestView extends StatelessWidget {
           ShoppingRequestClosure.bySender => l.shoppingRequestCancelledTitle,
           ShoppingRequestClosure.expired => l.shoppingRequestExpiredTitle,
         },
-        body: l.shoppingRequestClosedBody,
+        body: shoppingRequestRefunded(n)
+            ? l.shoppingRequestRefundedBody
+            : l.shoppingRequestClosedBody,
       ),
       ShoppingRequestStage.toPay => _Hero(
         lead: avatar,
@@ -116,6 +122,11 @@ class ShoppingRequestView extends StatelessWidget {
       ShoppingRequestStage.cashToConfirm => _Hero(
         lead: avatar,
         title: l.shoppingRequestAgreedTitle(start),
+        body: l.shoppingRequestAgreedBody(merchant),
+      ),
+      ShoppingRequestStage.paidToConfirm => _Hero(
+        lead: avatar,
+        title: l.shoppingRequestPaidTitle,
         body: l.shoppingRequestAgreedBody(merchant),
       ),
       ShoppingRequestStage.booked => _Hero(
@@ -151,31 +162,17 @@ class ShoppingRequestView extends StatelessWidget {
             ),
           if (ShoppingCashNotice.shows(n)) ShoppingCashNotice(negotiation: n),
         ];
-      case ShoppingRequestStage.overdue:
-        return const [];
       case ShoppingRequestStage.counterOffer:
         return [
           _OfferCard(negotiation: n),
           if (ShoppingCashNotice.shows(n)) ShoppingCashNotice(negotiation: n),
         ];
-      case ShoppingRequestStage.closed:
-        final words =
-            shoppingRequestClosureOf(n) == ShoppingRequestClosure.byTraveler
-            ? shoppingTravelerWords(n)
-            : null;
-        return [
-          if (words != null)
-            _Note(
-              key: const Key('shopping-request-words'),
-              icon: 'message-circle',
-              text: l.shoppingRequestQuote(words),
-              color: cs.onSurfaceVariant,
-              fill: donyInsetCardColor(context),
-            ),
-        ];
       case ShoppingRequestStage.toPay:
         return [_PayCard(negotiation: n), _PayMethod(negotiation: n)];
-      case ShoppingRequestStage.cashToConfirm:
+      case ShoppingRequestStage.cashToConfirm ||
+          ShoppingRequestStage.paidToConfirm:
+        final paid = stage == ShoppingRequestStage.paidToConfirm;
+        final price = _price(n.proposedGrossEur);
         return [
           _Steps(
             steps: [
@@ -185,10 +182,12 @@ class ShoppingRequestView extends StatelessWidget {
                   color: cs.success,
                   fill: cs.successLight,
                 ),
-                title: l.shoppingRequestStepPriceAgreed(
-                  _price(n.proposedGrossEur),
-                ),
-                hint: l.shoppingReserveByCash,
+                title: paid
+                    ? l.shoppingRequestStepPaid(price)
+                    : l.shoppingRequestStepPriceAgreed(price),
+                hint: paid
+                    ? l.shoppingRequestStepPaidHint
+                    : l.shoppingReserveByCash,
               ),
               (
                 lead: const _StepIcon('hourglass'),
@@ -204,7 +203,9 @@ class ShoppingRequestView extends StatelessWidget {
           ),
           if (ShoppingCashNotice.shows(n)) ShoppingCashNotice(negotiation: n),
         ];
-      case ShoppingRequestStage.booked:
+      case ShoppingRequestStage.overdue ||
+          ShoppingRequestStage.closed ||
+          ShoppingRequestStage.booked:
         return const [];
     }
   }
@@ -557,6 +558,10 @@ class _OfferCard extends StatelessWidget {
     final items = n.shoppingParcelValueCurrency == n.currency
         ? n.shoppingParcelValue
         : null;
+    // Prix d'un article dans une autre devise : la valeur a été convertie.
+    final converted = n.shoppingItems.any(
+      (i) => i.priceCurrency != null && i.priceCurrency != n.currency,
+    );
     final reader = reserveReaderPrice(n.proposedGrossEur, n.currency);
     return BidFormCard(
       key: const Key('shopping-request-offer'),
@@ -591,7 +596,9 @@ class _OfferCard extends StatelessWidget {
               Divider(height: 1, color: cs.outlineVariant),
               _Line(
                 label: l.shoppingRequestOfferWithItems,
-                amount: price(items + n.proposedGrossEur),
+                amount: converted
+                    ? l.shoppingReserveApprox(price(items + n.proposedGrossEur))
+                    : price(items + n.proposedGrossEur),
                 amountKey: const Key('shopping-request-with-items'),
               ),
             ],

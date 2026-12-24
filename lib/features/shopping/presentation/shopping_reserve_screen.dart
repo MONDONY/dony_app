@@ -46,8 +46,8 @@ typedef ShoppingRequestOpener =
 /// d'arrivée ; sinon une ligne dit la seule chose qui manque, et le bouton
 /// ouvre lui-même le choix de la personne quand c'est elle.
 ///
-/// AUCUN paiement ici. Sous 500 € d'articles, une phrase vaut engagement sur
-/// la douane ; au-delà, la case est obligatoire. Un article sans prix : pas
+/// AUCUN paiement ici. Sous 500 € d'articles, une phrase au-dessus du bouton
+/// vaut engagement sur la douane ; au-delà, la case est obligatoire. Un article sans prix : pas
 /// de total, et la valeur de la commande se saisit, car le back l'exige.
 ///
 /// Envoi par [ShoppingProposalCubit]. Succès : la demande remplace toute la
@@ -193,7 +193,8 @@ class _ReserveViewState extends State<_ReserveView> {
           weightKg: state.weightKg,
           proposedTotal: state.transport!,
           parcelValue: state.parcelValue!,
-          // Sous 500 €, la phrase au-dessus du bouton vaut engagement.
+          // Sous 500 €, la phrase au-dessus du bouton vaut engagement : elle
+          // est toujours affichée quand il envoie.
           customsAccepted: state.customsAccepted || !state.highValue,
           method: state.method!,
           recipientName: recipient.name,
@@ -355,15 +356,14 @@ class _ReserveViewState extends State<_ReserveView> {
                       gap,
                       ReserveCashNote(state: state),
                     ],
-                    gap,
-                    if (state.highValue)
+                    if (state.highValue) ...[
+                      gap,
                       BidDisclaimerCheck(
                         accepted: _customs,
                         currency: state.currency,
                         highValue: true,
-                      )
-                    else
-                      const ReserveCustomsLine(),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -421,6 +421,18 @@ class _BottomBar extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: missing == null ? cs.onSurface : cs.warning,
+                    ),
+                  ),
+                  const SizedBox(height: DonySpacing.sm),
+                ],
+                if (missing == null && !state.highValue) ...[
+                  Text(
+                    l.shoppingReserveCustomsLine,
+                    key: const Key('shopping-reserve-customs-line'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      height: 1.35,
                     ),
                   ),
                   const SizedBox(height: DonySpacing.sm),

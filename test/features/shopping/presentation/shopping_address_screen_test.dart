@@ -39,6 +39,9 @@ class _MockContact extends MockBloc<ContactRevealEvent, ContactRevealState>
 
 const _bid = 'bid-shop-1';
 
+/// Dernier jour pour commander, encore à venir.
+final _soon = DateTime.now().add(const Duration(days: 3));
+
 ShoppingView _view({
   ShoppingReceptionAddress? address = shoppingTestAddress,
   List<ShoppingOrder> orders = const [],
@@ -86,7 +89,7 @@ void main() {
     whenListen(
       contact,
       const Stream<ContactRevealState>.empty(),
-      initialState: ContactRevealInitial(),
+      initialState: const ContactRevealInitial(),
     );
     when(() => launcher.open(any())).thenAnswer((_) async => true);
     getIt
@@ -109,11 +112,12 @@ void main() {
     );
   }
 
-  Future<void> pump(
+  Future<GoRouter> pump(
     WidgetTester tester, {
     Locale locale = AppL10n.fr,
     double width = 400,
     double textScale = 1,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = Size(width * 3, 1800 * 3);
     tester.view.devicePixelRatio = 3;
@@ -162,7 +166,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
+    return router;
   }
 
   Finder k(String key) => find.byKey(Key(key));
@@ -171,11 +176,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    answer(
-      () => [
-        shoppingTestBid(shopping: _view(orderBefore: DateTime(2026, 12, 27))),
-      ],
-    );
+    answer(() => [shoppingTestBid(shopping: _view(orderBefore: _soon))]);
     await pump(tester);
     expect(find.text('Transport payé'), findsOneWidget);
     expect(find.bySemanticsLabel('Étape 3 sur 3 : Commander'), findsOneWidget);
@@ -189,7 +190,7 @@ void main() {
       expect(find.text(line), findsOneWidget, reason: line);
     }
     expect(k('shopping-copy-street'), findsOneWidget);
-    expect(find.text('À commander avant le 27 déc.'), findsOneWidget);
+    expect(find.textContaining('À commander avant le '), findsOneWidget);
     expect(find.text('Commander chez Zara'), findsOneWidget);
     // Le numéro n'est demandé au serveur qu'au toucher.
     verifyNever(() => contact.add(any()));
@@ -282,6 +283,46 @@ void main() {
     expect(find.text('fiche'), findsOneWidget);
   });
 
+  testWidgets('dernier jour dépassé : l écran prévient avant d acheter', (
+    tester,
+  ) async {
+    answer(
+      () => [
+        shoppingTestBid(
+          shopping: _view(
+            orderBefore: DateTime.now().subtract(const Duration(days: 1)),
+          ),
+        ),
+      ],
+    );
+    await pump(tester);
+    expect(find.textContaining('À commander avant'), findsNothing);
+    expect(
+      find.textContaining('votre achat risque d\'arriver après le départ'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('réponse reçue sous un autre écran : il n est pas remplacé', (
+    tester,
+  ) async {
+    final reply = Completer<BidModel>();
+    when(() => bids.getBidById(_bid)).thenAnswer((_) => reply.future);
+    final router = await pump(tester, settle: false);
+    await tester.pump();
+    unawaited(router.push<void>(kShoppingSiteRoute));
+    await tester.pump(const Duration(seconds: 1));
+    reply.complete(
+      shoppingTestBid(shopping: _view(orders: [shoppingTestOrder()])),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('fermer le site'), findsOneWidget);
+
+    await tester.tap(find.text('fermer le site'));
+    await tester.pumpAndSettle();
+    expect(find.text('fiche'), findsOneWidget);
+  });
+
   testWidgets('« Voir mon colis » ouvre la fiche', (tester) async {
     answer(() => [shoppingTestBid(shopping: _view())]);
     await pump(tester);
@@ -307,11 +348,7 @@ void main() {
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     testWidgets('360 dp (${locale.languageCode}) : une ligne par bouton, rien '
         'ne déborde', (tester) async {
-      answer(
-        () => [
-          shoppingTestBid(shopping: _view(orderBefore: DateTime(2026, 12, 27))),
-        ],
-      );
+      answer(() => [shoppingTestBid(shopping: _view(orderBefore: _soon))]);
       await pump(tester, locale: locale, width: 360);
       expect(tester.takeException(), isNull);
       expectDonyButtonLabelsFit(tester, find.byType(ShoppingAddressScreen));

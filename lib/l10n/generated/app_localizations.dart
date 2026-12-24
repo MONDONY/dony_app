@@ -48587,7 +48587,7 @@ abstract class AppLocalizations {
   /// Réserver : engagement pris en envoyant la demande, sous 500 € d'articles.
   ///
   /// In fr, this message translates to:
-  /// **'Vous confirmez : rien d\'interdit, et la douane à votre charge.'**
+  /// **'En réservant, vous confirmez : rien d\'interdit, et la douane (taxe ou saisie) à votre charge.'**
   String get shoppingReserveCustomsLine;
 
   /// Réserver : encart des espèces, le client récupère lui-même le colis. {amount} = « 18,00 €, environ 11 800 F CFA ».
@@ -48815,7 +48815,7 @@ abstract class AppLocalizations {
   /// Votre demande, plus de 24 heures sans accord.
   ///
   /// In fr, this message translates to:
-  /// **'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte tant que vous ne l\'annulez pas.'**
+  /// **'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte 7 jours, sauf si vous l\'annulez.'**
   String get shoppingRequestOverdueBody;
 
   /// Votre demande, le voyageur propose un autre prix. {traveler} = prénom ou « Le voyageur ».
@@ -48959,7 +48959,7 @@ abstract class AppLocalizations {
   /// Votre demande, transport à payer : rappel.
   ///
   /// In fr, this message translates to:
-  /// **'Vos articles se paient ensuite, sur le site de {merchant}.'**
+  /// **'Vos articles se paient ensuite, chez {merchant}.'**
   String shoppingRequestPayItemsLater(String merchant);
 
   /// Votre demande, transport à payer : bouton. Une ligne à 360 dp.
@@ -48998,6 +48998,42 @@ abstract class AppLocalizations {
   /// **'Votre place est réservée'**
   String get shoppingRequestDoneTitle;
 
+  /// Votre demande : transport payé, le voyageur doit encore confirmer le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport payé'**
+  String get shoppingRequestPaidTitle;
+
+  /// Votre demande : étape faite, transport payé dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport payé : {price}'**
+  String shoppingRequestStepPaid(String price);
+
+  /// Votre demande : sous « Transport payé : 18,00 € ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloqués jusqu\'à la livraison'**
+  String get shoppingRequestStepPaidHint;
+
+  /// Votre demande refusée après le paiement du transport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a été commandé. Le transport que vous avez payé vous est rendu.'**
+  String get shoppingRequestRefundedBody;
+
+  /// Votre demande, plus de 24 heures sans accord, sans autre voyageur à proposer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez encore attendre. Votre demande reste ouverte 7 jours, sauf si vous l\'annulez.'**
+  String get shoppingRequestOverdueWaitBody;
+
+  /// Adresse du voyageur : dernier jour pour commander dépassé. {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La date limite pour commander, le {date}, est passée : votre achat risque d\'arriver après le départ.'**
+  String shoppingAddressOrderLate(String date);
+
   /// Votre demande acceptée et réglée. {traveler} = prénom ou « le voyageur ».
   ///
   /// In fr, this message translates to:
@@ -49034,10 +49070,10 @@ abstract class AppLocalizations {
   /// **'Annuler votre demande ?'**
   String get shoppingRequestCancelTitle;
 
-  /// Votre demande : texte de la confirmation d'annulation. {traveler} = prénom ou « Le voyageur ».
+  /// Votre demande : texte de la confirmation d'annulation. {traveler} = prénom ou « le voyageur ».
   ///
   /// In fr, this message translates to:
-  /// **'Rien n\'a été payé. {traveler} sera prévenu et votre liste reste gardée.'**
+  /// **'Rien n\'a été payé. Nous prévenons {traveler}.'**
   String shoppingRequestCancelBody(String traveler);
 
   /// Votre demande : confirme l'annulation.
@@ -49079,8 +49115,8 @@ abstract class AppLocalizations {
   /// Adresse du voyageur : note sous la carte.
   ///
   /// In fr, this message translates to:
-  /// **'Pas besoin de la noter : elle vous suit sur le site de {merchant}, prête à copier.'**
-  String shoppingAddressFollows(String merchant);
+  /// **'Pas besoin de la noter : elle vous suit sur le site de la boutique, prête à copier.'**
+  String get shoppingAddressFollows;
 
   /// Adresse du voyageur : au-dessus de « Commander chez ». {date} = « 27 déc. ».
   ///

@@ -471,6 +471,10 @@ class BidNegotiation {
   /// Faux pendant une saisie ou un paiement possibles du lecteur, et pour un
   /// fil terminé. L'écran du fil se relit alors seul (recette du 17/12, F1).
   bool get awaitsOtherParty {
+    // Achat en ligne payé que le voyageur doit encore confirmer.
+    if (isShopping && !isTravelerView && status == 'PAYMENT_ESCROWED') {
+      return true;
+    }
     if (isFinished) return false;
     if (status == 'NEGOTIATING') return !myTurn;
     return !needsMyPayment && !needsMyCommissionSettlement;

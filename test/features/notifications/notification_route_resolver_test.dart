@@ -1281,6 +1281,22 @@ void main() {
       }
     });
 
+    test('mobile money d’un achat en ligne : la demande, puis l’adresse', () {
+      String? route(String type, [String? kind]) =>
+          resolveNotificationRoute(type, {'bidId': bidId, 'parcelKind': ?kind});
+      expect(
+        route('MM_PAYMENT_PENDING', 'SHOPPING'),
+        '/bids/$bidId/negotiation',
+      );
+      expect(
+        route('MOBILE_MONEY_PAYMENT_CONFIRMED', 'SHOPPING'),
+        '/shopping/adresse/$bidId',
+      );
+      // Colis ordinaire, ou voyageur : inchangé.
+      expect(route('MM_PAYMENT_PENDING'), '/bids/$bidId/mobile-money/awaiting');
+      expect(route('MOBILE_MONEY_PAYMENT_CONFIRMED'), '/bids/$bidId');
+    });
+
     // Acceptation d'un achat en ligne : l'adresse du voyageur, avec « Commander
     // chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
     // dans les données de la push (même valeur que la fiche du colis).

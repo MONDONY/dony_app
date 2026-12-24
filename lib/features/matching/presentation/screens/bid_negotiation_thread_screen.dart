@@ -85,6 +85,7 @@ const _writesFromBar = {
   ShoppingRequestStage.waiting,
   ShoppingRequestStage.overdue,
   ShoppingRequestStage.cashToConfirm,
+  ShoppingRequestStage.paidToConfirm,
 };
 
 /// Fil de négociation du prix d'un trajet.

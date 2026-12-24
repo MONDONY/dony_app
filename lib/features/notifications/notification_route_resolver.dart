@@ -127,9 +127,17 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SENDER_NOSHOW_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
     // Demande annulée par l'expéditeur avant paiement (yadony-back, voyageur).
     'BID_CANCELLED_BEFORE_PAYMENT' when _isUuid(bidId) => '/bids/$bidId',
+    // Achat en ligne : la demande du client, qui montre ce qu'il paie puis
+    // ouvre l'adresse du voyageur. Autre colis : le paiement lui-même.
+    'MM_PAYMENT_PENDING'
+        when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/bids/$bidId/negotiation',
     'MM_PAYMENT_PENDING' when _isUuid(bidId) =>
       '/bids/$bidId/mobile-money/awaiting',
     'HANDOVER_REMINDER_H2' when _isUuid(bidId) => '/bids/$bidId',
+    'MOBILE_MONEY_PAYMENT_CONFIRMED'
+        when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/shopping/adresse/$bidId',
     'MOBILE_MONEY_PAYMENT_CONFIRMED' when _isUuid(bidId) => '/bids/$bidId',
     'PARCEL_RETURNED' when _isUuid(bidId) => '/bids/$bidId',
     // Trajet annulé alors que le voyageur avait déjà le colis : la fiche du

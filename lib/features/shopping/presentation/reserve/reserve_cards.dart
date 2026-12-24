@@ -559,35 +559,3 @@ class ReserveCashNote extends StatelessWidget {
     );
   }
 }
-
-/// Engagement pris en envoyant la demande, sous 500 € d'articles.
-class ReserveCustomsLine extends StatelessWidget {
-  const ReserveCustomsLine({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: DonySpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: DonyIcon('info', size: 18, color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(width: DonySpacing.sm),
-          Expanded(
-            child: Text(
-              context.l10n.shoppingReserveCustomsLine,
-              key: const Key('shopping-reserve-customs-line'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.45,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

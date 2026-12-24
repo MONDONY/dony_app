@@ -22,6 +22,10 @@ enum ShoppingRequestStage {
   /// Prix accepté en espèces, le voyageur doit encore confirmer.
   cashToConfirm,
 
+  /// Transport payé, mais l'accord n'a pas pu se conclure seul (trajet rempli
+  /// entre-temps) : le voyageur doit encore confirmer, l'adresse n'est pas là.
+  paidToConfirm,
+
   /// Accepté et réglé : l'adresse est là.
   booked,
 }
@@ -31,10 +35,6 @@ enum ShoppingRequestClosure { byTraveler, bySender, expired }
 
 /// Statuts d'une demande fermée avant l'accord du voyageur.
 const _closedBeforeAgreement = {'REJECTED', 'NEGOTIATION_CLOSED'};
-
-/// Statuts d'une place réservée : la commande chez le marchand peut partir.
-/// Une fois le colis remis, l'écran de la discussion reprend la main.
-const _booked = {'ACCEPTED', 'PAYMENT_ESCROWED'};
 
 /// Moment de [negotiation] à [now], nul quand « Votre demande » ne la montre
 /// pas : colis ordinaire, voyageur, colis remis, annulé après l'accord.
@@ -46,8 +46,10 @@ ShoppingRequestStage? shoppingRequestStageOf(
   if (!n.isShopping || n.isTravelerView) return null;
   if (n.needsMyPayment) return ShoppingRequestStage.toPay;
   if (n.isAwaitingCashSettlement) return ShoppingRequestStage.cashToConfirm;
-  if (_booked.contains(n.status)) return ShoppingRequestStage.booked;
-  if (_closedBeforeAgreement.contains(n.status)) {
+  // Une fois le colis remis, l'écran de la discussion reprend la main.
+  if (n.status == 'ACCEPTED') return ShoppingRequestStage.booked;
+  if (n.status == 'PAYMENT_ESCROWED') return ShoppingRequestStage.paidToConfirm;
+  if (_closedBeforeAgreement.contains(n.status) || _tripGone(n)) {
     return ShoppingRequestStage.closed;
   }
   if (n.isClosed) return null;
@@ -57,6 +59,22 @@ ShoppingRequestStage? shoppingRequestStageOf(
       ? ShoppingRequestStage.overdue
       : ShoppingRequestStage.waiting;
 }
+
+bool _agreed(BidNegotiation n) =>
+    n.messages.any((m) => m.kind == BidNegotiationMessageKind.accept);
+
+/// Trajet annulé pendant l'attente : le back annule la demande (`CANCELLED`)
+/// sans que personne n'ait accepté. Après un accord, le client a pu payer le
+/// marchand : ce n'est plus « rien commandé ».
+bool _tripGone(BidNegotiation n) =>
+    n.status == 'CANCELLED' && n.messages.isNotEmpty && !_agreed(n);
+
+/// Demande refusée alors que le client avait déjà payé le transport : il lui
+/// est rendu. En espèces, rien n'a été payé dans l'app.
+bool shoppingRequestRefunded(BidNegotiation negotiation) =>
+    negotiation.status == 'REJECTED' &&
+    !negotiation.isCashOnDelivery &&
+    _agreed(negotiation);
 
 /// Qui a fermé [negotiation]. Le statut est le même pour tous ; un message de
 /// refus n'existe que si l'une des deux parties a fermé, et le client est
@@ -81,8 +99,7 @@ ShoppingRequestClosure shoppingRequestClosureOf(BidNegotiation negotiation) {
       : ShoppingRequestClosure.byTraveler;
 }
 
-/// Derniers mots du voyageur, laissés avec son prix ou son refus. Nul sans
-/// message.
+/// Mots du voyageur laissés avec son dernier prix. Nul sans message.
 String? shoppingTravelerWords(BidNegotiation negotiation) {
   String? mine;
   for (final m in negotiation.messages) {

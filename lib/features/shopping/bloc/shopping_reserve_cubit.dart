@@ -200,7 +200,9 @@ class ShoppingReserveCubit extends Cubit<ShoppingReserveState> {
     double? accepted,
     UserModel? user,
   ) {
-    final kept = ShoppingReservationMemory.of(draft.merchantKey);
+    final kept = ShoppingReservationMemory.of(
+      ShoppingReservationMemory.keyOf(draft),
+    );
     final methods = ShoppingProposalCubit.methodsFor(trip);
     final country = trip.arrivalCountryCode?.toUpperCase();
     final sameCountry =
@@ -267,12 +269,13 @@ class ShoppingReserveCubit extends Cubit<ShoppingReserveState> {
           .clamp(math.min(kShoppingWeightStepKg, maxKg), maxKg)
           .toDouble();
 
-  String get _merchant => state.draft.merchantKey;
+  /// Fixée à l'ouverture : une liste vidée puis refaite reste la même.
+  late final String _order = ShoppingReservationMemory.keyOf(state.draft);
 
   void setWeight(double kg) {
     final weight = _bounded(kg, state.maxKg);
     ShoppingReservationMemory.update(
-      _merchant,
+      _order,
       (c) => c.copyWith(weightKg: weight),
     );
     emit(state.copyWith(weightKg: weight, weightByHand: true));
@@ -280,7 +283,7 @@ class ShoppingReserveCubit extends Cubit<ShoppingReserveState> {
 
   void setRecipient(ShoppingRecipient recipient) {
     ShoppingReservationMemory.update(
-      _merchant,
+      _order,
       (c) => c.copyWith(
         recipient: recipient,
         recipientCountry: state.trip.arrivalCountryCode?.toUpperCase(),
@@ -291,10 +294,7 @@ class ShoppingReserveCubit extends Cubit<ShoppingReserveState> {
 
   void setMethod(BidPaymentMethod method) {
     if (!state.methods.contains(method)) return;
-    ShoppingReservationMemory.update(
-      _merchant,
-      (c) => c.copyWith(method: method),
-    );
+    ShoppingReservationMemory.update(_order, (c) => c.copyWith(method: method));
     emit(state.copyWith(method: method));
   }
 
@@ -360,12 +360,10 @@ class ShoppingReserveCubit extends Cubit<ShoppingReserveState> {
         if (m != BidPaymentMethod.cash) m,
     ];
     if (rest.isEmpty) return false;
-    emit(
-      state.copyWith(
-        methods: rest,
-        method: rest.contains(state.method) ? state.method : rest.first,
-      ),
-    );
+    final method = rest.contains(state.method) ? state.method : rest.first;
+    // Sinon, rouvrir ce trajet les représélectionnerait, et le même refus.
+    ShoppingReservationMemory.update(_order, (c) => c.copyWith(method: method));
+    emit(state.copyWith(methods: rest, method: method));
     return true;
   }
 }

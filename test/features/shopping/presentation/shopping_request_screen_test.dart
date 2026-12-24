@@ -33,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/error_reporting_test_doubles.dart';
+import '../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../helpers/shopping_request_test_helpers.dart';
 
 class _MockNegotiationBloc
@@ -285,9 +286,7 @@ void main() {
       await tap(tester, 'nego-cancel-btn');
       expect(find.text('Annuler votre demande ?'), findsOneWidget);
       expect(
-        find.text(
-          "Rien n'a été payé. Moussa sera prévenu et votre liste reste gardée.",
-        ),
+        find.text("Rien n'a été payé. Nous prévenons Moussa."),
         findsOneWidget,
       );
       await tap(tester, 'nego-cancel-keep');
@@ -319,6 +318,8 @@ void main() {
     await pump(tester, requestThread(replyDueAt: inHours(-2)));
     expect(find.text("Moussa n'a pas encore accepté"), findsOneWidget);
     expect(find.textContaining("n'a pas répondu"), findsNothing);
+    // Le back ferme la demande au bout de 7 jours : on ne promet pas plus.
+    expect(find.textContaining('reste ouverte 7 jours'), findsOneWidget);
     expect(k('shopping-request-reply-due'), findsNothing);
     expect(k('nego-cancel-btn'), findsOneWidget);
     await tester.tap(find.text('Trouver un autre voyageur'));
@@ -329,6 +330,15 @@ void main() {
       'Robe en lin',
     );
     expect(events.whereType<BidNegotiationCancelRequested>(), isEmpty);
+  });
+
+  testWidgets('24 heures, Shopping fermé pour ce compte : attendre, sans '
+      'parler d un autre voyageur', (tester) async {
+    setShoppingAccountFlag(false);
+    await pump(tester, requestThread(replyDueAt: inHours(-2)));
+    expect(find.textContaining("quelqu'un d'autre"), findsNothing);
+    expect(find.textContaining('Vous pouvez encore attendre'), findsOneWidget);
+    expect(find.text('Trouver un autre voyageur'), findsNothing);
   });
 
   group('autre prix du voyageur', () {
@@ -356,6 +366,21 @@ void main() {
       expect(added<BidNegotiationRejectRequested>(), hasLength(1));
       await tap(tester, 'nego-counter-btn');
       expect(k('nego-counter-submit'), findsOneWidget);
+    });
+
+    testWidgets('article dans une autre devise : « ≈ » devant le total', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        requestThread(
+          myTurn: true,
+          gross: 40,
+          messages: [requestProposal, requestCounter('t-1', 40)],
+          items: [shoppingTestItem(priceCurrency: 'GBP')],
+        ),
+      );
+      expect(textOf(tester, 'shopping-request-with-items'), '≈ 115,90 €');
     });
 
     testWidgets('plus de contre-offre possible : le bouton s efface', (
@@ -394,25 +419,42 @@ void main() {
   });
 
   group('fermée', () {
-    testWidgets('refus du voyageur : ses mots, puis un autre voyageur', (
+    testWidgets('refus du voyageur : rien payé, un autre voyageur', (
       tester,
     ) async {
       await pump(
         tester,
         requestThread(
           status: 'NEGOTIATION_CLOSED',
-          messages: [
-            requestProposal,
-            requestReject('t-1', body: 'Je ne serai pas chez moi.'),
-          ],
+          messages: [requestProposal, requestReject('t-1')],
         ),
       );
       expect(
         find.text('Moussa ne peut pas prendre votre colis'),
         findsOneWidget,
       );
-      expect(k('shopping-request-words'), findsOneWidget);
+      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
       expect(find.text('Trouver un autre voyageur'), findsOneWidget);
+    });
+
+    testWidgets('refus après le paiement : jamais « rien payé »', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        requestThread(
+          status: 'REJECTED',
+          messages: const [requestProposal, requestAccept],
+        ),
+      );
+      expect(find.text("Rien n'a été payé ni commandé."), findsNothing);
+      expect(
+        find.text(
+          "Rien n'a été commandé. Le transport que vous avez payé vous est "
+          'rendu.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Shopping plus visible pour ce compte : aucun bouton', (
@@ -438,7 +480,7 @@ void main() {
       expect(find.text('Par carte'), findsOneWidget);
       expect(find.text('Choisi quand vous avez réservé'), findsOneWidget);
       expect(
-        find.text('Vos articles se paient ensuite, sur le site de Zara.'),
+        find.text('Vos articles se paient ensuite, chez Zara.'),
         findsOneWidget,
       );
       await tap(tester, 'nego-pay-btn');
@@ -490,6 +532,17 @@ void main() {
     });
   });
 
+  testWidgets('payé, pas encore confirmé : ne rien commander, pas d adresse', (
+    tester,
+  ) async {
+    await pump(tester, requestThread(status: 'PAYMENT_ESCROWED'));
+    expect(find.text('Transport payé'), findsOneWidget);
+    expect(find.textContaining('Ne commandez rien chez Zara'), findsOneWidget);
+    expect(find.text('Moussa confirme le colis'), findsOneWidget);
+    expect(k('shopping-request-address'), findsNothing);
+    expect(k('shopping-request-write'), findsOneWidget);
+  });
+
   testWidgets('place réservée : « Voir l adresse »', (tester) async {
     await pump(tester, requestThread(status: 'ACCEPTED'));
     expect(find.text('Votre place est réservée'), findsOneWidget);
@@ -520,6 +573,7 @@ void main() {
     'fermée': requestThread(status: 'NEGOTIATION_CLOSED'),
     'à payer': requestThread(status: 'AWAITING_PAYMENT', gross: 1234.56),
     'espèces': requestThread(status: 'PENDING', method: BidPaymentMethod.cash),
+    'payée': requestThread(status: 'PAYMENT_ESCROWED'),
     'réservée': requestThread(status: 'ACCEPTED'),
   };
   for (final locale in [AppL10n.fr, AppL10n.en]) {

@@ -30399,7 +30399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingReserveCustomsLine =>
-      'You confirm: nothing prohibited, and customs at your expense.';
+      'By booking, you confirm: nothing prohibited, and customs (tax or seizure) at your own expense.';
 
   @override
   String shoppingReserveCashMe(String amount, String city) {
@@ -30562,7 +30562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingRequestOverdueBody =>
-      'You can wait, or pick someone else. Your request stays open until you cancel it.';
+      'You can wait, or pick someone else. Your request stays open for 7 days, unless you cancel it.';
 
   @override
   String shoppingRequestOfferTitle(String traveler, String price) {
@@ -30648,7 +30648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingRequestPayItemsLater(String merchant) {
-    return 'You pay for your items afterwards, on the $merchant site.';
+    return 'You pay for your items afterwards, at $merchant.';
   }
 
   @override
@@ -30677,6 +30677,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingRequestDoneTitle => 'Your place is booked';
 
   @override
+  String get shoppingRequestPaidTitle => 'Transport paid';
+
+  @override
+  String shoppingRequestStepPaid(String price) {
+    return 'Transport paid: $price';
+  }
+
+  @override
+  String get shoppingRequestStepPaidHint => 'Held until delivery';
+
+  @override
+  String get shoppingRequestRefundedBody =>
+      'Nothing was ordered. The transport you paid for is returned to you.';
+
+  @override
+  String get shoppingRequestOverdueWaitBody =>
+      'You can still wait. Your request stays open for 7 days, unless you cancel it.';
+
+  @override
+  String shoppingAddressOrderLate(String date) {
+    return 'The last day to order, $date, has passed: your purchase may arrive after departure.';
+  }
+
+  @override
   String shoppingRequestDoneBody(String traveler) {
     return 'Have your order delivered to $traveler.';
   }
@@ -30700,7 +30724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingRequestCancelBody(String traveler) {
-    return 'Nothing has been paid. $traveler will be told, and your list is kept.';
+    return 'Nothing has been paid. We will let $traveler know.';
   }
 
   @override
@@ -30726,9 +30750,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingAddressFollows(String merchant) {
-    return 'No need to write it down: it follows you on the $merchant site, ready to copy.';
-  }
+  String get shoppingAddressFollows =>
+      'No need to write it down: it follows you on the shop\'s site, ready to copy.';
 
   @override
   String shoppingAddressOrderBefore(String date) {

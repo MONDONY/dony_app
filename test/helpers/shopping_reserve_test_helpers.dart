@@ -99,3 +99,9 @@ UserModel reserveUser({
   'status': 'ACTIVE',
   'roles': const ['SENDER'],
 });
+
+extension ReserveParcelItem on ShoppingSelectionItem {
+  /// Le même article, repris d'une demande refusée.
+  ShoppingSelectionItem asParcel() =>
+      copyWith(localId: 'refait-bid-0-0', source: ShoppingItemSource.parcel);
+}

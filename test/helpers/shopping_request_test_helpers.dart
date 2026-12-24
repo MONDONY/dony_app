@@ -26,6 +26,12 @@ BidNegotiationMessage requestCounter(
   body: body,
 );
 
+const requestAccept = BidNegotiationMessage(
+  id: 'm8',
+  kind: BidNegotiationMessageKind.accept,
+  authorId: 't-1',
+);
+
 BidNegotiationMessage requestReject(String author, {String? body}) =>
     BidNegotiationMessage(
       id: 'm9',

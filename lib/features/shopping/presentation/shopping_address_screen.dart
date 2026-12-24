@@ -65,8 +65,16 @@ class _AddressView extends StatefulWidget {
 class _AddressViewState extends State<_AddressView> {
   /// Retour du site du marchand : le colis est relu.
   late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
-    onReturn: _reload,
+    onReturn: _onReturn,
   );
+
+  void _onReturn() {
+    if (context.read<ShoppingAddressCubit>().state is ShoppingAddressMoved) {
+      _openParcel();
+    } else {
+      _reload();
+    }
+  }
 
   void _reload() =>
       unawaited(context.read<ShoppingAddressCubit>().load(widget.bidId));
@@ -89,7 +97,9 @@ class _AddressViewState extends State<_AddressView> {
   Widget build(BuildContext context) =>
       BlocConsumer<ShoppingAddressCubit, ShoppingAddressState>(
         listener: (context, state) {
-          if (state is ShoppingAddressMoved) _openParcel();
+          // Sous un autre écran, c'est lui qui serait remplacé : la fiche
+          // s'ouvre au retour.
+          if (state is ShoppingAddressMoved && _returns.onTop) _openParcel();
         },
         builder: (context, state) => switch (state) {
           ShoppingAddressReady(:final bid) => _page(context, bid),
@@ -160,7 +170,7 @@ class _AddressViewState extends State<_AddressView> {
                 DonyStatusBanner(
                   type: DonyStatusBannerType.info,
                   iconAsset: 'info',
-                  message: l.shoppingAddressFollows(merchant),
+                  message: l.shoppingAddressFollows,
                 ),
               ],
             ),
@@ -247,6 +257,14 @@ class _Bottom extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final h = DonyLayout.hPadding(context);
     final orderBefore = bid.shopping?.orderBefore;
+    final now = DateTime.now();
+    final passed =
+        orderBefore != null &&
+        DateTime(
+          orderBefore.year,
+          orderBefore.month,
+          orderBefore.day,
+        ).isBefore(DateTime(now.year, now.month, now.day));
     return Material(
       color: cs.surface,
       child: SafeArea(
@@ -259,13 +277,18 @@ class _Bottom extends StatelessWidget {
             children: [
               if (orderBefore != null) ...[
                 Text(
-                  l.shoppingAddressOrderBefore(
-                    shoppingEstimatedDayLabel(l, orderBefore),
-                  ),
+                  passed
+                      ? l.shoppingAddressOrderLate(
+                          shoppingEstimatedDayLabel(l, orderBefore),
+                        )
+                      : l.shoppingAddressOrderBefore(
+                          shoppingEstimatedDayLabel(l, orderBefore),
+                        ),
                   key: const Key('shopping-address-order-before'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
+                    color: passed ? cs.warning : null,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

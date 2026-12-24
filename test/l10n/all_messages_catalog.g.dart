@@ -10580,6 +10580,14 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingRequestStepAddressHereHint': (l) =>
       l.shoppingRequestStepAddressHereHint,
   'shoppingRequestDoneTitle': (l) => l.shoppingRequestDoneTitle,
+  'shoppingRequestPaidTitle': (l) => l.shoppingRequestPaidTitle,
+  'shoppingRequestStepPaid': (l) =>
+      l.shoppingRequestStepPaid(placeholderMarker('price')),
+  'shoppingRequestStepPaidHint': (l) => l.shoppingRequestStepPaidHint,
+  'shoppingRequestRefundedBody': (l) => l.shoppingRequestRefundedBody,
+  'shoppingRequestOverdueWaitBody': (l) => l.shoppingRequestOverdueWaitBody,
+  'shoppingAddressOrderLate': (l) =>
+      l.shoppingAddressOrderLate(placeholderMarker('date')),
   'shoppingRequestDoneBody': (l) =>
       l.shoppingRequestDoneBody(placeholderMarker('traveler')),
   'shoppingRequestSeeAddress': (l) => l.shoppingRequestSeeAddress,
@@ -10598,8 +10606,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingAddressTitle(placeholderMarker('traveler')),
   'shoppingAddressBody': (l) =>
       l.shoppingAddressBody(placeholderMarker('merchant')),
-  'shoppingAddressFollows': (l) =>
-      l.shoppingAddressFollows(placeholderMarker('merchant')),
+  'shoppingAddressFollows': (l) => l.shoppingAddressFollows,
   'shoppingAddressOrderBefore': (l) =>
       l.shoppingAddressOrderBefore(placeholderMarker('date')),
   'shoppingAddressSeeParcel': (l) => l.shoppingAddressSeeParcel,
@@ -12172,12 +12179,13 @@ const textParameters = <String, List<String>>{
   'shoppingRequestPayButton': ['price'],
   'shoppingRequestAgreedTitle': ['traveler'],
   'shoppingRequestAgreedBody': ['merchant'],
+  'shoppingRequestStepPaid': ['price'],
+  'shoppingAddressOrderLate': ['date'],
   'shoppingRequestDoneBody': ['traveler'],
   'shoppingRequestWrite': ['traveler'],
   'shoppingRequestCancelBody': ['traveler'],
   'shoppingAddressTitle': ['traveler'],
   'shoppingAddressBody': ['merchant'],
-  'shoppingAddressFollows': ['merchant'],
   'shoppingAddressOrderBefore': ['date'],
   'shoppingThreadChatTooltip': ['role'],
   'shoppingThreadPurchaseStep': ['who'],

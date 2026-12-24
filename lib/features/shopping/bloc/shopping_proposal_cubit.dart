@@ -245,7 +245,9 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         ],
       ]);
       _forgetChoice(form.trip.id);
-      ShoppingReservationMemory.forget(form.draft.merchantKey);
+      ShoppingReservationMemory.forget(
+        ShoppingReservationMemory.keyOf(form.draft),
+      );
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));

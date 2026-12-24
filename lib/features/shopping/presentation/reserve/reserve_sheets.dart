@@ -482,7 +482,11 @@ class _RecipientContentState extends State<_RecipientContent> {
     }
     _recompute();
     widget.onSaveReady(() {
-      if (!_me.value) _section.maybeSaveManualEntry();
+      if (_me.value) return;
+      // Le carnet n'enregistre qu'un numéro international, et le champ a pu
+      // garder le focus jusqu'à « Valider ».
+      _formatPhone();
+      _section.maybeSaveManualEntry();
     });
   }
 

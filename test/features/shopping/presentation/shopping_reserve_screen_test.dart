@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -155,7 +156,7 @@ void main() {
   Widget signedIn(Widget child, UserModel? user) {
     when(
       () => auth.state,
-    ).thenReturn(user == null ? AuthInitial() : AuthAuthenticated(user));
+    ).thenReturn(user == null ? const AuthInitial() : AuthAuthenticated(user));
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: auth),
@@ -289,9 +290,18 @@ void main() {
     expect(textOf(tester, 'shopping-reserve-total'), '108 €');
     expect(
       find.text(
-        "Vous confirmez : rien d'interdit, et la douane à votre charge.",
+        "En réservant, vous confirmez : rien d'interdit, et la douane (taxe ou "
+        'saisie) à votre charge.',
       ),
       findsOneWidget,
+    );
+    // Lue avant d'envoyer : au-dessus du bouton, jamais dans ce qui défile.
+    expect(
+      find.ancestor(
+        of: k('shopping-reserve-customs-line'),
+        matching: find.byType(ListView),
+      ),
+      findsNothing,
     );
     expect(find.byType(CustomsNoticeCard), findsNothing);
     expect(
@@ -331,7 +341,6 @@ void main() {
         recipientName: 'Awa Koné',
         recipientPhone: '+2250708123456',
         proposedTotalEur: 32.1,
-        paymentMethod: BidPaymentMethod.stripe,
         parcelValue: 75.9,
         customsRiskAcknowledged: true,
         shopping: any(named: 'shopping'),
@@ -400,6 +409,27 @@ void main() {
         shopping: any(named: 'shopping'),
       ),
     ).called(1);
+  });
+
+  testWidgets('un proche tapé au format local est gardé dans le carnet', (
+    tester,
+  ) async {
+    when(
+      () => recipientBloc.state,
+    ).thenReturn(const RecipientState(loaded: true));
+    await pump(tester, user: reserveUser(country: 'FR'));
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    await tester.enterText(k('recipient-step-name-field'), 'Ibrahim Koné');
+    // Le champ garde le focus jusqu'à « Valider ».
+    await tester.enterText(k('recipient-step-phone-field'), '0544210987');
+    await tester.pumpAndSettle();
+    await tap(tester, 'shopping-reserve-recipient-validate');
+    final saved = verify(
+      () => recipientBloc.add(captureAny()),
+    ).captured.whereType<RecipientCreated>();
+    expect(saved.single.phoneE164, '+2250544210987');
+    expect(saved.single.fullName, 'Ibrahim Koné');
   });
 
   testWidgets('« Moi » puis un proche : la feuille garde le choix', (
@@ -521,17 +551,14 @@ void main() {
   testWidgets('articles dans une autre devise : total précédé de « ≈ »', (
     tester,
   ) async {
+    ActiveRates.setServerRates({'GBP': 0.85});
+    addTearDown(ActiveRates.resetForTest);
     await pump(
       tester,
       args: argsOf(items: [reserveItem('Robe', currency: 'GBP')]),
     );
-    final total = k('shopping-reserve-total');
-    if (total.evaluate().isEmpty) {
-      // Aucun taux servi dans ce test : pas de total faux non plus.
-      expect(k('shopping-reserve-unpriced'), findsOneWidget);
-    } else {
-      expect(textOf(tester, 'shopping-reserve-total'), startsWith('≈ '));
-    }
+    expect(textOf(tester, 'shopping-reserve-items-total'), startsWith('≈ '));
+    expect(textOf(tester, 'shopping-reserve-total'), startsWith('≈ '));
   });
 
   testWidgets('plus de 500 € : case douane obligatoire', (tester) async {

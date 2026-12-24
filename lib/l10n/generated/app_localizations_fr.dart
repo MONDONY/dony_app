@@ -30599,7 +30599,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingReserveCustomsLine =>
-      'Vous confirmez : rien d\'interdit, et la douane à votre charge.';
+      'En réservant, vous confirmez : rien d\'interdit, et la douane (taxe ou saisie) à votre charge.';
 
   @override
   String shoppingReserveCashMe(String amount, String city) {
@@ -30763,7 +30763,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingRequestOverdueBody =>
-      'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte tant que vous ne l\'annulez pas.';
+      'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte 7 jours, sauf si vous l\'annulez.';
 
   @override
   String shoppingRequestOfferTitle(String traveler, String price) {
@@ -30850,7 +30850,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingRequestPayItemsLater(String merchant) {
-    return 'Vos articles se paient ensuite, sur le site de $merchant.';
+    return 'Vos articles se paient ensuite, chez $merchant.';
   }
 
   @override
@@ -30879,6 +30879,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingRequestDoneTitle => 'Votre place est réservée';
 
   @override
+  String get shoppingRequestPaidTitle => 'Transport payé';
+
+  @override
+  String shoppingRequestStepPaid(String price) {
+    return 'Transport payé : $price';
+  }
+
+  @override
+  String get shoppingRequestStepPaidHint => 'Bloqués jusqu\'à la livraison';
+
+  @override
+  String get shoppingRequestRefundedBody =>
+      'Rien n\'a été commandé. Le transport que vous avez payé vous est rendu.';
+
+  @override
+  String get shoppingRequestOverdueWaitBody =>
+      'Vous pouvez encore attendre. Votre demande reste ouverte 7 jours, sauf si vous l\'annulez.';
+
+  @override
+  String shoppingAddressOrderLate(String date) {
+    return 'La date limite pour commander, le $date, est passée : votre achat risque d\'arriver après le départ.';
+  }
+
+  @override
   String shoppingRequestDoneBody(String traveler) {
     return 'Faites livrer votre commande chez $traveler.';
   }
@@ -30902,7 +30926,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingRequestCancelBody(String traveler) {
-    return 'Rien n\'a été payé. $traveler sera prévenu et votre liste reste gardée.';
+    return 'Rien n\'a été payé. Nous prévenons $traveler.';
   }
 
   @override
@@ -30928,9 +30952,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String shoppingAddressFollows(String merchant) {
-    return 'Pas besoin de la noter : elle vous suit sur le site de $merchant, prête à copier.';
-  }
+  String get shoppingAddressFollows =>
+      'Pas besoin de la noter : elle vous suit sur le site de la boutique, prête à copier.';
 
   @override
   String shoppingAddressOrderBefore(String date) {

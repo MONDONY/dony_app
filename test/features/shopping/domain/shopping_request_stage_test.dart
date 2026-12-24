@@ -47,6 +47,11 @@ void main() {
       stage(requestThread(status: 'ACCEPTED')),
       ShoppingRequestStage.booked,
     );
+    // Payé sans que l'accord ait pu se conclure : l'adresse n'est pas là.
+    expect(
+      stage(requestThread(status: 'PAYMENT_ESCROWED')),
+      ShoppingRequestStage.paidToConfirm,
+    );
     for (final status in ['REJECTED', 'NEGOTIATION_CLOSED']) {
       expect(stage(requestThread(status: status)), ShoppingRequestStage.closed);
     }
@@ -54,7 +59,6 @@ void main() {
 
   test('après l accord, plus loin ou annulé : l écran d avant', () {
     for (final status in [
-      'CANCELLED',
       'DISPUTED',
       'PARCEL_REFUSED',
       'HANDED_OVER',
@@ -63,6 +67,58 @@ void main() {
     ]) {
       expect(stage(requestThread(status: status)), isNull, reason: status);
     }
+  });
+
+  test('trajet annulé pendant l attente : fermée, un autre voyageur', () {
+    expect(
+      stage(requestThread(status: 'CANCELLED')),
+      ShoppingRequestStage.closed,
+    );
+    // Après un accord, le client a pu payer le marchand.
+    expect(
+      stage(
+        requestThread(
+          status: 'CANCELLED',
+          messages: const [requestProposal, requestAccept],
+        ),
+      ),
+      isNull,
+    );
+  });
+
+  test('refusée après le paiement : le transport est rendu', () {
+    BidNegotiation refused({
+      BidPaymentMethod method = BidPaymentMethod.stripe,
+      bool agreed = true,
+    }) => requestThread(
+      status: 'REJECTED',
+      method: method,
+      messages: [requestProposal, if (agreed) requestAccept],
+    );
+    expect(shoppingRequestRefunded(refused()), isTrue);
+    expect(shoppingRequestRefunded(refused(agreed: false)), isFalse);
+    expect(
+      shoppingRequestRefunded(refused(method: BidPaymentMethod.cash)),
+      isFalse,
+    );
+  });
+
+  test('payée, à confirmer : l écran se relit tout seul', () {
+    expect(requestThread(status: 'PAYMENT_ESCROWED').awaitsOtherParty, isTrue);
+    expect(
+      requestThread(
+        status: 'PAYMENT_ESCROWED',
+        role: 'TRAVELER',
+      ).awaitsOtherParty,
+      isFalse,
+    );
+    expect(
+      requestThread(
+        status: 'PAYMENT_ESCROWED',
+        shopping: false,
+      ).awaitsOtherParty,
+      isFalse,
+    );
   });
 
   test('voyageur, ou colis ordinaire : jamais', () {
