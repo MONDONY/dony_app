@@ -288,6 +288,8 @@ void main() {
     expect(textOf(tester, 'shopping-reserve-items-total'), '75,90 €');
     expect(textOf(tester, 'shopping-reserve-transport'), '32,10 €');
     expect(textOf(tester, 'shopping-reserve-total'), '108 €');
+    // La carte du voyageur annonce 20 €/kg, sans les frais.
+    expect(find.text('Frais de service Yadony inclus'), findsOneWidget);
     expect(
       find.text(
         "En réservant, vous confirmez : rien d'interdit, et la douane (taxe ou "
@@ -481,6 +483,7 @@ void main() {
       textOf(tester, 'shopping-reserve-offered'),
       'Votre prix, au lieu de 32,10 €',
     );
+    expect(find.text('Frais de service Yadony inclus'), findsNothing);
     // Saisie au clavier, virgule comprise.
     await tap(tester, 'shopping-reserve-offer-price');
     await tester.enterText(k('shopping-reserve-price-field'), '25,5');

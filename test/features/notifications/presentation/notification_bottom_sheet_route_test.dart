@@ -16,6 +16,48 @@ NotificationModel _notif(String type, {Map<String, dynamic> data = const {}}) {
 
 void main() {
   group('routeForNotification', () {
+    // Recette du 24/12 : le back enregistre `bids/{id}` pour toutes les apps ;
+    // la liste ouvrait la fiche au lieu de l'adresse, contrairement à la push.
+    group('achat en ligne : même écran que la push, malgré le deeplink', () {
+      const bidId = '4ed86aff-1111-4222-8333-444455556666';
+      NotificationModel row(String type, {String? kind}) => NotificationModel(
+        id: 'n1',
+        type: type,
+        title: 't',
+        body: 'b',
+        read: false,
+        createdAt: DateTime.utc(2026, 12, 24),
+        deeplink: 'yadony://bids/$bidId',
+        data: {'type': type, 'bidId': bidId, 'parcelKind': ?kind},
+      );
+
+      test('accepté ou payé : l adresse ; à payer : la demande', () {
+        expect(
+          routeForNotification(row('BID_ACCEPTED', kind: 'SHOPPING')),
+          '/shopping/adresse/$bidId',
+        );
+        expect(
+          routeForNotification(
+            row('MOBILE_MONEY_PAYMENT_CONFIRMED', kind: 'SHOPPING'),
+          ),
+          '/shopping/adresse/$bidId',
+        );
+        expect(
+          routeForNotification(row('MM_PAYMENT_PENDING', kind: 'SHOPPING')),
+          '/bids/$bidId/negotiation',
+        );
+      });
+
+      test('colis ordinaire, ou type sans écran propre : le deeplink', () {
+        expect(routeForNotification(row('BID_ACCEPTED')), '/bids/$bidId');
+        expect(routeForNotification(row('MM_PAYMENT_PENDING')), '/bids/$bidId');
+        expect(
+          routeForNotification(row('TYPE_INCONNU', kind: 'SHOPPING')),
+          '/bids/$bidId',
+        );
+      });
+    });
+
     const annId = '123e4567-e89b-12d3-a456-426614174000';
     const bidId = 'b1b2c3d4-e5f6-7890-abcd-ef1234567890';
 
