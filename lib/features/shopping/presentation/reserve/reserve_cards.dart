@@ -434,9 +434,13 @@ class ReserveTotalCard extends StatelessWidget {
             amount: transport == null ? '' : formatPriceIn(transport, code),
             amountKey: const Key('shopping-reserve-transport'),
           ),
-          if (state.offeredPrice != null && asked != null)
+          // La carte du voyageur annonce son prix au kilo sans les frais : sans
+          // cette ligne, 10 €/kg devenait 11 € pour un kilo, sans explication.
+          if (asked != null)
             Text(
-              l.shoppingReserveOffered(formatPriceIn(asked, code)),
+              state.offeredPrice == null
+                  ? l.bidCreateServiceFeeIncludedLabel
+                  : l.shoppingReserveOffered(formatPriceIn(asked, code)),
               key: const Key('shopping-reserve-offered'),
               style: tt.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,

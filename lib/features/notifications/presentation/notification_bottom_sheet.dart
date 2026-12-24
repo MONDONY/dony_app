@@ -32,6 +32,7 @@ import 'package:intl/intl.dart';
 String routeForNotification(NotificationModel n) {
   return _flightAlertOffersRoute(n) ??
       _externalDeliveryQuestionRoute(n) ??
+      _onlinePurchaseRoute(n) ??
       n.deeplinkRoute ??
       resolveNotificationRoute(n.type, n.data) ??
       NotificationDetailScreen.routeFor(n.id);
@@ -56,6 +57,16 @@ String? _flightAlertOffersRoute(NotificationModel n) {
 /// deeplink la garde.
 String? _externalDeliveryQuestionRoute(NotificationModel n) {
   if (n.type != 'EXTERNAL_DELIVERY_QUESTION') return null;
+  return resolveNotificationRoute(n.type, n.data);
+}
+
+/// Achat en ligne nommé par le back (`parcelKind: SHOPPING` : accord, transport
+/// à payer, transport payé) : le deeplink reste la fiche du colis, que toutes
+/// les versions de l'app connaissent, alors que le client doit voir sa demande
+/// ou l'adresse du voyageur, comme avec le tap sur la push. Sans route propre,
+/// le deeplink garde la main.
+String? _onlinePurchaseRoute(NotificationModel n) {
+  if (n.data['parcelKind'] != 'SHOPPING') return null;
   return resolveNotificationRoute(n.type, n.data);
 }
 
