@@ -158,6 +158,11 @@ class HiveService {
   static const String kShoppingPaymentReminderSeen =
       'shopping_payment_reminder_seen'; // bool
 
+  /// Dernière étape d'achat déjà mesurée de chaque colis (`ShoppingReachedLog`) :
+  /// identifiant du colis → rang de l'étape. Effacé à la déconnexion.
+  static const String kShoppingReachedSteps =
+      'shopping_reached_steps'; // Map<String, int>
+
   /// Dernière ville de livraison choisie en tête du Shopping
   /// (`ShoppingDestinationMemory`). Effacée à la déconnexion.
   static const String kShoppingDestination = 'shopping_destination'; // Map

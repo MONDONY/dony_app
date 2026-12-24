@@ -11,8 +11,10 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_reached_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
+import 'package:dony/features/shopping/presentation/shopping_reached_log.dart';
 import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
@@ -135,6 +137,13 @@ class _AddressViewState extends State<_AddressView> {
     final first = firstNameOf(bid.travelerName);
     final name = bid.shopping?.merchantName.trim() ?? '';
     final merchant = name.isEmpty ? l.shoppingReserveShop : name;
+    ShoppingReachedLog.log(
+      context,
+      bidId: bid.id,
+      step: shoppingReachedStepOf(bid),
+      merchantCode: bid.shopping?.merchantCode,
+      merchantName: name,
+    );
     return Scaffold(
       appBar: DonyAppBar(
         title: bid.paymentMethod == BidPaymentMethod.cash

@@ -28,6 +28,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/error_reporting_test_doubles.dart';
+import '../../../helpers/reached_steps_recorder.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockBids extends Mock implements BidRepository {}
@@ -198,6 +199,15 @@ void main() {
     await tester.tap(k('shopping-phone-reveal'));
     verify(() => contact.add(any())).called(1);
     handle.dispose();
+  });
+
+  testWidgets('adresse affichée : la place réservée est mesurée', (
+    tester,
+  ) async {
+    final steps = recordReachedSteps();
+    answer(() => [shoppingTestBid(shopping: _view())]);
+    await pump(tester);
+    expect(steps, ['agreed', 'booked']);
   });
 
   testWidgets('copier une ligne ne copie qu elle', (tester) async {

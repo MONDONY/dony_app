@@ -33,8 +33,10 @@ import 'package:dony/features/matching/presentation/widgets/tool_status_badge.da
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
+import 'package:dony/features/shopping/domain/shopping_reached_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_reached_log.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
@@ -370,6 +372,14 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
         ?senderTodoViewed(tile, bid, open: openAmendment),
       ],
     ]);
+
+    ShoppingReachedLog.log(
+      context,
+      bidId: bid.id,
+      step: shoppingReachedStepOf(bid),
+      merchantCode: bid.shopping?.merchantCode,
+      merchantName: bid.shopping?.merchantName,
+    );
 
     // « À traiter » ne réunit que ce qui attend une réponse ou une action :
     // les cartes d'alerte, puis la grille des tuiles.

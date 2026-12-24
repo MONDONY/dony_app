@@ -30,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/reached_steps_recorder.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockTrackingBloc extends MockBloc<TrackingEvent, TrackingState>
@@ -169,6 +170,21 @@ void main() {
       expect(section('shopping-late'), findsOneWidget);
       expect(section('shopping-reminder'), findsNothing);
       expect(find.textContaining('Vous avez payé'), findsNothing);
+    });
+
+    testWidgets('achat reçu par le voyageur : mesuré une fois, relectures '
+        'comprises', (tester) async {
+      final steps = recordReachedSteps();
+      final bid = shoppingTestBid(
+        status: 'HANDED_OVER',
+        shopping: shoppingTestView(
+          state: ShoppingState.received,
+          orders: [shoppingTestOrder()],
+        ),
+      );
+      await pump(tester, bid);
+      await pump(tester, bid);
+      expect(steps, ['agreed', 'booked', 'received']);
     });
 
     testWidgets('en attente : carte d’attente, ni rappel ni adresse', (
