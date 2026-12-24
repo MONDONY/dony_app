@@ -104,7 +104,7 @@ void main() {
     final rect = capsule(tester);
     expect(rect.left, 16);
     expect(rect.right, 411 - 16);
-    expect(rect.height, 48);
+    expect(rect.height, 54);
     expect(rect.bottom, 914 - 24);
   });
 
@@ -116,7 +116,7 @@ void main() {
 
     compact();
     await tester.pumpAndSettle();
-    expect(capsule(tester).size, const Size(268, 38));
+    expect(capsule(tester).size, const Size(268, 42));
     expect(capsule(tester).bottom, 914 - 24, reason: 'posée au même niveau');
     expect(capsule(tester).center.dx, closeTo(411 / 2, 0.5));
     expect(find.text('Messages').hitTestable(), findsNothing);
@@ -124,7 +124,7 @@ void main() {
 
     cubit.expand();
     await tester.pumpAndSettle();
-    expect(capsule(tester).height, 48);
+    expect(capsule(tester).height, 54);
     expect(find.text('Messages').hitTestable(), findsOneWidget);
     // Un flux Firestore serait rouvert à chaque reconstruction.
     expect(itemBuilds, builds);
@@ -196,7 +196,7 @@ void main() {
     await pump(tester, accessibleNavigation: true);
     compact();
     await tester.pumpAndSettle();
-    expect(capsule(tester).height, 48);
+    expect(capsule(tester).height, 54);
   });
 
   testWidgets('animations coupées : réduite d un coup', (tester) async {
@@ -204,7 +204,7 @@ void main() {
     compact();
     await tester.pump();
     await tester.pump();
-    expect(capsule(tester).height, 38);
+    expect(capsule(tester).height, 42);
   });
 
   testWidgets('écran large : largeur limitée et centrée', (tester) async {
