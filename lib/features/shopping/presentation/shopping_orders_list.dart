@@ -171,7 +171,23 @@ class _OrderBlock extends StatelessWidget {
                 ),
             ],
           ),
-        _Row(label: l.shoppingOrderNumberRow, value: order.orderNumber),
+        // Sans numéro, jamais une ligne vide : le geste qui l'ajoute, tant que
+        // la commande peut encore changer.
+        if (order.hasNumber)
+          _Row(label: l.shoppingOrderNumberRow, value: order.orderNumber)
+        else if (editable)
+          _Row(
+            label: l.shoppingOrderNumberRow,
+            trailing: _Link(
+              key: Key('shopping-order-add-number-${order.id}'),
+              iconAsset: 'plus',
+              label: l.shoppingOrderAddNumber,
+              wraps: true,
+              onTap: () => unawaited(
+                openShoppingOrderSheet(context, bid, editing: order),
+              ),
+            ),
+          ),
         if (order.amount > 0)
           _Row(
             label: l.shoppingOrderAmountLabel,
@@ -270,10 +286,14 @@ class _Link extends StatelessWidget {
     required this.iconAsset,
     required this.label,
     required this.onTap,
+    this.wraps = false,
   });
 
   final String iconAsset;
   final String label;
+
+  /// Texte agrandi : le libellé passe à la ligne plutôt que d'être coupé.
+  final bool wraps;
   final VoidCallback onTap;
 
   @override
@@ -293,8 +313,8 @@ class _Link extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                softWrap: false,
+                maxLines: wraps ? 2 : 1,
+                softWrap: wraps,
                 overflow: TextOverflow.ellipsis,
                 style: tt.bodyMedium?.copyWith(
                   color: cs.primary,

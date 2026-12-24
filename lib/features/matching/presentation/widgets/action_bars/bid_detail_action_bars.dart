@@ -22,6 +22,7 @@ import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,8 +58,16 @@ void showSenderCancelBidDialog(BuildContext context, BidModel bid) {
       bid: bid,
       title: l.bidDetailCancelRequestLabel,
       body: l.bidDetailCancelConfirmBody,
-      onConfirmed: () =>
-          bidBloc.add(BidCancelRequested(bid.id, actor: 'sender')),
+      onConfirmed: () => bidBloc.add(
+        BidCancelRequested(
+          bid.id,
+          actor: 'sender',
+          // Achat resté à quai : « sans frais » ne vaut que sur ce trajet.
+          shownTripId: bid.shopping?.nextTrip == null
+              ? null
+              : bid.announcementId,
+        ),
+      ),
     ),
   );
 }
@@ -330,8 +339,12 @@ class _SenderOptionsSheet extends StatelessWidget {
                 iconBg: cs.errorLight,
                 label: l.bidDetailCancelRequestLabel,
                 // Avant l'acceptation (PENDING, PAYMENT_ESCROWED), aucun
-                // frais n'est possible : le texte d'avant reste vrai.
-                subtitle: covered && bid.status == 'ACCEPTED'
+                // frais n'est possible : le texte d'avant reste vrai. Achat
+                // resté à quai : il s'annule sans frais.
+                subtitle:
+                    covered &&
+                        bid.status == 'ACCEPTED' &&
+                        !shoppingIsDeferred(bid)
                     ? l.bidDetailCancelRefundAutoSubtitleWithFee
                     : l.bidDetailCancelRefundAutoSubtitle,
                 onTap: () {

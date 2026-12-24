@@ -7,6 +7,7 @@ import 'package:dony/features/matching/data/repositories/announcement_repository
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/models/shopping_next_trips.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
@@ -309,6 +310,17 @@ class ShoppingRepository {
 
   Future<BidModel> deleteOrder(String bidId, String orderId) =>
       _datasource.deleteOrder(bidId, orderId);
+
+  /// Colis resté à quai (lot 5) : attendre le prochain voyage, lire les trajets
+  /// possibles, l'emporter.
+  Future<BidModel> waitForNextTrip(String bidId) =>
+      _datasource.waitForNextTrip(bidId);
+
+  Future<ShoppingNextTrips> nextTrips(String bidId) =>
+      _datasource.nextTrips(bidId);
+
+  Future<BidModel> moveToNextTrip(String bidId, String announcementId) =>
+      _datasource.moveToNextTrip(bidId, announcementId);
 
   Future<BidModel> confirmReception(
     String bidId,

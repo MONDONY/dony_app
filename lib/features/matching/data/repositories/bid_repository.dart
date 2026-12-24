@@ -125,8 +125,11 @@ class BidRepository {
   Future<BidModel> rejectBid(String bidId, {String? reason}) =>
       _datasource.rejectBid(bidId, reason: reason);
 
-  Future<BidModel> cancelBid(String bidId, {String? reason}) =>
-      _datasource.cancelBid(bidId, reason: reason);
+  Future<BidModel> cancelBid(
+    String bidId, {
+    String? reason,
+    String? shownTripId,
+  }) => _datasource.cancelBid(bidId, reason: reason, shownTripId: shownTripId);
 
   Future<String> uploadRefusalPhoto(String bidId, String filePath) =>
       _datasource.uploadRefusalPhoto(bidId, filePath);

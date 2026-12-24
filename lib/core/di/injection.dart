@@ -377,10 +377,12 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_cart_checks_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_form_cubit.dart';
@@ -394,6 +396,7 @@ import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
 import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
@@ -1054,6 +1057,31 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
         return user == null || user.isAnonymous ? null : user.uid;
       },
       imageDirectory: shoppingSelectionDirectory,
+    ),
+  );
+  // Articles déjà mis dans le panier, cochés pendant la commande d'un colis :
+  // gardés 7 jours par colis, chiffrés, par compte.
+  getIt.registerLazySingleton<ShoppingCartChecksVault>(
+    () => ShoppingCartChecksVault(
+      storage: SecureFormDraftStorage(),
+      currentUid: () {
+        final user = FirebaseAuth.instance.currentUser;
+        return user == null || user.isAnonymous ? null : user.uid;
+      },
+    ),
+  );
+  getIt.registerFactory<ShoppingCartChecksCubit>(
+    () => ShoppingCartChecksCubit(
+      getIt<ShoppingCartChecksVault>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Achat arrivé après le départ du voyageur : attendre, ou l'emporter au
+  // voyage suivant.
+  getIt.registerFactory<ShoppingNextTripCubit>(
+    () => ShoppingNextTripCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   // « Ajouter » du site marchand : sélection de la session

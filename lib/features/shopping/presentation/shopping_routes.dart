@@ -26,6 +26,10 @@ const kShoppingHomeRoute = '/shopping';
 /// paramètre d'URL : l'adresse de la page ne passe jamais en query).
 const kShoppingSiteRoute = '/shopping/site';
 
+/// Rendu par le site du marchand quand la commande du colis vient d'y être
+/// enregistrée : l'écran d'où il a été ouvert montre alors le suivi.
+const kShoppingSiteOrdered = 'ordered';
+
 /// Ce que l'écran du site marchand reçoit en `extra` de route.
 ///
 /// [merchantCode] : code d'une boutique de la vitrine, `null` pour un « Autre

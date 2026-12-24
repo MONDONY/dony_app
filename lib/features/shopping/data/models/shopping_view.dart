@@ -144,12 +144,19 @@ class ShoppingReceptionAddress {
 /// Commande passée par l'expéditeur chez le marchand.
 class ShoppingOrder {
   final String id;
+
+  /// Vide tant que l'expéditeur ne l'a pas donné (lot 5) : jamais une ligne
+  /// « Numéro » sans rien en face ([hasNumber]).
   final String orderNumber;
   final double amount;
   final String currency;
   final DateTime? expectedDeliveryDate;
   final String? trackingUrl;
   final String? captureUrl;
+
+  /// Moment où l'expéditeur a dit « C'est commandé », nul avec un back
+  /// antérieur au lot 5.
+  final DateTime? orderedAt;
 
   const ShoppingOrder({
     required this.id,
@@ -159,7 +166,10 @@ class ShoppingOrder {
     this.expectedDeliveryDate,
     this.trackingUrl,
     this.captureUrl,
+    this.orderedAt,
   });
+
+  bool get hasNumber => orderNumber.trim().isNotEmpty;
 
   static ShoppingOrder? fromJsonOrNull(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -171,6 +181,7 @@ class ShoppingOrder {
       expectedDeliveryDate: _asDate(json['expectedDeliveryDate']),
       trackingUrl: _asString(json['trackingUrl']),
       captureUrl: _asString(json['captureUrl']),
+      orderedAt: _asInstant(json['orderedAt']),
     );
   }
 
@@ -182,6 +193,36 @@ class ShoppingOrder {
     'expectedDeliveryDate': ?_dateOnly(expectedDeliveryDate),
     'trackingUrl': ?trackingUrl,
     'captureUrl': ?captureUrl,
+    'orderedAt': ?orderedAt?.toUtc().toIso8601String(),
+  };
+}
+
+/// Colis resté à quai (lot 5) : ce que l'expéditeur a choisi, et le prochain
+/// voyage publié du même voyageur. Nul dès que le colis n'est plus reporté, et
+/// avec un back antérieur : aucun des deux choix n'est alors proposé.
+class ShoppingNextTrip {
+  /// Moment où l'expéditeur a choisi d'attendre, nul sans choix.
+  final DateTime? waitChosenAt;
+
+  /// Départ du prochain voyage où le colis tient, nul si aucun n'est publié :
+  /// l'app dit alors « pas encore de date », jamais une date inventée.
+  final DateTime? departureDate;
+
+  const ShoppingNextTrip({this.waitChosenAt, this.departureDate});
+
+  bool get waiting => waitChosenAt != null;
+
+  static ShoppingNextTrip? fromJsonOrNull(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    return ShoppingNextTrip(
+      waitChosenAt: _asInstant(json['waitChosenAt']),
+      departureDate: _asDate(json['departureDate']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'waitChosenAt': ?waitChosenAt?.toUtc().toIso8601String(),
+    'departureDate': ?_dateOnly(departureDate),
   };
 }
 
@@ -421,6 +462,9 @@ class ShoppingView {
   /// antérieur : la ligne « À commander avant le… » n'existe pas.
   final DateTime? orderBefore;
 
+  /// Choix et date d'un colis resté à quai (lot 5), nul sinon.
+  final ShoppingNextTrip? nextTrip;
+
   const ShoppingView({
     required this.state,
     this.merchantCode,
@@ -438,6 +482,7 @@ class ShoppingView {
     this.strayDeclarable = false,
     this.purchaser = kShoppingPurchaserSender,
     this.orderBefore,
+    this.nextTrip,
   });
 
   /// Faux quand le back n'a pas envoyé la date de livraison attendue (la date
@@ -473,6 +518,7 @@ class ShoppingView {
           _nonBlank(json['purchaser'])?.toUpperCase() ??
           kShoppingPurchaserSender,
       orderBefore: _asDate(json['orderBefore']),
+      nextTrip: ShoppingNextTrip.fromJsonOrNull(json['nextTrip']),
     );
   }
 
@@ -495,6 +541,7 @@ class ShoppingView {
     'strayDeclarable': strayDeclarable,
     'purchaser': purchaser,
     if (orderBefore case final day?) 'orderBefore': ?_dateOnly(day),
+    'nextTrip': ?nextTrip?.toJson(),
   };
 }
 

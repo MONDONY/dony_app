@@ -272,7 +272,7 @@ void main() {
       expect(_deliveryCard, findsOneWidget);
       expect(find.text('24 rue des Pyrénées'), findsOneWidget);
       expect(_order, findsOneWidget);
-      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.text("C'est commandé"), findsOneWidget);
       verify(() => bids.getBidById('a')).called(1);
       // Toute la carte est masquée du replay.
       expect(
@@ -281,7 +281,7 @@ void main() {
       );
     });
 
-    testWidgets('« J ai passé commande » ouvre la feuille de commande et le '
+    testWidgets('« C est commandé » ouvre la feuille de commande et le '
         'mesure', (tester) async {
       list([_listed('a')]);
       detail(_detail('a'));
@@ -290,7 +290,7 @@ void main() {
       await tester.tap(_order);
       await settle(tester);
 
-      expect(find.text('Votre commande Zara'), findsOneWidget);
+      expect(find.text("C'est commandé ?"), findsOneWidget);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.shoppingOrderTappedFromSite,
@@ -308,7 +308,7 @@ void main() {
       await tester.tap(_order, warnIfMissed: false);
       await settle(tester);
 
-      expect(find.text('Votre commande Zara'), findsOneWidget);
+      expect(find.text("C'est commandé ?"), findsOneWidget);
       verify(
         () => analytics.logEvent(
           AnalyticsEvents.shoppingOrderTappedFromSite,
@@ -339,7 +339,7 @@ void main() {
       await tester.tap(find.byKey(const Key('shopping-order-save')));
       await settle(tester);
 
-      expect(find.text('Votre commande Zara'), findsNothing);
+      expect(find.text("C'est commandé ?"), findsNothing);
       expect(_card, findsNothing);
       expect(_deliveryCard, findsNothing);
       verify(
@@ -358,7 +358,7 @@ void main() {
       await tester.tapAt(const Offset(20, 20));
       await settle(tester);
 
-      expect(find.text('Votre commande Zara'), findsNothing);
+      expect(find.text("C'est commandé ?"), findsNothing);
       expect(find.text('Livrer chez Moussa'), findsOneWidget);
       expect(tester.widget<DonyButton>(_order).onPressed, isNotNull);
     });
@@ -399,7 +399,7 @@ void main() {
     });
 
     testWidgets('choisir un colis : sa fiche relue, son adresse, puis '
-        '« J ai passé commande »', (tester) async {
+        '« C est commandé »', (tester) async {
       list([
         _listed('a'),
         _listed('b', merchantName: 'Amazon', travelerName: 'Awa Sow'),

@@ -65,7 +65,10 @@ BidModel _bid({
   bool amendmentAllowed = false,
   BidMoneyBreakdown? moneyBreakdown,
   DateTime? departureAt,
+  ShoppingView? shopping,
 }) => BidModel(
+  shopping: shopping,
+  parcelKind: shopping == null ? 'STANDARD' : 'SHOPPING',
   moneyBreakdown: moneyBreakdown,
   departureAt: departureAt,
   id: 'bid-42',
@@ -311,13 +314,39 @@ void main() {
         () => bidBloc.add(
           any(
             that: isA<BidCancelRequested>().having(
-              (e) => e.actor,
-              'actor',
-              'sender',
+              (e) => (e.actor, e.shownTripId),
+              'actor et trajet montré',
+              ('sender', null),
             ),
           ),
         ),
       ).called(1);
+    });
+
+    testWidgets('Achat resté à quai : l’annulation dit sur quel trajet', (
+      tester,
+    ) async {
+      await openOptions(
+        tester,
+        _bid(
+          status: 'ACCEPTED',
+          shopping: shoppingTestView(
+            state: ShoppingState.deferred,
+            nextTrip: const ShoppingNextTrip(),
+          ),
+        ),
+      );
+      await tester.tap(find.text(_l.bidDetailCancelRefundAutoSubtitle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l.bidDetailConfirmCancelButton));
+      await tester.pumpAndSettle();
+
+      final event =
+          verify(
+                () => bidBloc.add(captureAny(that: isA<BidCancelRequested>())),
+              ).captured.single
+              as BidCancelRequested;
+      expect(event.shownTripId, 'ann-1');
     });
 
     testWidgets('Annuler avant remise puis « Non » : aucun événement', (

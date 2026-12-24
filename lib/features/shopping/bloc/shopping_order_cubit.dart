@@ -50,9 +50,10 @@ class ShoppingOrderFailure extends ShoppingOrderState {
 /// (`POST|PUT|DELETE /bids/{id}/shopping/orders`).
 ///
 /// Une capture jointe est d'abord téléversée (`uploadOrderCapture`), puis sa
-/// clé part dans `captureKey`. Un montant nul ou négatif, un numéro vide ou
-/// une devise qui n'a pas trois lettres sont refusés sans appel réseau. Un
-/// second geste pendant un envoi est ignoré (double tap).
+/// clé part dans `captureKey`. Le numéro est facultatif (lot 5) : il
+/// s'ajoute plus tard sur la même commande. Un montant nul ou négatif ou une
+/// devise qui n'a pas trois lettres sont refusés sans appel réseau. Un second
+/// geste pendant un envoi est ignoré (double tap).
 ///
 /// Mesures : `shoppingOrderRecorded` à l'ajout accepté, `shoppingOrderFailed`
 /// (`action`, `error_code`) à tout refus du back ou panne. Jamais le numéro
@@ -183,9 +184,7 @@ class ShoppingOrderCubit extends Cubit<ShoppingOrderState> {
   /// Champ fautif, sous la forme d'un refus 422 `validation` du back.
   static AppException? _validate(ShoppingOrderInput input) {
     String? field;
-    if (input.orderNumber.trim().isEmpty) {
-      field = 'orderNumber';
-    } else if (!input.amount.isFinite || input.amount <= 0) {
+    if (!input.amount.isFinite || input.amount <= 0) {
       field = 'amount';
     } else if (!_currency.hasMatch(input.currency.trim())) {
       field = 'currency';

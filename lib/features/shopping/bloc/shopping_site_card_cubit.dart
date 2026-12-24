@@ -67,7 +67,7 @@ class ShoppingSiteCardState extends Equatable {
   final bool collapsed;
 
   /// Feuille de commande ouverte (ou son résultat en cours de traitement) :
-  /// un second appui sur « J'ai passé commande » n'ouvre rien.
+  /// un second appui sur « C'est commandé » n'ouvre rien.
   final bool ordering;
 
   /// Les colis ont bien été lus et aucun ne peut recevoir une commande de
@@ -134,7 +134,7 @@ class ShoppingSiteCardState extends Equatable {
 /// « achat en ligne » de l'expéditeur qui attendent leur commande, état 1
 /// (aucun : rien sous la page, « Trouver un voyageur » est dans « Ma
 /// sélection »), état 2 (un seul : son adresse de
-/// livraison et « J'ai passé commande ») ou état 3 (plusieurs : choix du
+/// livraison et « C'est commandé ») ou état 3 (plusieurs : choix du
 /// colis).
 ///
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
@@ -296,7 +296,7 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
     await _show(_without(bidId), autoSingle: false);
   }
 
-  /// « J'ai passé commande » : rend la fiche du colis choisi à passer à la
+  /// « C'est commandé » : rend la fiche du colis choisi à passer à la
   /// feuille de commande, ou `null` (feuille déjà ouverte, aucun colis
   /// choisi). La feuille ouverte est mesurée.
   BidModel? beginOrder() {

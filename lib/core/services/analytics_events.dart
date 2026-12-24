@@ -2192,6 +2192,30 @@ abstract final class AnalyticsEvents {
   /// marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
 
+  /// Article coché ou décoché dans « Mettez ces articles dans le panier », sur
+  /// le site ouvert pour commander un colis (`ShoppingCartChecksCubit`).
+  /// Propriétés `merchant`, `checked`, `done`, `total` (des nombres). Jamais un
+  /// nom ni un lien d'article.
+  static const shoppingCartItemChecked = 'shopping_cart_item_checked';
+
+  /// « Ouvrir » d'un article de cette liste : sa page se charge dans le même
+  /// écran. Propriété `merchant`.
+  static const shoppingCartItemOpened = 'shopping_cart_item_opened';
+
+  /// Colis resté à quai : le client attend le prochain voyage
+  /// (`ShoppingNextTripCubit`). Propriétés `merchant`, `has_date` (un prochain
+  /// voyage est déjà publié).
+  static const shoppingWaitChosen = 'shopping_wait_chosen';
+
+  /// Colis resté à quai : le voyageur l'a ajouté à l'un de ses trajets
+  /// (`ShoppingNextTripCubit`). Propriétés `merchant`, `trips` (trajets
+  /// proposés).
+  static const shoppingNextTripAdded = 'shopping_next_trip_added';
+
+  /// Colis resté à quai : geste refusé par le back ou impossible. Propriétés
+  /// `merchant`, `action` (`wait` / `read` / `add`), `error_code`.
+  static const shoppingNextTripFailed = 'shopping_next_trip_failed';
+
   /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
   /// Propriété `merchant`. Jamais le numéro, le montant ni le lien de suivi.
   static const shoppingOrderRecorded = 'shopping_order_recorded';
@@ -2403,7 +2427,7 @@ abstract final class AnalyticsEvents {
   /// d'adresse, de nom ni d'identifiant.
   static const shoppingSiteCardState = 'shopping_site_card_state';
 
-  /// « J'ai passé commande » touché dans la carte du bas du site marchand :
+  /// « C'est commandé » touché dans la carte du bas du site marchand :
   /// la feuille de commande s'ouvre (`ShoppingSiteCardCubit.beginOrder`, une
   /// fois par feuille). Propriétés `merchant` (boutique connue seulement,
   /// comme `shopping_order_recorded`) et `state` (2 ou 3). L'enregistrement

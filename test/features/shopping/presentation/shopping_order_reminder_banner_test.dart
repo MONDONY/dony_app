@@ -5,12 +5,15 @@ import 'package:dony/features/shopping/presentation/shopping_order_reminder_bann
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
   setUpAll(loadAppFonts);
 
   Future<void> pump(
@@ -43,7 +46,26 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('étape 3 : boutique, prénom et « J’ai passé commande »', (
+  testWidgets('dernier jour pour commander : dit, puis trop tard une fois '
+      'passé ; rien sans date', (tester) async {
+    final line = find.byKey(const Key('shopping-reminder-order-before'));
+    BidModel until(DateTime? day) =>
+        shoppingTestBid(shopping: shoppingTestView(orderBefore: day));
+    await pump(tester, until(DateTime(2100, 1, 14)));
+    expect(find.text('À commander avant le 14 janv.'), findsOneWidget);
+    await pump(tester, until(DateTime(2020, 1, 14)));
+    expect(
+      tester.widget<Text>(line).data,
+      contains("votre achat risque d'arriver après le départ"),
+    );
+    // Trop tard : annuler se propose là où c'est dit.
+    expect(find.byKey(const Key('shopping-reminder-cancel')), findsOneWidget);
+    await pump(tester, until(null));
+    expect(line, findsNothing);
+    expect(find.byKey(const Key('shopping-reminder-cancel')), findsNothing);
+  });
+
+  testWidgets('étape 3 : boutique, prénom et « C’est commandé »', (
     tester,
   ) async {
     var registered = 0;
@@ -56,7 +78,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text("J'ai passé commande"));
+    await tester.tap(find.text("C'est commandé"));
     await tester.pump();
     expect(registered, 1);
   });
@@ -70,7 +92,7 @@ void main() {
     expect(ShoppingOrderReminderBanner.carriesOrderButton(bid), isFalse);
     await pump(tester, bid);
     expect(find.text('Vous avez payé chez Decathlon ?'), findsOneWidget);
-    expect(find.text("J'ai passé commande"), findsNothing);
+    expect(find.text("C'est commandé"), findsNothing);
     expect(find.byType(DonyButton), findsNothing);
   });
 
@@ -104,7 +126,7 @@ void main() {
     );
     expect(ShoppingOrderReminderBanner.shows(bid), isFalse);
     await pump(tester, bid);
-    expect(find.text("J'ai passé commande"), findsNothing);
+    expect(find.text("C'est commandé"), findsNothing);
     expect(find.textContaining('Vous avez payé'), findsNothing);
   });
 

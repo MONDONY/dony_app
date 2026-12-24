@@ -32,6 +32,7 @@ import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
@@ -39,6 +40,8 @@ import 'package:dony/features/shopping/presentation/shopping_sender_section.dart
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_stray_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_deferred_cards.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -440,6 +443,9 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     // Achat en ligne : étape du parcours et son titre (rien pour un colis
     // ordinaire, ni une fois le colis arrivé : la frise du billet le dit).
     final shoppingJourney = shoppingJourneyOf(bid);
+    // Suivi en quatre dates dans le billet, une fois la commande passée : il
+    // dit déjà où est le colis, le titre des étapes le répéterait.
+    final shoppingTrack = shoppingTrackOf(bid);
 
     // Chaque section porte une clé : l'apparition ou la disparition de
     // « À traiter » ne remonte ni le voyageur, ni le paiement, ni la grille.
@@ -452,7 +458,7 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
           ShoppingStepsHeader(
             step: shoppingJourney.step,
             done: shoppingJourney.done,
-            title: shoppingJourney.title,
+            title: shoppingTrack == null ? shoppingJourney.title : null,
           ),
         ),
       if (ShoppingWaitingCard.shows(bid))
@@ -480,11 +486,16 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
           ),
         ),
       ),
+      // Achat arrivé après le départ du voyageur : attendre ou annuler.
+      if (ShoppingDeferredChoiceCard.shows(bid))
+        ('shopping-deferred', ShoppingDeferredChoiceCard(bid: bid)),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
       // Achat en ligne : adresse du voyageur à copier, commandes, réception.
       if (ShoppingSenderSection.shows(bid))
         ('shopping', ShoppingSenderSection(bid: bid)),
+      if (ShoppingLateCard.shows(bid, shoppingTrack))
+        ('shopping-late', ShoppingLateCard(bid: bid)),
       // « J'ai donné mon colis » (déclaration sans QR, yadony-back #809).
       if (DeclarationCard.shows(bid, isSender: true))
         ('declaration', DeclarationCard(bid: bid, isSender: true)),

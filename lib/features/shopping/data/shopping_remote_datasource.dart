@@ -3,6 +3,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_departure.dart';
+import 'package:dony/features/shopping/data/models/shopping_next_trips.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
@@ -49,7 +50,7 @@ class ReceptionConsentInput {
 /// Commande passée chez le marchand, enregistrée par l'expéditeur.
 class ShoppingOrderInput {
   const ShoppingOrderInput({
-    required this.orderNumber,
+    this.orderNumber = '',
     required this.amount,
     required this.currency,
     this.expectedDeliveryDate,
@@ -57,6 +58,7 @@ class ShoppingOrderInput {
     this.captureKey,
   });
 
+  /// Facultatif (lot 5) : vide, il n'est pas envoyé.
   final String orderNumber;
   final double amount;
 
@@ -69,7 +71,7 @@ class ShoppingOrderInput {
   final String? captureKey;
 
   Map<String, dynamic> toJson() => {
-    'orderNumber': orderNumber,
+    if (orderNumber.trim().isNotEmpty) 'orderNumber': orderNumber.trim(),
     'amount': amount,
     'currency': currency.toUpperCase(),
     if (expectedDeliveryDate != null)
@@ -157,6 +159,31 @@ class ShoppingRemoteDatasource {
   Future<BidModel> deleteOrder(String bidId, String orderId) async {
     final response = await _apiClient.dio.delete(
       '/bids/$bidId/shopping/orders/$orderId',
+    );
+    return _bid(response.data);
+  }
+
+  /// Colis resté à quai : l'expéditeur attend le prochain voyage (lot 5).
+  Future<BidModel> waitForNextTrip(String bidId) async {
+    final response = await _apiClient.dio.post(
+      '/bids/$bidId/shopping/wait-next-trip',
+    );
+    return _bid(response.data);
+  }
+
+  /// Colis resté à quai : trajets à venir où le voyageur peut l'emporter.
+  Future<ShoppingNextTrips> nextTrips(String bidId) async {
+    final response = await _apiClient.dio.get(
+      '/bids/$bidId/shopping/next-trips',
+    );
+    return ShoppingNextTrips.fromJson(response.data);
+  }
+
+  /// Colis resté à quai : le voyageur l'emporte à ce trajet.
+  Future<BidModel> moveToNextTrip(String bidId, String announcementId) async {
+    final response = await _apiClient.dio.post(
+      '/bids/$bidId/shopping/next-trip',
+      data: {'announcementId': announcementId},
     );
     return _bid(response.data);
   }

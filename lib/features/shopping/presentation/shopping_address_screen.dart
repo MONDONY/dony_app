@@ -10,6 +10,7 @@ import 'package:dony/features/handover_confirmation/presentation/declaration_lab
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/presentation/shopping_delivery_card.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
@@ -257,14 +258,7 @@ class _Bottom extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final h = DonyLayout.hPadding(context);
     final orderBefore = bid.shopping?.orderBefore;
-    final now = DateTime.now();
-    final passed =
-        orderBefore != null &&
-        DateTime(
-          orderBefore.year,
-          orderBefore.month,
-          orderBefore.day,
-        ).isBefore(DateTime(now.year, now.month, now.day));
+    final passed = orderBefore != null && shoppingOrderDayPassed(orderBefore);
     return Material(
       color: cs.surface,
       child: SafeArea(

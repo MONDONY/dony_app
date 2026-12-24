@@ -10812,6 +10812,135 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOrderCaptureRow': (l) => l.shoppingOrderCaptureRow,
   'shoppingOrderSeeCapture': (l) => l.shoppingOrderSeeCapture,
   'shoppingOrderAdd': (l) => l.shoppingOrderAdd,
+  'shoppingOrderConfirmTitle': (l) => l.shoppingOrderConfirmTitle,
+  'shoppingOrderConfirmSubtitle': (l) => l.shoppingOrderConfirmSubtitle(
+    placeholderMarker('traveler'),
+    placeholderMarker('merchant'),
+  ),
+  'shoppingOrderConfirmSubtitleBare': (l) =>
+      l.shoppingOrderConfirmSubtitleBare(placeholderMarker('traveler')),
+  'shoppingOrderConfirmYes': (l) => l.shoppingOrderConfirmYes,
+  'shoppingOrderConfirmNo': (l) => l.shoppingOrderConfirmNo,
+  'shoppingOrderCaptureHelp': (l) => l.shoppingOrderCaptureHelp,
+  'shoppingOrderCaptureAddShort': (l) => l.shoppingOrderCaptureAddShort,
+  'shoppingOrderNumberOr': (l) => l.shoppingOrderNumberOr,
+  'shoppingOrderAddLater': (l) => l.shoppingOrderAddLater,
+  'shoppingOrderNumberRequired': (l) => l.shoppingOrderNumberRequired,
+  'shoppingNextTripFull': (l) => l.shoppingNextTripFull,
+  'shoppingOrderAddNumber': (l) => l.shoppingOrderAddNumber,
+  'shoppingCartPanelTitle': (l) => l.shoppingCartPanelTitle,
+  'shoppingCartPanelProgress': (l) =>
+      l.shoppingCartPanelProgress(intPlaceholderValue, intPlaceholderValue),
+  'shoppingCartPanelDone': (l) => l.shoppingCartPanelDone(intPlaceholderValue),
+  'shoppingCartPanelExpand': (l) => l.shoppingCartPanelExpand,
+  'shoppingCartPanelCollapse': (l) => l.shoppingCartPanelCollapse,
+  'shoppingCartItemOpen': (l) => l.shoppingCartItemOpen,
+  'shoppingCartItemDone': (l) => l.shoppingCartItemDone,
+  'shoppingCartItemInCart': (l) =>
+      l.shoppingCartItemInCart(placeholderMarker('name')),
+  'shoppingSiteDeliverAt': (l) => l.shoppingSiteDeliverAt(
+    placeholderMarker('traveler'),
+    placeholderMarker('city'),
+  ),
+  'shoppingSiteAddressButton': (l) => l.shoppingSiteAddressButton,
+  'shoppingCopyPhoneOnTap': (l) => l.shoppingCopyPhoneOnTap,
+  'shoppingCopyComplete': (l) => l.shoppingCopyComplete,
+  'shoppingCopyCompleteBody': (l) => l.shoppingCopyCompleteBody,
+  'shoppingCopyChipCopied': (l) =>
+      l.shoppingCopyChipCopied(placeholderMarker('field')),
+  'shoppingTrackToTraveler': (l) =>
+      l.shoppingTrackToTraveler(placeholderMarker('traveler')),
+  'shoppingTrackAtTraveler': (l) =>
+      l.shoppingTrackAtTraveler(placeholderMarker('traveler')),
+  'shoppingTrackToCity': (l) =>
+      l.shoppingTrackToCity(placeholderMarker('city')),
+  'shoppingTrackAtCity': (l) =>
+      l.shoppingTrackAtCity(placeholderMarker('city')),
+  'shoppingTrackDelivered': (l) => l.shoppingTrackDelivered,
+  'shoppingTrackLeftBehind': (l) =>
+      l.shoppingTrackLeftBehind(placeholderMarker('city')),
+  'shoppingTrackLeavesIn': (l) => l.shoppingTrackLeavesIn(
+    placeholderMarker('traveler'),
+    intPlaceholderValue,
+  ),
+  'shoppingTrackNotArrived': (l) => l.shoppingTrackNotArrived,
+  'shoppingTrackLineOrdered': (l) => l.shoppingTrackLineOrdered,
+  'shoppingTrackLineOrderedAt': (l) =>
+      l.shoppingTrackLineOrderedAt(placeholderMarker('merchant')),
+  'shoppingTrackLineDeparture': (l) =>
+      l.shoppingTrackLineDeparture(placeholderMarker('city')),
+  'shoppingTrackLinePickup': (l) =>
+      l.shoppingTrackLinePickup(placeholderMarker('city')),
+  'shoppingTrackAround': (l) =>
+      l.shoppingTrackAround(placeholderMarker('date')),
+  'shoppingTrackFrom': (l) => l.shoppingTrackFrom(placeholderMarker('date')),
+  'shoppingTrackAfter': (l) => l.shoppingTrackAfter(placeholderMarker('date')),
+  'shoppingTrackDateUnknown': (l) => l.shoppingTrackDateUnknown,
+  'shoppingDeferredLeftBare': (l) =>
+      l.shoppingDeferredLeftBare(placeholderMarker('traveler')),
+  'shoppingNextTripFree': (l) =>
+      l.shoppingNextTripFree(placeholderMarker('date')),
+  'shoppingNextTripLoadFailed': (l) => l.shoppingNextTripLoadFailed,
+  'shoppingLateTitle': (l) =>
+      l.shoppingLateTitle(placeholderMarker('merchant')),
+  'shoppingLateBody': (l) => l.shoppingLateBody(placeholderMarker('traveler')),
+  'shoppingDeferredLeft': (l) => l.shoppingDeferredLeft(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingDeferredQuestion': (l) => l.shoppingDeferredQuestion,
+  'shoppingDeferredWait': (l) => l.shoppingDeferredWait,
+  'shoppingDeferredNextDate': (l) =>
+      l.shoppingDeferredNextDate(placeholderMarker('date')),
+  'shoppingDeferredNoDate': (l) => l.shoppingDeferredNoDate,
+  'shoppingDeferredWaiting': (l) =>
+      l.shoppingDeferredWaiting(placeholderMarker('traveler')),
+  'shoppingDeferredCancelLine': (l) => l.shoppingDeferredCancelLine,
+  'shoppingDeferredPickup': (l) =>
+      l.shoppingDeferredPickup(placeholderMarker('traveler')),
+  'shoppingDeferredLimit': (l) => l.shoppingDeferredLimit,
+  'shoppingDeferredWaitSaved': (l) =>
+      l.shoppingDeferredWaitSaved(placeholderMarker('traveler')),
+  'shoppingNextTripTitle': (l) => l.shoppingNextTripTitle,
+  'shoppingNextTripWaiting': (l) =>
+      l.shoppingNextTripWaiting(placeholderMarker('sender')),
+  'shoppingNextTripNotChosen': (l) =>
+      l.shoppingNextTripNotChosen(placeholderMarker('sender')),
+  'shoppingNextTripNone': (l) => l.shoppingNextTripNone(
+    placeholderMarker('sender'),
+    placeholderMarker('city'),
+  ),
+  'shoppingNextTripRoute': (l) => l.shoppingNextTripRoute(
+    placeholderMarker('from'),
+    placeholderMarker('to'),
+  ),
+  'shoppingNextTripRoom': (l) => l.shoppingNextTripRoom(
+    placeholderMarker('date'),
+    placeholderMarker('weight'),
+  ),
+  'shoppingNextTripNoRoom': (l) =>
+      l.shoppingNextTripNoRoom(placeholderMarker('date')),
+  'shoppingNextTripAdd': (l) => l.shoppingNextTripAdd,
+  'shoppingNextTripAdded': (l) =>
+      l.shoppingNextTripAdded(placeholderMarker('date')),
+  'errorShoppingNotDeferredTitle': (l) => l.errorShoppingNotDeferredTitle,
+  'errorShoppingNotDeferredMessage': (l) => l.errorShoppingNotDeferredMessage,
+  'errorShoppingMovedToNextTripTitle': (l) =>
+      l.errorShoppingMovedToNextTripTitle,
+  'errorShoppingMovedToNextTripMessage': (l) =>
+      l.errorShoppingMovedToNextTripMessage,
+  'errorShoppingNextTripClientChoiceTitle': (l) =>
+      l.errorShoppingNextTripClientChoiceTitle,
+  'errorShoppingNextTripClientChoiceMessage': (l) =>
+      l.errorShoppingNextTripClientChoiceMessage,
+  'errorShoppingNextTripProblemTitle': (l) =>
+      l.errorShoppingNextTripProblemTitle,
+  'errorShoppingNextTripProblemMessage': (l) =>
+      l.errorShoppingNextTripProblemMessage,
+  'errorShoppingNextTripNotPossibleTitle': (l) =>
+      l.errorShoppingNextTripNotPossibleTitle,
+  'errorShoppingNextTripNotPossibleMessage': (l) =>
+      l.errorShoppingNextTripNotPossibleMessage,
   'shoppingReceptionTitle': (l) =>
       l.shoppingReceptionTitle(placeholderMarker('traveler')),
   'shoppingReceptionDate': (l) =>
@@ -12212,6 +12341,39 @@ const textParameters = <String, List<String>>{
   'shoppingOrderSheetSubtitle': ['traveler'],
   'shoppingOrderDeleteBody': ['traveler'],
   'shoppingOrdersTitle': ['merchant'],
+  'shoppingOrderConfirmSubtitle': ['traveler', 'merchant'],
+  'shoppingOrderConfirmSubtitleBare': ['traveler'],
+  'shoppingCartItemInCart': ['name'],
+  'shoppingSiteDeliverAt': ['traveler', 'city'],
+  'shoppingCopyChipCopied': ['field'],
+  'shoppingTrackToTraveler': ['traveler'],
+  'shoppingTrackAtTraveler': ['traveler'],
+  'shoppingTrackToCity': ['city'],
+  'shoppingTrackAtCity': ['city'],
+  'shoppingTrackLeftBehind': ['city'],
+  'shoppingTrackLeavesIn': ['traveler'],
+  'shoppingTrackLineOrderedAt': ['merchant'],
+  'shoppingTrackLineDeparture': ['city'],
+  'shoppingTrackLinePickup': ['city'],
+  'shoppingTrackAround': ['date'],
+  'shoppingTrackFrom': ['date'],
+  'shoppingTrackAfter': ['date'],
+  'shoppingDeferredLeftBare': ['traveler'],
+  'shoppingNextTripFree': ['date'],
+  'shoppingLateTitle': ['merchant'],
+  'shoppingLateBody': ['traveler'],
+  'shoppingDeferredLeft': ['traveler', 'date'],
+  'shoppingDeferredNextDate': ['date'],
+  'shoppingDeferredWaiting': ['traveler'],
+  'shoppingDeferredPickup': ['traveler'],
+  'shoppingDeferredWaitSaved': ['traveler'],
+  'shoppingNextTripWaiting': ['sender'],
+  'shoppingNextTripNotChosen': ['sender'],
+  'shoppingNextTripNone': ['sender', 'city'],
+  'shoppingNextTripRoute': ['from', 'to'],
+  'shoppingNextTripRoom': ['date', 'weight'],
+  'shoppingNextTripNoRoom': ['date'],
+  'shoppingNextTripAdded': ['date'],
   'shoppingReceptionTitle': ['traveler'],
   'shoppingReceptionDate': ['date'],
   'shoppingReceptionDateWeight': ['date', 'weight'],

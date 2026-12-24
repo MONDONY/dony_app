@@ -112,12 +112,12 @@ void main() {
   );
 
   blocTest<ShoppingOrderCubit, ShoppingOrderState>(
-    'numéro vide ou devise invalide refusés sans appel réseau',
+    'montant nul ou devise invalide refusés sans appel réseau',
     build: () => ShoppingOrderCubit(repository),
     act: (cubit) async {
       await cubit.addOrder(
         'bid-shop-1',
-        const ShoppingOrderInput(orderNumber: '  ', amount: 5, currency: 'EUR'),
+        const ShoppingOrderInput(amount: 0, currency: 'EUR'),
       );
       await cubit.addOrder(
         'bid-shop-1',
@@ -309,7 +309,7 @@ void main() {
 
       await cubit.addOrder(
         'bid-shop-1',
-        const ShoppingOrderInput(orderNumber: ' ', amount: 5, currency: 'EUR'),
+        const ShoppingOrderInput(amount: 0, currency: 'EUR'),
       );
 
       verifyNever(

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show isValidShoppingItemUrl;
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -416,6 +418,21 @@ class ShoppingSiteController {
   Future<void> goToStart() async {
     try {
       await webView.loadRequest(startUrl);
+    } catch (_) {
+      // WebView détruite pendant l'appel : rien à charger.
+    }
+  }
+
+  /// Charge la page d'un article de la liste dans le même écran (« Ouvrir »).
+  /// Mêmes règles que toute navigation du site : une adresse qui n'est pas un
+  /// `https` sûr n'est pas chargée, et compte comme un lien refusé.
+  Future<void> openItem(Uri url) async {
+    if (!isValidShoppingItemUrl(url.toString())) {
+      onBlockedLink?.call();
+      return;
+    }
+    try {
+      await webView.loadRequest(url);
     } catch (_) {
       // WebView détruite pendant l'appel : rien à charger.
     }

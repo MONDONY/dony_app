@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
@@ -15,7 +16,10 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_he
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -43,6 +47,10 @@ class _MockConversationOpenBloc
 
 class _MockBidRepository extends Mock implements BidRepository {}
 
+class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
 const _copyLine =
     'Collez chaque ligne dans le champ de même nom chez le marchand.';
 
@@ -53,6 +61,9 @@ void main() {
     await getIt.reset();
     getIt.registerFactory<ContactRevealBloc>(
       () => ContactRevealBloc(_MockBidRepository()),
+    );
+    getIt.registerFactory<ShoppingNextTripCubit>(
+      () => ShoppingNextTripCubit(_MockShoppingRepository(), _MockAnalytics()),
     );
   });
 
@@ -140,17 +151,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('commandé : « Commande enregistrée », plus de rappel', (
+    testWidgets('commandé : le suivi en quatre dates, plus de rappel', (
       tester,
     ) async {
       await pump(
         tester,
         shoppingTestBid(
-          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+          shopping: shoppingTestView(
+            orders: [shoppingTestOrder(orderedAt: DateTime(2026, 12, 24))],
+          ),
         ),
       );
       expectJourney('Étape 3 sur 3 : Commander');
-      expect(find.text('Commande enregistrée'), findsOneWidget);
+      expect(find.text('En route vers Moussa'), findsOneWidget);
+      // Le grand état le dit déjà : l'en-tête ne le répète pas.
+      expect(find.text('Commande enregistrée'), findsNothing);
+      expect(section('shopping-late'), findsOneWidget);
       expect(section('shopping-reminder'), findsNothing);
       expect(find.textContaining('Vous avez payé'), findsNothing);
     });
@@ -214,7 +230,7 @@ void main() {
       },
     );
 
-    testWidgets('colis reporté : « Reporté » dans l’en-tête', (tester) async {
+    testWidgets('colis reporté : « Resté à Paris »', (tester) async {
       await pump(
         tester,
         shoppingTestBid(
@@ -225,12 +241,30 @@ void main() {
         ),
       );
       expectJourney('Étape 3 sur 3 : Commander');
-      expect(
-        find.descendant(
-          of: section('shopping-progress'),
-          matching: find.text('Reporté'),
+      expect(find.text('Resté à Paris'), findsOneWidget);
+      expect(section('shopping-late'), findsNothing);
+    });
+
+    testWidgets('colis reporté, back du lot 5 : attendre ou annuler sous le '
+        'suivi ; sans commande, aucun « Commander chez »', (tester) async {
+      await pump(
+        tester,
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            state: ShoppingState.deferred,
+            nextTrip: const ShoppingNextTrip(),
+          ),
         ),
-        findsOneWidget,
+      );
+      expect(section('shopping-deferred'), findsOneWidget);
+      expect(section('shopping-reminder'), findsNothing);
+      expect(
+        ShoppingSenderFooter.shows(
+          shoppingTestBid(
+            shopping: shoppingTestView(state: ShoppingState.deferred),
+          ),
+        ),
+        isFalse,
       );
     });
 
@@ -270,29 +304,18 @@ void main() {
         ),
       );
       expectJourney('Étape 3 sur 3 : Commander');
-      expect(
-        find.descendant(
-          of: section('shopping-progress'),
-          matching: find.text('Problème signalé'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Problème signalé'), findsWidgets);
       expect(find.text('Commandez chez le marchand'), findsNothing);
       expect(section('shopping-reminder'), findsNothing);
     });
 
-    testWidgets('en route : « vers votre destinataire », « vers vous » si '
-        'l’expéditeur reçoit lui-même', (tester) async {
+    testWidgets('en route : la ville de retrait, pas de second titre', (
+      tester,
+    ) async {
       await pump(tester, shoppingTestBid(status: 'IN_TRANSIT'));
       expectJourney('Les 3 étapes sont faites');
-      expect(find.text('En route vers votre destinataire'), findsOneWidget);
-      expect(find.text('En route vers vous'), findsNothing);
-
-      await pump(
-        tester,
-        shoppingTestBid(status: 'IN_TRANSIT', recipientIsSender: true),
-      );
-      expect(find.text('En route vers vous'), findsOneWidget);
+      expect(find.text('En route vers Dakar'), findsOneWidget);
+      expect(find.text('En route vers votre destinataire'), findsNothing);
     });
 
     for (final status in ['ARRIVED', 'COMPLETED', 'DELIVERED']) {

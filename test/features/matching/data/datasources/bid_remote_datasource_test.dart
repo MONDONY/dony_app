@@ -496,6 +496,31 @@ void main() {
       expect(capturedData, isNull);
     });
 
+    test('trajet montré envoyé seulement quand il est donné', () async {
+      final sent = <Object?>[];
+      when(
+        () => mockDio.put(
+          '/bids/bid-001/cancel',
+          data: any(named: 'data'),
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer((invocation) async {
+        sent.add(invocation.namedArguments[#queryParameters]);
+        return _ok({
+          ..._bidJson,
+          'status': 'CANCELLED',
+        }, '/bids/bid-001/cancel');
+      });
+
+      await datasource.cancelBid('bid-001');
+      await datasource.cancelBid('bid-001', shownTripId: 'ann-1');
+
+      expect(sent, [
+        null,
+        {'announcementId': 'ann-1'},
+      ]);
+    });
+
     test('cancelBid with reason sends reason in PUT body', () async {
       final cancelled = {..._bidJson, 'status': 'CANCELLED'};
       dynamic capturedData;

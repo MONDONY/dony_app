@@ -924,7 +924,7 @@ void main() {
       expect(opened.last.$1, '/bids/a');
     });
 
-    // Une boutique ouverte par sa tuile propose aussi « J'ai passé commande »
+    // Une boutique ouverte par sa tuile propose aussi « C'est commandé »
     // pour le colis : au retour, il ne doit plus être « À commander ».
     testWidgets('a site opened from elsewhere on the home refreshes the '
         'parcels to order too', (tester) async {

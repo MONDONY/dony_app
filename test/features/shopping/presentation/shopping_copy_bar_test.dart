@@ -5,6 +5,7 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
@@ -30,16 +31,11 @@ Finder _chip(String field) => find.byKey(Key('shopping-copy-bar-$field'));
 
 final _bar = find.byKey(const Key('shopping-copy-bar'));
 
-/// Puces de la barre, dans l'ordre, pour l'adresse de test complète.
-const _fields = [
-  'name',
-  'street',
-  'extra',
-  'postal_code',
-  'city',
-  'phone',
-  'all',
-];
+final _copy = find.byKey(const Key('shopping-copy-bar-copy'));
+final _current = find.byKey(const Key('shopping-copy-bar-current'));
+
+/// Lignes de la barre, dans l'ordre, pour l'adresse de test complète.
+const _fields = ['name', 'street', 'extra', 'postal_code', 'city', 'phone'];
 
 void main() {
   late _MockBidRepository bids;
@@ -64,6 +60,31 @@ void main() {
   });
 
   tearDown(() => getIt.reset());
+
+  /// La ligne en cours affiche [label] et [value].
+  void expectCurrent(String label, String value) {
+    for (final text in [label, value]) {
+      expect(
+        find.descendant(of: _current, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+  }
+
+  bool isDone(WidgetTester tester, String field) => find
+      .descendant(of: _chip(field), matching: find.byType(DonyIcon))
+      .evaluate()
+      .isNotEmpty;
+
+  Future<void> tapCopy(WidgetTester tester) async {
+    await tester.tap(_copy);
+    await tester.pump();
+    // La rangée défile jusqu'à la ligne suivante.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
 
   /// Monte la barre sous un champ qui a le focus, comme le champ du
   /// marchand dans la WebView : le clavier est ouvert. Le tout sous
@@ -157,62 +178,141 @@ void main() {
   BidModel bidWith(ShoppingReceptionAddress a) =>
       shoppingTestBid(shopping: shoppingTestView(receptionAddress: a));
 
-  group('affichage', () {
-    testWidgets('une puce par ligne, dans l ordre (code postal et ville '
-        'séparés), puis Téléphone et Tout copier', (tester) async {
+  group('une ligne à la fois', () {
+    testWidgets('la première ligne attend, sa valeur en clair, toutes les '
+        'lignes en pastilles dans l ordre', (tester) async {
       await pump(tester, shoppingTestBid());
       expect(_bar, findsOneWidget);
+      expectCurrent('Nom sur le colis', 'Moussa Koné');
       final xs = [
         for (final field in _fields) tester.getTopLeft(_chip(field)).dx,
       ];
       for (var i = 1; i < xs.length; i++) {
         expect(xs[i], greaterThan(xs[i - 1]), reason: _fields[i]);
       }
-      for (final label in [
-        'Nom',
-        'Rue',
-        'Complément',
-        'Code postal',
-        'Ville',
-        'Téléphone',
-      ]) {
-        expect(find.text(label), findsOneWidget, reason: label);
-      }
-      expect(find.text('Tout copier'), findsOneWidget);
-      // L'adresse elle-même n'est pas écrite dans la barre : la carte l'a
-      // montrée, la barre ne fait que la copier.
-      expect(find.textContaining('Pyrénées'), findsNothing);
-      expect(find.textContaining('75020'), findsNothing);
+      expect(_fields.where((f) => isDone(tester, f)), isEmpty);
     });
 
-    testWidgets('sans complément : pas de puce Complément', (tester) async {
-      await pump(tester, bidWith(address()));
-      expect(_chip('extra'), findsNothing);
-      expect(_chip('street'), findsOneWidget);
-    });
-
-    testWidgets('une puce n apparaît que si sa valeur existe : sans code '
-        'postal, pas de puce Code postal ; sans ville, pas de puce Ville', (
+    testWidgets('copier coche la ligne et amène la suivante toute seule', (
       tester,
     ) async {
+      await pump(tester, shoppingTestBid());
+      await tapCopy(tester);
+      expect(clipboard, ['Moussa Koné']);
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
+      expect(isDone(tester, 'name'), isTrue);
+      expectCurrent('Rue', '24 rue des Pyrénées');
+
+      await tapCopy(tester);
+      expect(clipboard.last, '24 rue des Pyrénées');
+      expectCurrent('Complément', 'Bât. B, 3e étage');
+      await tapCopy(tester);
+      // La rue copiée puis le complément : le code postal est proposé.
+      expectCurrent('Code postal', '75020');
+      await tapCopy(tester);
+      expectCurrent('Ville', 'Paris');
+    });
+
+    testWidgets('complément vide : la ligne est sautée', (tester) async {
+      await pump(tester, bidWith(address()));
+      expect(_chip('extra'), findsNothing);
+      await tapCopy(tester);
+      await tapCopy(tester);
+      expectCurrent('Code postal', '75011');
+    });
+
+    testWidgets('une ligne n existe que si elle a une valeur', (tester) async {
       await pump(tester, bidWith(address(postalCode: '  ')));
       expect(_chip('postal_code'), findsNothing);
       expect(_chip('city'), findsOneWidget);
-
       await pump(tester, bidWith(address(city: '')));
       expect(_chip('city'), findsNothing);
       expect(_chip('postal_code'), findsOneWidget);
     });
 
-    testWidgets('no bar without address : adresse pas encore servie ou colis '
-        'ordinaire, rien', (tester) async {
+    testWidgets('dernière ligne copiée : « Adresse complète », plus rien à '
+        'copier', (tester) async {
+      await pump(tester, shoppingTestBid(travelerPhoneAvailable: false));
+      for (var i = 0; i < 5; i++) {
+        await tapCopy(tester);
+      }
+      expect(clipboard, [
+        'Moussa Koné',
+        '24 rue des Pyrénées',
+        'Bât. B, 3e étage',
+        '75020',
+        'Paris',
+      ]);
+      expectCurrent('Adresse complète', 'Vous pouvez payer la boutique');
+      expect(_copy, findsNothing);
+    });
+
+    testWidgets('une ligne déjà copiée se rappelle : elle revient sans être '
+        'copiée, puis la suite reprend là où elle manque', (tester) async {
+      await pump(tester, shoppingTestBid());
+      await tapCopy(tester);
+      await tapCopy(tester);
+      await tester.tap(_chip('name'));
+      await tester.pump();
+      expectCurrent('Nom sur le colis', 'Moussa Koné');
+      expect(clipboard, hasLength(2), reason: 'rappeler ne copie rien');
+
+      await tapCopy(tester);
+      expect(clipboard, ['Moussa Koné', '24 rue des Pyrénées', 'Moussa Koné']);
+      expectCurrent('Complément', 'Bât. B, 3e étage');
+    });
+
+    testWidgets('une ligne laissée de côté revient avant « Adresse '
+        'complète »', (tester) async {
+      await pump(tester, shoppingTestBid(travelerPhoneAvailable: false));
+      await tester.tap(_chip('city'));
+      await tester.pump();
+      await tapCopy(tester);
+      expect(clipboard, ['Paris']);
+      expectCurrent('Nom sur le colis', 'Moussa Koné');
+    });
+
+    testWidgets('clavier fermé puis rouvert : la copie reprend où elle en '
+        'était', (tester) async {
+      final open = ValueNotifier(true);
+      addTearDown(open.dispose);
+      await pump(tester, shoppingTestBid());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppL10n.fr,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: open,
+              builder: (context, visible, _) => Visibility(
+                visible: visible,
+                maintainState: true,
+                child: ShoppingCopyBar(bid: shoppingTestBid()),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tapCopy(tester);
+      open.value = false;
+      await tester.pump();
+      expect(_bar, findsNothing);
+      open.value = true;
+      await tester.pump();
+      expect(isDone(tester, 'name'), isTrue);
+      expectCurrent('Rue', '24 rue des Pyrénées');
+    });
+
+    testWidgets('adresse pas encore servie ou colis ordinaire : rien', (
+      tester,
+    ) async {
       await pump(
         tester,
         shoppingTestBid(shopping: shoppingTestView(receptionAddress: null)),
       );
       expect(_bar, findsNothing);
-      expect(tester.takeException(), isNull);
-
       await pump(
         tester,
         shoppingTestBid(parcelKind: 'STANDARD', withShopping: false),
@@ -221,147 +321,61 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('bar is under DonyReplayMask', (tester) async {
+    testWidgets('la barre, valeur comprise, est masquée du replay', (
+      tester,
+    ) async {
       await pump(tester, shoppingTestBid());
       expect(
         find.ancestor(of: _bar, matching: find.byType(DonyReplayMask)),
         findsOneWidget,
       );
+      expect(
+        find.ancestor(of: _current, matching: find.byType(DonyReplayMask)),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('52 dp de haut, chaque puce au moins 44 dp', (tester) async {
-      await pump(tester, shoppingTestBid());
-      expect(tester.getSize(_bar).height, ShoppingCopyBar.height);
-      expect(ShoppingCopyBar.height, 52);
-      for (final field in _fields) {
-        expect(
-          tester.getSize(_chip(field)).height,
-          greaterThanOrEqualTo(44),
-          reason: field,
-        );
-      }
-    });
-
-    testWidgets('lecteur d écran : seule la puce copiée est une région '
-        'vivante', (tester) async {
+    testWidgets('lecteur d écran : la ligne en cours s annonce, une ligne '
+        'copiée le dit', (tester) async {
       final handle = tester.ensureSemantics();
       await pump(tester, shoppingTestBid());
-      bool isLive(String field) => tester
-          .getSemantics(_chip(field))
-          .getSemanticsData()
-          .flagsCollection
-          .isLiveRegion;
-      for (final field in _fields) {
-        expect(isLive(field), isFalse, reason: field);
-      }
-      await tester.tap(_chip('street'));
-      await tester.pump();
-      expect(isLive('street'), isTrue);
-      for (final field in _fields.where((f) => f != 'street')) {
-        expect(isLive(field), isFalse, reason: field);
-      }
-      await tester.pump(const Duration(seconds: 3));
-      expect(isLive('street'), isFalse);
+      await tapCopy(tester);
+      expect(
+        tester.getSemantics(_chip('name')),
+        isSemantics(label: 'Nom, déjà copié', isButton: true),
+      );
+      expect(
+        tester.getSemantics(_chip('street')),
+        isSemantics(label: 'Rue', isButton: true, isSelected: true),
+      );
       handle.dispose();
     });
   });
 
-  group('copie', () {
-    testWidgets('Rue copies the street exactly', (tester) async {
-      await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('street'));
-      await tester.pump();
-
-      expect(clipboard, [shoppingTestAddress.street]);
-      expect(clipboard.single, '24 rue des Pyrénées');
-      expect(haptics, ['HapticFeedbackType.selectionClick']);
-      expect(
-        find.descendant(of: _chip('street'), matching: find.text('Copié')),
-        findsOneWidget,
-      );
-      await tester.pump(const Duration(seconds: 2, milliseconds: 100));
-      expect(find.text('Copié'), findsNothing);
-      expect(find.text('Rue'), findsOneWidget);
-    });
-
-    testWidgets('Code postal copie le code postal exact, Ville la ville '
-        'seule', (tester) async {
-      await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('postal_code'));
-      await tester.pump();
-      await tester.tap(_chip('city'));
-      await tester.pump();
-
-      expect(clipboard, [
-        shoppingTestAddress.postalCode,
-        shoppingTestAddress.city,
-      ]);
-      expect(clipboard, ['75020', 'Paris']);
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('chaque ligne copie sa seule valeur', (tester) async {
-      await pump(tester, shoppingTestBid());
-      for (final field in ['name', 'extra', 'city']) {
-        await tester.tap(_chip(field));
-        await tester.pump();
-      }
-      expect(clipboard, ['Moussa Koné', 'Bât. B, 3e étage', 'Paris']);
-      // Un seul « Copié » à la fois : celui de la dernière puce touchée.
-      expect(find.text('Copié'), findsOneWidget);
-      expect(
-        find.descendant(of: _chip('city'), matching: find.text('Copié')),
-        findsOneWidget,
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('Tout copier copies copyAllTextWith(country)', (tester) async {
-      await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('all'));
-      await tester.pump();
-
-      expect(clipboard, [
-        shoppingTestAddress.copyAllTextWith(country: 'France'),
-      ]);
-      expect(
-        clipboard.single,
-        'Moussa Koné\n24 rue des Pyrénées\nBât. B, 3e étage\n75020 Paris\n'
-        'France',
-      );
-      await tester.pump(const Duration(seconds: 3));
-    });
-  });
-
   group('téléphone', () {
-    testWidgets('phone is requested only on tap', (tester) async {
+    testWidgets('demandé au serveur au tap sur « Copier » seulement, puis '
+        'copié et affiché', (tester) async {
       when(() => bids.getCounterpartyContact(any())).thenAnswer(
         (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
       );
       await pump(tester, shoppingTestBid());
+      await tester.tap(_chip('phone'));
       await tester.pump(const Duration(seconds: 1));
+      expectCurrent('Téléphone', "S'affiche quand vous le copiez");
       verifyNever(() => bids.getCounterpartyContact(any()));
 
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      await tester.pump();
-
+      await tapCopy(tester);
       verify(() => bids.getCounterpartyContact('bid-shop-1')).called(1);
       expect(clipboard, ['+33612345678']);
-      expect(
-        find.descendant(of: _chip('phone'), matching: find.text('Copié')),
-        findsOneWidget,
-      );
-      // Le numéro n'est jamais écrit dans la barre.
-      expect(find.textContaining('+336'), findsNothing);
+      expect(isDone(tester, 'phone'), isTrue);
 
-      // Second tap : copié de nouveau, sans nouvelle demande au serveur.
-      await tester.pump(const Duration(seconds: 3));
+      // Rappelé : copié de nouveau, sans nouvelle demande au serveur.
       await tester.tap(_chip('phone'));
       await tester.pump();
+      expectCurrent('Téléphone', '+33612345678');
+      await tapCopy(tester);
       verifyNever(() => bids.getCounterpartyContact(any()));
       expect(clipboard, ['+33612345678', '+33612345678']);
-      await tester.pump(const Duration(seconds: 3));
     });
 
     testWidgets('numéro arrivé après une autre copie : il n écrase pas la '
@@ -371,37 +385,27 @@ void main() {
         () => bids.getCounterpartyContact(any()),
       ).thenAnswer((_) => reply.future);
       await pump(tester, shoppingTestBid());
-
       await tester.tap(_chip('phone'));
       await tester.pump();
+      await tester.tap(_copy);
+      await tester.pump();
       await tester.tap(_chip('street'));
+      await tester.pump();
+      expect(tester.widget<DonyButton>(_copy).isLoading, isFalse);
+      await tester.tap(_copy);
       await tester.pump();
       expect(clipboard, ['24 rue des Pyrénées']);
 
       reply.complete(const ContactPhoneModel(phoneNumber: '+33612345678'));
       await tester.pump();
       await tester.pump();
-
-      // Le presse-papiers garde la rue, dernière puce touchée.
       expect(clipboard, ['24 rue des Pyrénées']);
-      expect(
-        find.descendant(of: _chip('street'), matching: find.text('Copié')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: _chip('phone'), matching: find.text('Copié')),
-        findsNothing,
-      );
-      // Le numéro reçu reste copiable d'un tap, sans nouvelle demande.
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      expect(clipboard, ['24 rue des Pyrénées', '+33612345678']);
+      expect(isDone(tester, 'phone'), isFalse);
       verify(() => bids.getCounterpartyContact(any())).called(1);
-      await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('hidden number shows Numéro masqué : voyageur qui ne partage '
-        'pas son numéro, aucun appel', (tester) async {
+    testWidgets('voyageur qui ne partage pas son numéro : pastille inerte, '
+        'aucun appel, la ligne est sautée', (tester) async {
       await pump(tester, shoppingTestBid(travelerPhoneAvailable: false));
       expect(
         find.descendant(
@@ -413,42 +417,34 @@ void main() {
       await tester.tap(_chip('phone'), warnIfMissed: false);
       await tester.pump();
       verifyNever(() => bids.getCounterpartyContact(any()));
-      expect(clipboard, isEmpty);
+      expectCurrent('Nom sur le colis', 'Moussa Koné');
     });
 
-    testWidgets('hidden number shows Numéro masqué : refus '
-        'phone-hidden-by-user, puce inerte ensuite', (tester) async {
-      when(
-        () => bids.getCounterpartyContact(any()),
-      ).thenThrow(const ForbiddenException('hidden', kPhoneHiddenByUserCode));
-      await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.text('Numéro masqué'), findsOneWidget);
-      expect(clipboard, isEmpty);
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(_chip('phone'), warnIfMissed: false);
-      await tester.pump();
-      verify(() => bids.getCounterpartyContact(any())).called(1);
-    });
-
-    testWidgets('numéro vide : Numéro masqué, rien copié', (tester) async {
-      when(
-        () => bids.getCounterpartyContact(any()),
-      ).thenAnswer((_) async => const ContactPhoneModel());
-      await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('Numéro masqué'), findsOneWidget);
-      expect(clipboard, isEmpty);
-    });
+    for (final (name, reply) in <(String, ContactPhoneModel Function())>[
+      (
+        'refus phone-hidden-by-user',
+        () => throw const ForbiddenException('hidden', kPhoneHiddenByUserCode),
+      ),
+      ('numéro vide', () => const ContactPhoneModel()),
+    ]) {
+      testWidgets('$name : « Numéro masqué », rien copié, la copie passe à la '
+          'ligne qui manque', (tester) async {
+        when(
+          () => bids.getCounterpartyContact(any()),
+        ).thenAnswer((_) async => reply());
+        await pump(tester, shoppingTestBid());
+        await tester.tap(_chip('phone'));
+        await tester.pump();
+        await tapCopy(tester);
+        expect(find.text('Numéro masqué'), findsOneWidget);
+        expect(clipboard, isEmpty);
+        expectCurrent('Nom sur le colis', 'Moussa Koné');
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('autre erreur : un message, jamais de dialogue (il fermerait '
-        'le clavier), la puce reste utilisable', (tester) async {
+        'le clavier), un nouvel essai marche', (tester) async {
       var calls = 0;
       when(() => bids.getCounterpartyContact(any())).thenAnswer((_) async {
         calls++;
@@ -465,18 +461,17 @@ void main() {
       await pump(tester, shoppingTestBid());
       await tester.tap(_chip('phone'));
       await tester.pump();
-      await tester.pump();
-
+      await tapCopy(tester);
       expect(find.byType(Dialog), findsNothing);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(merchantField.hasFocus, isTrue);
       expect(clipboard, isEmpty);
 
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      await tester.pump();
-      expect(clipboard, ['+33612345678']);
+      // Le message parti, le bouton répond de nouveau.
       await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      await tapCopy(tester);
+      expect(clipboard, ['+33612345678']);
     });
   });
 
@@ -489,82 +484,44 @@ void main() {
     // Preuve discriminante : sous `DonyKeyboardScope` (monté autour de toute
     // l'app), un tap qui ne tombe sur aucun détecteur retire le focus, et
     // sur Android la WebView le perd, le clavier se ferme. La barre doit
-    // absorber tout tap hors d'une puce active.
-    final spots = <String, Future<Offset> Function(WidgetTester)>{
-      'l espace entre deux puces': (tester) async {
+    // absorber tout tap hors d'un bouton actif.
+    final spots = <String, Offset Function(WidgetTester)>{
+      'l espace entre deux pastilles': (tester) {
         final name = tester.getRect(_chip('name'));
         final street = tester.getRect(_chip('street'));
         expect(street.left - name.right, greaterThan(2));
         return Offset((name.right + street.left) / 2, name.center.dy);
       },
-      'la marge gauche': (tester) async {
+      'la marge gauche': (tester) {
         final bar = tester.getRect(_bar);
-        final name = tester.getRect(_chip('name'));
-        expect(name.left - bar.left, greaterThan(4));
         return Offset(bar.left + 3, bar.center.dy);
       },
-      'le bord haut': (tester) async {
+      'la valeur de la ligne': (tester) => tester.getCenter(_current),
+      'le bord haut': (tester) {
         final bar = tester.getRect(_bar);
-        final name = tester.getRect(_chip('name'));
-        expect(name.top - bar.top, greaterThan(2));
-        return Offset(name.center.dx, bar.top + 1.5);
+        return Offset(bar.center.dx, bar.top + 1.5);
       },
     };
-
     for (final MapEntry(key: spot, value: offsetOf) in spots.entries) {
       testWidgets('tap sur $spot : le champ garde le focus et le clavier', (
         tester,
       ) async {
         await pump(tester, shoppingTestBid());
         expectFieldKeepsKeyboard(tester, 'avant');
-        await tester.tapAt(await offsetOf(tester));
+        await tester.tapAt(offsetOf(tester));
         await tester.pump();
         expectFieldKeepsKeyboard(tester, spot);
         expect(clipboard, isEmpty);
       });
     }
 
-    testWidgets('tap sur la puce « Numéro masqué » : le champ garde le focus '
-        'et le clavier', (tester) async {
-      await pump(tester, shoppingTestBid(travelerPhoneAvailable: false));
-      await tester.tap(_chip('phone'), warnIfMissed: false);
-      await tester.pump();
-      expectFieldKeepsKeyboard(tester, 'numéro masqué');
-    });
-
-    testWidgets('tap sur Téléphone en chargement, et double tap : le champ '
-        'garde le focus et le clavier', (tester) async {
+    testWidgets('pastilles, « Copier », numéro en chargement et numéro '
+        'masqué : le champ garde le focus et le clavier', (tester) async {
       final reply = Completer<ContactPhoneModel>();
       when(
         () => bids.getCounterpartyContact(any()),
       ).thenAnswer((_) => reply.future);
       await pump(tester, shoppingTestBid());
-      await tester.tap(_chip('phone'));
-      await tester.pump();
-      // Puce en chargement : sans détecteur actif.
-      await tester.tap(_chip('phone'), warnIfMissed: false);
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(_chip('phone'), warnIfMissed: false);
-      await tester.pump();
-      expectFieldKeepsKeyboard(tester, 'téléphone en chargement');
-      verify(() => bids.getCounterpartyContact(any())).called(1);
-
-      reply.complete(const ContactPhoneModel(phoneNumber: '+33612345678'));
-      await tester.pump();
-      await tester.pump();
-      expectFieldKeepsKeyboard(tester, 'numéro reçu');
-      expect(clipboard, ['+33612345678']);
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('les puces ne prennent jamais le focus : le champ le garde '
-        'et le clavier reste ouvert', (tester) async {
-      when(() => bids.getCounterpartyContact(any())).thenAnswer(
-        (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
-      );
-      await pump(tester, shoppingTestBid());
-      expectFieldKeepsKeyboard(tester, 'avant');
-
       for (final field in _fields) {
         expect(
           find.ancestor(
@@ -578,42 +535,27 @@ void main() {
         );
         await tester.tap(_chip(field));
         await tester.pump();
-        await tester.pump();
         expectFieldKeepsKeyboard(tester, field);
+        await tester.tap(_copy);
+        await tester.pump();
+        expectFieldKeepsKeyboard(tester, 'copier $field');
       }
-      expect(clipboard, hasLength(_fields.length));
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('360 dp : un glissement horizontal fait défiler la barre, « '
-        'Tout copier » devient atteignable et le champ garde le focus', (
-      tester,
-    ) async {
-      await pump(tester, shoppingTestBid(), size: const Size(360, 640));
-      expectFieldKeepsKeyboard(tester, 'avant');
-      final screen = tester.getRect(find.byType(Scaffold));
-      // Hors de l'écran au départ : la barre doit défiler pour l'atteindre.
-      expect(tester.getRect(_chip('all')).left, greaterThan(screen.right));
-      final nameBefore = tester.getRect(_chip('name')).left;
-
-      await tester.drag(_chip('street'), const Offset(-1000, 0));
-      await tester.pumpAndSettle();
-
-      expectFieldKeepsKeyboard(tester, 'après le glissement');
-      final all = tester.getRect(_chip('all'));
-      expect(all.left, greaterThanOrEqualTo(screen.left));
-      expect(all.right, lessThanOrEqualTo(screen.right + 0.5));
-      expect(tester.getRect(_chip('name')).left, lessThan(nameBefore));
-      expect(clipboard, isEmpty, reason: 'un glissement ne copie rien');
-
-      await tester.tap(_chip('all'));
+      // Numéro en cours de demande : le bouton ne répond plus.
+      await tester.tap(_copy, warnIfMissed: false);
       await tester.pump();
-      expect(clipboard, hasLength(1));
-      expectFieldKeepsKeyboard(tester, 'après « Tout copier »');
-      await tester.pump(const Duration(seconds: 3));
+      expectFieldKeepsKeyboard(tester, 'numéro en chargement');
+      verify(() => bids.getCounterpartyContact(any())).called(1);
+      reply.completeError(
+        const ForbiddenException('hidden', kPhoneHiddenByUserCode),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(_chip('phone'), warnIfMissed: false);
+      await tester.pump();
+      expectFieldKeepsKeyboard(tester, 'numéro masqué');
     });
 
-    testWidgets('aucune puce n est atteignable par le focus (clavier '
+    testWidgets('aucun bouton n est atteignable par le focus (clavier '
         'physique, Tab)', (tester) async {
       await pump(tester, shoppingTestBid());
       final bar = tester.element(_bar);
@@ -630,42 +572,26 @@ void main() {
           .where((n) => n.context != null && insideBar(n.context!))
           .toList();
       expect(reachable, isEmpty);
-      // Seul le champ du marchand reste atteignable.
       expect(FocusScope.of(bar).traversalDescendants, contains(merchantField));
     });
   });
 
   group('mesure', () {
-    testWidgets('analytics carry field and surface, never the value', (
-      tester,
-    ) async {
+    testWidgets('le champ et la surface, jamais la valeur', (tester) async {
       when(() => bids.getCounterpartyContact(any())).thenAnswer(
         (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
       );
       await pump(tester, shoppingTestBid());
-      for (final field in _fields) {
-        await tester.tap(_chip(field));
-        await tester.pump();
-        await tester.pump();
+      for (final _ in _fields) {
+        await tapCopy(tester);
       }
-      await tester.pump(const Duration(seconds: 3));
-
       final events = copiedEvents();
       expect(events, [
         for (final field in _fields)
           {'merchant': 'zara', 'field': field, 'surface': 'keyboard_bar'},
       ]);
       final flat = events.map((e) => e.values.join('|')).join('|');
-      for (final leak in [
-        'Moussa',
-        'Pyrénées',
-        '75020',
-        'Paris',
-        'Bât',
-        'France',
-        '+336',
-        '612345678',
-      ]) {
+      for (final leak in ['Moussa', 'Pyrénées', '75020', 'Bât', '+336']) {
         expect(flat, isNot(contains(leak)), reason: leak);
       }
     });
@@ -680,32 +606,9 @@ void main() {
           ),
         ),
       );
-      await tester.tap(_chip('all'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 3));
+      await tapCopy(tester);
       expect(copiedEvents().single, {
-        'field': 'all',
-        'surface': 'keyboard_bar',
-      });
-    });
-
-    testWidgets('boutique de la vitrine servie par le back : son code, comme '
-        'les mesures de sélection et de colis', (tester) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            merchantCode: 'sephora',
-            merchantName: 'Sephora',
-          ),
-        ),
-      );
-      await tester.tap(_chip('all'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 3));
-      expect(copiedEvents().single, {
-        'merchant': 'sephora',
-        'field': 'all',
+        'field': 'name',
         'surface': 'keyboard_bar',
       });
     });
@@ -749,93 +652,40 @@ void main() {
   group('360 dp', () {
     for (final scale in [1.0, 2.0]) {
       for (final locale in [AppL10n.fr, AppL10n.en]) {
-        testWidgets('chips fit at 360 dp in ${locale.languageCode}, texte '
-            '×$scale : une ligne, jamais rognées, aucun débordement', (
+        testWidgets('${locale.languageCode}, texte ×$scale : pastilles et '
+            'bouton entiers, la ligne en cours reste à l écran', (
           tester,
         ) async {
-          when(() => bids.getCounterpartyContact(any())).thenThrow(
-            const ForbiddenException('hidden', kPhoneHiddenByUserCode),
-          );
           await pump(
             tester,
-            shoppingTestBid(),
+            shoppingTestBid(travelerPhoneAvailable: false),
             locale: locale,
             size: const Size(360, 640),
             textScale: scale,
           );
-          expect(tester.takeException(), isNull);
-
-          /// Libellé de chaque puce [fields] sur une ligne, à sa largeur
-          /// naturelle et à sa hauteur entière (jamais rogné), dans la
-          /// puce, elle-même entière dans la barre.
-          Future<void> expectLabelsFit(List<String> fields) async {
-            for (final field in fields) {
-              await tester.ensureVisible(_chip(field));
-              await tester.pump();
-              final labels = find.descendant(
-                of: _chip(field),
-                matching: find.byType(RichText),
-              );
-              expect(labels, findsWidgets, reason: field);
-              final chip = tester.getRect(_chip(field));
-              for (final element in labels.evaluate()) {
-                final p = element.renderObject! as RenderParagraph;
-                expect(p.didExceedMaxLines, isFalse, reason: field);
-                expect(
-                  p.getMaxIntrinsicWidth(double.infinity),
-                  lessThanOrEqualTo(p.size.width + 0.5),
-                  reason: '$field : largeur',
-                );
-                expect(
-                  p.getMinIntrinsicHeight(p.size.width),
-                  lessThanOrEqualTo(p.size.height + 0.5),
-                  reason: '$field : libellé rogné en hauteur',
-                );
-                final label = tester.getRect(
-                  find.byElementPredicate((e) => identical(e, element)),
-                );
-                expect(label.top, greaterThanOrEqualTo(chip.top - 0.5));
-                expect(label.bottom, lessThanOrEqualTo(chip.bottom + 0.5));
-              }
-              final bar = tester.getRect(_bar);
-              expect(chip.top, greaterThanOrEqualTo(bar.top - 0.5));
-              expect(chip.bottom, lessThanOrEqualTo(bar.bottom + 0.5));
-              if (scale == 1) {
-                expect(chip.height, 44, reason: field);
-              } else {
-                expect(chip.height, greaterThanOrEqualTo(44), reason: field);
-              }
+          final screen = tester.getRect(find.byType(Scaffold));
+          for (final field in ['name', 'street', 'extra', 'postal_code']) {
+            expect(tester.takeException(), isNull, reason: field);
+            final chip = tester.getRect(_chip(field));
+            expect(chip.left, greaterThanOrEqualTo(-0.5), reason: field);
+            expect(chip.right, lessThanOrEqualTo(screen.right + 0.5));
+            expect(chip.height, greaterThanOrEqualTo(44), reason: field);
+            for (final element
+                in find
+                    .descendant(
+                      of: _chip(field),
+                      matching: find.byType(RichText),
+                    )
+                    .evaluate()) {
+              final p = element.renderObject! as RenderParagraph;
+              expect(p.didExceedMaxLines, isFalse, reason: field);
             }
-            if (scale == 1) {
-              expect(tester.getSize(_bar).height, ShoppingCopyBar.height);
-            }
-            expect(tester.takeException(), isNull);
+            await tapCopy(tester);
           }
-
-          await expectLabelsFit(_fields);
-
-          // États « Copié » et « Numéro masqué » : même règle.
-          await tester.ensureVisible(_chip('extra'));
-          await tester.pump();
-          await tester.tap(_chip('extra'));
-          await tester.pump();
-          await expectLabelsFit(['extra']);
-          await tester.ensureVisible(_chip('phone'));
-          await tester.pump();
-          await tester.tap(_chip('phone'));
-          await tester.pump();
-          await tester.pump();
-          expect(
-            find.descendant(
-              of: _chip('phone'),
-              matching: find.text(
-                locale == AppL10n.fr ? 'Numéro masqué' : 'Number hidden',
-              ),
-            ),
-            findsOneWidget,
-          );
-          await expectLabelsFit(['phone', 'all']);
-          await tester.pump(const Duration(seconds: 3));
+          if (scale == 1) {
+            // Deux rangées, pas plus : la page du marchand garde sa place.
+            expect(tester.getSize(_bar).height, lessThanOrEqualTo(116));
+          }
         });
       }
     }

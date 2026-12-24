@@ -31232,7 +31232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingOpenShop => 'Open the shop';
 
   @override
-  String get shoppingOrderPlaced => 'I\'ve placed my order';
+  String get shoppingOrderPlaced => 'I\'ve ordered';
 
   @override
   String get shoppingShopOpenFailed =>
@@ -31265,7 +31265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderMoreHelp =>
-      'Date given by the shop, tracking link and screenshot. You can add them later.';
+      'Date given by the shop and tracking link. You can add them later.';
 
   @override
   String get shoppingOrderAmountLabel => 'Amount paid';
@@ -31372,6 +31372,328 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOrderAdd => 'Add another order';
+
+  @override
+  String get shoppingOrderConfirmTitle => 'Have you ordered?';
+
+  @override
+  String shoppingOrderConfirmSubtitle(String traveler, String merchant) {
+    return 'We\'ll tell $traveler that a $merchant parcel is on its way.';
+  }
+
+  @override
+  String shoppingOrderConfirmSubtitleBare(String traveler) {
+    return 'We\'ll tell $traveler that a parcel is on its way.';
+  }
+
+  @override
+  String get shoppingOrderConfirmYes => 'Yes, I\'ve ordered';
+
+  @override
+  String get shoppingOrderConfirmNo => 'Not yet';
+
+  @override
+  String get shoppingOrderCaptureHelp =>
+      'The \"Thank you for your order\" page is enough';
+
+  @override
+  String get shoppingOrderCaptureAddShort => 'Add a screenshot';
+
+  @override
+  String get shoppingOrderNumberOr => 'Or the order number';
+
+  @override
+  String get shoppingOrderAddLater => 'Optional, you can add it later.';
+
+  @override
+  String get shoppingOrderNumberRequired => 'Enter the order number.';
+
+  @override
+  String get shoppingNextTripFull =>
+      'This trip no longer has enough room for this parcel.';
+
+  @override
+  String get shoppingOrderAddNumber => 'Add the number';
+
+  @override
+  String get shoppingCartPanelTitle => 'Put these items in your cart';
+
+  @override
+  String shoppingCartPanelProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String shoppingCartPanelDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Your $count items are in the cart',
+      one: 'Your item is in the cart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingCartPanelExpand => 'Show the list';
+
+  @override
+  String get shoppingCartPanelCollapse => 'Hide the list';
+
+  @override
+  String get shoppingCartItemOpen => 'Open';
+
+  @override
+  String get shoppingCartItemDone => 'Done';
+
+  @override
+  String shoppingCartItemInCart(String name) {
+    return '$name, in the cart';
+  }
+
+  @override
+  String shoppingSiteDeliverAt(String traveler, String city) {
+    return 'Ship to $traveler, in $city';
+  }
+
+  @override
+  String get shoppingSiteAddressButton => 'Address';
+
+  @override
+  String get shoppingCopyPhoneOnTap => 'Shown when you copy it';
+
+  @override
+  String get shoppingCopyComplete => 'Address complete';
+
+  @override
+  String get shoppingCopyCompleteBody => 'You can pay the shop';
+
+  @override
+  String shoppingCopyChipCopied(String field) {
+    return '$field, already copied';
+  }
+
+  @override
+  String shoppingTrackToTraveler(String traveler) {
+    return 'On its way to $traveler';
+  }
+
+  @override
+  String shoppingTrackAtTraveler(String traveler) {
+    return 'Safe with $traveler';
+  }
+
+  @override
+  String shoppingTrackToCity(String city) {
+    return 'On its way to $city';
+  }
+
+  @override
+  String shoppingTrackAtCity(String city) {
+    return 'In $city';
+  }
+
+  @override
+  String get shoppingTrackDelivered => 'Delivered';
+
+  @override
+  String shoppingTrackLeftBehind(String city) {
+    return 'Still in $city';
+  }
+
+  @override
+  String shoppingTrackLeavesIn(String traveler, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$traveler leaves in $days days',
+      one: '$traveler leaves tomorrow',
+      zero: '$traveler leaves today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingTrackNotArrived => 'Your parcel has not arrived yet';
+
+  @override
+  String get shoppingTrackLineOrdered => 'Ordered';
+
+  @override
+  String shoppingTrackLineOrderedAt(String merchant) {
+    return 'Ordered from $merchant';
+  }
+
+  @override
+  String shoppingTrackLineDeparture(String city) {
+    return 'Leaves $city';
+  }
+
+  @override
+  String shoppingTrackLinePickup(String city) {
+    return 'Pick up in $city';
+  }
+
+  @override
+  String shoppingTrackAround(String date) {
+    return 'around $date';
+  }
+
+  @override
+  String shoppingTrackFrom(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String shoppingTrackAfter(String date) {
+    return 'after $date';
+  }
+
+  @override
+  String get shoppingTrackDateUnknown => 'date to come';
+
+  @override
+  String shoppingDeferredLeftBare(String traveler) {
+    return 'When leaving, $traveler had not received your parcel yet.';
+  }
+
+  @override
+  String shoppingNextTripFree(String date) {
+    return '$date, no weight limit';
+  }
+
+  @override
+  String get shoppingNextTripLoadFailed => 'Your trips could not be loaded.';
+
+  @override
+  String shoppingLateTitle(String merchant) {
+    return 'What if $merchant delivers late?';
+  }
+
+  @override
+  String shoppingLateBody(String traveler) {
+    return 'The parcel waits for $traveler\'s next trip, at the same price, or you cancel at no cost.';
+  }
+
+  @override
+  String shoppingDeferredLeft(String traveler, String date) {
+    return 'When leaving on $date, $traveler had not received your parcel yet.';
+  }
+
+  @override
+  String get shoppingDeferredQuestion => 'What would you like to do?';
+
+  @override
+  String get shoppingDeferredWait => 'Wait for the next trip';
+
+  @override
+  String shoppingDeferredNextDate(String date) {
+    return 'Next departure on $date, same price.';
+  }
+
+  @override
+  String get shoppingDeferredNoDate =>
+      'No date yet. We\'ll tell you as soon as there is one.';
+
+  @override
+  String shoppingDeferredWaiting(String traveler) {
+    return 'You\'re waiting for $traveler\'s next trip';
+  }
+
+  @override
+  String get shoppingDeferredCancelLine =>
+      'Cancel at no cost, until the parcel is added to a trip.';
+
+  @override
+  String shoppingDeferredPickup(String traveler) {
+    return 'Your parcel is with $traveler. If you cancel, you have 30 days to have it picked up.';
+  }
+
+  @override
+  String get shoppingDeferredLimit =>
+      'With no new trip after 60 days, the request is cancelled at no cost.';
+
+  @override
+  String shoppingDeferredWaitSaved(String traveler) {
+    return 'Noted, we\'re telling $traveler.';
+  }
+
+  @override
+  String get shoppingNextTripTitle => 'This purchase did not leave with you';
+
+  @override
+  String shoppingNextTripWaiting(String sender) {
+    return '$sender is waiting for your next trip. Choose the one you\'ll take it on.';
+  }
+
+  @override
+  String shoppingNextTripNotChosen(String sender) {
+    return '$sender has not yet chosen to wait or cancel. You can add it after that.';
+  }
+
+  @override
+  String shoppingNextTripNone(String sender, String city) {
+    return '$sender is waiting for your next trip, for 60 days at most. Post a trip to $city to add this parcel to it.';
+  }
+
+  @override
+  String shoppingNextTripRoute(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String shoppingNextTripRoom(String date, String weight) {
+    return '$date, you have $weight left';
+  }
+
+  @override
+  String shoppingNextTripNoRoom(String date) {
+    return '$date, not enough room';
+  }
+
+  @override
+  String get shoppingNextTripAdd => 'Add it to this trip';
+
+  @override
+  String shoppingNextTripAdded(String date) {
+    return 'Parcel added to your trip on $date';
+  }
+
+  @override
+  String get errorShoppingNotDeferredTitle => 'Parcel already handled';
+
+  @override
+  String get errorShoppingNotDeferredMessage =>
+      'This parcel is no longer waiting for a next trip: it has already been added, completed or cancelled.';
+
+  @override
+  String get errorShoppingMovedToNextTripTitle =>
+      'Your purchase has a new trip';
+
+  @override
+  String get errorShoppingMovedToNextTripMessage =>
+      'The traveler has just added your purchase to another trip: nothing has been cancelled. Check the new date before you decide.';
+
+  @override
+  String get errorShoppingNextTripClientChoiceTitle => 'No choice yet';
+
+  @override
+  String get errorShoppingNextTripClientChoiceMessage =>
+      'The sender must first choose to wait for your next trip. Write to them from the parcel.';
+
+  @override
+  String get errorShoppingNextTripProblemTitle => 'Problem to solve first';
+
+  @override
+  String get errorShoppingNextTripProblemMessage =>
+      'You reported a problem with this purchase: confirm you have received it before adding it to a trip.';
+
+  @override
+  String get errorShoppingNextTripNotPossibleTitle => 'Trip not suitable';
+
+  @override
+  String get errorShoppingNextTripNotPossibleMessage =>
+      'Choose one of your flights to the same city, within the sender\'s 60-day wait.';
 
   @override
   String shoppingReceptionTitle(String traveler) {

@@ -1586,17 +1586,17 @@ void main() {
     }
 
     testWidgets('accepté sans commande, boutique connue : « Commander chez '
-        'Zara » seul (le rappel de la fiche porte « J\'ai passé commande »), '
+        'Zara » seul (le rappel de la fiche porte « C\'est commandé »), '
         'jamais le QR', (tester) async {
       await pumpShopping(tester, shoppingTestBid());
       expect(find.text('Commander chez Zara'), findsOneWidget);
-      expect(find.text("J'ai passé commande"), findsNothing);
+      expect(find.text("C'est commandé"), findsNothing);
       expect(find.byType(DonyButton), findsOneWidget);
       expect(find.text('Afficher le QR de remise'), findsNothing);
     });
 
-    testWidgets('reporté sans commande, boutique connue (pas de rappel dans '
-        'la fiche) : « Commander chez Zara » puis « J\'ai passé commande »', (
+    testWidgets('voyageur parti sans l’achat, rien de commandé : jamais '
+        '« Commander », la fiche propose d’attendre ou d’annuler', (
       tester,
     ) async {
       await pumpShopping(
@@ -1605,11 +1605,10 @@ void main() {
           shopping: shoppingTestView(state: ShoppingState.deferred),
         ),
       );
-      expect(find.text('Commander chez Zara'), findsOneWidget);
-      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.byType(DonyButton), findsNothing);
     });
 
-    testWidgets('boutique inconnue sans lien : « J\'ai passé commande » seul', (
+    testWidgets('boutique inconnue sans lien : « C\'est commandé » seul', (
       tester,
     ) async {
       await pumpShopping(
@@ -1621,7 +1620,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text("J'ai passé commande"), findsOneWidget);
+      expect(find.text("C'est commandé"), findsOneWidget);
       expect(find.textContaining('Commander chez'), findsNothing);
       expect(find.text('Afficher le QR de remise'), findsNothing);
     });
@@ -1677,76 +1676,71 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Payer mon envoi'), findsOneWidget);
-      expect(find.text("J'ai passé commande"), findsNothing);
+      expect(find.text("C'est commandé"), findsNothing);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('360 dp ${locale.languageCode} : deux boutons empilés, '
-          'une ligne chacun', (tester) async {
-        await loadAppFonts();
-        tester.view.physicalSize = const Size(360, 780) * 3;
-        tester.view.devicePixelRatio = 3;
-        addTearDown(tester.view.reset);
-        final bloc = _MockBidBloc();
-        whenListen<BidState>(
-          bloc,
-          const Stream.empty(),
-          initialState: BidInitial(),
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light(),
-            locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: BlocProvider<BidBloc>.value(
-              value: bloc,
-              child: Scaffold(
-                bottomNavigationBar: SenderStickyBar(
-                  // Reporté : pas de rappel dans la fiche, le pied garde ses
-                  // deux boutons.
-                  bid: shoppingTestBid(
-                    shopping: shoppingTestView(
-                      state: ShoppingState.deferred,
-                      merchantCode: 'zalando',
-                      merchantName: 'Zalando Lounge Privé Outlet',
+      testWidgets(
+        '360 dp ${locale.languageCode} : « Commander chez … » sur une '
+        'ligne, jamais rapetissé',
+        (tester) async {
+          await loadAppFonts();
+          tester.view.physicalSize = const Size(360, 780) * 3;
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
+          final bloc = _MockBidBloc();
+          whenListen<BidState>(
+            bloc,
+            const Stream.empty(),
+            initialState: BidInitial(),
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: BlocProvider<BidBloc>.value(
+                value: bloc,
+                child: Scaffold(
+                  bottomNavigationBar: SenderStickyBar(
+                    bid: shoppingTestBid(
+                      shopping: shoppingTestView(
+                        merchantCode: 'zalando',
+                        merchantName: 'Zalando Lounge Privé Outlet',
+                      ),
                     ),
+                    isLoading: false,
+                    paymentLoaded: true,
+                    existingPayment: _payment(),
                   ),
-                  isLoading: false,
-                  paymentLoaded: true,
-                  existingPayment: _payment(),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        final buttons = find.byType(DonyButton);
-        expect(buttons, findsNWidgets(2));
-        final first = tester.getRect(buttons.at(0));
-        final second = tester.getRect(buttons.at(1));
-        // Empilés, pleine largeur, à la même hauteur.
-        expect(second.top, greaterThan(first.bottom - 1));
-        expect(first.height, second.height);
-        // Aucun libellé rapetissé par le FittedBox du bouton : le texte,
-        // mesuré à sa taille normale, tient dans la place qu'il reçoit.
-        for (final button in tester.widgetList<DonyButton>(buttons)) {
-          final label = find.descendant(
-            of: find.byWidget(button),
-            matching: find.text(button.label),
           );
-          final fitted = find.ancestor(
-            of: label,
-            matching: find.byType(FittedBox),
-          );
-          expect(
-            tester.getSize(label).width,
-            lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
-            reason: button.label,
-          );
-        }
-      });
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final buttons = find.byType(DonyButton);
+          expect(buttons, findsOneWidget);
+          // Aucun libellé rapetissé par le FittedBox du bouton : le texte,
+          // mesuré à sa taille normale, tient dans la place qu'il reçoit.
+          for (final button in tester.widgetList<DonyButton>(buttons)) {
+            final label = find.descendant(
+              of: find.byWidget(button),
+              matching: find.text(button.label),
+            );
+            final fitted = find.ancestor(
+              of: label,
+              matching: find.byType(FittedBox),
+            );
+            expect(
+              tester.getSize(label).width,
+              lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+              reason: button.label,
+            );
+          }
+        },
+      );
     }
   });
 }

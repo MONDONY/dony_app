@@ -75,6 +75,7 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/presentation/widgets/language_sync_gate.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
 import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
@@ -658,6 +659,9 @@ class _DonyAppState extends State<DonyApp> {
                       selectionVault:
                           getIt.isRegistered<ShoppingSelectionVault>()
                           ? getIt<ShoppingSelectionVault>()
+                          : null,
+                      cartChecks: getIt.isRegistered<ShoppingCartChecksVault>()
+                          ? getIt<ShoppingCartChecksVault>()
                           : null,
                       destinationMemory:
                           getIt.isRegistered<ShoppingDestinationMemory>()
