@@ -674,7 +674,23 @@ void main() {
       expect(find.text('Votre commande Zara'), findsOneWidget);
       expect(enabled(tester), isTrue);
       await tester.enterText(_field('shopping-order-number'), 'ZR48201937');
-      await tester.pump();
+      await tester.pumpAndSettle();
+      // Le libellé flotte au-dessus du champ : pas rogné par l'en-tête.
+      expect(
+        tester.getTopLeft(find.text('Numéro de commande')).dy,
+        greaterThanOrEqualTo(
+          tester
+              .getTopLeft(
+                find
+                    .ancestor(
+                      of: _field('shopping-order-number'),
+                      matching: find.byType(SingleChildScrollView),
+                    )
+                    .first,
+              )
+              .dy,
+        ),
+      );
       await tester.tap(_save);
       await settle(tester);
       final sent =

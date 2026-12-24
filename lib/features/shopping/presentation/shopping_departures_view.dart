@@ -833,9 +833,9 @@ class _NoticeRow extends StatelessWidget {
   }
 }
 
-/// Côté du logo d'une boutique : deux tuiles par ligne à 360 dp, avec « Avant
-/// le 27 déc. » sur une ligne.
-const double _kShopMark = 36;
+/// Côté du logo d'une boutique : deux tuiles par ligne à 360 dp, avec « Jusqu'au
+/// 28 sept. », la plus longue des dates, sur une ligne.
+const double _kShopMark = 34;
 
 typedef _Shop = ({ShoppingMerchant merchant, DateTime? day});
 
@@ -965,6 +965,8 @@ class _ShopTile extends StatelessWidget {
                         maxLines: 2,
                         style: tt.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
+                          // Sans lui, la date passe à la ligne à 360 dp.
+                          letterSpacing: 0,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),

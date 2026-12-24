@@ -243,8 +243,22 @@ void main() {
         '75020',
         'Paris',
       ]);
-      expectCurrent('Adresse complète', 'Vous pouvez payer la boutique');
+      expectCurrent('Adresse complète', 'Téléphone : donnez le vôtre');
       expect(_copy, findsNothing);
+    });
+
+    testWidgets('numéro du voyageur copié lui aussi : rien à ajouter', (
+      tester,
+    ) async {
+      when(() => bids.getCounterpartyContact(any())).thenAnswer(
+        (_) async => const ContactPhoneModel(phoneNumber: '+33612345678'),
+      );
+      await pump(tester, shoppingTestBid());
+      for (var i = 0; i < 6; i++) {
+        await tapCopy(tester);
+      }
+      expect(clipboard.last, '+33612345678');
+      expectCurrent('Adresse complète', 'Vous pouvez payer la boutique');
     });
 
     testWidgets('une ligne déjà copiée se rappelle : elle revient sans être '
@@ -361,7 +375,7 @@ void main() {
       await pump(tester, shoppingTestBid());
       await tester.tap(_chip('phone'));
       await tester.pump(const Duration(seconds: 1));
-      expectCurrent('Téléphone', "S'affiche quand vous le copiez");
+      expectCurrent('Téléphone', "S'affiche à la copie");
       verifyNever(() => bids.getCounterpartyContact(any()));
 
       await tapCopy(tester);
@@ -439,6 +453,10 @@ void main() {
         expect(find.text('Numéro masqué'), findsOneWidget);
         expect(clipboard, isEmpty);
         expectCurrent('Nom sur le colis', 'Moussa Koné');
+        for (var i = 0; i < 5; i++) {
+          await tapCopy(tester);
+        }
+        expectCurrent('Adresse complète', 'Téléphone : donnez le vôtre');
         expect(tester.takeException(), isNull);
       });
     }
@@ -650,6 +668,34 @@ void main() {
   });
 
   group('360 dp', () {
+    void expectWhole(WidgetTester tester) {
+      for (final element
+          in find
+              .descendant(of: _current, matching: find.byType(RichText))
+              .evaluate()) {
+        final p = element.renderObject! as RenderParagraph;
+        expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+      }
+    }
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('${locale.languageCode} : ligne du téléphone en entier', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          shoppingTestBid(),
+          locale: locale,
+          size: const Size(360, 640),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tapCopy(tester);
+        }
+        expect(isDone(tester, 'city'), isTrue);
+        expectWhole(tester);
+      });
+    }
+
     for (final scale in [1.0, 2.0]) {
       for (final locale in [AppL10n.fr, AppL10n.en]) {
         testWidgets('${locale.languageCode}, texte ×$scale : pastilles et '
@@ -682,6 +728,9 @@ void main() {
             }
             await tapCopy(tester);
           }
+          await tapCopy(tester);
+          // Numéro caché : ce qu'il faut donner à la place, en entier.
+          if (scale == 1) expectWhole(tester);
           if (scale == 1) {
             // Deux rangées, pas plus : la page du marchand garde sa place.
             expect(tester.getSize(_bar).height, lessThanOrEqualTo(116));

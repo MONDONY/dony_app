@@ -459,7 +459,7 @@ class ShoppingView {
 
   /// Dernier jour pour commander chez le marchand (lot 4), servi à
   /// l'expéditeur sur la fiche d'un colis isolé. Nul sinon, et avec un back
-  /// antérieur : la ligne « À commander avant le… » n'existe pas.
+  /// antérieur : la ligne « À commander jusqu'au… » n'existe pas.
   final DateTime? orderBefore;
 
   /// Choix et date d'un colis resté à quai (lot 5), nul sinon.

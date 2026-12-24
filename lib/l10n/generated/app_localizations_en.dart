@@ -30534,7 +30534,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingRequestStepOrderHint(String date) {
-    return 'Before $date';
+    return 'By $date';
   }
 
   @override
@@ -30755,7 +30755,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingAddressOrderBefore(String date) {
-    return 'Order before $date';
+    return 'Order by $date';
   }
 
   @override
@@ -31460,13 +31460,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingSiteAddressButton => 'Address';
 
   @override
-  String get shoppingCopyPhoneOnTap => 'Shown when you copy it';
+  String get shoppingCopyPhoneOnTap => 'Shown when copied';
 
   @override
   String get shoppingCopyComplete => 'Address complete';
 
   @override
   String get shoppingCopyCompleteBody => 'You can pay the shop';
+
+  @override
+  String get shoppingCopyGivePhone => 'Phone: give your own';
 
   @override
   String shoppingCopyChipCopied(String field) {
