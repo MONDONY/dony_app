@@ -33,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/error_reporting_test_doubles.dart';
+import '../../../helpers/reached_steps_recorder.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../helpers/shopping_request_test_helpers.dart';
 
@@ -465,6 +466,17 @@ void main() {
       expect(find.text('Cette demande est fermée'), findsOneWidget);
       expect(find.byType(DonyButton), findsNothing);
     });
+  });
+
+  testWidgets('accord du voyageur vu par le client : mesuré ; en attente, '
+      'rien', (tester) async {
+    final steps = recordReachedSteps();
+    await pump(tester, requestThread());
+    expect(steps, isEmpty);
+    await pump(tester, requestThread(status: 'AWAITING_PAYMENT'));
+    expect(steps, ['agreed']);
+    await pump(tester, requestThread(status: 'ACCEPTED'));
+    expect(steps, ['agreed', 'booked']);
   });
 
   group('à payer', () {

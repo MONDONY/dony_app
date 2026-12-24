@@ -45,12 +45,14 @@ import 'package:dony/features/profile/presentation/screens/profile_public_screen
 import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/domain/shopping_reached_step.dart';
 import 'package:dony/features/shopping/domain/shopping_request_stage.dart';
 import 'package:dony/features/shopping/presentation/request/shopping_request_actions.dart';
 import 'package:dony/features/shopping/presentation/request/shopping_request_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_cash_notice.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_decision_facts.dart';
+import 'package:dony/features/shopping/presentation/shopping_reached_log.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -563,6 +565,12 @@ class _ThreadBody extends StatelessWidget {
     final now = DateTime.now();
     final request = shoppingRequestStageOf(negotiation, now: now);
     if (request != null) {
+      ShoppingReachedLog.log(
+        context,
+        bidId: negotiation.bidId,
+        step: shoppingReachedStepAt(request),
+        merchantName: negotiation.shoppingMerchantName,
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

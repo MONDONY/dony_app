@@ -2216,6 +2216,12 @@ abstract final class AnalyticsEvents {
   /// `merchant`, `action` (`wait` / `read` / `add`), `error_code`.
   static const shoppingNextTripFailed = 'shopping_next_trip_failed';
 
+  /// Étape d'un achat en ligne franchie sans geste du client, mesurée quand
+  /// son écran la montre (`ShoppingReachedLog`). Propriétés `step` (`agreed` /
+  /// `booked` / `received` / `delivered`), `merchant`. Une fois par colis et
+  /// par étape sur le téléphone, les étapes sautées comprises.
+  static const shoppingStepReached = 'shopping_step_reached';
+
   /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
   /// Propriété `merchant`. Jamais le numéro, le montant ni le lien de suivi.
   static const shoppingOrderRecorded = 'shopping_order_recorded';
