@@ -80,6 +80,10 @@ runs:
           "ENVIRONMENT": "production" if prod else "staging",
           # Épinglage de certificat : production seulement (vide = désactivé).
           "TLS_PINNING": "on" if prod else "",
+          # Fenêtre de réponse « Colis remis ? » / « Colis livré ? » (back #809, drapeau des déclarations allumé en
+          # production depuis le 14/12/2026). Exige un back qui ne valide pas d'office une livraison sans remise
+          # prouvée (back #872, en production depuis le 23/12/2026).
+          "HANDOVER_CONFIRMATIONS_LIVE": "true",
         }
         for k in ["FIREBASE_PROJECT_ID","FIREBASE_MESSAGING_SENDER_ID","FIREBASE_STORAGE_BUCKET",
                   "FIREBASE_ANDROID_API_KEY","FIREBASE_ANDROID_APP_ID","FIREBASE_IOS_API_KEY",
