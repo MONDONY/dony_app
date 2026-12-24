@@ -49877,7 +49877,7 @@ abstract class AppLocalizations {
   /// Pied de la fiche colis : ouvre la feuille d'enregistrement de la commande.
   ///
   /// In fr, this message translates to:
-  /// **'J\'ai passé commande'**
+  /// **'C\'est commandé'**
   String get shoppingOrderPlaced;
 
   /// Snack : le navigateur ne s'est pas ouvert sur le site du marchand.
@@ -49931,7 +49931,7 @@ abstract class AppLocalizations {
   /// Feuille de commande : aide sous « Plus de détails » replié.
   ///
   /// In fr, this message translates to:
-  /// **'Date annoncée par la boutique, lien de suivi et capture. Vous pouvez les ajouter plus tard.'**
+  /// **'Date annoncée par la boutique et lien de suivi. Vous pouvez les ajouter plus tard.'**
   String get shoppingOrderMoreHelp;
 
   /// Feuille et carte de commande : montant payé au marchand.
@@ -50102,6 +50102,462 @@ abstract class AppLocalizations {
   /// **'Ajouter une commande'**
   String get shoppingOrderAdd;
 
+  /// Feuille ouverte par « C'est commandé » : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est commandé ?'**
+  String get shoppingOrderConfirmTitle;
+
+  /// Feuille « C'est commandé ? » : ce que fait le bouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {traveler} qu\'un colis {merchant} va arriver.'**
+  String shoppingOrderConfirmSubtitle(String traveler, String merchant);
+
+  /// Feuille « C'est commandé ? », boutique sans nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous prévenons {traveler} qu\'un colis va arriver.'**
+  String shoppingOrderConfirmSubtitleBare(String traveler);
+
+  /// Feuille « C'est commandé ? » : bouton principal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, c\'est commandé'**
+  String get shoppingOrderConfirmYes;
+
+  /// Feuille « C'est commandé ? » : ferme la feuille sans rien enregistrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore'**
+  String get shoppingOrderConfirmNo;
+
+  /// Feuille « C'est commandé ? » : sous « Ajouter une capture ».
+  ///
+  /// In fr, this message translates to:
+  /// **'La page « Merci pour votre commande » suffit'**
+  String get shoppingOrderCaptureHelp;
+
+  /// Feuille « C'est commandé ? » : ouvre la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une capture'**
+  String get shoppingOrderCaptureAddShort;
+
+  /// Feuille « C'est commandé ? » : champ facultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou le numéro de commande'**
+  String get shoppingOrderNumberOr;
+
+  /// Feuille « C'est commandé ? » : sous le numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, vous pourrez l\'ajouter plus tard.'**
+  String get shoppingOrderAddLater;
+
+  /// Feuille « C'est commandé ? » : numéro encore obligatoire avec un back plus ancien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le numéro de commande.'**
+  String get shoppingOrderNumberRequired;
+
+  /// Carte du voyageur, achat arrivé après son départ : refus faute de place.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage n\'a plus assez de place pour ce colis.'**
+  String get shoppingNextTripFull;
+
+  /// Commande enregistrée sans numéro : ouvre la feuille pour l'ajouter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le numéro'**
+  String get shoppingOrderAddNumber;
+
+  /// Site de la boutique ouvert pour commander : titre de la liste à cocher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettez ces articles dans le panier'**
+  String get shoppingCartPanelTitle;
+
+  /// Liste à cocher : articles déjà dans le panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} sur {total}'**
+  String shoppingCartPanelProgress(int done, int total);
+
+  /// Liste à cocher : tout est coché, la liste se replie.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre article est dans le panier} other{Vos {count} articles sont dans le panier}}'**
+  String shoppingCartPanelDone(int count);
+
+  /// Liste à cocher repliée : bouton du chevron (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher la liste'**
+  String get shoppingCartPanelExpand;
+
+  /// Liste à cocher dépliée : bouton du chevron (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire la liste'**
+  String get shoppingCartPanelCollapse;
+
+  /// Liste à cocher : charge la page de l'article dans le même écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get shoppingCartItemOpen;
+
+  /// Liste à cocher : article déjà dans le panier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fait'**
+  String get shoppingCartItemDone;
+
+  /// Liste à cocher : case d'un article (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}, dans le panier'**
+  String shoppingCartItemInCart(String name);
+
+  /// Bas du site ouvert pour commander : où faire livrer.
+  ///
+  /// In fr, this message translates to:
+  /// **'À livrer chez {traveler}, à {city}'**
+  String shoppingSiteDeliverAt(String traveler, String city);
+
+  /// Bas du site ouvert pour commander : ouvre l'adresse du voyageur à copier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son adresse'**
+  String get shoppingSiteAddressButton;
+
+  /// Barre de copie, ligne du téléphone pas encore demandé au serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'affiche quand vous le copiez'**
+  String get shoppingCopyPhoneOnTap;
+
+  /// Barre de copie : toutes les lignes ont été copiées.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse complète'**
+  String get shoppingCopyComplete;
+
+  /// Barre de copie : sous « Adresse complète ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez payer la boutique'**
+  String get shoppingCopyCompleteBody;
+
+  /// Barre de copie : pastille d'une ligne copiée (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'{field}, déjà copié'**
+  String shoppingCopyChipCopied(String field);
+
+  /// Suivi d'un achat commandé, grand état après « Votre colis est ».
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers {traveler}'**
+  String shoppingTrackToTraveler(String traveler);
+
+  /// Suivi d'un achat : reçu par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien arrivé chez {traveler}'**
+  String shoppingTrackAtTraveler(String traveler);
+
+  /// Suivi d'un achat : le voyageur est parti avec.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route vers {city}'**
+  String shoppingTrackToCity(String city);
+
+  /// Suivi d'un achat : arrivé dans la ville de retrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé à {city}'**
+  String shoppingTrackAtCity(String city);
+
+  /// Suivi d'un achat : remis au destinataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get shoppingTrackDelivered;
+
+  /// Suivi d'un achat arrivé après le départ du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Resté à {city}'**
+  String shoppingTrackLeftBehind(String city);
+
+  /// Suivi d'un achat pas reçu, à deux jours du départ : au-dessus du grand état.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{{traveler} part aujourd\'hui} =1{{traveler} part demain} other{{traveler} part dans {days} jours}}'**
+  String shoppingTrackLeavesIn(String traveler, int days);
+
+  /// Suivi d'un achat pas reçu, à deux jours du départ : grand état.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis n\'est pas encore arrivé'**
+  String get shoppingTrackNotArrived;
+
+  /// Suivi en quatre dates, ligne 1, boutique sans nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandé'**
+  String get shoppingTrackLineOrdered;
+
+  /// Suivi en quatre dates, ligne 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandé chez {merchant}'**
+  String shoppingTrackLineOrderedAt(String merchant);
+
+  /// Suivi en quatre dates, ligne 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ de {city}'**
+  String shoppingTrackLineDeparture(String city);
+
+  /// Suivi en quatre dates, ligne 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'À retirer à {city}'**
+  String shoppingTrackLinePickup(String city);
+
+  /// Suivi en quatre dates : date estimée.
+  ///
+  /// In fr, this message translates to:
+  /// **'vers le {date}'**
+  String shoppingTrackAround(String date);
+
+  /// Suivi en quatre dates : retrait possible à partir de cette date.
+  ///
+  /// In fr, this message translates to:
+  /// **'dès le {date}'**
+  String shoppingTrackFrom(String date);
+
+  /// Suivi en quatre dates : date d'arrivée inconnue, dite d'après le départ.
+  ///
+  /// In fr, this message translates to:
+  /// **'après le {date}'**
+  String shoppingTrackAfter(String date);
+
+  /// Suivi en quatre dates : date pas encore connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'date à venir'**
+  String get shoppingTrackDateUnknown;
+
+  /// Achat arrivé trop tard, date du départ inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'À son départ, {traveler} n\'avait pas encore reçu votre colis.'**
+  String shoppingDeferredLeftBare(String traveler);
+
+  /// Trajet à venir au kilo libre.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, kilos libres'**
+  String shoppingNextTripFree(String date);
+
+  /// Voyageur, achat arrivé après son départ : lecture des trajets en échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos trajets n\'ont pas pu être chargés.'**
+  String get shoppingNextTripLoadFailed;
+
+  /// Fiche d'un achat commandé : question fréquente.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et si {merchant} livre en retard ?'**
+  String shoppingLateTitle(String merchant);
+
+  /// Fiche d'un achat commandé : réponse à « Et si … livre en retard ? ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis attend le prochain voyage de {traveler}, au même prix, ou vous annulez sans frais.'**
+  String shoppingLateBody(String traveler);
+
+  /// Achat arrivé trop tard : ce qui s'est passé.
+  ///
+  /// In fr, this message translates to:
+  /// **'À son départ, le {date}, {traveler} n\'avait pas encore reçu votre colis.'**
+  String shoppingDeferredLeft(String traveler, String date);
+
+  /// Achat arrivé trop tard : titre du choix du client.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que voulez-vous faire ?'**
+  String get shoppingDeferredQuestion;
+
+  /// Achat arrivé trop tard : premier choix du client.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendre son prochain voyage'**
+  String get shoppingDeferredWait;
+
+  /// Achat arrivé trop tard : date du prochain voyage du même voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain départ le {date}, au même prix.'**
+  String shoppingDeferredNextDate(String date);
+
+  /// Achat arrivé trop tard : aucun prochain voyage publié.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de date. Nous vous prévenons dès qu\'elle est connue.'**
+  String get shoppingDeferredNoDate;
+
+  /// Achat arrivé trop tard : le client a choisi d'attendre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous attendez le prochain voyage de {traveler}'**
+  String shoppingDeferredWaiting(String traveler);
+
+  /// Achat arrivé trop tard : second choix du client.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler sans frais, tant que le colis n\'est pas ajouté à un voyage.'**
+  String get shoppingDeferredCancelLine;
+
+  /// Achat reçu après le départ : ce que devient le colis si le client annule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre colis est chez {traveler}. Si vous annulez, vous avez 30 jours pour le faire récupérer.'**
+  String shoppingDeferredPickup(String traveler);
+
+  /// Achat arrivé trop tard : délai maximum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans nouveau voyage au bout de 60 jours, la demande s\'annule sans frais.'**
+  String get shoppingDeferredLimit;
+
+  /// Message après « Attendre son prochain voyage ».
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté, nous prévenons {traveler}.'**
+  String shoppingDeferredWaitSaved(String traveler);
+
+  /// Voyageur, achat arrivé après son départ : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet achat n\'est pas parti avec vous'**
+  String get shoppingNextTripTitle;
+
+  /// Voyageur, achat arrivé après son départ : le client attend.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} attend votre prochain voyage. Choisissez celui où vous l\'emportez.'**
+  String shoppingNextTripWaiting(String sender);
+
+  /// Voyageur, achat arrivé après son départ : le client n'a rien choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} n\'a pas encore choisi d\'attendre ou d\'annuler. Vous pourrez l\'ajouter ensuite.'**
+  String shoppingNextTripNotChosen(String sender);
+
+  /// Voyageur, achat arrivé après son départ : aucun trajet à venir vers la même ville.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} attend votre prochain voyage, 60 jours au plus. Publiez un trajet vers {city} pour y ajouter ce colis.'**
+  String shoppingNextTripNone(String sender, String city);
+
+  /// Trajet à venir où emporter l'achat.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from} vers {to}'**
+  String shoppingNextTripRoute(String from, String to);
+
+  /// Trajet à venir : date et place restante.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, il vous reste {weight}'**
+  String shoppingNextTripRoom(String date, String weight);
+
+  /// Trajet à venir trop plein pour ce colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, plus assez de place'**
+  String shoppingNextTripNoRoom(String date);
+
+  /// Voyageur : emporte l'achat au trajet choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ajouter à ce voyage'**
+  String get shoppingNextTripAdd;
+
+  /// Message après « L'ajouter à ce voyage ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis ajouté à votre voyage du {date}'**
+  String shoppingNextTripAdded(String date);
+
+  /// Titre de l'erreur shopping-not-deferred (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis déjà traité'**
+  String get errorShoppingNotDeferredTitle;
+
+  /// Message de l'erreur shopping-not-deferred (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce colis n\'attend plus un prochain voyage : il est déjà ajouté, terminé ou annulé.'**
+  String get errorShoppingNotDeferredMessage;
+
+  /// Titre de l'erreur shopping-moved-to-next-trip (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre achat a un nouveau voyage'**
+  String get errorShoppingMovedToNextTripTitle;
+
+  /// Message de l'erreur shopping-moved-to-next-trip (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyageur vient d\'ajouter votre achat à un autre voyage : rien n\'est annulé. Vérifiez la nouvelle date avant de décider.'**
+  String get errorShoppingMovedToNextTripMessage;
+
+  /// Titre de l'erreur shopping-next-trip-client-choice (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de choix'**
+  String get errorShoppingNextTripClientChoiceTitle;
+
+  /// Message de l'erreur shopping-next-trip-client-choice (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'expéditeur doit d\'abord choisir d\'attendre votre prochain voyage. Écrivez-lui depuis le colis.'**
+  String get errorShoppingNextTripClientChoiceMessage;
+
+  /// Titre de l'erreur shopping-next-trip-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème à régler d\'abord'**
+  String get errorShoppingNextTripProblemTitle;
+
+  /// Message de l'erreur shopping-next-trip-problem (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez signalé un problème sur cet achat : confirmez sa réception avant de l\'ajouter à un voyage.'**
+  String get errorShoppingNextTripProblemMessage;
+
+  /// Titre de l'erreur shopping-next-trip-not-possible (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Trajet non adapté'**
+  String get errorShoppingNextTripNotPossibleTitle;
+
+  /// Message de l'erreur shopping-next-trip-not-possible (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un de vos trajets en avion vers la même ville, dans les 60 jours d\'attente de l\'expéditeur.'**
+  String get errorShoppingNextTripNotPossibleMessage;
+
   /// Fiche colis et frise : réception par le voyageur. {traveler} = prénom du voyageur (ou « le voyageur »).
   ///
   /// In fr, this message translates to:
@@ -50237,7 +50693,7 @@ abstract class AppLocalizations {
   /// Carte d'état, achat en ligne reporté sans réception.
   ///
   /// In fr, this message translates to:
-  /// **'Pas reçu avant le départ : en attente d\'un prochain trajet.'**
+  /// **'Pas reçu avant le départ : en attente d\'un prochain voyage.'**
   String get shoppingLineDeferred;
 
   /// Carte d'état, expéditeur, reçu après le départ du trajet.

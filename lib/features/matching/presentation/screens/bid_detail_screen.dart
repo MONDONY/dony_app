@@ -44,6 +44,7 @@ import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
@@ -856,6 +857,11 @@ class _BidDetailViewState extends State<_BidDetailView>
                   // d'accord se rouvre seule (`dispatchBidAccept`).
                   if (!isShoppingConsentRequired(state.error)) {
                     ErrorPresenter.show(context, state.error);
+                  }
+                  // Le voyageur vient d'ajouter l'achat à un autre voyage :
+                  // rien n'est annulé, la fiche montre la nouvelle date.
+                  if (state.error.code == kShoppingMovedToNextTripCode) {
+                    context.read<BidBloc>().add(BidDetailRequested(_bid.id));
                   }
                 }
               },

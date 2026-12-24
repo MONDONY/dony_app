@@ -169,6 +169,8 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SHOPPING_PROBLEM' ||
     'SHOPPING_DEFERRED' ||
     'SHOPPING_DEFERRED_TRAVELER' ||
+    'SHOPPING_WAIT_CHOSEN' ||
+    'SHOPPING_NEXT_TRIP' ||
     'SHOPPING_REMINDER' ||
     'SHOPPING_DEFERRAL_EXPIRED' ||
     'SHOPPING_DEFERRAL_EXPIRED_TRAVELER' ||

@@ -33,6 +33,7 @@ import 'package:dony/features/payments/data/repositories/payment_repository.dart
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -604,6 +605,39 @@ void main() {
         expect(visited, ['/home']);
       });
     }
+
+    testWidgets('achat passé à un autre voyage pendant l’annulation : message, '
+        'puis fiche relue', (tester) async {
+      await pump(tester, _bid());
+      detailRequests();
+
+      bidStates.add(
+        BidError(
+          const ConflictException(
+            'non traduit',
+            code: kShoppingMovedToNextTripCode,
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.text(_l.errorShoppingMovedToNextTripMessage), findsOneWidget);
+      expect(detailRequests(), 1);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('autre refus de l’annulation : pas de relecture', (
+      tester,
+    ) async {
+      await pump(tester, _bid());
+      detailRequests();
+
+      bidStates.add(BidError(const ConflictException('x', code: 'other')));
+      await settle(tester);
+
+      verifyNever(() => bidBloc.add(any(that: isA<BidDetailRequested>())));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
 
     testWidgets('erreur au chargement du squelette : sortie de la fiche', (
       tester,

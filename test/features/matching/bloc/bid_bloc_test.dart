@@ -1189,6 +1189,30 @@ void main() {
     );
 
     blocTest<BidBloc, BidState>(
+      'annulation sans frais : le trajet montré part avec la demande',
+      build: () {
+        when(
+          () => mockRepo.cancelBid('bid-001', shownTripId: 'ann-1'),
+        ).thenThrow(
+          const ConflictException(
+            'déplacé',
+            code: 'shopping-moved-to-next-trip',
+          ),
+        );
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(
+        BidCancelRequested('bid-001', actor: 'sender', shownTripId: 'ann-1'),
+      ),
+      expect: () => [
+        isA<BidLoading>(),
+        predicate<BidState>(
+          (s) => s is BidError && s.error.code == 'shopping-moved-to-next-trip',
+        ),
+      ],
+    );
+
+    blocTest<BidBloc, BidState>(
       'erreur annulation → [Loading, BidError avec detail]',
       build: () {
         when(

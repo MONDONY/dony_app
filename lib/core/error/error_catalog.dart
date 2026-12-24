@@ -1712,6 +1712,36 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.cancel_outlined,
     ),
+    'shopping-not-deferred': _Entry(
+      title: (l) => l.errorShoppingNotDeferredTitle,
+      message: (l) => l.errorShoppingNotDeferredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_available_outlined,
+    ),
+    'shopping-next-trip-client-choice': _Entry(
+      title: (l) => l.errorShoppingNextTripClientChoiceTitle,
+      message: (l) => l.errorShoppingNextTripClientChoiceMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.hourglass_empty_outlined,
+    ),
+    'shopping-next-trip-problem': _Entry(
+      title: (l) => l.errorShoppingNextTripProblemTitle,
+      message: (l) => l.errorShoppingNextTripProblemMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'shopping-next-trip-not-possible': _Entry(
+      title: (l) => l.errorShoppingNextTripNotPossibleTitle,
+      message: (l) => l.errorShoppingNextTripNotPossibleMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_outlined,
+    ),
+    'shopping-moved-to-next-trip': _Entry(
+      title: (l) => l.errorShoppingMovedToNextTripTitle,
+      message: (l) => l.errorShoppingMovedToNextTripMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_outlined,
+    ),
     'shopping-refusal-requires-problem': _Entry(
       title: (l) => l.errorShoppingRefusalRequiresProblemTitle,
       message: (l) => l.errorShoppingRefusalRequiresProblemMessage,

@@ -396,6 +396,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
       final bid = await _repository.cancelBid(
         event.bidId,
         reason: event.reason,
+        shownTripId: event.shownTripId,
       );
       emit(BidCancelled(bid));
       _tripBidsEvents?.notifyChanged(bid.announcementId);

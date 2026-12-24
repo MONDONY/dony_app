@@ -14,6 +14,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_he
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +23,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../../cancellation/cancellation_fee_test_support.dart';
 
 class _MockCancellationBloc
@@ -44,7 +46,10 @@ BidModel _bid({
   DateTime? createdAt,
   DateTime? handoverDeadline,
   DateTime? departureAt,
+  ShoppingView? shopping,
 }) => BidModel(
+  shopping: shopping,
+  parcelKind: shopping == null ? 'STANDARD' : 'SHOPPING',
   id: 'bid-fee',
   announcementId: 'ann-1',
   senderId: 'sender-1',
@@ -231,6 +236,27 @@ void main() {
         );
         expect(find.text(l.bidDetailCancelRefundAutoSubtitle), findsNothing);
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('couvert, achat resté à quai : sans frais, comme sa carte', (
+        tester,
+      ) async {
+        await registerFeeConfig(config: kActiveFeeConfig);
+        await openOptions(
+          tester,
+          _bid(
+            shopping: shoppingTestView(
+              state: ShoppingState.deferred,
+              nextTrip: const ShoppingNextTrip(),
+            ),
+          ),
+          locale,
+        );
+        expect(find.text(l.bidDetailCancelRefundAutoSubtitle), findsOneWidget);
+        expect(
+          find.text(l.bidDetailCancelRefundAutoSubtitleWithFee),
+          findsNothing,
+        );
       });
 
       for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {

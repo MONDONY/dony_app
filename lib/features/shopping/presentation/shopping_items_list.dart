@@ -1,17 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
-import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/features/shopping/presentation/shopping_item_thumbnail.dart';
 import 'package:dony/features/shopping/presentation/shopping_price_label.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -200,7 +198,7 @@ class _ItemRow extends StatelessWidget {
       key: Key('shopping-items-row-${item.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Thumbnail(item: item, localImage: localImage, size: _thumb),
+        ShoppingItemThumbnail(item: item, localImage: localImage, size: _thumb),
         const SizedBox(width: DonySpacing.md),
         Expanded(
           child: Column(
@@ -251,79 +249,6 @@ class _ItemRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Vignette de l'article : l'image servie (URL signée d'une heure, mise en
-/// cache sur l'identifiant de l'article, donc rechargée seulement si
-/// l'article change), sinon celle du téléphone, ou une icône sans image ou si
-/// elle ne se charge pas.
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({
-    required this.item,
-    required this.localImage,
-    required this.size,
-  });
-
-  final ShoppingItem item;
-  final String? localImage;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = item.imageUrl;
-    final local = localImage;
-    final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(DonyRadius.md),
-        child: SizedBox.square(
-          dimension: size,
-          child: url == null
-              ? local == null
-                    ? const _Placeholder()
-                    : Image.file(
-                        File(local),
-                        fit: BoxFit.cover,
-                        cacheWidth: cache,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const _Placeholder(),
-                      )
-              : CachedNetworkImage(
-                  imageUrl: url,
-                  cacheKey: item.id.isEmpty
-                      ? DonyImage.stableCacheKey(url)
-                      : item.id,
-                  fit: BoxFit.cover,
-                  memCacheWidth: cache,
-                  fadeInDuration: DonyDuration.base,
-                  fadeInCurve: DonyCurve.enter,
-                  placeholder: (context, _) => ColoredBox(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                  ),
-                  errorWidget: (_, _, _) => const _Placeholder(),
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return ColoredBox(
-      key: const Key('shopping-items-placeholder'),
-      color: donyInsetCardColor(context),
-      child: Center(
-        child: DonyIcon('image', size: 22, color: cs.onSurfaceVariant),
-      ),
     );
   }
 }

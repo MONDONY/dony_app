@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
 import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
@@ -22,6 +23,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///   images, dans le dossier `shopping_selection` de l'app : vidé sans
 ///   attente, ses échecs tus ([deleteShoppingSelectionFiles]) ; la liste
 ///   gardée sur le téléphone part avec ([selectionVault]) ;
+/// - articles déjà mis dans le panier, cochés pendant une commande
+///   ([cartChecks]) ;
 /// - voyageur choisi ([ShoppingTripChoiceStore], gardé dans le même coffre
 ///   que la liste) et ville de livraison ([destinationMemory]) ;
 /// - poids, destinataire et moyen de paiement réglés sur « Réserver »
@@ -38,9 +41,11 @@ void resetShoppingSessionMemory({
   ShoppingSiteBannerMemory? bannerMemory,
   ShoppingSelectionVault? selectionVault,
   ShoppingDestinationMemory? destinationMemory,
+  ShoppingCartChecksVault? cartChecks,
 }) {
   resetShoppingConsentMemory();
   unawaited(selectionVault?.forget());
+  unawaited(cartChecks?.forget());
   ShoppingSelectionStore.clear();
   ShoppingTripChoiceStore.clear();
   ShoppingReservationMemory.clear();

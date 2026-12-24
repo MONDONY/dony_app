@@ -6,8 +6,10 @@ import 'package:dony/features/matching/presentation/widgets/billet/billet_status
 import 'package:dony/features/matching/presentation/widgets/billet/billet_talon.dart';
 import 'package:dony/features/matching/presentation/widgets/shipment_card.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_stepper.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -91,6 +93,14 @@ class _StatusCard extends StatelessWidget {
         : shipmentStepFor(bid.status);
     final stepLabel = shipmentStepLabel(l, bid, isSender: isSender);
     final stamp = shoppingStampFor(bid);
+    // Achat commandé, vu par l'expéditeur : où est le colis, et quatre dates.
+    final track = isSender ? shoppingTrackOf(bid) : null;
+    if (track != null) {
+      return DonyCard(
+        key: const Key('colis-status-card'),
+        child: ShoppingParcelTrackView(bid: bid, track: track),
+      );
+    }
     final departure = bid.departureCity ?? 'Paris'; // i18n-ignore: nom propre
     final arrival = bid.arrivalCity ?? 'Dakar'; // i18n-ignore: nom propre
     final cityStyle = DonyTypography.textTheme.headlineMedium?.copyWith(

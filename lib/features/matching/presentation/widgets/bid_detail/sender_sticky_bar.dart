@@ -553,7 +553,7 @@ enum _SenderFooterAction {
   showQr,
 
   /// Achat en ligne accepté sans commande : « Commander chez [marchand] »
-  /// et « J'ai passé commande », empilés.
+  /// et « C'est commandé », empilés.
   shoppingOrder,
 
   /// Colis remis ou en route : « Envoyer le code à {destinataire} ».

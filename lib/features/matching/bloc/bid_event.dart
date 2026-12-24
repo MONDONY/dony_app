@@ -210,7 +210,17 @@ class BidCancelRequested extends BidEvent {
 
   /// Qui annule : `sender` ou `traveler`. Part tel quel dans l'analytics.
   final String actor;
-  BidCancelRequested(this.bidId, {this.reason, required this.actor});
+
+  /// Trajet montré au client qui annule sans frais un achat resté à quai :
+  /// le back refuse si le colis vient de passer sur un autre voyage. `null`
+  /// pour toute autre annulation.
+  final String? shownTripId;
+  BidCancelRequested(
+    this.bidId, {
+    this.reason,
+    required this.actor,
+    this.shownTripId,
+  });
 }
 
 class BidHideRequested extends BidEvent {

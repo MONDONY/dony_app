@@ -865,6 +865,8 @@ class _NotificationIcon extends StatelessWidget {
       // Achat en ligne : première commande passée, report côté voyageur.
       'SHOPPING_FIRST_ORDER' => (cs.primary, 'inbox'),
       'SHOPPING_DEFERRED_TRAVELER' => (cs.primary, 'calendar-sync'),
+      'SHOPPING_WAIT_CHOSEN' => (cs.primary, 'hourglass'),
+      'SHOPPING_NEXT_TRIP' => (cs.success, 'plane'),
       'negotiation_started' => (cs.info, 'arrow-left-right'),
       'negotiation_counter' => (cs.info, 'arrow-left-right'),
       'negotiation' => (cs.info, 'arrow-left-right'),

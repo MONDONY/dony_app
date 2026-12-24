@@ -142,95 +142,51 @@ void main() {
       );
     });
 
-    testWidgets('avec une commande : « Commandé », date attendue', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(orders: [shoppingTestOrder()]),
-          ),
-          isSender: true,
+    for (final (name, bid, title) in [
+      (
+        'avec une commande',
+        shoppingTestBid(
+          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
         ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Commandé',
-      );
-      expect(
-        tester
-            .widget<ShoppingStepper>(find.byType(ShoppingStepper))
-            .currentStep,
-        2,
-      );
-      expect(find.text('Attendu chez Moussa vers le 15 déc.'), findsOneWidget);
-    });
-
-    testWidgets('reçu après le départ : « Reporté », « Reçu » pas validé', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(
-              state: ShoppingState.receivedDeferred,
-              orders: [shoppingTestOrder()],
-            ),
+        'En route vers Moussa',
+      ),
+      (
+        'reçu après le départ',
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            state: ShoppingState.receivedDeferred,
+            orders: [shoppingTestOrder()],
           ),
-          isSender: true,
         ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Reporté',
-      );
-      final stepper = tester.widget<ShoppingStepper>(
-        find.byType(ShoppingStepper),
-      );
-      // L'étape « Reçu » est en cours, jamais cochée.
-      expect(stepper.currentStep, 3);
-      expect(stepper.isDone(3), isFalse);
-      expect(find.text('Remis'), findsNothing);
-    });
-
-    testWidgets('problème signalé : « Problème signalé »', (tester) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(
-              state: ShoppingState.problem,
-              orders: [shoppingTestOrder()],
-            ),
+        'Resté à Paris',
+      ),
+      (
+        'problème signalé',
+        shoppingTestBid(
+          shopping: shoppingTestView(
+            state: ShoppingState.problem,
+            orders: [shoppingTestOrder()],
           ),
-          isSender: true,
         ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
         'Problème signalé',
-      );
-      // La suite dépend du problème : aucune étape n'est promise.
-      expect(find.text('Étape 2 sur 6'), findsOneWidget);
-      expect(find.textContaining('Ensuite'), findsNothing);
-    });
-
-    testWidgets('livré : dernière étape, plus rien ensuite', (tester) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            status: 'COMPLETED',
-            shopping: shoppingTestView(state: ShoppingState.received),
-          ),
-          isSender: true,
+      ),
+      (
+        'livré',
+        shoppingTestBid(
+          status: 'COMPLETED',
+          shopping: shoppingTestView(state: ShoppingState.received),
         ),
-      );
-      expect(find.text('Étape 6 sur 6'), findsOneWidget);
-      expect(find.textContaining('Ensuite'), findsNothing);
-    });
+        'Livré',
+      ),
+    ]) {
+      testWidgets('$name : le suivi en quatre dates (« $title ») remplace la '
+          'frise en six étapes et le tampon', (tester) async {
+        await pump(tester, ColisBillet(bid: bid, isSender: true));
+        expect(find.text(title), findsOneWidget);
+        expect(find.byType(ShoppingStepper), findsNothing);
+        expect(find.byType(BilletStatusStamp), findsNothing);
+      });
+    }
 
     testWidgets('colis ordinaire accepté : frise et tampon habituels', (
       tester,
@@ -270,10 +226,7 @@ void main() {
       );
       expect(find.text(_l.ticketQrButtonCompact), findsNothing);
       expect(find.text(_l.ticketPickupCode), findsOneWidget);
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Reçu',
-      );
+      expect(find.text('Bien arrivé chez Moussa'), findsOneWidget);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
@@ -287,7 +240,8 @@ void main() {
               travelerName: 'Mamadou-Abdoulaye Traoré',
               shopping: shoppingTestView(orders: [shoppingTestOrder()]),
             ),
-            isSender: true,
+            // Le voyageur garde la frise ; l'expéditeur a le suivi en dates.
+            isSender: false,
           ),
           locale: locale,
           size: const Size(360, 780),

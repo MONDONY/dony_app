@@ -150,7 +150,7 @@ void main() {
       expect(_highlight, findsNothing);
     });
 
-    testWidgets('sans site à ouvrir : « J’ai passé commande » mis en avant', (
+    testWidgets('sans site à ouvrir : « C’est commandé » mis en avant', (
       tester,
     ) async {
       await pumpFooter(
@@ -165,10 +165,7 @@ void main() {
         ShoppingOrderFocus(pending: true),
       );
       expect(
-        find.descendant(
-          of: _highlight,
-          matching: find.text("J'ai passé commande"),
-        ),
+        find.descendant(of: _highlight, matching: find.text("C'est commandé")),
         findsOneWidget,
       );
     });

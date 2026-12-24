@@ -35,7 +35,7 @@ const int _kMaxItems = 5;
 ///
 /// 1. **À commander** : colis accepté sans commande. Articles, « Commander
 ///    chez [boutique] » (le site dans l'app avec le colis : adresse à copier
-///    au-dessus du clavier, panier du marchand, « J'ai passé commande ») et
+///    au-dessus du clavier, panier du marchand, « C'est commandé ») et
 ///    « Voir mon colis ». Seul bloc qui invite à payer un marchand.
 /// 2. **Transport à payer** : « Payer le transport », qui ouvre le fil.
 /// 3. **Votre liste**, une carte par boutique : articles, « Modifier »
@@ -138,7 +138,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
 
   /// Relit la fiche des colis à commander, puis la liste. La fiche, parce que
   /// la liste du back est gardée 8 s ; tous ces colis, parce que le site d'une
-  /// boutique propose « J'ai passé commande » pour chacun des siens, d'où
+  /// boutique propose « C'est commandé » pour chacun des siens, d'où
   /// qu'il ait été ouvert.
   void _reread() {
     final changed = {
@@ -184,10 +184,19 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
     required String failure,
   }) {
     if (args != null) {
-      _push(kShoppingSiteRoute, extra: args, bidId: args.bidId);
+      unawaited(_openSiteInApp(args));
     } else {
       unawaited(_openBrowser(browser, failure));
     }
+  }
+
+  /// Le site dans l'app ; la commande du colis enregistrée là-bas ouvre sa
+  /// fiche, qui en montre le suivi.
+  Future<void> _openSiteInApp(ShoppingSiteArgs args) async {
+    _openedBidId = args.bidId;
+    final result = await context.push<Object?>(kShoppingSiteRoute, extra: args);
+    if (result != kShoppingSiteOrdered || !mounted) return;
+    unawaited(context.push<void>('/bids/${args.bidId}'));
   }
 
   Future<void> _openBrowser(Uri url, String failure) async {

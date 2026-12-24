@@ -6,6 +6,7 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/shopping/bloc/shopping_cart_checks_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
@@ -15,7 +16,10 @@ import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_cart_panel.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
+import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_site_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_pay_guard_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -47,7 +51,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// visite seulement et fermable (`ShoppingSiteBannerMemory`, ensuite dans
 /// l'aide) ; la page ; la carte du colis accepté (`ShoppingSiteBottomCard`,
 /// rien tant qu'aucun colis n'attend sa commande, sinon une ligne « Livrer
-/// chez Moussa » qui se déplie sur l'adresse et « J'ai passé commande ») ;
+/// chez Moussa » qui se déplie sur l'adresse et « C'est commandé ») ;
 /// enfin, drapeau Shopping allumé, la barre du bas (`ShoppingSelectionBar` :
 /// la ligne « Ma liste », qui ouvre `ShoppingSelectionSheet`, puis
 /// « Ajouter » et « Réserver », qui ouvre les voyageurs). Sur le site d'une boutique de la vitrine, seuls les colis de
@@ -99,6 +103,9 @@ class ShoppingSiteScreen extends StatelessWidget {
             );
             return cubit;
           },
+        ),
+        BlocProvider<ShoppingCartChecksCubit>(
+          create: (_) => getIt<ShoppingCartChecksCubit>(),
         ),
       ],
       child: _ShoppingSiteView(args: args),
@@ -235,6 +242,28 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     _openingTrips = false;
   }
 
+  /// « C'est commandé » : la feuille, puis, une fois la commande enregistrée,
+  /// l'écran d'où le site a été ouvert, qui montre le suivi du colis. Il n'y a
+  /// plus rien à faire chez le marchand.
+  Future<void> _order() async {
+    final cards = context.read<ShoppingSiteCardCubit>();
+    final bid = cards.beginOrder();
+    if (bid == null) return;
+    BidModel? updated;
+    try {
+      updated = await ShoppingOrderSheet.show(context, bid: bid);
+    } finally {
+      if (updated == null || !mounted) unawaited(cards.orderFinished(updated));
+    }
+    if (updated == null || !mounted || _leaving) return;
+    _leaving = true;
+    if (context.canPop()) {
+      context.pop<Object?>(kShoppingSiteOrdered);
+    } else {
+      context.go('/bids/${bid.id}');
+    }
+  }
+
   /// Boutique des articles de la liste : code de la vitrine, sinon hôte
   /// affiché (une demande porte une seule boutique).
   String get _merchantKey =>
@@ -326,6 +355,20 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
     // répète le titre et prend 29 dp à la page.
     final host = context.select<ShoppingSiteCubit, String>((c) => c.state.host);
     final offSite = host.isNotEmpty && !_onOpenSite(host);
+    // Colis pour lequel le site a été ouvert, sa fiche relue : on commande, on
+    // n'ajoute plus rien à une liste.
+    final ordering = context.select<ShoppingSiteCardCubit, BidModel?>((c) {
+      final selected = c.state.selected;
+      return selected != null && selected.id == widget.args.bidId
+          ? selected
+          : null;
+    });
+    // Fiche de ce colis encore en lecture : ni « Ajouter » ni « Réserver », qui
+    // disparaîtraient aussitôt.
+    final waiting = context.select<ShoppingSiteCardCubit, bool>(
+      (c) =>
+          c.state.expectParcel && c.state.view == ShoppingSiteCardView.loading,
+    );
     final site = (
       merchantKey: merchantKey,
       merchantCode: widget.args.merchantCode,
@@ -342,6 +385,14 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
         BlocListener<ShoppingSiteCardCubit, ShoppingSiteCardState>(
           listenWhen: (a, b) => !a.noParcelToOrder && b.noParcelToOrder,
           listener: (_, _) => unawaited(_guardPayment()),
+        ),
+        BlocListener<ShoppingSiteCardCubit, ShoppingSiteCardState>(
+          listenWhen: (a, b) => a.selected?.id != b.selected?.id,
+          listener: (context, state) {
+            final bid = state.selected;
+            if (bid == null || bid.id != widget.args.bidId) return;
+            unawaited(context.read<ShoppingCartChecksCubit>().start(bid));
+          },
         ),
       ],
       child: PopScope(
@@ -400,6 +451,12 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                         ? _PaymentReminder(merchantName: merchant?.name)
                         : const SizedBox.shrink(),
                   ),
+                if (!keyboardOpen && ordering != null)
+                  ShoppingCartPanel(
+                    items: ordering.shopping?.items ?? const [],
+                    onOpen: (item) =>
+                        unawaited(_site.openItem(item.productUrl)),
+                  ),
                 Expanded(
                   key: const Key('shopping-site-page'),
                   // La page occupe toute la place sous le rappel ; la vue
@@ -432,24 +489,50 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                     ],
                   ),
                 ),
-                // Clavier ouvert (champ du marchand) : la carte et la barre
-                // laissent place à la barre de copie quand un colis est affiché
-                // avec son adresse, pour la coller au moment où le marchand la
-                // demande ; rien sinon. Le Scaffold se redimensionne : la barre
-                // reste juste au-dessus du clavier.
+                // Clavier ouvert (champ du marchand) : le bas de la page laisse
+                // place à la barre de copie quand un colis est affiché avec son
+                // adresse, pour la coller au moment où le marchand la demande ;
+                // rien sinon. Le Scaffold se redimensionne : la barre reste
+                // juste au-dessus du clavier. Clavier fermé, elle reste montée :
+                // les lignes déjà copiées ne se perdent pas d'un champ à
+                // l'autre.
+                //
+                // Clé obligatoire : au passage du clavier, ses voisins du haut
+                // et du bas changent de type ; sans elle, la colonne recrée la
+                // barre et les lignes copiées repartent à zéro.
+                BlocSelector<
+                  ShoppingSiteCardCubit,
+                  ShoppingSiteCardState,
+                  BidModel?
+                >(
+                  key: const Key('shopping-site-copy-bar'),
+                  selector: shoppingCopyBarBid,
+                  // Clé du colis : un autre colis (commande enregistrée,
+                  // colis suivant) repart d'une barre neuve, jamais avec le
+                  // numéro ni les lignes cochées du précédent.
+                  builder: (context, bid) => bid == null
+                      ? const SizedBox.shrink()
+                      : Visibility(
+                          key: ValueKey(bid.id),
+                          visible: keyboardOpen,
+                          maintainState: true,
+                          child: ShoppingCopyBar(bid: bid),
+                        ),
+                ),
                 if (keyboardOpen)
+                  const SizedBox.shrink()
+                else if (ordering != null)
                   BlocSelector<
                     ShoppingSiteCardCubit,
                     ShoppingSiteCardState,
-                    BidModel?
+                    bool
                   >(
-                    selector: shoppingCopyBarBid,
-                    // Clé du colis : un autre colis (commande enregistrée,
-                    // colis suivant) repart d'une barre neuve, jamais avec le
-                    // numéro ni le « Copié » du précédent.
-                    builder: (context, bid) => bid == null
-                        ? const SizedBox.shrink()
-                        : ShoppingCopyBar(key: ValueKey(bid.id), bid: bid),
+                    selector: (state) => state.ordering,
+                    builder: (context, busy) => ShoppingParcelSiteBar(
+                      bid: ordering,
+                      ordering: busy,
+                      onOrdered: () => unawaited(_order()),
+                    ),
                   )
                 else ...[
                   // Rien à l'état 1 ; une ligne repliée aux états 2 et 3.
@@ -462,7 +545,7 @@ class _ShoppingSiteViewState extends State<_ShoppingSiteView> {
                   // par « Commander chez ».
                   ListenableBuilder(
                     listenable: shoppingVisibilityListenable,
-                    builder: (context, _) => shoppingVisible()
+                    builder: (context, _) => shoppingVisible() && !waiting
                         ? ShoppingSelectionBar(
                             reader: _reader,
                             merchantKey: merchantKey,
