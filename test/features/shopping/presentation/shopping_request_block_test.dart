@@ -502,23 +502,6 @@ void main() {
       expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 
-    testWidgets('sans titre (discussion fermée) : ligne et bouton seuls', (
-      tester,
-    ) async {
-      await pumpRouted(
-        tester,
-        ShoppingRefusedNotice(
-          parcelId: 'bid-1',
-          items: [shoppingTestItem()],
-          showTitle: false,
-        ),
-      );
-
-      expect(find.textContaining('ne peut pas recevoir'), findsNothing);
-      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
-      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
-    });
-
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       testWidgets('360 dp ${locale.languageCode} : libellés sur une ligne, '
           'à taille normale', (tester) async {

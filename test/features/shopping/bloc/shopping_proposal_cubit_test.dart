@@ -355,6 +355,8 @@ void main() {
       'items': 2,
       'merchants': 1,
       'method': 'card',
+      'weight_by_hand': false,
+      'price_offered': false,
       'bid_id': 'bid-1',
     });
     for (final e in events) {

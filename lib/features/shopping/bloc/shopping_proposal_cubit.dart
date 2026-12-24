@@ -24,6 +24,7 @@ import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
+import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
@@ -36,7 +37,7 @@ const String kContactKycRequiredCode = 'contact-kyc-required';
 /// lot 2b).
 const int kShoppingProposalUploadConcurrency = 3;
 
-/// Saisie de « Proposer ma commande », lue par [ShoppingProposalCubit.submit].
+/// Saisie de « Réserver », lue par [ShoppingProposalCubit.submit].
 ///
 /// Le destinataire est soit un compte Yadony ([recipientUsername]), soit un
 /// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor].
@@ -54,6 +55,8 @@ class ShoppingProposalForm {
     this.recipientName,
     this.recipientPhone,
     this.recipientUsername,
+    this.weightByHand = false,
+    this.priceOffered = false,
   });
 
   final ShoppingCartDraft draft;
@@ -72,6 +75,11 @@ class ShoppingProposalForm {
   final String? recipientName;
   final String? recipientPhone;
   final String? recipientUsername;
+
+  /// Ce que le client a changé de lui-même, pour les mesures : le poids
+  /// proposé, et le prix du voyageur.
+  final bool weightByHand;
+  final bool priceOffered;
 
   /// Jamais un nom, un téléphone ni un prix.
   @override
@@ -134,7 +142,7 @@ const Set<String> kShoppingProposalOutdatedDateCodes = {
   'shopping-delivery-in-past',
 };
 
-/// Envoie « Proposer ma commande » : une proposition de prix au voyageur
+/// Envoie la demande de « Réserver » : une proposition de prix au voyageur
 /// SANS AUCUN paiement (`POST /announcements/{id}/bids/negotiation` avec le
 /// bloc `shopping`). Le transport se paie après l'accord du voyageur, depuis
 /// le fil (carte ou mobile money), ou en espèces à la livraison, par la
@@ -237,6 +245,7 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         ],
       ]);
       _forgetChoice(form.trip.id);
+      ShoppingReservationMemory.forget(form.draft.merchantKey);
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
       emit(ShoppingProposalSent(negotiation.bidId));
@@ -329,6 +338,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           'items': shopping.items.length,
           'merchants': 1,
           'method': _methodCode(form.method),
+          'weight_by_hand': form.weightByHand,
+          'price_offered': form.priceOffered,
           'bid_id': bidId,
         },
       ),

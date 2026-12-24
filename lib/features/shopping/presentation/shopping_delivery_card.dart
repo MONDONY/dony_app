@@ -155,6 +155,7 @@ class ShoppingDeliveryCard extends StatelessWidget {
     required this.bid,
     required this.travelerFirstName,
     this.showTitle = true,
+    this.showHelp = true,
   });
 
   final BidModel bid;
@@ -166,6 +167,10 @@ class ShoppingDeliveryCard extends StatelessWidget {
   /// Titre « Livrer chez [prénom] » en tête de la carte. Faux quand le
   /// conteneur l'affiche déjà (carte du bas du site marchand, état 2).
   final bool showTitle;
+
+  /// Aide à la copie ([ShoppingCopyHelp]) tant qu'une commande peut être
+  /// passée. Fausse là où l'adresse elle-même doit se voir d'abord.
+  final bool showHelp;
 
   /// La carte a une adresse à montrer.
   static bool shows(BidModel bid) =>
@@ -228,7 +233,7 @@ class ShoppingDeliveryCard extends StatelessWidget {
                 ],
               ),
             // Aide à la copie, tant qu'une commande peut encore être passée.
-            if (shoppingOrdersEditable(bid)) ...[
+            if (showHelp && shoppingOrdersEditable(bid)) ...[
               if (showTitle) const SizedBox(height: DonySpacing.sm),
               const ShoppingCopyHelp(),
             ],

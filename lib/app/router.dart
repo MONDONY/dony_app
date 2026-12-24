@@ -283,9 +283,10 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_address_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
-import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_trips_screen.dart';
@@ -2816,9 +2817,11 @@ GoRoute buildShoppingReceptionRoute() => GoRoute(
 /// et le site du marchand `/shopping/site`, dont l'adresse arrive en `extra`
 /// ([ShoppingSiteArgs], jamais en paramètre d'URL), et « Voyageurs pour
 /// votre commande » `/shopping/voyageurs` (brouillon en `extra`,
-/// [ShoppingTripsArgs]), et « Proposer ma commande » `/shopping/proposer`
+/// [ShoppingTripsArgs]), et « Réserver » `/shopping/proposer`
 /// ([ShoppingProposalArgs]). Sans `extra` (restauration, lien), le site, les
-/// voyageurs et la proposition renvoient à la vitrine. Toutes nommées par leur chemin.
+/// voyageurs et la proposition renvoient à la vitrine. Toutes nommées par leur
+/// chemin. L'adresse du voyageur ([kShoppingAddressRoute]) suit un colis déjà
+/// créé : elle ne lit pas la visibilité du Shopping.
 ///
 /// Exception : le site ouvert pour un colis déjà créé (« Commander chez »,
 /// [ShoppingSiteArgs.bidId]) ne suit que l'interrupteur du back
@@ -2856,7 +2859,13 @@ List<GoRoute> buildShoppingRoutes() => [
       return state.extra is ShoppingProposalArgs ? null : kShoppingHomeRoute;
     },
     builder: (_, state) =>
-        ShoppingProposalScreen(args: state.extra! as ShoppingProposalArgs),
+        ShoppingReserveScreen(args: state.extra! as ShoppingProposalArgs),
+  ),
+  GoRoute(
+    path: kShoppingAddressRoute,
+    name: kShoppingAddressRoute,
+    builder: (_, state) =>
+        ShoppingAddressScreen(bidId: state.pathParameters['bidId']!),
   ),
   GoRoute(
     path: kShoppingHomeRoute,

@@ -679,7 +679,10 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const Key('nego-closed-hint')), findsOneWidget);
+      expect(
+        find.text('Moussa ne peut pas prendre votre colis'),
+        findsOneWidget,
+      );
       expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
 
       await tester.tap(find.text('Trouver un autre voyageur'));
@@ -894,14 +897,11 @@ void main() {
     testWidgets('gauge hidden when rounds are unlimited, shown otherwise', (
       tester,
     ) async {
-      await pump(
-        tester,
-        BidNegotiationLoaded(_thread(role: 'SENDER', roundsLimited: false)),
-      );
+      await pump(tester, BidNegotiationLoaded(_thread(roundsLimited: false)));
       expect(find.byKey(const Key('nego-hero-rounds')), findsNothing);
       expect(find.textContaining('sur 5'), findsNothing);
 
-      await pump(tester, BidNegotiationLoaded(_thread(role: 'SENDER')));
+      await pump(tester, BidNegotiationLoaded(_thread()));
       expect(find.byKey(const Key('nego-hero-rounds')), findsOneWidget);
     });
 
@@ -1020,9 +1020,7 @@ void main() {
           _thread(role: 'SENDER', paymentMethod: BidPaymentMethod.stripe),
         ),
       );
-      expect(find.text('Payer le transport'), findsNothing);
       expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
-      expect(find.byKey(const Key('nego-pay-mobile-money-btn')), findsNothing);
 
       // Après l'accord : la feuille de paiement existante (checkout).
       await pump(
@@ -1039,7 +1037,10 @@ void main() {
       expect(find.byKey(const Key('nego-shopping-notes')), findsNothing);
       final pay = find.byKey(const Key('nego-pay-btn'));
       expect(
-        find.descendant(of: pay, matching: find.text('Payer le transport')),
+        find.descendant(
+          of: pay,
+          matching: find.text('Payer ${formatPriceIn(32.1, 'EUR')}'),
+        ),
         findsOneWidget,
       );
       await tapVisible(tester, pay);
@@ -1060,11 +1061,7 @@ void main() {
           ),
         ),
       );
-      final pay = find.byKey(const Key('nego-pay-mobile-money-btn'));
-      expect(
-        find.descendant(of: pay, matching: find.text('Payer le transport')),
-        findsOneWidget,
-      );
+      final pay = find.byKey(const Key('nego-pay-btn'));
       await tester.ensureVisible(pay);
       await tester.pump();
       // Double appui rapide : un seul écran de paiement.
@@ -1261,8 +1258,8 @@ void main() {
         expect(
           find.text(
             role == 'SENDER'
-                ? "Le voyageur n'accepte plus les espèces : retirez la "
-                      'proposition et refaites-la par carte ou Mobile Money.'
+                ? "Le voyageur n'accepte plus les espèces : annulez votre "
+                      'demande et refaites-la par carte ou Mobile Money.'
                 : "Votre trajet n'accepte plus les espèces. Rouvrez les "
                       'espèces sur votre trajet, ou refusez la proposition.',
           ),

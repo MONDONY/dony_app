@@ -54,11 +54,12 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
       '/announcements/$announcementId/bids',
 
     // Acceptation d'un achat en ligne (`parcelKind: SHOPPING` dans les
-    // données, même valeur que la fiche du colis) : la fiche met en avant
-    // « Commander chez [marchand] ». Sans ce champ, la fiche s'ouvre comme
-    // pour tout colis.
+    // données, même valeur que la fiche du colis) : l'adresse du voyageur
+    // s'ouvre, avec « Commander chez [marchand] ». Commande déjà passée ou
+    // colis plus loin : cet écran renvoie de lui-même à la fiche. Sans ce
+    // champ, la fiche s'ouvre comme pour tout colis.
     'BID_ACCEPTED' when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
-      '/bids/$bidId?action=shopping-order',
+      '/shopping/adresse/$bidId',
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
     // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre
@@ -147,6 +148,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'TRIP_RESCHEDULED' ||
     'TRIP_RESCHEDULE_KEPT' ||
     'TRIP_RESCHEDULE_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
+
+    // Achat en ligne, plus de 24 h sans accord du voyageur (yadony-back,
+    // lot 4) : la demande du client, où il peut en choisir un autre.
+    'SHOPPING_REPLY_OVERDUE' when _isUuid(bidId) => '/bids/$bidId/negotiation',
 
     // Colis achat en ligne (yadony-back, lot 1) : la fiche du colis, même
     // cible que le lien `bids/{id}` du back. Aucun de ces types n'est

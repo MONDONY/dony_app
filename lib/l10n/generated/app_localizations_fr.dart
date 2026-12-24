@@ -30371,89 +30371,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'afficher la suite des voyageurs.';
 
   @override
-  String get shoppingProposalTitle => 'Proposer ma commande';
-
-  @override
-  String get shoppingProposalItemsTitle => 'Votre commande';
-
-  @override
-  String shoppingProposalMerchantLine(String merchant) {
-    return 'Chez $merchant';
-  }
-
-  @override
-  String shoppingProposalTripLine(String departure, String arrival) {
-    return '$departure vers $arrival';
-  }
-
-  @override
-  String shoppingProposalDeparture(String date) {
-    return 'Départ le $date';
-  }
-
-  @override
-  String shoppingProposalTraveler(String traveler, String date) {
-    return 'Avec $traveler, départ le $date';
-  }
-
-  @override
-  String shoppingProposalDelivery(String date) {
-    return 'Livraison estimée chez le voyageur vers le $date';
-  }
-
-  @override
   String get shoppingProposalWeightLabel => 'Poids estimé';
-
-  @override
-  String get shoppingProposalValueTitle => 'Valeur de la commande';
-
-  @override
-  String get shoppingProposalRecipientTitle => 'Qui récupère le colis ?';
 
   @override
   String get shoppingProposalMethodTitle => 'Paiement du transport';
 
   @override
-  String get shoppingProposalMobileMoneyNote =>
-      'Vous choisirez le numéro qui paie après l\'accord du voyageur.';
-
-  @override
   String get shoppingCashMethodLabel => 'Espèces à la livraison';
-
-  @override
-  String get shoppingProposalCashNote =>
-      'La personne qui reçoit le colis remettra le prix du transport au voyageur, en main propre. Le voyageur le sait avant d\'accepter. Yadony ne garde pas cet argent et ne peut pas le rembourser.';
 
   @override
   String get shoppingProposalPriceTitle => 'Votre prix pour le transport';
 
   @override
-  String shoppingProposalTravelerPrice(String price) {
-    return 'Tarif du voyageur : $price le kilo, frais de service inclus';
-  }
-
-  @override
-  String get shoppingProposalNoPayment =>
-      'Vous ne payez rien maintenant : vous paierez le transport après l\'accord du voyageur.';
-
-  @override
-  String get shoppingProposalNoPaymentCash =>
-      'Vous ne payez rien maintenant : le transport se paie en espèces, à la livraison.';
-
-  @override
-  String get shoppingProposalSend => 'Envoyer ma proposition';
-
-  @override
-  String get shoppingProposalIncomplete =>
-      'Complétez le poids, le prix, la valeur, le destinataire et la case douane.';
-
-  @override
   String get shoppingProposalNoItems =>
       'Aucun article de cette boutique dans votre liste. Ajoutez-en un pour réserver.';
-
-  @override
-  String get shoppingProposalSentMessage =>
-      'Proposition envoyée. Vous pouvez discuter avec le voyageur.';
 
   @override
   String get shoppingProposalDeliveryOutdated =>
@@ -30477,7 +30408,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingCashNotAcceptedSender =>
-      'Le voyageur n\'accepte plus les espèces : retirez la proposition et refaites-la par carte ou Mobile Money.';
+      'Le voyageur n\'accepte plus les espèces : annulez votre demande et refaites-la par carte ou Mobile Money.';
 
   @override
   String get shoppingCashNotAcceptedTraveler =>
@@ -30502,15 +30433,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String shoppingCashConsentLine(String gross) {
     return 'Payé en espèces à la livraison : $gross';
   }
-
-  @override
-  String shoppingCashDealMessage(String amount) {
-    return '$amount en espèces à la livraison. Ne commandez pas encore : le voyageur doit d\'abord confirmer le colis.';
-  }
-
-  @override
-  String get shoppingCashSenderHint =>
-      'Prix accepté. Le voyageur doit confirmer le colis : ne commandez rien avant. Vous n\'avez rien à payer ici.';
 
   @override
   String shoppingCashTravelerHint(String gross) {
@@ -30568,6 +30490,464 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get shoppingProposalRateLimited =>
       'Trop de propositions en peu de temps. Réessayez dans un moment.';
+
+  @override
+  String shoppingReserveTitle(String traveler) {
+    return 'Réserver $traveler';
+  }
+
+  @override
+  String get shoppingReserveTitleGeneric => 'Réserver ce voyageur';
+
+  @override
+  String shoppingReserveTrip(String departure, String arrival, String date) {
+    return '$departure vers $arrival, départ $date';
+  }
+
+  @override
+  String shoppingReserveList(String merchant) {
+    return 'Ma liste chez $merchant';
+  }
+
+  @override
+  String get shoppingReserveChange => 'Changer';
+
+  @override
+  String get shoppingReserveSet => 'Indiquer';
+
+  @override
+  String get shoppingReserveWeightAuto => 'D\'après vos articles';
+
+  @override
+  String get shoppingReserveWeightByHand => 'Réglé par vous';
+
+  @override
+  String shoppingReserveWeightMax(String traveler, String weight) {
+    return '$traveler prend $weight au plus';
+  }
+
+  @override
+  String shoppingReserveRecipient(String city) {
+    return 'Remis à $city à';
+  }
+
+  @override
+  String shoppingReserveMe(String name) {
+    return 'Moi, $name';
+  }
+
+  @override
+  String get shoppingReserveNobody => 'À indiquer';
+
+  @override
+  String shoppingReserveByCard(String traveler) {
+    return 'Par carte, quand $traveler aura accepté';
+  }
+
+  @override
+  String shoppingReserveByMobileMoney(String traveler) {
+    return 'Par Mobile Money, quand $traveler aura accepté';
+  }
+
+  @override
+  String get shoppingReserveByCash => 'En espèces, à la livraison';
+
+  @override
+  String shoppingReserveItemsTotal(String merchant) {
+    return 'Articles, payés à $merchant';
+  }
+
+  @override
+  String get shoppingReserveTransport => 'Transport, payé à Yadony';
+
+  @override
+  String get shoppingReserveTransportCash => 'Transport, en espèces';
+
+  @override
+  String get shoppingReserveTotal => 'Total';
+
+  @override
+  String shoppingReserveApprox(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
+  String shoppingReserveAbout(String amount) {
+    return 'environ $amount';
+  }
+
+  @override
+  String shoppingReserveUnpriced(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles n\'ont pas de prix : pas de total possible.',
+      one: 'Un article n\'a pas de prix : pas de total possible.',
+      zero:
+          'Nous ne savons pas convertir le prix de vos articles : pas de total possible.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingReserveOffer => 'Proposer un prix';
+
+  @override
+  String shoppingReserveOffered(String price) {
+    return 'Votre prix, au lieu de $price';
+  }
+
+  @override
+  String get shoppingReserveCustomsLine =>
+      'Vous confirmez : rien d\'interdit, et la douane à votre charge.';
+
+  @override
+  String shoppingReserveCashMe(String amount, String city) {
+    return 'Préparez $amount : vous les remettez en main propre en recevant le colis, à $city. Yadony ne garde pas cet argent et ne peut pas le rembourser.';
+  }
+
+  @override
+  String shoppingReserveCashOther(String amount, String city) {
+    return 'Prévoyez $amount : la personne qui reçoit le colis les remet en main propre, à $city. Yadony ne garde pas cet argent et ne peut pas le rembourser.';
+  }
+
+  @override
+  String get shoppingReserveNothingNow => 'Vous ne payez rien maintenant.';
+
+  @override
+  String get shoppingReserveMissingPrice =>
+      'Proposez d\'abord un prix pour le transport.';
+
+  @override
+  String get shoppingReserveMissingValue =>
+      'Indiquez la valeur de votre commande.';
+
+  @override
+  String get shoppingReserveMissingMethod =>
+      'Ce voyageur n\'accepte aucun moyen de paiement disponible ici.';
+
+  @override
+  String get shoppingReserveMissingRecipient =>
+      'Dites d\'abord qui récupère le colis.';
+
+  @override
+  String get shoppingReserveMissingCustoms => 'Cochez la case pour continuer.';
+
+  @override
+  String get shoppingReserveSent => 'Demande envoyée.';
+
+  @override
+  String get shoppingReserveMethodTitle => 'Comment payer le transport ?';
+
+  @override
+  String shoppingReserveMethodCardHint(String traveler) {
+    return 'Quand $traveler aura accepté';
+  }
+
+  @override
+  String get shoppingReserveMethodMobileMoneyHint =>
+      'Depuis votre numéro, ou celui d\'un proche';
+
+  @override
+  String shoppingReserveMethodCashHint(String price, String city) {
+    return '$price en main propre, à $city';
+  }
+
+  @override
+  String shoppingReserveMethodNote(String traveler, String merchant) {
+    return '$traveler voit ce choix avant d\'accepter. Vos articles se paient toujours à $merchant, à part.';
+  }
+
+  @override
+  String get shoppingReserveValidate => 'Valider';
+
+  @override
+  String get shoppingReservePriceAsked => 'Prix demandé';
+
+  @override
+  String shoppingReservePriceHint(String traveler) {
+    return '$traveler peut accepter, refuser ou proposer un autre prix. Un prix trop bas a moins de chances d\'être accepté.';
+  }
+
+  @override
+  String get shoppingReservePriceLess => 'Baisser le prix';
+
+  @override
+  String get shoppingReservePriceMore => 'Augmenter le prix';
+
+  @override
+  String get shoppingReservePriceValidate => 'Valider ce prix';
+
+  @override
+  String shoppingReserveWhoTitle(String city) {
+    return 'Qui récupère le colis à $city ?';
+  }
+
+  @override
+  String get shoppingReserveSomeoneElse => 'Un proche';
+
+  @override
+  String get shoppingRequestScreenTitle => 'Votre demande';
+
+  @override
+  String shoppingRequestWaitingTitle(String traveler) {
+    return '$traveler regarde votre liste';
+  }
+
+  @override
+  String shoppingRequestWaitingBody(String merchant) {
+    return 'Nous vous prévenons dès sa réponse. Ne payez rien chez $merchant d\'ici là.';
+  }
+
+  @override
+  String shoppingRequestNextTitle(String traveler) {
+    return 'Quand $traveler aura accepté';
+  }
+
+  @override
+  String get shoppingRequestStepPay => 'Vous payez le transport';
+
+  @override
+  String shoppingRequestStepPayHint(String price) {
+    return '$price, bloqués jusqu\'à la livraison';
+  }
+
+  @override
+  String shoppingRequestStepConfirm(String traveler) {
+    return '$traveler confirme le colis';
+  }
+
+  @override
+  String get shoppingRequestStepConfirmHint => 'Vous n\'avez rien à faire';
+
+  @override
+  String get shoppingRequestStepAddress => 'Vous recevez son adresse';
+
+  @override
+  String shoppingRequestStepAddressHint(String traveler) {
+    return 'Votre commande arrivera chez $traveler';
+  }
+
+  @override
+  String shoppingRequestStepOrder(String merchant) {
+    return 'Vous commandez chez $merchant';
+  }
+
+  @override
+  String shoppingRequestStepOrderHint(String date) {
+    return 'Avant le $date';
+  }
+
+  @override
+  String shoppingRequestStepPriceAgreed(String price) {
+    return 'Prix accepté : $price';
+  }
+
+  @override
+  String shoppingRequestReplyDue(String day, String time, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today':
+          'Sans accord aujourd\'hui à $time, nous vous proposerons un autre voyageur.',
+      'tomorrow':
+          'Sans accord demain à $time, nous vous proposerons un autre voyageur.',
+      'other':
+          'Sans accord le $date à $time, nous vous proposerons un autre voyageur.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingRequestOverdueTitle(String traveler) {
+    return '$traveler n\'a pas encore accepté';
+  }
+
+  @override
+  String get shoppingRequestOverdueBody =>
+      'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte tant que vous ne l\'annulez pas.';
+
+  @override
+  String shoppingRequestOfferTitle(String traveler, String price) {
+    return '$traveler propose $price';
+  }
+
+  @override
+  String get shoppingRequestOfferBody => 'Vous ne payez rien maintenant.';
+
+  @override
+  String shoppingRequestQuote(String message) {
+    return '« $message »';
+  }
+
+  @override
+  String get shoppingRequestOfferMine => 'Votre demande';
+
+  @override
+  String get shoppingRequestOfferTheirs => 'Nouveau prix';
+
+  @override
+  String get shoppingRequestOfferWithItems => 'Avec vos articles';
+
+  @override
+  String shoppingRequestAcceptPrice(String price) {
+    return 'Accepter $price';
+  }
+
+  @override
+  String get shoppingRequestOfferAnother => 'Proposer un autre prix';
+
+  @override
+  String get shoppingRequestDecline => 'Refuser';
+
+  @override
+  String shoppingRequestRefusedTitle(String traveler) {
+    return '$traveler ne peut pas prendre votre colis';
+  }
+
+  @override
+  String get shoppingRequestCancelledTitle => 'Vous avez arrêté cette demande';
+
+  @override
+  String get shoppingRequestExpiredTitle => 'Cette demande est fermée';
+
+  @override
+  String get shoppingRequestClosedBody => 'Rien n\'a été payé ni commandé.';
+
+  @override
+  String shoppingRequestPayTitle(String traveler) {
+    return '$traveler a accepté';
+  }
+
+  @override
+  String get shoppingRequestPayBody =>
+      'Payez le transport pour voir son adresse.';
+
+  @override
+  String get shoppingRequestPayPrice => 'Prix du voyageur';
+
+  @override
+  String shoppingRequestPayPriceFor(String weight) {
+    return 'Prix du voyageur, $weight';
+  }
+
+  @override
+  String get shoppingRequestPayFee => 'Frais de service';
+
+  @override
+  String get shoppingRequestPayTotal => 'Transport';
+
+  @override
+  String get shoppingRequestPayCard => 'Par carte';
+
+  @override
+  String get shoppingRequestPayMobileMoney => 'Par Mobile Money';
+
+  @override
+  String get shoppingRequestPayChosen => 'Choisi quand vous avez réservé';
+
+  @override
+  String get shoppingRequestPaySafe =>
+      'L\'argent reste bloqué jusqu\'à la livraison. Si le voyageur ne peut pas prendre le colis, vous êtes remboursé.';
+
+  @override
+  String shoppingRequestPayItemsLater(String merchant) {
+    return 'Vos articles se paient ensuite, sur le site de $merchant.';
+  }
+
+  @override
+  String shoppingRequestPayButton(String price) {
+    return 'Payer $price';
+  }
+
+  @override
+  String shoppingRequestAgreedTitle(String traveler) {
+    return '$traveler est d\'accord sur le prix';
+  }
+
+  @override
+  String shoppingRequestAgreedBody(String merchant) {
+    return 'Le colis doit encore être confirmé. Ne commandez rien chez $merchant avant.';
+  }
+
+  @override
+  String get shoppingRequestStepAddressHere => 'Son adresse s\'affiche ici';
+
+  @override
+  String get shoppingRequestStepAddressHereHint =>
+      'Vous pourrez alors commander';
+
+  @override
+  String get shoppingRequestDoneTitle => 'Votre place est réservée';
+
+  @override
+  String shoppingRequestDoneBody(String traveler) {
+    return 'Faites livrer votre commande chez $traveler.';
+  }
+
+  @override
+  String get shoppingRequestSeeAddress => 'Voir l\'adresse';
+
+  @override
+  String shoppingRequestWrite(String traveler) {
+    return 'Écrire à $traveler';
+  }
+
+  @override
+  String get shoppingRequestWriteGeneric => 'Écrire au voyageur';
+
+  @override
+  String get shoppingRequestCancel => 'Annuler ma demande';
+
+  @override
+  String get shoppingRequestCancelTitle => 'Annuler votre demande ?';
+
+  @override
+  String shoppingRequestCancelBody(String traveler) {
+    return 'Rien n\'a été payé. $traveler sera prévenu et votre liste reste gardée.';
+  }
+
+  @override
+  String get shoppingRequestCancelConfirm => 'Oui, annuler';
+
+  @override
+  String get shoppingRequestCancelKeep => 'Garder ma demande';
+
+  @override
+  String get shoppingAddressPaid => 'Transport payé';
+
+  @override
+  String get shoppingAddressConfirmed => 'Colis confirmé';
+
+  @override
+  String shoppingAddressTitle(String traveler) {
+    return 'Faites livrer chez $traveler';
+  }
+
+  @override
+  String shoppingAddressBody(String merchant) {
+    return 'Vous pouvez maintenant acheter chez $merchant, avec cette adresse.';
+  }
+
+  @override
+  String shoppingAddressFollows(String merchant) {
+    return 'Pas besoin de la noter : elle vous suit sur le site de $merchant, prête à copier.';
+  }
+
+  @override
+  String shoppingAddressOrderBefore(String date) {
+    return 'À commander avant le $date';
+  }
+
+  @override
+  String get shoppingAddressSeeParcel => 'Voir mon colis';
+
+  @override
+  String get shoppingAddressErrorTitle => 'Impossible d\'afficher l\'adresse';
+
+  @override
+  String get shoppingReserveShop => 'la boutique';
+
+  @override
+  String get shoppingSelectionDone => 'C\'est bon';
 
   @override
   String shoppingThreadChatTooltip(String role) {

@@ -104,6 +104,9 @@ int _matchingBrace(String text, int openIndex) {
 /// Clés dont l'anglais est volontairement identique au français.
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
+  'shoppingReserveTotal', // « Total » : même mot dans les deux langues
+  'shoppingReserveApprox', // « ≈ {amount} » : aucun mot
+  'shoppingRequestPayTotal', // « Transport » : même mot dans les deux langues
   'wheelDurationMinutes', // « 45 minutes » : même mot dans les deux langues
   'shoppingStrayPhotosLabel', // « Photos » : même mot dans les deux langues
   'shoppingPriceApprox', // « ≈ {converted} ({original}) » : aucun mot

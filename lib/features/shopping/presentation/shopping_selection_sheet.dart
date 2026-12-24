@@ -147,6 +147,36 @@ abstract final class ShoppingSelectionSheet {
     );
   }
 
+  /// Même liste, ouverte par « Modifier » de « Réserver » : la seule boutique
+  /// [merchantKey], sans puce ni « Continuer vos achats », et un bouton qui
+  /// referme la feuille. L'écran dessous relit ensuite la liste.
+  static Future<void> edit(
+    BuildContext context, {
+    required String merchantKey,
+  }) => DonyBottomSheet.show<void>(
+    context,
+    maskReplay: true,
+    analyticsName: analyticsName,
+    title: context.l10n.shoppingSelectionTitle,
+    wrapper: (child) => BlocProvider<ShoppingSelectionCubit>(
+      create: (_) => getIt<ShoppingSelectionCubit>()..selectionOpened(),
+      child: child,
+    ),
+    stickyBottom: Builder(
+      builder: (context) => DonyButton(
+        key: const Key('shopping-selection-done'),
+        label: context.l10n.shoppingSelectionDone,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+    child: _SelectionContent(
+      chosen: ValueNotifier<String>(merchantKey),
+      only: true,
+      switchTargets: const [],
+      onSwitch: (_, _) {},
+    ),
+  );
+
   /// Boutiques proposées : celles de la vitrine, triées par `order`, sans
   /// celle du site ouvert.
   static List<ShoppingMerchant> _switchTargets(
@@ -189,9 +219,13 @@ class _SelectionContent extends StatefulWidget {
     required this.chosen,
     required this.switchTargets,
     required this.onSwitch,
+    this.only = false,
   });
 
   final ValueNotifier<String> chosen;
+
+  /// Montre la seule boutique [chosen], sans puce pour en changer.
+  final bool only;
 
   /// Boutiques de « Continuer vos achats », déjà triées et filtrées.
   final List<ShoppingMerchant> switchTargets;
@@ -215,11 +249,19 @@ class _SelectionContentState extends State<_SelectionContent> {
     return BlocBuilder<ShoppingSelectionCubit, ShoppingSelectionState>(
       builder: (context, state) => ValueListenableBuilder<String>(
         valueListenable: widget.chosen,
-        builder: (context, chosenKey, _) => _content(
-          context,
-          state.items,
-          shoppingSelectionShownMerchant(state.items, chosenKey),
-        ),
+        builder: (context, chosenKey, _) {
+          final items = widget.only
+              ? [
+                  for (final i in state.items)
+                    if (i.merchantKey == chosenKey) i,
+                ]
+              : state.items;
+          return _content(
+            context,
+            items,
+            shoppingSelectionShownMerchant(items, chosenKey),
+          );
+        },
       ),
     );
   }

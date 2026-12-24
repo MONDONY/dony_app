@@ -832,6 +832,7 @@ class _NotificationIcon extends StatelessWidget {
       'SHOPPING_PROBLEM' => (cs.warning, 'triangle-alert'),
       'SHOPPING_DEFERRED' => (cs.warning, 'calendar-sync'),
       'SHOPPING_REMINDER' => (cs.warning, 'clock'),
+      'SHOPPING_REPLY_OVERDUE' => (cs.warning, 'clock'),
       'SHOPPING_STRAY_ARRIVAL' => (cs.warning, 'inbox'),
 
       // Informe / met en relation

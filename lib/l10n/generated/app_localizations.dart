@@ -9385,7 +9385,7 @@ abstract class AppLocalizations {
   /// **'Plus de kilos libres pour l\'instant : le voyageur pourra augmenter sa capacité.'**
   String get bidWizardNoKgLeft;
 
-  /// Titre de l'encart douane partagé (CustomsNoticeCard : « Proposer ma commande », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12).
+  /// Titre de l'encart douane partagé (CustomsNoticeCard : « Réserver », formulaire de demande, vues du voyageur). Titre sans point final, sans mot anglais (recette du 15/12).
   ///
   /// In fr, this message translates to:
   /// **'Attention : contrôle douanier'**
@@ -48266,163 +48266,61 @@ abstract class AppLocalizations {
   /// **'Impossible d\'afficher la suite des voyageurs.'**
   String get shoppingTripsLoadMoreFailed;
 
-  /// Proposer ma commande (/shopping/proposer) : titre de l'écran ouvert depuis un trajet de « Choisir un voyageur ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Proposer ma commande'**
-  String get shoppingProposalTitle;
-
-  /// Proposer ma commande : titre de la carte des articles de la sélection envoyés au voyageur.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre commande'**
-  String get shoppingProposalItemsTitle;
-
-  /// Proposer ma commande : boutique de la commande sous le titre des articles. {merchant} = nom de la boutique (« Zara »).
-  ///
-  /// In fr, this message translates to:
-  /// **'Chez {merchant}'**
-  String shoppingProposalMerchantLine(String merchant);
-
-  /// Proposer ma commande : villes du trajet choisi. {departure} et {arrival} = villes de départ et d'arrivée.
-  ///
-  /// In fr, this message translates to:
-  /// **'{departure} vers {arrival}'**
-  String shoppingProposalTripLine(String departure, String arrival);
-
-  /// Proposer ma commande : date de départ du trajet choisi. {date} = date formatée (jour et mois abrégé, « 22 déc. »).
-  ///
-  /// In fr, this message translates to:
-  /// **'Départ le {date}'**
-  String shoppingProposalDeparture(String date);
-
-  /// Proposer ma commande : voyageur choisi et date de son départ. {traveler} = prénom, {date} = « 22 déc. ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Avec {traveler}, départ le {date}'**
-  String shoppingProposalTraveler(String traveler, String date);
-
-  /// Proposer ma commande : date de livraison estimée (fin du délai de la boutique), reprise de « Choisir un voyageur », en lecture seule. {date} = jour et mois abrégé (« 23 déc. »). Une ligne à 360 dp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Livraison estimée chez le voyageur vers le {date}'**
-  String shoppingProposalDelivery(String date);
-
-  /// Proposer ma commande : libellé du poids estimé du colis (− et +, borné par la place restante du voyageur).
+  /// Réserver : libellé du poids estimé du colis (− et +, borné par la place restante du voyageur).
   ///
   /// In fr, this message translates to:
   /// **'Poids estimé'**
   String get shoppingProposalWeightLabel;
 
-  /// Proposer ma commande : titre du champ de la valeur de la commande (préremplie avec la somme des articles), au-dessus de l'encart douane.
-  ///
-  /// In fr, this message translates to:
-  /// **'Valeur de la commande'**
-  String get shoppingProposalValueTitle;
-
-  /// Proposer ma commande : titre de la section du destinataire à l'arrivée (mêmes règles que le formulaire « Faire une demande »).
-  ///
-  /// In fr, this message translates to:
-  /// **'Qui récupère le colis ?'**
-  String get shoppingProposalRecipientTitle;
-
-  /// Proposer ma commande : titre du choix du moyen de paiement du transport (carte ou mobile money, payés après l'accord du voyageur ; espèces à la livraison en dernier quand le trajet et le back les acceptent).
+  /// Réserver : titre du choix du moyen de paiement du transport (carte ou mobile money, payés après l'accord du voyageur ; espèces à la livraison en dernier quand le trajet et le back les acceptent).
   ///
   /// In fr, this message translates to:
   /// **'Paiement du transport'**
   String get shoppingProposalMethodTitle;
 
-  /// Proposer ma commande : note sous le moyen « Mobile money » choisi ; le numéro se donne sur l'écran de paiement, après l'accord.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous choisirez le numéro qui paie après l\'accord du voyageur.'**
-  String get shoppingProposalMobileMoneyNote;
-
-  /// Achat en ligne : nom du moyen de paiement du transport réglé en espèces par la personne qui reçoit le colis, au voyageur, à la livraison. Choix de « Proposer ma commande » (une ligne à 360 dp) et ligne « Moyen de paiement » de la fiche du colis.
+  /// Achat en ligne : nom du moyen de paiement du transport réglé en espèces par la personne qui reçoit le colis, au voyageur, à la livraison. Choix de « Réserver » (une ligne à 360 dp) et ligne « Moyen de paiement » de la fiche du colis.
   ///
   /// In fr, this message translates to:
   /// **'Espèces à la livraison'**
   String get shoppingCashMethodLabel;
 
-  /// Proposer ma commande : note sous « Espèces à la livraison » choisi : qui paie, quand, et que Yadony ne détient pas cet argent.
-  ///
-  /// In fr, this message translates to:
-  /// **'La personne qui reçoit le colis remettra le prix du transport au voyageur, en main propre. Le voyageur le sait avant d\'accepter. Yadony ne garde pas cet argent et ne peut pas le rembourser.'**
-  String get shoppingProposalCashNote;
-
-  /// Proposer ma commande : titre du champ du prix proposé (prérempli : prix au kilo du voyageur × poids, modifiable).
+  /// Réserver : titre du champ du prix proposé (prérempli : prix au kilo du voyageur × poids, modifiable).
   ///
   /// In fr, this message translates to:
   /// **'Votre prix pour le transport'**
   String get shoppingProposalPriceTitle;
 
-  /// Proposer ma commande : tarif au kilo du voyageur, frais de service inclus (total prérempli divisé par le poids), sous le champ du prix proposé. {price} = montant au kilo formaté avec sa devise.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tarif du voyageur : {price} le kilo, frais de service inclus'**
-  String shoppingProposalTravelerPrice(String price);
-
-  /// Proposer ma commande : phrase au-dessus du bouton d'envoi. La proposition n'engage aucun paiement.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous ne payez rien maintenant : vous paierez le transport après l\'accord du voyageur.'**
-  String get shoppingProposalNoPayment;
-
-  /// Proposer ma commande : phrase au-dessus du bouton d'envoi quand « Espèces à la livraison » est choisi.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous ne payez rien maintenant : le transport se paie en espèces, à la livraison.'**
-  String get shoppingProposalNoPaymentCash;
-
-  /// Proposer ma commande : bouton fixe en bas de l'écran (une ligne à 360 dp, pleine largeur).
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer ma proposition'**
-  String get shoppingProposalSend;
-
-  /// Proposer ma commande : rappel au-dessus du bouton tant que la proposition n'est pas complète.
-  ///
-  /// In fr, this message translates to:
-  /// **'Complétez le poids, le prix, la valeur, le destinataire et la case douane.'**
-  String get shoppingProposalIncomplete;
-
-  /// Proposer ma commande : bandeau quand le brouillon n'a aucun article envoyable (le back exige au moins un article).
+  /// Réserver : bandeau quand le brouillon n'a aucun article envoyable (le back exige au moins un article).
   ///
   /// In fr, this message translates to:
   /// **'Aucun article de cette boutique dans votre liste. Ajoutez-en un pour réserver.'**
   String get shoppingProposalNoItems;
 
-  /// Proposer ma commande : message de succès, à l'ouverture du fil de négociation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Proposition envoyée. Vous pouvez discuter avec le voyageur.'**
-  String get shoppingProposalSentMessage;
-
-  /// Proposer ma commande : refus 422 d'une date de livraison qui ne tient plus ; retour à « Choisir un voyageur », relue.
+  /// Réserver : refus 422 d'une date de livraison qui ne tient plus ; retour à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'La date de livraison a changé. Choisissez de nouveau votre voyageur.'**
   String get shoppingProposalDeliveryOutdated;
 
-  /// Proposer ma commande : refus 409 shopping-agreement-pending ; le fil existant s'ouvre s'il est retrouvé, sinon retour aux voyageurs.
+  /// Réserver : refus 409 shopping-agreement-pending ; le fil existant s'ouvre s'il est retrouvé, sinon retour aux voyageurs.
   ///
   /// In fr, this message translates to:
   /// **'Ce voyageur a déjà accepté une de vos commandes sur ce trajet. Payez-la avant d\'en proposer une autre.'**
   String get shoppingProposalAgreementPending;
 
-  /// Proposer ma commande : refus 409 already-bid (proposition déjà envoyée sur ce trajet) ; le fil existant s'ouvre s'il est retrouvé.
+  /// Réserver : refus 409 already-bid (proposition déjà envoyée sur ce trajet) ; le fil existant s'ouvre s'il est retrouvé.
   ///
   /// In fr, this message translates to:
   /// **'Vous avez déjà une proposition en cours sur ce trajet.'**
   String get shoppingProposalAlreadyBid;
 
-  /// Proposer ma commande : refus 422 shopping-cash-not-allowed (espèces à la livraison fermées entre-temps par le back, ou trajet avec magasin d'arrivée). Les espèces quittent l'écran, la carte ou le mobile money est présélectionné.
+  /// Réserver : refus 422 shopping-cash-not-allowed (espèces à la livraison fermées entre-temps par le back, ou trajet avec magasin d'arrivée). Les espèces quittent l'écran, la carte ou le mobile money est présélectionné.
   ///
   /// In fr, this message translates to:
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre moyen.'**
   String get shoppingProposalCashNotAllowed;
 
-  /// Proposer ma commande : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Choisir un voyageur », relue.
+  /// Réserver : refus 422 shopping-cash-not-allowed sur un trajet qui n'accepte que les espèces ; l'écran revient à « Choisir un voyageur », relue.
   ///
   /// In fr, this message translates to:
   /// **'Les espèces ne sont pas disponibles pour cette commande. Choisissez un autre voyageur.'**
@@ -48431,7 +48329,7 @@ abstract class AppLocalizations {
   /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur : refus 422 cash-not-accepted à l'accord (le voyageur a retiré les espèces de son trajet pendant la discussion).
   ///
   /// In fr, this message translates to:
-  /// **'Le voyageur n\'accepte plus les espèces : retirez la proposition et refaites-la par carte ou Mobile Money.'**
+  /// **'Le voyageur n\'accepte plus les espèces : annulez votre demande et refaites-la par carte ou Mobile Money.'**
   String get shoppingCashNotAcceptedSender;
 
   /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur : refus 422 cash-not-accepted à l'accord (il a retiré les espèces de son trajet pendant la discussion) ; c'est lui qui agit.
@@ -48463,18 +48361,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Payé en espèces à la livraison : {gross}'**
   String shoppingCashConsentLine(String gross);
-
-  /// Message de l'expéditeur après l'accord d'une commande en ligne payée en espèces à la livraison (titre « Accord conclu »). {amount} = prix accordé frais de service compris.
-  ///
-  /// In fr, this message translates to:
-  /// **'{amount} en espèces à la livraison. Ne commandez pas encore : le voyageur doit d\'abord confirmer le colis.'**
-  String shoppingCashDealMessage(String amount);
-
-  /// Fil d'une commande en ligne payée en espèces à la livraison, vue expéditeur, bandeau du bas après l'accord (PENDING : le voyageur règle les frais de service).
-  ///
-  /// In fr, this message translates to:
-  /// **'Prix accepté. Le voyageur doit confirmer le colis : ne commandez rien avant. Vous n\'avez rien à payer ici.'**
-  String get shoppingCashSenderHint;
 
   /// Fil d'une commande en ligne payée en espèces à la livraison, vue voyageur, bandeau au-dessus de « Régler les frais de service » (PENDING). {gross} = prix accordé frais de service compris.
   ///
@@ -48548,11 +48434,683 @@ abstract class AppLocalizations {
   /// **'Le voyageur a refusé le colis à sa réception'**
   String get shoppingRefusedReasonSender;
 
-  /// Proposer ma commande : refus 429 negotiation-rate-limited.
+  /// Réserver : refus 429 negotiation-rate-limited.
   ///
   /// In fr, this message translates to:
   /// **'Trop de propositions en peu de temps. Réessayez dans un moment.'**
   String get shoppingProposalRateLimited;
+
+  /// Réserver (/shopping/proposer) : titre de l'écran et bouton d'envoi. {traveler} = prénom. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver {traveler}'**
+  String shoppingReserveTitle(String traveler);
+
+  /// Réserver : titre et bouton sans prénom connu, ou prénom trop long.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver ce voyageur'**
+  String get shoppingReserveTitleGeneric;
+
+  /// Réserver : bande sous les étapes. {date} = « mar. 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{departure} vers {arrival}, départ {date}'**
+  String shoppingReserveTrip(String departure, String arrival, String date);
+
+  /// Réserver : titre de la carte des articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma liste chez {merchant}'**
+  String shoppingReserveList(String merchant);
+
+  /// Réserver : lien à droite d'une ligne déjà remplie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get shoppingReserveChange;
+
+  /// Réserver : lien à droite d'une ligne vide (personne qui récupère le colis).
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquer'**
+  String get shoppingReserveSet;
+
+  /// Réserver : sous « Poids estimé », poids proposé par l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'D\'après vos articles'**
+  String get shoppingReserveWeightAuto;
+
+  /// Réserver : sous « Poids estimé », poids changé à la main.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglé par vous'**
+  String get shoppingReserveWeightByHand;
+
+  /// Réserver : sous « Poids estimé », quand les articles pèsent plus que ce que le voyageur prend. {traveler} = prénom ou « Le voyageur », {weight} = « 2 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} prend {weight} au plus'**
+  String shoppingReserveWeightMax(String traveler, String weight);
+
+  /// Réserver : libellé de la ligne de la personne qui récupère le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remis à {city} à'**
+  String shoppingReserveRecipient(String city);
+
+  /// Réserver : le client récupère lui-même le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moi, {name}'**
+  String shoppingReserveMe(String name);
+
+  /// Réserver : personne qui récupère le colis pas encore connue.
+  ///
+  /// In fr, this message translates to:
+  /// **'À indiquer'**
+  String get shoppingReserveNobody;
+
+  /// Réserver : moyen de paiement du transport. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Par carte, quand {traveler} aura accepté'**
+  String shoppingReserveByCard(String traveler);
+
+  /// Réserver : moyen de paiement du transport. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Par Mobile Money, quand {traveler} aura accepté'**
+  String shoppingReserveByMobileMoney(String traveler);
+
+  /// Réserver : moyen de paiement du transport.
+  ///
+  /// In fr, this message translates to:
+  /// **'En espèces, à la livraison'**
+  String get shoppingReserveByCash;
+
+  /// Réserver : ligne du total, prix des articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles, payés à {merchant}'**
+  String shoppingReserveItemsTotal(String merchant);
+
+  /// Réserver : ligne du total, transport payé dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport, payé à Yadony'**
+  String get shoppingReserveTransport;
+
+  /// Réserver : ligne du total, transport payé en espèces à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport, en espèces'**
+  String get shoppingReserveTransportCash;
+
+  /// Réserver : articles et transport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get shoppingReserveTotal;
+
+  /// Réserver : montant dont une partie a été convertie.
+  ///
+  /// In fr, this message translates to:
+  /// **'≈ {amount}'**
+  String shoppingReserveApprox(String amount);
+
+  /// Réserver : montant dans la devise du lecteur, sous le total.
+  ///
+  /// In fr, this message translates to:
+  /// **'environ {amount}'**
+  String shoppingReserveAbout(String amount);
+
+  /// Réserver : pourquoi le total n'est pas affiché.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Nous ne savons pas convertir le prix de vos articles : pas de total possible.} one{Un article n\'a pas de prix : pas de total possible.} other{{count} articles n\'ont pas de prix : pas de total possible.}}'**
+  String shoppingReserveUnpriced(num count);
+
+  /// Réserver : ouvre le choix du prix du transport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un prix'**
+  String get shoppingReserveOffer;
+
+  /// Réserver : sous le transport, quand le client propose son prix. {price} = prix demandé par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix, au lieu de {price}'**
+  String shoppingReserveOffered(String price);
+
+  /// Réserver : engagement pris en envoyant la demande, sous 500 € d'articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous confirmez : rien d\'interdit, et la douane à votre charge.'**
+  String get shoppingReserveCustomsLine;
+
+  /// Réserver : encart des espèces, le client récupère lui-même le colis. {amount} = « 18,00 €, environ 11 800 F CFA ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparez {amount} : vous les remettez en main propre en recevant le colis, à {city}. Yadony ne garde pas cet argent et ne peut pas le rembourser.'**
+  String shoppingReserveCashMe(String amount, String city);
+
+  /// Réserver : encart des espèces, un proche récupère le colis. {amount} = « 18,00 €, environ 11 800 F CFA ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévoyez {amount} : la personne qui reçoit le colis les remet en main propre, à {city}. Yadony ne garde pas cet argent et ne peut pas le rembourser.'**
+  String shoppingReserveCashOther(String amount, String city);
+
+  /// Réserver : au-dessus du bouton d'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien maintenant.'**
+  String get shoppingReserveNothingNow;
+
+  /// Réserver : pourquoi le bouton est éteint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposez d\'abord un prix pour le transport.'**
+  String get shoppingReserveMissingPrice;
+
+  /// Réserver : pourquoi le bouton est éteint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la valeur de votre commande.'**
+  String get shoppingReserveMissingValue;
+
+  /// Réserver : pourquoi le bouton est éteint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyageur n\'accepte aucun moyen de paiement disponible ici.'**
+  String get shoppingReserveMissingMethod;
+
+  /// Réserver : au-dessus du bouton, qui ouvre alors le choix de la personne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites d\'abord qui récupère le colis.'**
+  String get shoppingReserveMissingRecipient;
+
+  /// Réserver : pourquoi le bouton est éteint, plus de 500 € d'articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez la case pour continuer.'**
+  String get shoppingReserveMissingCustoms;
+
+  /// Réserver : message après l'envoi, sur « Votre demande ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée.'**
+  String get shoppingReserveSent;
+
+  /// Réserver, moyen de paiement : titre de la feuille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment payer le transport ?'**
+  String get shoppingReserveMethodTitle;
+
+  /// Réserver, moyen de paiement : sous « Carte bancaire ». {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand {traveler} aura accepté'**
+  String shoppingReserveMethodCardHint(String traveler);
+
+  /// Réserver, moyen de paiement : sous « Mobile Money ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis votre numéro, ou celui d\'un proche'**
+  String get shoppingReserveMethodMobileMoneyHint;
+
+  /// Réserver, moyen de paiement : sous « Espèces à la livraison ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} en main propre, à {city}'**
+  String shoppingReserveMethodCashHint(String price, String city);
+
+  /// Réserver, moyen de paiement : note sous les choix. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} voit ce choix avant d\'accepter. Vos articles se paient toujours à {merchant}, à part.'**
+  String shoppingReserveMethodNote(String traveler, String merchant);
+
+  /// Réserver : bouton des feuilles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get shoppingReserveValidate;
+
+  /// Réserver, prix proposé : prix du voyageur pour ce poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix demandé'**
+  String get shoppingReservePriceAsked;
+
+  /// Réserver, prix proposé : aide. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} peut accepter, refuser ou proposer un autre prix. Un prix trop bas a moins de chances d\'être accepté.'**
+  String shoppingReservePriceHint(String traveler);
+
+  /// Réserver, prix proposé : bouton moins (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Baisser le prix'**
+  String get shoppingReservePriceLess;
+
+  /// Réserver, prix proposé : bouton plus (lecteur d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Augmenter le prix'**
+  String get shoppingReservePriceMore;
+
+  /// Réserver, prix proposé : bouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider ce prix'**
+  String get shoppingReservePriceValidate;
+
+  /// Réserver, personne qui récupère le colis : titre de la feuille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui récupère le colis à {city} ?'**
+  String shoppingReserveWhoTitle(String city);
+
+  /// Réserver, personne qui récupère le colis : l'autre choix que « Moi ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Un proche'**
+  String get shoppingReserveSomeoneElse;
+
+  /// Demande d’achat en ligne vue par le client (/bids/:id/negotiation) : titre de l’écran, tous états confondus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get shoppingRequestScreenTitle;
+
+  /// Votre demande, en attente du voyageur. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} regarde votre liste'**
+  String shoppingRequestWaitingTitle(String traveler);
+
+  /// Votre demande, en attente du voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous vous prévenons dès sa réponse. Ne payez rien chez {merchant} d\'ici là.'**
+  String shoppingRequestWaitingBody(String merchant);
+
+  /// Votre demande, en attente : titre des étapes suivantes. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand {traveler} aura accepté'**
+  String shoppingRequestNextTitle(String traveler);
+
+  /// Votre demande : étape suivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous payez le transport'**
+  String get shoppingRequestStepPay;
+
+  /// Votre demande : sous « Vous payez le transport ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{price}, bloqués jusqu\'à la livraison'**
+  String shoppingRequestStepPayHint(String price);
+
+  /// Votre demande, espèces à la livraison : étape suivante. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} confirme le colis'**
+  String shoppingRequestStepConfirm(String traveler);
+
+  /// Votre demande : sous « Moussa confirme le colis ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez rien à faire'**
+  String get shoppingRequestStepConfirmHint;
+
+  /// Votre demande : étape suivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez son adresse'**
+  String get shoppingRequestStepAddress;
+
+  /// Votre demande : sous « Vous recevez son adresse ». {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre commande arrivera chez {traveler}'**
+  String shoppingRequestStepAddressHint(String traveler);
+
+  /// Votre demande : étape suivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous commandez chez {merchant}'**
+  String shoppingRequestStepOrder(String merchant);
+
+  /// Votre demande : dernier jour pour commander.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avant le {date}'**
+  String shoppingRequestStepOrderHint(String date);
+
+  /// Votre demande, espèces : étape faite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté : {price}'**
+  String shoppingRequestStepPriceAgreed(String price);
+
+  /// Votre demande, en attente : heure de la relance. {day} = today, tomorrow ou other ; {time} = « 18:05 » ; {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{day, select, today{Sans accord aujourd\'hui à {time}, nous vous proposerons un autre voyageur.} tomorrow{Sans accord demain à {time}, nous vous proposerons un autre voyageur.} other{Sans accord le {date} à {time}, nous vous proposerons un autre voyageur.}}'**
+  String shoppingRequestReplyDue(String day, String time, String date);
+
+  /// Votre demande, plus de 24 heures sans accord. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} n\'a pas encore accepté'**
+  String shoppingRequestOverdueTitle(String traveler);
+
+  /// Votre demande, plus de 24 heures sans accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez attendre, ou choisir quelqu\'un d\'autre. Votre demande reste ouverte tant que vous ne l\'annulez pas.'**
+  String get shoppingRequestOverdueBody;
+
+  /// Votre demande, le voyageur propose un autre prix. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} propose {price}'**
+  String shoppingRequestOfferTitle(String traveler, String price);
+
+  /// Votre demande, le voyageur propose un autre prix sans message.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne payez rien maintenant.'**
+  String get shoppingRequestOfferBody;
+
+  /// Votre demande : mots du voyageur, entre guillemets.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {message} »'**
+  String shoppingRequestQuote(String message);
+
+  /// Votre demande, autre prix : ligne du prix proposé par le client.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get shoppingRequestOfferMine;
+
+  /// Votre demande, autre prix : ligne du prix proposé par le voyageur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau prix'**
+  String get shoppingRequestOfferTheirs;
+
+  /// Votre demande, autre prix : transport et articles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec vos articles'**
+  String get shoppingRequestOfferWithItems;
+
+  /// Votre demande, autre prix : bouton principal. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter {price}'**
+  String shoppingRequestAcceptPrice(String price);
+
+  /// Votre demande, autre prix : ouvre la contre-proposition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un autre prix'**
+  String get shoppingRequestOfferAnother;
+
+  /// Votre demande, autre prix : refuse et ferme la demande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get shoppingRequestDecline;
+
+  /// Votre demande refusée par le voyageur. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} ne peut pas prendre votre colis'**
+  String shoppingRequestRefusedTitle(String traveler);
+
+  /// Votre demande annulée ou refusée par le client lui-même.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez arrêté cette demande'**
+  String get shoppingRequestCancelledTitle;
+
+  /// Votre demande fermée sans réponse (7 jours, départ du trajet).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande est fermée'**
+  String get shoppingRequestExpiredTitle;
+
+  /// Votre demande fermée avant tout accord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a été payé ni commandé.'**
+  String get shoppingRequestClosedBody;
+
+  /// Votre demande, transport à payer. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} a accepté'**
+  String shoppingRequestPayTitle(String traveler);
+
+  /// Votre demande, transport à payer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payez le transport pour voir son adresse.'**
+  String get shoppingRequestPayBody;
+
+  /// Votre demande, transport à payer : part du voyageur, sans le poids.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du voyageur'**
+  String get shoppingRequestPayPrice;
+
+  /// Votre demande, transport à payer : part du voyageur. {weight} = « 1,5 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix du voyageur, {weight}'**
+  String shoppingRequestPayPriceFor(String weight);
+
+  /// Votre demande, transport à payer : frais Yadony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de service'**
+  String get shoppingRequestPayFee;
+
+  /// Votre demande, transport à payer : total payé dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport'**
+  String get shoppingRequestPayTotal;
+
+  /// Votre demande, transport à payer : moyen choisi à la réservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par carte'**
+  String get shoppingRequestPayCard;
+
+  /// Votre demande, transport à payer : moyen choisi à la réservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par Mobile Money'**
+  String get shoppingRequestPayMobileMoney;
+
+  /// Votre demande, transport à payer : sous le moyen de paiement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisi quand vous avez réservé'**
+  String get shoppingRequestPayChosen;
+
+  /// Votre demande, transport à payer : protection.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'argent reste bloqué jusqu\'à la livraison. Si le voyageur ne peut pas prendre le colis, vous êtes remboursé.'**
+  String get shoppingRequestPaySafe;
+
+  /// Votre demande, transport à payer : rappel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos articles se paient ensuite, sur le site de {merchant}.'**
+  String shoppingRequestPayItemsLater(String merchant);
+
+  /// Votre demande, transport à payer : bouton. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {price}'**
+  String shoppingRequestPayButton(String price);
+
+  /// Votre demande, espèces : le voyageur doit encore confirmer. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} est d\'accord sur le prix'**
+  String shoppingRequestAgreedTitle(String traveler);
+
+  /// Votre demande, espèces : le voyageur doit encore confirmer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le colis doit encore être confirmé. Ne commandez rien chez {merchant} avant.'**
+  String shoppingRequestAgreedBody(String merchant);
+
+  /// Votre demande, espèces : étape suivante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son adresse s\'affiche ici'**
+  String get shoppingRequestStepAddressHere;
+
+  /// Votre demande, espèces : sous « Son adresse s'affiche ici ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pourrez alors commander'**
+  String get shoppingRequestStepAddressHereHint;
+
+  /// Votre demande acceptée et réglée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre place est réservée'**
+  String get shoppingRequestDoneTitle;
+
+  /// Votre demande acceptée et réglée. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer votre commande chez {traveler}.'**
+  String shoppingRequestDoneBody(String traveler);
+
+  /// Votre demande acceptée et réglée : bouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'adresse'**
+  String get shoppingRequestSeeAddress;
+
+  /// Votre demande : ouvre la conversation. {traveler} = prénom. Une ligne à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à {traveler}'**
+  String shoppingRequestWrite(String traveler);
+
+  /// Votre demande : ouvre la conversation, prénom inconnu ou trop long.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire au voyageur'**
+  String get shoppingRequestWriteGeneric;
+
+  /// Votre demande : ouvre la confirmation d'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ma demande'**
+  String get shoppingRequestCancel;
+
+  /// Votre demande : titre de la confirmation d'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler votre demande ?'**
+  String get shoppingRequestCancelTitle;
+
+  /// Votre demande : texte de la confirmation d'annulation. {traveler} = prénom ou « Le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'a été payé. {traveler} sera prévenu et votre liste reste gardée.'**
+  String shoppingRequestCancelBody(String traveler);
+
+  /// Votre demande : confirme l'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get shoppingRequestCancelConfirm;
+
+  /// Votre demande : referme la confirmation d'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder ma demande'**
+  String get shoppingRequestCancelKeep;
+
+  /// Adresse du voyageur (/shopping/adresse/:id) : titre de l'écran, transport payé dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport payé'**
+  String get shoppingAddressPaid;
+
+  /// Adresse du voyageur : titre de l'écran, espèces à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis confirmé'**
+  String get shoppingAddressConfirmed;
+
+  /// Adresse du voyageur : titre. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites livrer chez {traveler}'**
+  String shoppingAddressTitle(String traveler);
+
+  /// Adresse du voyageur : sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez maintenant acheter chez {merchant}, avec cette adresse.'**
+  String shoppingAddressBody(String merchant);
+
+  /// Adresse du voyageur : note sous la carte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas besoin de la noter : elle vous suit sur le site de {merchant}, prête à copier.'**
+  String shoppingAddressFollows(String merchant);
+
+  /// Adresse du voyageur : au-dessus de « Commander chez ». {date} = « 27 déc. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'À commander avant le {date}'**
+  String shoppingAddressOrderBefore(String date);
+
+  /// Adresse du voyageur : ouvre la fiche du colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mon colis'**
+  String get shoppingAddressSeeParcel;
+
+  /// Adresse du voyageur : lecture en échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'afficher l\'adresse'**
+  String get shoppingAddressErrorTitle;
+
+  /// Réserver : boutique dont le nom est inconnu, en milieu de phrase (« Ma liste chez la boutique »).
+  ///
+  /// In fr, this message translates to:
+  /// **'la boutique'**
+  String get shoppingReserveShop;
+
+  /// Ma liste, ouverte depuis « Réserver » : bouton qui referme la feuille.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est bon'**
+  String get shoppingSelectionDone;
 
   /// Fil de négociation d'une commande en ligne (lot 3) : infobulle et lecteur d'écran du bouton « Discuter » de la barre du haut, qui ouvre la conversation du colis. {role} = rôle de l'autre partie (traveler ou sender), jamais son nom.
   ///

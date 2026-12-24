@@ -126,13 +126,20 @@ class ShoppingTripsArgs {
   String toString() => 'ShoppingTripsArgs($draft)';
 }
 
-/// « Proposer ma commande » : proposition d'achat à un voyageur, SANS
+/// « Réserver » : proposition d'achat à un voyageur, SANS
 /// paiement, ouverte par le tap sur un trajet de « Voyageurs pour votre
 /// commande » (`extra` = [ShoppingProposalArgs]). Sans `extra`
 /// (restauration, lien), renvoi à la vitrine.
 const kShoppingProposalRoute = '/shopping/proposer';
 
-/// Ce que « Proposer ma commande » rend à « Choisir un voyageur »
+/// « Faites livrer chez Moussa » : l'adresse du voyageur pour le colis
+/// [bidId], avant tout accès au site du marchand. Pilotée par un achat déjà
+/// créé, elle ne suit pas la visibilité du Shopping.
+const kShoppingAddressRoute = '/shopping/adresse/:bidId';
+
+String shoppingAddressLocation(String bidId) => '/shopping/adresse/$bidId';
+
+/// Ce que « Réserver » rend à « Choisir un voyageur »
 /// en se fermant (`pop`).
 enum ShoppingProposalResult {
   /// La date de livraison ne tient plus (422 `shopping-delivery-too-early`
