@@ -10,14 +10,13 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/confirm_delete_bid.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/open_bid_conversation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/parcel_refusal_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/supplement_request_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile_views.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_tile_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/traveler_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/cancellation_dialog.dart';
-import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
-import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -111,9 +110,7 @@ class _TravelerOptionsSheet extends StatelessWidget {
                 subtitle: l.bidDetailContactSenderSubtitle,
                 onTap: () {
                   context.pop();
-                  outerContext.read<ConversationOpenBloc>().add(
-                    ConversationOpenRequested(bid.id),
-                  );
+                  openBidConversation(outerContext, bid);
                 },
               ),
               const SizedBox(height: DonySpacing.sm),

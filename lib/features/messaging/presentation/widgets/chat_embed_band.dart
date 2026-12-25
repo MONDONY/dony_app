@@ -32,7 +32,10 @@ class ChatEmbedBand extends StatelessWidget {
             DonySpacing.xs,
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kDonyMinTapTarget),
+            // Celle du menu : la bande ne bouge pas quand il arrive.
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
             child: Row(
               children: [
                 Expanded(child: header),

@@ -16,6 +16,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_entry.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/confirm_delete_bid.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/open_bid_conversation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/recipient_change_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
@@ -283,9 +284,7 @@ class _SenderOptionsSheet extends StatelessWidget {
               subtitle: l.bidDetailContactTravelerSubtitle,
               onTap: () {
                 context.pop();
-                outerContext.read<ConversationOpenBloc>().add(
-                  ConversationOpenRequested(bid.id),
-                );
+                openBidConversation(outerContext, bid);
               },
             ),
             const SizedBox(height: DonySpacing.sm),

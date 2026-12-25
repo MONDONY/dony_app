@@ -387,6 +387,8 @@ import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_option_form_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_tab_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_unread_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
@@ -404,6 +406,7 @@ import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
@@ -1112,6 +1115,19 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Adresse du voyageur, dans la discussion d'un achat réservé.
   getIt.registerFactory<ShoppingAddressCubit>(
     () => ShoppingAddressCubit(getIt<BidRepository>()),
+  );
+  // Colis d'un achat en ligne en deux onglets : l'onglet ouvert, et les
+  // messages non lus de sa conversation.
+  getIt.registerFactoryParam<ShoppingParcelTabCubit, ShoppingParcelTab, void>(
+    (initial, _) =>
+        ShoppingParcelTabCubit(getIt<AnalyticsService>(), initial: initial),
+  );
+  getIt.registerFactory<ShoppingParcelUnreadCubit>(
+    () => ShoppingParcelUnreadCubit(
+      getIt<ConversationRepository>(),
+      getIt<FirestoreChatRepository>(),
+      currentUid: () => FirebaseAuth.instance.currentUser?.uid ?? '',
+    ),
   );
   // « Réserver » (`/shopping/proposer`) : demande SANS paiement
   // (négociation), images des articles, mesures.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
@@ -27,6 +28,8 @@ import 'package:dony/features/payments/data/repositories/payment_repository.dart
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_tab_cubit.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -67,6 +70,8 @@ class _MockBidAcceptanceBloc
 class _MockPaymentRepository extends Mock implements PaymentRepository {}
 
 class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
 
 /// Mise en avant du bouton « Commander chez [marchand] », visible tant que
 /// l'anneau est posé (une ombre pleine autour du bouton).
@@ -240,6 +245,10 @@ void main() {
         ..registerFactory<TrackingBloc>(() => tracking)
         ..registerFactory<ConversationOpenBloc>(() => conversation)
         ..registerFactory<RatingBloc>(() => rating)
+        ..registerFactoryParam<ShoppingParcelTabCubit, ShoppingParcelTab, void>(
+          (initial, _) =>
+              ShoppingParcelTabCubit(_MockAnalytics(), initial: initial),
+        )
         ..registerFactory<ContactRevealBloc>(
           () => ContactRevealBloc(_MockBidRepository()),
         )
