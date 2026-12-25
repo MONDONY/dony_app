@@ -40,6 +40,9 @@ class ChatLoaded extends ChatState {
   /// relue auprès du back après un refus `media-not-allowed`.
   final bool mediaAllowed;
 
+  /// Vocaux permis à part des photos, nul quand le back ne les sépare pas.
+  final bool? voiceAllowed;
+
   /// Messages restants du demandeur dans une conversation de questions sous
   /// quota ; `null` hors de ce cas (conversation ordinaire, créateur de
   /// l'annonce, quota levé).
@@ -58,10 +61,14 @@ class ChatLoaded extends ChatState {
     this.pendingImages = const [],
     this.pendingVoices = const [],
     this.mediaAllowed = false,
+    this.voiceAllowed,
     this.inquiryRemaining,
     this.inquiryLimitReached = false,
     this.conversation,
   });
+
+  /// Le micro peut enregistrer : jamais là où les photos sont fermées.
+  bool get canSendVoice => mediaAllowed && (voiceAllowed ?? true);
 }
 
 enum PendingChatImageStatus { sending, failed }

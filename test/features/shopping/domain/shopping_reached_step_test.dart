@@ -64,17 +64,14 @@ void main() {
     }
   });
 
-  test('« Votre demande » : accord, puis place réservée', () {
+  test('la demande du client : accord, puis place réservée ; rien ailleurs, '
+      'ni pour le voyageur', () {
     expect(
       {
         for (final stage in ShoppingRequestStage.values)
-          stage: shoppingReachedStepAt(stage),
+          stage: ?shoppingReachedStepAt(stage),
       },
       {
-        ShoppingRequestStage.waiting: null,
-        ShoppingRequestStage.overdue: null,
-        ShoppingRequestStage.counterOffer: null,
-        ShoppingRequestStage.closed: null,
         ShoppingRequestStage.toPay: ShoppingReachedStep.agreed,
         ShoppingRequestStage.cashToConfirm: ShoppingReachedStep.agreed,
         ShoppingRequestStage.paidToConfirm: ShoppingReachedStep.agreed,

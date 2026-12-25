@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
 import 'package:dony/core/services/analytics_service.dart';
@@ -8,9 +9,12 @@ import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/config/data/config_repository.dart';
 import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet.dart';
 import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/presentation/activity_refresh.dart';
+import 'package:dony/features/messaging/data/chat_message_validator.dart';
+import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reserve_cubit.dart';
@@ -118,6 +122,10 @@ class _ReserveViewState extends State<_ReserveView> {
   late final ReserveFields _fields;
   Timer? _stepShown;
 
+  /// Numéros de téléphone permis dans la discussion (réglage de l'équipe), donc
+  /// aussi dans le mot qui l'ouvre. Faux tant que rien n'est lu.
+  bool _allowPhone = false;
+
   ShoppingReserveCubit get _form => context.read<ShoppingReserveCubit>();
   UserModel? get _user => maybeRead<AuthBloc>(context)?.state.currentUser;
 
@@ -126,6 +134,31 @@ class _ReserveViewState extends State<_ReserveView> {
     super.initState();
     _fields = ReserveFields(_form);
     _form.opened();
+    unawaited(_loadPhoneSharing());
+  }
+
+  Future<void> _loadPhoneSharing() async {
+    try {
+      _allowPhone =
+          await getItSafe<IConfigRepository>()?.getChatPhoneSharing() ?? false;
+    } on Object catch (_) {
+      // Règle habituelle : numéros bloqués.
+    }
+  }
+
+  /// Mot du client, sous les mêmes règles qu'un message de la discussion ; nul
+  /// s'il n'a rien écrit. Faux : il porte une coordonnée ou un contenu
+  /// interdit, dit sur place.
+  (bool, String?) _checkedWord() {
+    final raw = _fields.word.text;
+    if (raw.trim().isEmpty) return (true, null);
+    switch (ChatMessageValidator().validate(raw, allowPhone: _allowPhone)) {
+      case ChatValidationOk(:final text):
+        return (true, text);
+      case ChatValidationBlocked(:final reason, :final term):
+        _message(context, chatBlockedMessage(context.l10n, reason, term: term));
+        return (false, null);
+    }
   }
 
   @override
@@ -165,6 +198,8 @@ class _ReserveViewState extends State<_ReserveView> {
       );
       return;
     }
+    final (allowed, word) = _checkedWord();
+    if (!allowed) return;
     unawaited(
       context.read<ShoppingProposalCubit>().submit(
         ShoppingProposalForm(
@@ -181,6 +216,7 @@ class _ReserveViewState extends State<_ReserveView> {
           recipient: state.recipient!,
           weightByHand: state.weightByHand,
           priceOffered: state.offeredPrice != null,
+          message: word,
         ),
       ),
     );

@@ -30,8 +30,9 @@ const int kShoppingOrderNumberMaxLength = 80;
 
 /// Ouvre la feuille de commande depuis la fiche du colis, puis remplace la
 /// fiche de l'écran par celle rendue par le back ([BidDetailReplaced]) : la
-/// commande apparaît tout de suite, sans attendre le relevé suivant.
-Future<void> openShoppingOrderSheet(
+/// commande apparaît tout de suite, sans attendre le relevé suivant. Rend cette
+/// fiche, nulle si rien n'a été enregistré.
+Future<BidModel?> openShoppingOrderSheet(
   BuildContext context,
   BidModel bid, {
   ShoppingOrder? editing,
@@ -45,6 +46,7 @@ Future<void> openShoppingOrderSheet(
     editing: editing,
   );
   if (updated != null) bids?.add(BidDetailReplaced(updated));
+  return updated;
 }
 
 /// Feuille « C'est commandé ? » : l'expéditeur dit en un geste qu'il a passé

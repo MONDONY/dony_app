@@ -35,6 +35,8 @@ import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/reserve/reserve_cards.dart';
+import 'package:dony/features/shopping/presentation/reserve/reserve_steps.dart'
+    show kShoppingReserveWordMax;
 import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
@@ -81,6 +83,9 @@ void main() {
   late _MockKyc kyc;
   late List<String> opened;
 
+  /// Mot du client de chaque demande partie.
+  late List<String?> words;
+
   setUpAll(() async {
     registerFallbackValue(_FakeRecipientEvent());
     registerFallbackValue(BidPaymentMethod.stripe);
@@ -102,6 +107,7 @@ void main() {
     kyc = _MockKyc();
     when(() => kyc.state).thenReturn(const KycInitial());
     opened = [];
+    words = [];
     useTestCommissionGrid();
     ShoppingReservationMemory.clear();
     ShoppingSelectionStore.clear();
@@ -135,22 +141,27 @@ void main() {
   void allowCash() =>
       setShoppingConfig(const ShoppingConfig(enabled: true, cashAllowed: true));
 
-  void stubPropose(Future<BidNegotiation> Function() answer) => when(
-    () => negotiations.propose(
-      announcementId: any(named: 'announcementId'),
-      weightKg: any(named: 'weightKg'),
-      description: any(named: 'description'),
-      contentCategory: any(named: 'contentCategory'),
-      recipientName: any(named: 'recipientName'),
-      recipientPhone: any(named: 'recipientPhone'),
-      recipientUsername: any(named: 'recipientUsername'),
-      proposedTotalEur: any(named: 'proposedTotalEur'),
-      paymentMethod: any(named: 'paymentMethod'),
-      parcelValue: any(named: 'parcelValue'),
-      customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
-      shopping: any(named: 'shopping'),
-    ),
-  ).thenAnswer((_) => answer());
+  void stubPropose(Future<BidNegotiation> Function() answer) =>
+      when(
+        () => negotiations.propose(
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: any(named: 'recipientName'),
+          recipientPhone: any(named: 'recipientPhone'),
+          recipientUsername: any(named: 'recipientUsername'),
+          proposedTotalEur: any(named: 'proposedTotalEur'),
+          paymentMethod: any(named: 'paymentMethod'),
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          shopping: any(named: 'shopping'),
+          message: any(named: 'message'),
+        ),
+      ).thenAnswer((call) {
+        words.add(call.namedArguments[#message] as String?);
+        return answer();
+      });
 
   void stubSent() => stubPropose(
     () async => BidNegotiation.fromJson(const {
@@ -612,6 +623,114 @@ void main() {
     expect(sent, containsPair('weight_by_hand', false));
     expect(sent, containsPair('price_offered', false));
     expect('$sent', isNot(contains('Awa')));
+  });
+
+  group('un mot pour le voyageur', () {
+    final word = k('shopping-reserve-word');
+
+    setUp(() {
+      alreadySent();
+      stubSent();
+    });
+
+    Future<void> write(WidgetTester tester, String value) async {
+      await tester.ensureVisible(word);
+      await tester.enterText(word, value);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('facultatif : sans rien écrire, la demande part sans lui', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Un mot pour Moussa (facultatif)'), findsOneWidget);
+      await tap(tester, 'shopping-reserve-send');
+      expect(words, [null]);
+    });
+
+    testWidgets('écrit : il part avec la demande, sans blancs autour, et '
+        'n est jamais mesuré', (tester) async {
+      await pump(tester);
+      await write(tester, '  Tout tient dans un petit carton. ');
+      await tap(tester, 'shopping-reserve-send');
+      expect(words, ['Tout tient dans un petit carton.']);
+      for (final call in verify(
+        () => analytics.logEvent(
+          any(),
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured) {
+        expect('$call', isNot(contains('carton')));
+      }
+    });
+
+    testWidgets('une coordonnée, comme dans la discussion : dite, rien ne '
+        'part, la saisie reste', (tester) async {
+      await pump(tester);
+      await write(tester, 'Appelez-moi au 06 12 34 56 78');
+      await tap(tester, 'shopping-reserve-send');
+      expect(words, isEmpty);
+      expect(find.textContaining('06 12 34 56 78'), findsWidgets);
+      await write(tester, 'Bonjour');
+      await tester.pump(const Duration(seconds: 5));
+      await tap(tester, 'shopping-reserve-send');
+      expect(words, ['Bonjour']);
+    });
+
+    testWidgets('il s agrandit, et son compteur n apparaît que près de la '
+        'fin', (tester) async {
+      await pump(tester, width: 360);
+      final empty = tester.getSize(word).height;
+      await write(tester, 'a' * 200);
+      expect(tester.getSize(word).height, greaterThan(empty));
+      expect(find.textContaining('/280'), findsNothing);
+      await write(tester, 'a' * 270);
+      expect(find.text('270/280'), findsOneWidget);
+      await write(tester, 'a' * 400);
+      expect(
+        tester.widget<TextField>(word).controller!.text,
+        hasLength(kShoppingReserveWordMax),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('messagerie coupée : le refus est dit, la saisie reste ; le '
+        'mot effacé, la demande part', (tester) async {
+      var muted = true;
+      stubPropose(() async {
+        if (muted) {
+          throw const ForbiddenException(
+            'Votre messagerie est temporairement suspendue. Envoyez votre prix '
+                'sans message.',
+            'messaging-muted',
+          );
+        }
+        return BidNegotiation.fromJson(const {
+          'bidId': 'bid-1',
+          'announcementId': 'trip-1',
+          'status': 'NEGOTIATING',
+        });
+      });
+      await pump(tester);
+      await write(tester, 'Bonjour');
+      await tester.tap(send);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Messagerie suspendue'), findsOneWidget);
+      expect(
+        find.textContaining('Envoyez votre prix sans message'),
+        findsOneWidget,
+      );
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(tester.widget<TextField>(word).controller!.text, 'Bonjour');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      muted = false;
+      await write(tester, '');
+      await tap(tester, 'shopping-reserve-send');
+      expect(words, ['Bonjour', null]);
+      expect(opened, ['bid-1']);
+    });
   });
 
   group('la personne', () {

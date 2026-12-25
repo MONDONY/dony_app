@@ -98,6 +98,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   bool _staleRetryArmed = false;
   Timer? _refreshRetryTimer;
   bool _mediaAllowed = false;
+
+  /// Vocaux à part des photos ; nul quand le back ne les sépare pas.
+  bool? _voiceAllowed;
   List<PendingChatImage> _pendingImages = const [];
   int _localImageSeq = 0;
   List<PendingChatVoice> _pendingVoices = const [];
@@ -296,7 +299,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
   }
 
-  /// Décision du voyageur sur la demande (barre Accepter / Refuser du chat) :
+  /// Le colis a changé d'état (décision du voyageur, transport payé) :
   /// relit la conversation une fois. Indépendant de la mécanique des fils de
   /// questions : le modèle relu est installé tel quel, et un fil que le back
   /// rend en lecture seule (demande refusée) ferme le composeur. Un échec laisse
@@ -312,6 +315,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final shown = _syncWithThread();
       _refreshedConversation = fresh;
       _mediaAllowed = fresh.mediaAllowed;
+      _voiceAllowed = fresh.voiceAllowed;
       if (fresh.isWriteClosed) _readOnly = true;
       if (shown) emit(_snapshot());
     } catch (e) {
@@ -333,6 +337,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     final shown = _syncWithThread();
     _refreshedConversation = fresh;
     _mediaAllowed = fresh.mediaAllowed;
+    _voiceAllowed = fresh.voiceAllowed;
     final limit = fresh.inquiryMessageLimit;
     if (limit != null && limit > 0) _inquiryLimit = limit;
     if (shown) emit(_snapshot());
@@ -511,6 +516,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             // Fil de questions sous quota : les règles Firestore n'acceptent
             // que du texte, pour les deux parties.
             mediaAllowed: _mediaAllowed && !_inquiryLimited,
+            voiceAllowed: _voiceAllowed,
             inquiryRemaining: _inquiryShown ? _inquiryRemaining : null,
             inquiryLimitReached: _inquiryShown && _inquiryRemaining == 0,
             conversation: _refreshedConversation,
@@ -527,6 +533,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         :final pendingImages,
         :final pendingVoices,
         :final mediaAllowed,
+        :final voiceAllowed,
       ):
         _messages = messages;
         _readOnly = false;
@@ -534,6 +541,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         _pendingImages = pendingImages;
         _pendingVoices = pendingVoices;
         _mediaAllowed = mediaAllowed;
+        _voiceAllowed = voiceAllowed;
         return true;
       case ChatReadOnly(:final messages):
         _messages = messages;
@@ -616,6 +624,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     _refreshRetryTimer?.cancel();
     _refreshRetryTimer = null;
     _mediaAllowed = event.mediaAllowed;
+    _voiceAllowed = event.voiceAllowed;
     _pendingImages = const [];
     _pendingVoices = const [];
     _inquiryGeneration++;
@@ -1141,7 +1150,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             ? pending.copyWith(status: PendingChatImageStatus.failed)
             : null,
       );
-      if (failure == ChatImageFailure.notAllowed) _mediaAllowed = false;
+      if (failure == ChatImageFailure.notAllowed) {
+        // Vocaux à part : leur refus ne dit rien des photos.
+        if (_voiceAllowed == null) {
+          _mediaAllowed = false;
+        } else {
+          _voiceAllowed = false;
+        }
+      }
       emit(ChatVoiceSendFailed(failure));
       emit(_snapshot());
       if (failure == ChatImageFailure.notAllowed) {
@@ -1259,6 +1275,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
       if (!_syncWithThread() || _readOnly) return;
       _mediaAllowed = conversation.mediaAllowed;
+      _voiceAllowed = conversation.voiceAllowed;
       emit(_snapshot());
     } catch (_) {
       // Repli : photos refusées jusqu'à la prochaine ouverture.

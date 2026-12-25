@@ -5,6 +5,7 @@ import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/external_url_launcher.dart';
+import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
@@ -51,6 +52,7 @@ class ShoppingItemsList extends StatelessWidget {
     this.launcher,
     this.onOpenItem,
     this.localImages = const {},
+    this.dense = false,
   });
 
   final List<ShoppingItem> items;
@@ -58,6 +60,10 @@ class ShoppingItemsList extends StatelessWidget {
   /// Photos gardées sur le téléphone, par identifiant d'article, pour un
   /// article que le back ne connaît pas encore (proposition pas envoyée).
   final Map<String, String> localImages;
+
+  /// Une seule ligne par article, le prix à droite ; toucher la ligne ouvre
+  /// l'article (résumé épinglé d'une demande). La liste entière garde sa forme.
+  final bool dense;
 
   /// Lignes montrées avant « + N autres articles ».
   final int maxRows;
@@ -81,12 +87,19 @@ class ShoppingItemsList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < shown.length; i++) ...[
-            if (i > 0) const Divider(height: DonySpacing.base),
-            _ItemRow(
-              item: shown[i],
-              localImage: localImages[shown[i].id],
-              onOpen: () => unawaited(_open(context, shown[i])),
-            ),
+            if (dense)
+              _DenseRow(
+                item: shown[i],
+                onOpen: () => unawaited(_open(context, shown[i])),
+              )
+            else ...[
+              if (i > 0) const Divider(height: DonySpacing.base),
+              _ItemRow(
+                item: shown[i],
+                localImage: localImages[shown[i].id],
+                onOpen: () => unawaited(_open(context, shown[i])),
+              ),
+            ],
           ],
           if (hidden > 0)
             ShoppingMoreItemsLink(
@@ -168,6 +181,116 @@ class ShoppingItemsList extends StatelessWidget {
 bool _canOpen(ShoppingItem item) =>
     isValidShoppingItemUrl(item.productUrl.toString());
 
+/// Prix de [item] dans la devise du lecteur, « Prix non indiqué » sans lui.
+String _priceOf(AppLocalizations l, ShoppingItem item) {
+  final amount = item.priceAmount;
+  final currency = item.priceCurrency;
+  return amount == null || currency == null
+      ? l.shoppingItemNoPrice
+      : shoppingPriceLabel(
+          l,
+          amount,
+          currency,
+          reader: shoppingReaderCurrency(),
+        );
+}
+
+/// Article sur une ligne : vignette, nom et précisions, prix.
+class _DenseRow extends StatelessWidget {
+  const _DenseRow({required this.item, required this.onOpen});
+
+  final ShoppingItem item;
+  final VoidCallback onOpen;
+
+  static const double _thumb = 44;
+
+  /// Part de la largeur que le prix ne dépasse pas (« ≈ 26 200 F CFA
+  /// (39,95 €) » passe alors sur deux lignes).
+  static const double _priceShare = 0.36;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final extras = shoppingItemExtrasLabel(
+      l,
+      quantity: item.quantity,
+      options: item.options,
+    );
+    final openable = _canOpen(item);
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
+      child: LayoutBuilder(
+        builder: (context, space) => Row(
+          children: [
+            ShoppingItemThumbnail(item: item, size: _thumb),
+            const SizedBox(width: DonySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.titleMedium,
+                  ),
+                  if (extras != null)
+                    Text(
+                      extras,
+                      key: Key('shopping-items-extras-${item.id}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: DonySpacing.sm),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: space.maxWidth * _priceShare,
+              ),
+              child: Text(
+                _priceOf(l, item),
+                key: Key('shopping-items-price-${item.id}'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: tt.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            if (openable) ...[
+              const SizedBox(width: DonySpacing.xs),
+              DonyIcon('external-link', size: 14, color: cs.primary),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (!openable) {
+      return KeyedSubtree(
+        key: Key('shopping-items-row-${item.id}'),
+        child: row,
+      );
+    }
+    return Semantics(
+      key: Key('shopping-items-row-${item.id}'),
+      button: true,
+      hint: l.shoppingItemOpen,
+      child: InkWell(
+        key: Key('shopping-items-open-${item.id}'),
+        onTap: onOpen,
+        child: row,
+      ),
+    );
+  }
+}
+
 class _ItemRow extends StatelessWidget {
   const _ItemRow({
     required this.item,
@@ -186,9 +309,7 @@ class _ItemRow extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final amount = item.priceAmount;
-    final currency = item.priceCurrency;
-    final priced = amount != null && currency != null;
+    final priced = item.priceAmount != null && item.priceCurrency != null;
     final extras = shoppingItemExtrasLabel(
       l,
       quantity: item.quantity,
@@ -223,14 +344,7 @@ class _ItemRow extends StatelessWidget {
               ],
               const SizedBox(height: 2),
               Text(
-                priced
-                    ? shoppingPriceLabel(
-                        l,
-                        amount,
-                        currency,
-                        reader: shoppingReaderCurrency(),
-                      )
-                    : l.shoppingItemNoPrice,
+                _priceOf(l, item),
                 key: Key('shopping-items-price-${item.id}'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

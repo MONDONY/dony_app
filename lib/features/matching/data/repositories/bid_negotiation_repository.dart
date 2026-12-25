@@ -30,6 +30,7 @@ class BidNegotiationRepository {
     required double parcelValue,
     required bool customsRiskAcknowledged,
     ShoppingDetails? shopping,
+    String? message,
   }) => _datasource.propose(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -47,6 +48,7 @@ class BidNegotiationRepository {
     parcelValue: parcelValue,
     customsRiskAcknowledged: customsRiskAcknowledged,
     shopping: shopping,
+    message: message,
   );
 
   Future<BidNegotiation> counter(

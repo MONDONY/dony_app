@@ -19,6 +19,10 @@ class ChatSubscribeRequested extends ChatEvent {
   /// Photos permises à l'ouverture (`ConversationModel.mediaAllowed`).
   final bool mediaAllowed;
 
+  /// Vocaux permis à l'ouverture (`ConversationModel.voiceAllowed`), nul quand
+  /// le back ne les sépare pas des photos.
+  final bool? voiceAllowed;
+
   /// Conversation de questions avant réservation dont le quota n'est pas levé
   /// (`ConversationModel.inquiryLimited`). Le bloc cherche alors lui-même si
   /// l'utilisateur est le demandeur (soumis au plafond) ou le créateur.
@@ -40,6 +44,7 @@ class ChatSubscribeRequested extends ChatEvent {
     this.isReadOnly = false,
     this.conversationId = '',
     this.mediaAllowed = false,
+    this.voiceAllowed,
     this.inquiryLimited = false,
     this.inquiryMessageLimit,
     this.announcementId = '',
@@ -188,9 +193,10 @@ class ChatConversationRefreshRequested extends ChatEvent {
   const ChatConversationRefreshRequested();
 }
 
-/// Le voyageur vient d'accepter ou de refuser la demande depuis la barre du
-/// chat : relit la conversation. Acceptée, photos, vocaux et appels s'ouvrent ;
-/// refusée, le back rend le fil en lecture seule et le composeur se ferme.
+/// Le colis vient de changer d'état (demande acceptée ou refusée depuis la
+/// barre du chat, transport payé) : relit la conversation. Acceptée, photos,
+/// vocaux et appels s'ouvrent ; refusée, le back rend le fil en lecture seule et
+/// le composeur se ferme.
 class ChatBidDecided extends ChatEvent {
   const ChatBidDecided();
 }

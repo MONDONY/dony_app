@@ -136,13 +136,6 @@ class ShoppingTripsArgs {
 /// (restauration, lien), renvoi à la vitrine.
 const kShoppingProposalRoute = '/shopping/proposer';
 
-/// « Faites livrer chez Moussa » : l'adresse du voyageur pour le colis
-/// [bidId], avant tout accès au site du marchand. Pilotée par un achat déjà
-/// créé, elle ne suit pas la visibilité du Shopping.
-const kShoppingAddressRoute = '/shopping/adresse/:bidId';
-
-String shoppingAddressLocation(String bidId) => '/shopping/adresse/$bidId';
-
 /// Ce que « Réserver » rend à « Choisir un voyageur »
 /// en se fermant (`pop`).
 enum ShoppingProposalResult {

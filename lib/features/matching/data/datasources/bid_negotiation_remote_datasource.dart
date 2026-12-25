@@ -32,6 +32,7 @@ class BidNegotiationRemoteDatasource {
     required double parcelValue,
     required bool customsRiskAcknowledged,
     ShoppingDetails? shopping,
+    String? message,
   }) async {
     final body = <String, dynamic>{
       'description': description,
@@ -58,6 +59,9 @@ class BidNegotiationRemoteDatasource {
     }
     // Achat en ligne seulement : un colis ordinaire garde son corps exact.
     if (shopping != null) body['shopping'] = shopping.toJson();
+    // Mot du client, premier message de la discussion. Un ancien back l'ignore.
+    final words = message?.trim() ?? '';
+    if (words.isNotEmpty) body['message'] = words;
     final response = await _apiClient.dio.post(
       '/announcements/$announcementId/bids/negotiation',
       data: body,

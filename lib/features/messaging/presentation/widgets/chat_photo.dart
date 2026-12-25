@@ -48,6 +48,16 @@ ChatAttachState chatAttachStateFor(
   };
 }
 
+/// Règle du micro : celle des photos, sauf là où les vocaux attendent encore
+/// (achat en ligne dont le transport n'est pas payé). Il reste alors visible,
+/// grisé.
+ChatAttachState chatMicStateFor(
+  ChatAttachState attach, {
+  required bool voiceAllowed,
+}) => attach == ChatAttachState.enabled && !voiceAllowed
+    ? ChatAttachState.locked
+    : attach;
+
 // ── Photo servie par le back ──────────────────────────────────────────────────
 
 const double kChatPhotoSize = 200;

@@ -1939,6 +1939,15 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.error,
       icon: Icons.error_outline_rounded,
     ),
+    // Messagerie coupée par l'équipe : un texte joint à une demande ou à une
+    // contre-offre est refusé, le prix seul passe. Même code pour un appel et
+    // une question avant réservation : le détail du serveur dit lequel.
+    'messaging-muted': _Entry(
+      title: (l) => l.errorMessagingMutedTitle,
+      message: (l) => l.errorMessagingMutedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.speaker_notes_off_outlined,
+    ),
     'counter-same-amount': _Entry(
       title: (l) => l.errorCounterSameAmountTitle,
       message: (l) => l.errorCounterSameAmountMessage,
@@ -2687,6 +2696,9 @@ abstract final class ErrorCatalog {
   /// précis que le texte fixe du catalogue. Ensemble fermé : tout autre code
   /// garde son texte de catalogue même si le serveur fournit un detail.
   static const Set<String> _serverDetailCodes = {
+    // Messagerie coupée : le back dit ce qui est refusé (envoyer un texte avec
+    // son prix, appeler, poser une question).
+    'messaging-muted',
     // Colis achat en ligne : livraison trop proche du départ. Le back traduit
     // son `detail` (Accept-Language) avec le nombre de jours exigés entre
     // l'arrivée chez le voyageur et son départ : plus précis que le texte

@@ -149,6 +149,17 @@ class ConversationModel {
   /// l'ancien back n'a pas l'endpoint d'envoi.
   final bool mediaAllowed;
 
+  /// Messages vocaux permis maintenant. Un achat en ligne ouvre les photos dès
+  /// la demande et les vocaux une fois le transport payé. Nul sur un ancien
+  /// back, qui ne les sépare pas : [mediaAllowed] vaut alors pour les deux.
+  final bool? voiceAllowed;
+
+  /// Nature du colis : `STANDARD` ou [parcelKindShopping]. Nulle sans colis ou
+  /// sur un ancien back.
+  final String? parcelKind;
+
+  static const parcelKindShopping = 'SHOPPING';
+
   /// Statut brut du colis (`PENDING`, `ACCEPTED`, `HANDED_OVER`,
   /// `IN_TRANSIT`, `ARRIVED`, `COMPLETED`, `CANCELLED`…) pour le badge d'état
   /// de la liste (FLUTTER-EZ). Distinct de [bidStatus], code dérivé qui pilote
@@ -197,6 +208,8 @@ class ConversationModel {
     this.callAvailable = false,
     this.notificationsMuted = false,
     this.mediaAllowed = false,
+    this.voiceAllowed,
+    this.parcelKind,
     this.parcelStatus,
     this.returnPending = false,
     this.deliveredAt,
@@ -230,6 +243,14 @@ class ConversationModel {
       otherParticipant.isSenderRole &&
       !isWriteClosed &&
       (parcelStatus == 'PENDING' || parcelStatus == 'PAYMENT_ESCROWED');
+
+  /// Conversation expéditeur ↔ voyageur d'un achat en ligne : elle s'ouvre avec
+  /// sa demande (résumé, prix, décision). Faux sur un ancien back, qui ne dit
+  /// pas la nature du colis.
+  bool get isShoppingDeal =>
+      parcelKind == parcelKindShopping &&
+      kind == kindSenderTraveler &&
+      bidId != null;
 
   /// Conversation séparée voyageur ↔ destinataire : l'expéditeur n'y est pas,
   /// le numéro n'y est jamais révélé.
@@ -307,6 +328,8 @@ class ConversationModel {
     callAvailable: callAvailable,
     notificationsMuted: notificationsMuted ?? this.notificationsMuted,
     mediaAllowed: mediaAllowed ?? this.mediaAllowed,
+    voiceAllowed: voiceAllowed,
+    parcelKind: parcelKind,
     parcelStatus: parcelStatus,
     returnPending: returnPending,
     deliveredAt: deliveredAt,
@@ -352,6 +375,15 @@ class ConversationModel {
         callAvailable: json['callAvailable'] == true,
         notificationsMuted: json['notificationsMuted'] == true,
         mediaAllowed: json['mediaAllowed'] == true,
+        voiceAllowed: switch (json['voiceAllowed']) {
+          final bool value => value,
+          _ => null,
+        },
+        parcelKind: switch (json['parcelKind']) {
+          final String value when value.trim().isNotEmpty =>
+            value.trim().toUpperCase(),
+          _ => null,
+        },
         parcelStatus: switch (json['parcelStatus']) {
           final String value when value.trim().isNotEmpty =>
             value.trim().toUpperCase(),
