@@ -30865,11 +30865,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingAddressConfirmed => 'Colis confirmé';
 
   @override
-  String shoppingAddressOrderBefore(String date) {
-    return 'À commander jusqu\'au $date';
-  }
-
-  @override
   String get shoppingAddressSeeParcel => 'Voir mon colis';
 
   @override
@@ -32808,16 +32803,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingWaitingBackHome => 'Retour à l\'accueil';
-
-  @override
-  String shoppingReminderTitle(String merchant) {
-    return 'Vous avez payé chez $merchant ?';
-  }
-
-  @override
-  String shoppingReminderBody(String traveler) {
-    return 'Enregistrez votre commande pour que $traveler sache quoi attendre.';
-  }
 
   @override
   String get shoppingCopyHelpLine =>

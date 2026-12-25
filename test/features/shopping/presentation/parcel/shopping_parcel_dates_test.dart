@@ -1,6 +1,6 @@
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
-import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_track_lines.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

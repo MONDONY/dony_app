@@ -27,7 +27,7 @@ import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_orders_list.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_card.dart';
-import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_track_lines.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -406,7 +406,7 @@ class ShoppingParcelLines extends StatelessWidget {
   /// Tant que l'achat n'est pas reçu. Une fois commandé, seulement avec un back
   /// qui connaît l'attente et l'annulation sans frais.
   bool get _mayBeLate =>
-      shoppingAwaitsOrder(bid) || ShoppingLateCard.shows(bid, track);
+      shoppingAwaitsOrder(bid) || shoppingMayArriveLate(bid, track);
 
   (ShoppingParcelLine, Widget) _late(BuildContext context) => _line(
     ShoppingParcelLine.late,

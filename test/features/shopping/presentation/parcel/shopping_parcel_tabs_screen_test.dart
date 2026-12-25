@@ -465,7 +465,10 @@ void main() {
         initialTab: ShoppingParcelTab.discussion,
       );
       expect(find.byType(ChatScreen), findsOneWidget);
-      expect(find.byType(ShoppingParcelBody, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(ShoppingParcelBody, skipOffstage: false),
+        findsNothing,
+      );
       expect(tabsLogged(), isEmpty);
 
       await tester.tap(parcelTab);

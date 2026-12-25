@@ -20,9 +20,6 @@ enum ShoppingOngoingAction {
   /// « Commander » d'un colis accepté.
   order,
 
-  /// « Voir l'article » : plus émis, les articles ont quitté la section.
-  item,
-
   /// Ligne d'un colis à commander.
   parcel,
 

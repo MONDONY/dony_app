@@ -48998,12 +48998,6 @@ abstract class AppLocalizations {
   /// **'Colis confirmé'**
   String get shoppingAddressConfirmed;
 
-  /// Adresse du voyageur : au-dessus de « Commander chez ». {date} = « 27 déc. ».
-  ///
-  /// In fr, this message translates to:
-  /// **'À commander jusqu\'au {date}'**
-  String shoppingAddressOrderBefore(String date);
-
   /// Adresse du voyageur : ouvre la fiche du colis.
   ///
   /// In fr, this message translates to:
@@ -51907,18 +51901,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour à l\'accueil'**
   String get shoppingWaitingBackHome;
-
-  /// Fiche de l'expéditeur, achat en ligne accepté sans commande : titre de la bannière de rappel. {merchant} = nom de la boutique, ou « le marchand ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous avez payé chez {merchant} ?'**
-  String shoppingReminderTitle(String merchant);
-
-  /// Fiche de l'expéditeur, bannière de rappel de commande. {traveler} = prénom du voyageur, ou « le voyageur ».
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistrez votre commande pour que {traveler} sache quoi attendre.'**
-  String shoppingReminderBody(String traveler);
 
   /// Carte « Livrer chez » : consigne de copie de l'adresse chez le marchand.
   ///

@@ -189,6 +189,14 @@ ShoppingTrack? shoppingTrackOf(BidModel bid, {DateTime? now}) {
   );
 }
 
+/// L'achat commandé n'est pas encore reçu : il peut arriver trop tard.
+/// Seulement avec un back qui sert la date d'enregistrement des commandes :
+/// avant lui, ni l'attente ni l'annulation sans frais n'existent.
+bool shoppingMayArriveLate(BidModel bid, ShoppingTrack? track) =>
+    (track?.place == ShoppingTrackPlace.toTraveler ||
+        track?.place == ShoppingTrackPlace.notArrived) &&
+    (bid.shopping?.orders.any((o) => o.orderedAt != null) ?? false);
+
 /// L'achat est resté à quai : pas reçu, ou reçu après le départ du voyageur.
 bool shoppingIsDeferred(BidModel bid) {
   final state = bid.shopping?.state;

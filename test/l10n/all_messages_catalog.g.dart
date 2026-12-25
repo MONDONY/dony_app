@@ -10561,8 +10561,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingRequestCancelConfirm': (l) => l.shoppingRequestCancelConfirm,
   'shoppingRequestCancelKeep': (l) => l.shoppingRequestCancelKeep,
   'shoppingAddressConfirmed': (l) => l.shoppingAddressConfirmed,
-  'shoppingAddressOrderBefore': (l) =>
-      l.shoppingAddressOrderBefore(placeholderMarker('date')),
   'shoppingAddressSeeParcel': (l) => l.shoppingAddressSeeParcel,
   'shoppingAddressErrorTitle': (l) => l.shoppingAddressErrorTitle,
   'shoppingReserveShop': (l) => l.shoppingReserveShop,
@@ -11269,10 +11267,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingWaitingCashBody': (l) =>
       l.shoppingWaitingCashBody(placeholderMarker('traveler')),
   'shoppingWaitingBackHome': (l) => l.shoppingWaitingBackHome,
-  'shoppingReminderTitle': (l) =>
-      l.shoppingReminderTitle(placeholderMarker('merchant')),
-  'shoppingReminderBody': (l) =>
-      l.shoppingReminderBody(placeholderMarker('traveler')),
   'shoppingCopyHelpLine': (l) => l.shoppingCopyHelpLine,
   'shoppingCopyHelpFromYadony': (l) => l.shoppingCopyHelpFromYadony,
   'shoppingCopyHelpToMerchant': (l) => l.shoppingCopyHelpToMerchant,
@@ -12408,7 +12402,6 @@ const textParameters = <String, List<String>>{
   'shoppingRequestPayButton': ['price'],
   'shoppingAddressOrderLate': ['date'],
   'shoppingRequestCancelBody': ['traveler'],
-  'shoppingAddressOrderBefore': ['date'],
   'shoppingDealReplyBy': ['day', 'time', 'date'],
   'shoppingDealDeparture': ['date'],
   'shoppingDealRequestOf': ['elide', 'sender'],
@@ -12549,8 +12542,6 @@ const textParameters = <String, List<String>>{
   'shoppingWaitingTitle': ['traveler'],
   'shoppingWaitingBody': ['traveler'],
   'shoppingWaitingCashBody': ['traveler'],
-  'shoppingReminderTitle': ['merchant'],
-  'shoppingReminderBody': ['traveler'],
   'shoppingSenderDeliveryLine': ['date'],
   'tripCapacityIncreaseIntro': ['requested', 'remaining'],
   'wheelSemantics': ['prizes'],

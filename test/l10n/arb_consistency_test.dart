@@ -105,6 +105,7 @@ int _matchingBrace(String text, int openIndex) {
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
   'shoppingReserveTotal', // « Total » : même mot dans les deux langues
+  'shoppingParcelTabDiscussion', // « Discussion » : même mot dans les deux langues
   'shoppingReserveTransport', // « Transport » : idem
   'shoppingReserveMethodMobileMoney', // « Mobile Money » : nom du moyen
   'shoppingReserveApprox', // « ≈ {amount} » : aucun mot

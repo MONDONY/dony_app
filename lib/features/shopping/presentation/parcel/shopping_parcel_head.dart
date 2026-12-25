@@ -9,7 +9,7 @@ import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
-import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_track_lines.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 

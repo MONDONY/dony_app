@@ -14,7 +14,6 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_body.dart';
-import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_reached_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -357,7 +356,6 @@ void main() {
         expect(find.byType(ColisBillet), findsNothing);
         expect(find.byType(VoyageurContactCard), findsNothing);
         expect(find.byType(NextActionCard), findsNothing);
-        expect(find.byType(ShoppingOrderReminderBanner), findsNothing);
       }
     });
 

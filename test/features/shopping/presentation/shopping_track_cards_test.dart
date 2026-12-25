@@ -14,7 +14,7 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/features/shopping/presentation/shopping_stepper.dart';
 import 'package:dony/features/shopping/presentation/track/shopping_deferred_cards.dart';
-import 'package:dony/features/shopping/presentation/track/shopping_parcel_track_view.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_track_lines.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -142,11 +142,13 @@ void main() {
       ),
     );
 
-    testWidgets('commandé : grand état et quatre dates, à la place du tampon, '
-        'de la frise et des villes', (tester) async {
-      await pump(tester, ColisBillet(bid: bid, isSender: true));
-      expect(find.text('Votre colis est'), findsOneWidget);
-      expect(find.text('En route vers Moussa'), findsOneWidget);
+    ShoppingTrackLines lines(BidModel bid) =>
+        ShoppingTrackLines(bid: bid, track: shoppingTrackOf(bid)!);
+
+    testWidgets('commandé : les quatre dates, l une sous l autre', (
+      tester,
+    ) async {
+      await pump(tester, lines(bid));
       expect(find.text('Commandé chez Zara'), findsOneWidget);
       expect(find.text('lun. 24 déc.'), findsOneWidget);
       expect(find.text('Reçu par Moussa'), findsOneWidget);
@@ -155,55 +157,46 @@ void main() {
       expect(find.text('sam. 5 janv.'), findsOneWidget);
       expect(find.text('À retirer à Dakar'), findsOneWidget);
       expect(find.text('dès le 6 janv.'), findsOneWidget);
-      expect(find.byType(ShoppingStepper), findsNothing);
-      expect(find.byKey(const Key('billet_arrival_city')), findsNothing);
     });
 
     testWidgets('sans date d arrivée : « après le », jamais une date '
         'inventée', (tester) async {
       await pump(
         tester,
-        ColisBillet(
-          bid: shoppingTestBid(
+        lines(
+          shoppingTestBid(
             departureDate: DateTime(2030, 1, 5),
             shopping: shoppingTestView(orders: [shoppingTestOrder()]),
           ),
-          isSender: true,
         ),
       );
       expect(find.text('après le 5 janv.'), findsOneWidget);
     });
 
-    testWidgets('le voyageur et le colis pas encore commandé gardent la '
-        'frise', (tester) async {
+    testWidgets('le billet du voyageur garde sa frise', (tester) async {
       await pump(tester, ColisBillet(bid: bid, isSender: false));
-      expect(find.byType(ShoppingParcelTrackView), findsNothing);
       expect(find.byType(ShoppingStepper), findsOneWidget);
-      await pump(tester, ColisBillet(bid: shoppingTestBid(), isSender: true));
-      expect(find.byType(ShoppingParcelTrackView), findsNothing);
+      expect(find.byType(ShoppingTrackLines), findsNothing);
     });
 
-    testWidgets('resté à quai : « Resté à Paris », la date du départ manqué '
-        'ne revient pas', (tester) async {
-      await pump(tester, ColisBillet(bid: _deferred(), isSender: true));
-      expect(find.text('Resté à Paris'), findsOneWidget);
+    testWidgets('resté à quai : la date du départ manqué ne revient pas', (
+      tester,
+    ) async {
+      await pump(tester, lines(_deferred()));
       expect(find.text('date à venir'), findsNWidgets(2));
       expect(find.textContaining('20 déc.'), findsNothing);
     });
 
-    testWidgets('« Et si Zara livre en retard ? » tant que l achat n est pas '
-        'reçu', (tester) async {
-      await pump(tester, ShoppingLateCard(bid: bid));
-      expect(find.text('Et si Zara livre en retard ?'), findsOneWidget);
-      bool shows(BidModel bid) =>
-          ShoppingLateCard.shows(bid, shoppingTrackOf(bid));
-      expect(shows(bid), isTrue);
-      expect(shows(_deferred()), isFalse);
-      expect(ShoppingLateCard.shows(bid, null), isFalse);
+    test('peut arriver trop tard : tant que l achat n est pas reçu', () {
+      bool late(BidModel bid) =>
+          shoppingMayArriveLate(bid, shoppingTrackOf(bid));
+      expect(late(bid), isTrue);
+      expect(late(_deferred()), isFalse);
+      expect(shoppingMayArriveLate(bid, null), isFalse);
       // Back d'avant ce lot (aucune date d'enregistrement servie) : ni attente
       // ni annulation sans frais n'y existent, rien n'est promis.
       expect(
-        shows(
+        late(
           shoppingTestBid(
             shopping: shoppingTestView(orders: [shoppingTestOrder()]),
           ),
@@ -218,8 +211,8 @@ void main() {
             'débordement', (tester) async {
           await pump(
             tester,
-            ColisBillet(
-              bid: shoppingTestBid(
+            lines(
+              shoppingTestBid(
                 travelerName: 'Mamadou-Abdoulaye Traoré',
                 shopping: shoppingTestView(
                   merchantName: 'Zalando Lounge Privé',
@@ -228,7 +221,6 @@ void main() {
                   ],
                 ),
               ),
-              isSender: true,
             ),
             locale: locale,
             size: const Size(360, 1200),
