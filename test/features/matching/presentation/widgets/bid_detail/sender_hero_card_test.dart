@@ -58,6 +58,8 @@ BidModel _bid({
   String? confirmationCode,
   double? totalAmountEur,
   DateTime? departureDate,
+  String? departureTime,
+  String parcelKind = 'STANDARD',
   String? deliveryNoShowStatus,
   bool? deliveryNoShowReportedByTraveler,
   String? arrivalInstructions,
@@ -83,6 +85,8 @@ BidModel _bid({
   confirmationCode: confirmationCode,
   totalAmountEur: totalAmountEur,
   departureDate: departureDate,
+  departureTime: departureTime,
+  parcelKind: parcelKind,
   deliveryNoShowStatus: deliveryNoShowStatus,
   deliveryNoShowReportedByTraveler: deliveryNoShowReportedByTraveler,
   arrivalInstructions: arrivalInstructions,
@@ -542,6 +546,38 @@ void main() {
     expect(line, contains('Embarquement prévu'));
   });
 
+  // La date du trajet n'a pas d'heure : l'écrire donnait « à 00:00 ».
+  testWidgets(
+    '7a · HANDED_OVER : l\'heure est celle du trajet, jamais minuit',
+    (tester) async {
+      final date = DateTime(2099, 1, 12);
+      expect(
+        await _statusLine(
+          tester,
+          _bid(
+            status: 'HANDED_OVER',
+            departureDate: date,
+            departureTime: '08:00',
+          ),
+        ),
+        'Embarquement prévu le ${DateFormat.MMMEd('fr').format(date)} à 08:00.',
+      );
+      for (final unknown in [null, '', 'bientôt']) {
+        expect(
+          await _statusLine(
+            tester,
+            _bid(
+              status: 'HANDED_OVER',
+              departureDate: date,
+              departureTime: unknown,
+            ),
+          ),
+          'Embarquement prévu le ${DateFormat.MMMEd('fr').format(date)}.',
+        );
+      }
+    },
+  );
+
   testWidgets(
     '7b · HANDED_OVER après le départ, sans scan Transit → en route, plus '
     '« Embarquement prévu »',
@@ -580,6 +616,23 @@ void main() {
       expect(line, contains('billet'));
     },
   );
+
+  // La fiche d'un achat en ligne n'a pas de billet : le code a sa propre ligne.
+  testWidgets('8a · achat en ligne en transit : aucun renvoi au billet', (
+    tester,
+  ) async {
+    final line = await _statusLine(
+      tester,
+      _bid(
+        status: 'IN_TRANSIT',
+        parcelKind: 'SHOPPING',
+        confirmationCode: '4829',
+        arrivalCity: 'Dakar',
+      ),
+    );
+
+    expect(line, 'En route vers Dakar.');
+  });
 
   // ── Test 8b: ARRIVED avec instructions de retrait ────────────────────────────
 

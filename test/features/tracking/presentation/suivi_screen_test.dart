@@ -2569,13 +2569,51 @@ void main() {
       });
     });
 
-    testWidgets('récap fermé → rien n\'est programmé', (tester) async {
+    String typedNumber(WidgetTester tester) => tester
+        .widget<TextField>(find.byKey(const Key('suivi-validate-number-field')))
+        .controller!
+        .text;
+
+    // Le numéro du colis validé restait écrit, y compris sur le trajet suivant.
+    testWidgets('étape validée → champ vidé', (tester) async {
+      stubTransitTrips();
+      await pump(tester);
+      await forceTransit(tester);
+      await openNumberField(tester);
+      await submitNumber(tester, 'DON-SAL003');
+      expect(typedNumber(tester), 'DON-SAL003');
+      await tester.tap(find.byKey(const Key('suivi-number-photo')));
+      await settle(tester);
+      await tester.tap(text('page /tracking/scan/photo'));
+      await settle(tester);
+      expect(typedNumber(tester), isEmpty);
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+    });
+
+    testWidgets('parcours d’arrivée refermé → champ vidé', (tester) async {
+      stubDefaultTrips();
+      await pump(tester);
+      await openNumberField(tester);
+      await submitNumber(tester, 'DON-KAD002');
+      expect(typedNumber(tester), 'DON-KAD002');
+      await tester.tap(find.byKey(const Key('suivi-number-photo')));
+      await settle(tester);
+      await tester.tap(text('page /tracking/scan/photo'));
+      await settle(tester);
+      expect(typedNumber(tester), isEmpty);
+    });
+
+    testWidgets('récap fermé → rien n\'est programmé, numéro gardé', (
+      tester,
+    ) async {
       stubTransitTrips();
       await pump(tester);
       await openNumberField(tester);
       await submitNumber(tester, 'DON-SAL003');
       await tester.tapAt(const Offset(20, 20));
       await settle(tester);
+      expect(typedNumber(tester), 'DON-SAL003');
       expect(text('Valider avec le numéro'), findsNothing);
       expect(visited, isNot(contains('/tracking/scan/photo')));
     });

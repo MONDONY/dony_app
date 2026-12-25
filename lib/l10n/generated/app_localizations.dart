@@ -17411,11 +17411,11 @@ abstract class AppLocalizations {
   /// **'Arrivé au magasin'**
   String get trackingStepStoreArrival;
 
-  /// Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.
+  /// Pastille de l'étape sur le point d'être validée (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.
   ///
   /// In fr, this message translates to:
-  /// **'{step, select, DEPART{Départ enregistrée} TRANSIT{Transit enregistrée} other{Arrivée enregistrée}}'**
-  String scanStepRecorded(String step);
+  /// **'{step, select, DEPART{Récupération à valider} TRANSIT{Transit à valider} other{Arrivée à valider}}'**
+  String scanStepToConfirm(String step);
 
   /// Badge étape sur la photo d'une lecture (scan_photo_screen.dart) : step reçoit le libellé déjà traduit via trackingStepLabel.
   ///

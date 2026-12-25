@@ -96,6 +96,10 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
   /// Case « J'ai reçu … en espèces » : locale seulement, jamais envoyée.
   final ValueNotifier<bool> _cashReceived = ValueNotifier(false);
 
+  /// Dernier code envoyé : le refus ne parle que de lui, il s'efface dès que la
+  /// saisie change.
+  String? _submittedCode;
+
   bool get _isArrivee => widget.etape == 'ARRIVEE';
 
   /// Espèces à encaisser avant de remettre le colis.
@@ -122,6 +126,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
         );
         return;
       }
+      _submittedCode = code;
       context.read<TrackingBloc>().add(
         ConfirmDeliveryRequested(
           bidId: widget.bidId,
@@ -281,25 +286,31 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                   ),
 
                 // Message d'erreur
-                if (state is QrScanError || state is DeliveryConfirmError) ...[
-                  const SizedBox(height: DonySpacing.md),
-                  Text(
-                    state is QrScanError
-                        ? ErrorPresenter.resolve(
-                            state.error,
-                            l10n: context.l10n,
-                          ).message
-                        : ErrorPresenter.resolve(
-                            (state as DeliveryConfirmError).error,
-                            l10n: context.l10n,
-                          ).message,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.error,
-                      fontWeight: FontWeight.w500,
+                if (state is QrScanError || state is DeliveryConfirmError)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _codeCtrl,
+                    builder: (context, typed, message) =>
+                        _submittedCode == null ||
+                            typed.text.trim() == _submittedCode
+                        ? message!
+                        : const SizedBox.shrink(),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: DonySpacing.md),
+                      child: Text(
+                        ErrorPresenter.resolve(
+                          state is QrScanError
+                              ? state.error
+                              : (state as DeliveryConfirmError).error,
+                          l10n: context.l10n,
+                        ).message,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.error,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                ],
 
                 // Code bloqué ou expiré (FLUTTER-G2) : seul l'expéditeur
                 // peut en générer un nouveau, le voyageur le lui demande
@@ -345,7 +356,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                           color: cs.primary,
                         ),
                       },
-                      label: Text(l.scanStepRecorded(widget.etape)),
+                      label: Text(l.scanStepToConfirm(widget.etape)),
                       labelStyle: tt.labelSmall?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,

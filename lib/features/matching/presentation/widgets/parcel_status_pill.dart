@@ -13,6 +13,9 @@ typedef ParcelStatusBadge = ({Color bg, Color fg, String label});
 /// pas encore rendu à l'expéditeur — prime sur le statut : c'est la seule
 /// chose qui reste à faire.
 ///
+/// [shopping] : achat en ligne, livré chez le voyageur par la boutique. Rien
+/// n'est à remettre et rien n'a été remis : « Confirmé », puis « Reçu ».
+///
 /// `null` pour un statut sans badge (négociation, statut inconnu d'un back
 /// plus récent) : l'appelant choisit son repli.
 ParcelStatusBadge? parcelStatusBadge(
@@ -20,6 +23,7 @@ ParcelStatusBadge? parcelStatusBadge(
   AppLocalizations l,
   String? status, {
   bool returnPending = false,
+  bool shopping = false,
 }) {
   if (returnPending) {
     return (
@@ -40,7 +44,12 @@ ParcelStatusBadge? parcelStatusBadge(
     'HANDED_OVER' => (
       bg: cs.infoLight,
       fg: cs.info,
-      label: l.shipmentBadgeHandedOver,
+      label: shopping ? l.shoppingStampReceived : l.shipmentBadgeHandedOver,
+    ),
+    'ACCEPTED' when shopping => (
+      bg: cs.infoLight,
+      fg: cs.info,
+      label: l.ticketStatusAcceptedLabel,
     ),
     'ACCEPTED' => (
       bg: cs.warningLight,

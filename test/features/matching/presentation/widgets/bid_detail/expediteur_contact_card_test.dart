@@ -496,12 +496,12 @@ void main() {
 
     testWidgets('envois au pluriel', (tester) async {
       await _pump(tester, _bid(senderTotalShipments: 3));
-      expect(find.textContaining('3 envois'), findsOneWidget);
+      expect(find.text('3 envois'), findsOneWidget);
     });
 
     testWidgets('envoi au singulier', (tester) async {
       await _pump(tester, _bid(senderTotalShipments: 1));
-      expect(find.textContaining('1 envoi'), findsOneWidget);
+      expect(find.text('1 envoi'), findsOneWidget);
     });
 
     testWidgets('senderTotalShipments null → pas de texte envois', (

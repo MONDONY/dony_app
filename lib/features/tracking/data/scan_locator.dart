@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:native_exif/native_exif.dart';
@@ -27,6 +28,14 @@ class ScanLocator {
   /// (FLUTTER-D1 : sans limite, l'appareil photo attendait indéfiniment).
   static const fixTimeout = Duration(seconds: 8);
 
+  /// La demande du système a déjà été affichée par un scan depuis l'ouverture
+  /// de l'app. Un scan relève la position à la photo puis à l'envoi : sans
+  /// cette mémoire, un refus était suivi d'une nouvelle demande à chaque étape.
+  static bool _prompted = false;
+
+  @visibleForTesting
+  static void resetPrompt() => _prompted = false;
+
   /// Attente maximale du géocodage inverse, qui passe par le réseau.
   static const labelTimeout = Duration(seconds: 4);
 
@@ -40,17 +49,24 @@ class ScanLocator {
 
   /// Coordonnées seules, sans réseau : relevé frais borné par [fixTimeout],
   /// sinon dernière position connue, sinon `null`. Peut afficher la demande
-  /// d'autorisation du système : à réserver aux gestes explicites de
-  /// l'utilisateur (le scan d'un colis et le parcours de consentement).
+  /// d'autorisation du système, une seule fois par ouverture de l'app : à
+  /// réserver au scan d'un colis.
   /// « Je pars » et « Je suis arrivé » passent par [quickPositionIfGranted],
   /// qui ne demande jamais rien.
   Future<ScanPosition?> captureCoordinates() async {
     try {
-      final permission = await Geolocator.requestPermission();
+      final permission = _prompted
+          ? await Geolocator.checkPermission()
+          : await _prompt();
       return await _fix(permission);
     } catch (_) {
       return null;
     }
+  }
+
+  Future<LocationPermission> _prompt() {
+    _prompted = true;
+    return Geolocator.requestPermission();
   }
 
   /// Comme [captureCoordinates], mais NE DEMANDE JAMAIS l'autorisation :
