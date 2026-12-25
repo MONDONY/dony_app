@@ -9544,6 +9544,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardPayButton': (l) =>
       l.bidWizardPayButton(placeholderMarker('amount')),
   'bidWizardSendButton': (l) => l.bidWizardSendButton,
+  'bidPromoAppliedTitle': (l) => l.bidPromoAppliedTitle,
+  'bidPromoRemove': (l) => l.bidPromoRemove,
+  'bidPromoPriceBefore': (l) =>
+      l.bidPromoPriceBefore(placeholderMarker('price')),
   'bidWizardPromoLink': (l) => l.bidWizardPromoLink,
   'bidWizardPriceDetail': (l) => l.bidWizardPriceDetail,
   'bidWizardApplyPromo': (l) => l.bidWizardApplyPromo,
@@ -12269,6 +12273,7 @@ const textParameters = <String, List<String>>{
   'bidWizardYourPrice': ['symbol'],
   'bidWizardEditTile': ['label'],
   'bidWizardPayButton': ['amount'],
+  'bidPromoPriceBefore': ['price'],
   'bidWizardTileParcelValue': ['contents', 'photos'],
   'bidWizardTileCustomsSigned': ['value'],
   'pendingConfirmDeliveryAutoPaid': ['name'],

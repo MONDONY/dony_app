@@ -1589,6 +1589,11 @@ void main() {
         'Zara », puis « C\'est commandé » dessous, jamais le QR', (
       tester,
     ) async {
+      // Largeur d'un téléphone : les deux libellés n'y tiennent pas côte à
+      // côte.
+      tester.view.physicalSize = const Size(390, 844) * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       await pumpShopping(tester, shoppingTestBid());
       expect(find.text('Commander chez Zara'), findsOneWidget);
       expect(find.text("C'est commandé"), findsOneWidget);

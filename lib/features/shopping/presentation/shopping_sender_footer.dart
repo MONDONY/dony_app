@@ -128,34 +128,18 @@ class ShoppingSenderFooter extends StatelessWidget {
         ),
       );
     }
-    final shop = _FocusRing(
+    return _ShopButton(
+      bid: bid,
+      uri: uri,
+      launcher: launcher,
+      flat: flat,
       focus: focus,
-      child: _ShopButton(
-        bid: bid,
-        uri: uri,
-        launcher: launcher,
-        // Son halo déborderait sur « C'est commandé ».
-        flat: flat || showOrdered,
-        label: merchant.isEmpty
-            ? l.shoppingOpenShop
-            : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
-      ),
-    );
-    if (!showOrdered) return shop;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        shop,
-        const SizedBox(height: DonySpacing.sm),
-        DonyButton(
-          key: const Key('shopping-footer-ordered'),
-          label: l.shoppingOrderPlaced,
-          variant: DonyButtonVariant.secondary,
-          compact: true,
-          onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
-        ),
-      ],
+      onOrdered: showOrdered
+          ? () => unawaited(openShoppingOrderSheet(context, bid))
+          : null,
+      label: merchant.isEmpty
+          ? l.shoppingOpenShop
+          : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
     );
   }
 }
@@ -171,6 +155,8 @@ class _ShopButton extends StatefulWidget {
     required this.uri,
     required this.label,
     required this.flat,
+    this.focus,
+    this.onOrdered,
     this.launcher,
   });
 
@@ -180,6 +166,12 @@ class _ShopButton extends StatefulWidget {
   final Uri uri;
   final String label;
   final bool flat;
+
+  /// Mise en avant du bouton, une seule fois.
+  final ShoppingOrderFocus? focus;
+
+  /// « C'est commandé », avec lui dans la barre. Nul : il est seul.
+  final VoidCallback? onOrdered;
   final ExternalUrlLauncher? launcher;
 
   @override
@@ -251,12 +243,35 @@ class _ShopButtonState extends State<_ShopButton> {
   @override
   Widget build(BuildContext context) {
     final inApp = shoppingSiteArgsForParcel(widget.bid) != null;
-    return DonyButton(
-      key: const Key('shopping-footer-shop'),
-      label: widget.label,
-      iconAsset: inApp ? 'store' : 'external-link',
-      flat: widget.flat,
-      onPressed: _open,
+    final icon = inApp ? 'store' : 'external-link';
+    Widget ring(Widget button) =>
+        _FocusRing(focus: widget.focus, child: button);
+    final onOrdered = widget.onOrdered;
+    if (onOrdered == null) {
+      return ring(
+        DonyButton(
+          key: const Key('shopping-footer-shop'),
+          label: widget.label,
+          iconAsset: icon,
+          flat: widget.flat,
+          onPressed: _open,
+        ),
+      );
+    }
+    return DonyActionRow(
+      primary: DonyBarAction(
+        key: const Key('shopping-footer-shop'),
+        label: widget.label,
+        iconAsset: icon,
+        onPressed: _open,
+        wrap: ring,
+      ),
+      secondary: DonyBarAction(
+        key: const Key('shopping-footer-ordered'),
+        label: context.l10n.shoppingOrderPlaced,
+        variant: DonyButtonVariant.secondary,
+        onPressed: onOrdered,
+      ),
     );
   }
 }
