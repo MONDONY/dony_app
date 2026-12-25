@@ -125,6 +125,9 @@ void main() {
     testWidgets('étapes suivantes : Précédent puis Suivant, callbacks', (
       tester,
     ) async {
+      // Vraies polices : avec celle des tests, trop large, les boutons
+      // passeraient sur deux lignes.
+      await loadAppFonts();
       var next = 0;
       var previous = 0;
       await tester.pumpWidget(
