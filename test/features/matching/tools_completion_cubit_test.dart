@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/features/matching/bloc/tools_completion_cubit.dart';
@@ -210,4 +212,31 @@ void main() {
       verifyNever(() => backend.capture(AnalyticsEvents.toolConfigured, any()));
     },
   );
+
+  // Écran quitté pendant le chargement : la réponse, bonne ou mauvaise, arrive
+  // sur un cubit fermé. Écrire un état y lève « Cannot emit new states after
+  // calling close », et rien n'attend ce futur.
+  for (final succeeds in [true, false]) {
+    test('fermé pendant le chargement (${succeeds ? 'réponse' : 'échec'}) → '
+        'aucun état, aucune erreur', () async {
+      final answer = Completer<ToolsCompletionModel>();
+      when(
+        () => repository.getToolsCompletion(),
+      ).thenAnswer((_) => answer.future);
+      final analytics = makeEnabledAnalytics(backend);
+      await analytics.onConfigured();
+      final cubit = ToolsCompletionCubit(repository, analytics);
+
+      final load = cubit.load();
+      await cubit.close();
+      if (succeeds) {
+        answer.complete(model);
+      } else {
+        answer.completeError(Exception('network'));
+      }
+
+      await expectLater(load, completes);
+      expect(cubit.state, const ToolsCompletionState.loading());
+    });
+  }
 }

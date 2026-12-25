@@ -14,6 +14,11 @@ class MessageModel {
   final String id;
   final String senderId;
   final String? body;
+
+  /// Message système (lu par les deux participants) : son texte par code de
+  /// langue, `fr` et `en`. Vide pour tout autre message et pour les messages
+  /// système d'avant le 25/12/2026, qui n'ont que [body]. Voir [bodyIn].
+  final Map<String, String> bodyByLanguage;
   final String? imageUrl;
   final MessageType type;
   final DateTime sentAt;
@@ -61,6 +66,7 @@ class MessageModel {
     required this.id,
     required this.senderId,
     this.body,
+    this.bodyByLanguage = const {},
     this.imageUrl,
     required this.type,
     required this.sentAt,
@@ -78,6 +84,9 @@ class MessageModel {
     this.voiceDurationMs,
     this.voiceExpired = false,
   });
+
+  /// Texte à afficher à un lecteur dont l'app est en [languageCode].
+  String? bodyIn(String languageCode) => bodyByLanguage[languageCode] ?? body;
 
   /// Photo servie par l'API du back (et non par une URL signée historique).
   bool get isServerImage => type == MessageType.image && imageKey != null;
@@ -118,6 +127,7 @@ class MessageModel {
       id: id,
       senderId: data['senderId'] as String? ?? '',
       body: data['body'] as String?,
+      bodyByLanguage: _textByLanguage(data['bodyByLanguage']),
       imageUrl: data['imageUrl'] as String?,
       type: type,
       sentAt: _parseTs(data['sentAt']),
@@ -138,6 +148,12 @@ class MessageModel {
       voiceExpired: data['voiceExpired'] == true,
     );
   }
+
+  static Map<String, String> _textByLanguage(dynamic val) => {
+    if (val is Map)
+      for (final MapEntry(:key, :value) in val.entries)
+        if (key is String) key: ?_nonBlank(value),
+  };
 
   static String? _nonBlank(dynamic val) =>
       val is String && val.trim().isNotEmpty ? val : null;

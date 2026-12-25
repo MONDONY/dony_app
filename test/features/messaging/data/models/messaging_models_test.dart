@@ -80,6 +80,38 @@ void main() {
       expect(m.type, MessageType.system);
     });
 
+    group('message système écrit dans plusieurs langues', () {
+      MessageModel system(Object? byLanguage) =>
+          MessageModel.fromFirestore('id-s', {
+            'senderId': 'SYSTEM',
+            'body': 'Transport is paid.',
+            'bodyByLanguage': ?byLanguage,
+            'type': 'SYSTEM',
+            'sentAt': '2026-04-30T09:00:00.000',
+          });
+
+      test('le lecteur le lit dans sa langue', () {
+        final m = system({
+          'fr': 'Le transport est payé.',
+          'en': 'Transport is paid.',
+        });
+        expect(m.bodyIn('fr'), 'Le transport est payé.');
+        expect(m.bodyIn('en'), 'Transport is paid.');
+      });
+
+      test('ancien message, langue absente ou champ illisible : le texte '
+          'par défaut', () {
+        expect(system(null).bodyIn('fr'), 'Transport is paid.');
+        expect(
+          system({'en': 'Transport is paid.'}).bodyIn('fr'),
+          'Transport is paid.',
+        );
+        expect(system({'fr': ' '}).bodyIn('fr'), 'Transport is paid.');
+        expect(system({'fr': 3}).bodyIn('fr'), 'Transport is paid.');
+        expect(system('Le transport').bodyIn('fr'), 'Transport is paid.');
+      });
+    });
+
     test('defaults unknown type to text', () {
       final m = MessageModel.fromFirestore('id-4', {
         'senderId': 'uid-a',

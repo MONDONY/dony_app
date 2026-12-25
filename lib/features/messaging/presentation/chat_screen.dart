@@ -2344,7 +2344,7 @@ class _MessageBubble extends StatelessWidget {
                 child: Text(
                   message.isDeleted
                       ? l.chatMessageModerated
-                      : (message.body ?? ''),
+                      : (message.bodyIn(l.localeName) ?? ''),
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
@@ -3411,8 +3411,8 @@ String trackingPathFor(ConversationModel conversation) {
 /// retrait dans le suivi. », posté par le backend à l'arrivée du trajet.
 ///
 /// Le backend n'envoie qu'un type `SYSTEM` sans sous-type : la détection se
-/// fait sur le texte, en français (langue des messages système) et en anglais
-/// au cas où ils seraient traduits un jour.
+/// fait sur le texte par défaut, écrit en français ou en anglais selon la
+/// langue de l'expéditeur du colis.
 @visibleForTesting
 bool systemMessageLinksToTracking(MessageModel message) {
   if (message.type != MessageType.system || message.isDeleted) return false;
