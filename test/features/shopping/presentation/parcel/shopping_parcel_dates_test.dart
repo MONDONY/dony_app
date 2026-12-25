@@ -34,7 +34,7 @@ void main() {
       );
       if (date != null) {
         expect(
-          find.descendant(of: _step(name), matching: find.text(date)),
+          find.descendant(of: _step(name), matching: findPlainText(date)),
           findsOneWidget,
           reason: name,
         );
@@ -59,7 +59,7 @@ void main() {
     // Une étape faite, la suivante en cours, lues ainsi.
     expect(
       tester.getSemantics(_step('ordered')),
-      isSemantics(label: 'Commandé\n24 déc.', value: 'Fait'),
+      isSemantics(label: 'Commandé\n24\u00a0déc.', value: 'Fait'),
     );
   });
 

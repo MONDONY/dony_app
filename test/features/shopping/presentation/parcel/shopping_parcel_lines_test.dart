@@ -556,6 +556,20 @@ void main() {
       expect(_inSheet('Prévenir Fatou Sow'), findsOneWidget);
     });
 
+    testWidgets('colis chez le voyageur ou plus loin : plus « Le code '
+        'part à l’arrivée »', (tester) async {
+      for (final status in ['HANDED_OVER', 'IN_TRANSIT', 'ARRIVED']) {
+        await pumpParcelBody(
+          tester,
+          parcelBid(status: status, confirmationCode: '123456'),
+        );
+        expect(
+          inParcelLine('recipient', 'Colis et destinataire'),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('expéditeur qui retire lui-même son colis', (tester) async {
       await pumpParcelBody(
         tester,

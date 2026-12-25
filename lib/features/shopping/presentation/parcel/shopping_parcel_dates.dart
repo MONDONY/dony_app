@@ -25,9 +25,13 @@ class ShoppingParcelDates extends StatelessWidget {
 
   static const double _padding = DonySpacing.sm;
 
+  /// Épaisseur du lien entre deux ronds.
+  static const double _link = 2;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final steps = _steps(l);
     final label = tt.bodySmall?.copyWith(
@@ -55,22 +59,42 @@ class ShoppingParcelDates extends StatelessWidget {
           return Padding(
             key: const Key('shopping-parcel-dates'),
             padding: const EdgeInsets.symmetric(horizontal: _padding),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-                for (final (i, step) in steps.indexed)
-                  Expanded(
-                    child: _Step(
-                      key: Key('shopping-date-${step.line.step.name}'),
-                      line: step.line,
-                      label: step.label,
-                      date: step.date,
-                      labelStyle: label,
-                      dateStyle: date,
-                      before: i == 0 ? null : steps[i - 1].line.done,
-                      last: i == steps.length - 1,
-                    ),
+                // Les liens passent sous les ronds, d'un centre à l'autre.
+                Positioned(
+                  left: width / 2,
+                  right: width / 2,
+                  top: (_Step.dot - _link) / 2,
+                  height: _link,
+                  child: Row(
+                    children: [
+                      for (final step in steps.take(steps.length - 1))
+                        Expanded(
+                          child: ColoredBox(
+                            color: step.line.done ? cs.success : cs.outline,
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final step in steps)
+                      Expanded(
+                        child: _Step(
+                          key: Key('shopping-date-${step.line.step.name}'),
+                          line: step.line,
+                          label: step.label,
+                          date: step.date,
+                          labelStyle: label,
+                          dateStyle: date,
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           );
@@ -133,9 +157,10 @@ class ShoppingParcelDates extends StatelessWidget {
     final date = line.date;
     if (date == null) return line.done ? '' : l.shoppingTrackDateUnknown;
     onDate(date);
-    final day = _shortDay(l, date, previous);
+    final full = _unbroken(shoppingEstimatedDayLabel(l, date));
+    final day = _shortDay(l, date, previous) ?? full;
     return switch (line.kind) {
-      ShoppingTrackDateKind.exact => shoppingEstimatedDayLabel(l, date),
+      ShoppingTrackDateKind.exact => full,
       ShoppingTrackDateKind.around => l.shoppingTrackAround(day),
       ShoppingTrackDateKind.from => l.shoppingTrackFrom(day),
       ShoppingTrackDateKind.after => l.shoppingTrackAfter(day),
@@ -144,24 +169,26 @@ class ShoppingParcelDates extends StatelessWidget {
   }
 
   /// « 31 » plutôt que « 31 déc. » quand la date d'avant dit déjà le mois :
-  /// un quart de la largeur suffit alors. Français seulement (« around 31 » ne
+  /// un quart de la largeur suffit alors ; nul sinon. Français seulement (« around 31 » ne
   /// se dit pas), jamais pour le premier du mois.
-  static String _shortDay(
+  static String? _shortDay(
     AppLocalizations l,
     DateTime date,
     DateTime? previous,
-  ) {
-    final sameMonth =
-        previous != null &&
-        previous.year == date.year &&
-        previous.month == date.month;
-    return l.localeName == 'fr' && sameMonth && date.day > 1
-        ? '${date.day}'
-        : shoppingEstimatedDayLabel(l, date);
-  }
+  ) =>
+      l.localeName == 'fr' &&
+          date.day > 1 &&
+          previous != null &&
+          previous.year == date.year &&
+          previous.month == date.month
+      ? '${date.day}'
+      : null;
+
+  /// Le jour et son mois restent sur la même ligne.
+  static String _unbroken(String day) => day.replaceAll(' ', '\u00a0');
 }
 
-/// Une étape : son rond, relié à ses voisins, son libellé et sa date.
+/// Une étape : son rond, son libellé et sa date.
 class _Step extends StatelessWidget {
   const _Step({
     super.key,
@@ -170,8 +197,6 @@ class _Step extends StatelessWidget {
     required this.date,
     required this.labelStyle,
     required this.dateStyle,
-    required this.before,
-    required this.last,
   });
 
   final ShoppingTrackLine line;
@@ -180,11 +205,8 @@ class _Step extends StatelessWidget {
   final TextStyle? labelStyle;
   final TextStyle? dateStyle;
 
-  /// L'étape d'avant est faite, nul pour la première.
-  final bool? before;
-  final bool last;
-
-  static const double _dot = 24;
+  /// Diamètre du rond.
+  static const double dot = 24;
 
   /// Marge de chaque côté du texte.
   static const double gap = 2;
@@ -193,44 +215,30 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final strong = line.done || line.current;
-    Widget link(bool? done) => Expanded(
-      child: Container(
-        height: 2,
-        color: done == null
-            ? Colors.transparent
-            : done
-            ? cs.success
-            : cs.outline,
-      ),
-    );
     return MergeSemantics(
       child: Semantics(
         value: line.done ? context.l10n.shoppingCartItemDone : null,
         child: Column(
           children: [
-            Row(
-              children: [
-                link(before),
-                Container(
-                  width: _dot,
-                  height: _dot,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: line.done ? cs.success : cs.surface,
-                    border: line.done
-                        ? null
-                        : Border.all(
-                            color: line.current ? cs.primary : cs.outline,
-                            width: line.current ? 7 : 2,
-                          ),
-                  ),
-                  child: line.done
-                      ? DonyIcon('check', size: 14, color: cs.surface)
-                      : null,
-                ),
-                link(last ? null : line.done),
-              ],
+            Container(
+              width: dot,
+              height: dot,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: line.done ? cs.success : cs.surface,
+                border: line.done
+                    ? null
+                    : Border.all(
+                        color: line.current
+                            ? cs.primary
+                            : cs.onSurfaceVariant.withValues(alpha: 0.65),
+                        width: line.current ? 7 : 2,
+                      ),
+              ),
+              child: line.done
+                  ? DonyIcon('check', size: 14, color: cs.surface)
+                  : null,
             ),
             const SizedBox(height: DonySpacing.sm),
             Padding(

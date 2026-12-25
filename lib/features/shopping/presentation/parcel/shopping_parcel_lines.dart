@@ -333,7 +333,9 @@ class ShoppingParcelLines extends StatelessWidget {
           ? l.recipientNotifyTitle(name)
           : pending
           ? l.designatedUserPending
-          : l.shoppingParcelCodeLeaves,
+          : bid.status == 'ACCEPTED'
+          ? l.shoppingParcelCodeLeaves
+          : l.senderTileColis,
       onTap: () => _openTile(
         context,
         canNotify ? SenderTile.prevenir : SenderTile.colis,

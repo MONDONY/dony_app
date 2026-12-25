@@ -1,13 +1,22 @@
 // Fiche d'un achat en ligne sur un seul écran (`ShoppingParcelBody`) : colis
 // des maquettes D1 et D3, et l'écran qui la porte (BLoCs, langue, taille,
 // thème, taille de texte, pied).
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
+import 'package:dony/features/matching/bloc/bid_acceptance_bloc.dart';
+import 'package:dony/features/matching/bloc/bid_acceptance_event.dart';
+import 'package:dony/features/matching/bloc/bid_acceptance_state.dart' as acs;
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
@@ -17,12 +26,17 @@ import 'package:dony/features/matching/data/models/bid_amendment.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_supplement.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/matching/presentation/screens/bid_detail_screen.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_sticky_bar.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
 import 'package:dony/features/payments/data/models/payment_status.dart';
+import 'package:dony/features/payments/data/repositories/payment_repository.dart';
+import 'package:dony/features/ratings/bloc/rating_bloc.dart';
+import 'package:dony/features/ratings/bloc/rating_event.dart';
+import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
@@ -36,6 +50,7 @@ import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'shopping_fiche_test_helpers.dart';
@@ -53,6 +68,18 @@ class _MockCancellationBloc
 class _MockConversationOpenBloc
     extends MockBloc<ConversationOpenEvent, ConversationOpenState>
     implements ConversationOpenBloc {}
+
+class _MockRatingBloc extends MockBloc<RatingEvent, RatingState>
+    implements RatingBloc {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+class _MockAcceptanceBloc
+    extends MockBloc<BidAcceptanceEvent, acs.BidAcceptanceState>
+    implements BidAcceptanceBloc {}
+
+class _MockPaymentRepository extends Mock implements PaymentRepository {}
 
 class MockParcelBidRepository extends Mock implements BidRepository {}
 
@@ -353,17 +380,94 @@ Future<void> pumpParcelBody(
   }
 }
 
+/// Monte l'écran entier du colis [bid], lu par son expéditeur (ou par le
+/// voyageur), puis le charge. À appeler après [registerParcelServices] ; à
+/// démonter à la fin du test (relevé périodique).
+Future<void> pumpParcelScreen(
+  WidgetTester tester,
+  BidModel bid, {
+  bool asTraveler = false,
+  PaymentModel? payment,
+}) async {
+  tester.view.physicalSize = const Size(390, 1600) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final states = StreamController<BidState>.broadcast();
+  addTearDown(states.close);
+  final bids = parcelBidBloc(states.stream);
+  final tracking = _MockTrackingBloc();
+  when(() => tracking.state).thenReturn(TrackingInitial());
+  final cancellation = _MockCancellationBloc();
+  when(() => cancellation.state).thenReturn(CancellationInitial());
+  final conversation = _MockConversationOpenBloc();
+  when(() => conversation.state).thenReturn(const ConversationOpenInitial());
+  final rating = _MockRatingBloc();
+  when(() => rating.state).thenReturn(const RatingInitial());
+  final acceptance = _MockAcceptanceBloc();
+  when(() => acceptance.state).thenReturn(acs.BidAcceptanceInitial());
+  final payments = _MockPaymentRepository();
+  when(
+    () => payments.getPaymentForBid(any()),
+  ).thenAnswer((_) async => payment ?? parcelPayment());
+  getIt
+    ..registerFactory<BidBloc>(() => bids)
+    ..registerFactory<BidAcceptanceBloc>(() => acceptance)
+    ..registerFactory<CancellationBloc>(() => cancellation)
+    ..registerFactory<TrackingBloc>(() => tracking)
+    ..registerFactory<ConversationOpenBloc>(() => conversation)
+    ..registerFactory<RatingBloc>(() => rating)
+    ..registerLazySingleton<PaymentRepository>(() => payments);
+  final auth = _MockAuthBloc();
+  when(() => auth.state).thenReturn(
+    AuthAuthenticated(
+      UserModel(
+        id: asTraveler ? 'traveler-1' : 'sender-1',
+        roles: const ['SENDER', 'TRAVELER'],
+        kycStatus: 'VERIFIED',
+        status: 'ACTIVE',
+      ),
+    ),
+  );
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => BlocProvider<AuthBloc>.value(
+          value: auth,
+          child: BidDetailScreen(bid: BidModel.skeleton(bid.id)),
+        ),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.light(),
+      locale: AppL10n.fr,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
+  );
+  await tester.pump();
+  states.add(BidDetailLoaded(bid));
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
 /// Ligne de la fiche, par son nom technique.
 Finder parcelLine(String name) => find.byKey(Key('shopping-parcel-$name'));
 
-/// [text] à l'intérieur de la ligne [name]. Les espaces insécables des montants
-/// se comparent comme des espaces.
-Finder inParcelLine(String name, String text) => find.descendant(
-  of: parcelLine(name),
-  matching: find.byWidgetPredicate(
-    (widget) =>
-        widget is Text &&
-        widget.data?.replaceAll(RegExp('[\u00a0\u202f]'), ' ') == text,
-    description: '« $text »',
-  ),
+/// [text] à l'intérieur de la ligne [name].
+Finder inParcelLine(String name, String text) =>
+    find.descendant(of: parcelLine(name), matching: findPlainText(text));
+
+/// Texte [text], ses espaces insécables (montants, dates) lus comme des
+/// espaces.
+Finder findPlainText(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      widget.data?.replaceAll(RegExp('[\\u00a0\\u202f]'), ' ') == text,
+  description: '« $text »',
 );

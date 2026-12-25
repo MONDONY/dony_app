@@ -31779,7 +31779,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingParcelAddressTitle(String elide, String traveler) {
-    return '$traveler\'s address';
+    String _temp0 = intl.Intl.selectLogic(elide, {'yes': '', 'other': ''});
+    return '$_temp0$traveler\'s address';
   }
 
   @override

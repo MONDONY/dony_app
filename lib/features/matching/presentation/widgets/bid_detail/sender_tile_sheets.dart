@@ -37,7 +37,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// [source] : `tile` pour la grille, `footer` quand le bouton du bas « Envoyer
 /// le code à … » ou « Renvoyer le code à … » ouvre le sheet `prevenir`,
-/// `modal` quand c'est un bouton d'un modal d'étape du colis.
+/// `modal` quand c'est un bouton d'un modal d'étape du colis, `line` pour une
+/// ligne de la fiche d'un achat en ligne, `menu` pour son menu ⋮.
 Future<void> openSenderTileSheet(
   BuildContext context,
   BidModel bid,

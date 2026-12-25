@@ -32,6 +32,8 @@ import 'package:go_router/go_router.dart';
 /// 52 px. Jamais de badge, de phrase d'aide ni de bouton destructif plein :
 /// l'état du paiement est dit par la carte Paiement du corps, et « Supprimer
 /// cette demande » vit dans le menu ⋮ (`showSenderOptionsSheet`).
+/// Seule exception : un achat en ligne à commander empile « Commander chez … »
+/// et « C'est commandé » ([ShoppingSenderFooter]).
 /// Sans bouton à montrer, la barre rend [SizedBox.shrink] (aucun padding).
 class SenderStickyBar extends StatelessWidget {
   final BidModel bid;

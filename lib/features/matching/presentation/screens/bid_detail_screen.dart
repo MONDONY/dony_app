@@ -45,6 +45,7 @@ import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_body.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
@@ -957,13 +958,26 @@ class _BidDetailViewState extends State<_BidDetailView>
                             _existingPaymentNotifier,
                             _paymentLoadedNotifier,
                           ]),
-                          builder: (context, _) => SenderDetailBody(
-                            bid: _bid,
-                            focusSupplement: widget.focusSupplement,
-                            focusAmendment: widget.focusAmendment,
-                            existingPayment: _existingPaymentNotifier.value,
-                            paymentLoaded: _paymentLoadedNotifier.value,
-                          ),
+                          // Achat en ligne réservé : la fiche tient sur un
+                          // seul écran.
+                          builder: (context, _) =>
+                              ShoppingParcelBody.shows(_bid)
+                              ? ShoppingParcelBody(
+                                  bid: _bid,
+                                  focusSupplement: widget.focusSupplement,
+                                  focusAmendment: widget.focusAmendment,
+                                  existingPayment:
+                                      _existingPaymentNotifier.value,
+                                  paymentLoaded: _paymentLoadedNotifier.value,
+                                )
+                              : SenderDetailBody(
+                                  bid: _bid,
+                                  focusSupplement: widget.focusSupplement,
+                                  focusAmendment: widget.focusAmendment,
+                                  existingPayment:
+                                      _existingPaymentNotifier.value,
+                                  paymentLoaded: _paymentLoadedNotifier.value,
+                                ),
                         )
                       : TravelerDetailBody(
                           bid: _bid,

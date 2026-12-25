@@ -1586,12 +1586,17 @@ void main() {
     }
 
     testWidgets('accepté sans commande, boutique connue : « Commander chez '
-        'Zara » seul (le rappel de la fiche porte « C\'est commandé »), '
-        'jamais le QR', (tester) async {
+        'Zara », puis « C\'est commandé » dessous, jamais le QR', (
+      tester,
+    ) async {
       await pumpShopping(tester, shoppingTestBid());
       expect(find.text('Commander chez Zara'), findsOneWidget);
-      expect(find.text("C'est commandé"), findsNothing);
-      expect(find.byType(DonyButton), findsOneWidget);
+      expect(find.text("C'est commandé"), findsOneWidget);
+      expect(find.byType(DonyButton), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(find.text('Commander chez Zara')).dy,
+        lessThan(tester.getTopLeft(find.text("C'est commandé")).dy),
+      );
       expect(find.text('Afficher le QR de remise'), findsNothing);
     });
 
@@ -1720,8 +1725,9 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          // « Commander chez … », puis « C'est commandé ».
           final buttons = find.byType(DonyButton);
-          expect(buttons, findsOneWidget);
+          expect(buttons, findsNWidgets(2));
           // Aucun libellé rapetissé par le FittedBox du bouton : le texte,
           // mesuré à sa taille normale, tient dans la place qu'il reçoit.
           for (final button in tester.widgetList<DonyButton>(buttons)) {

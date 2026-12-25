@@ -306,6 +306,17 @@ void main() {
       );
     });
 
+    testWidgets('arrivé, code bloqué : ne promet pas le retrait', (
+      tester,
+    ) async {
+      await expectHead(
+        tester,
+        parcelBid(status: 'ARRIVED'),
+        'Arrivé à Abidjan',
+        null,
+      );
+    });
+
     for (final status in ['COMPLETED', 'DELIVERED']) {
       testWidgets('$status : livré', (tester) async {
         await expectHead(tester, parcelBid(status: status), 'Livré', null);
@@ -545,6 +556,29 @@ void main() {
         focusAmendment: true,
       );
       expect(find.byType(BottomSheet), findsNothing);
+    });
+  });
+
+  group('pied, à commander', () {
+    testWidgets('« C’est commandé » ouvre la feuille de commande', (
+      tester,
+    ) async {
+      await pumpParcelBody(
+        tester,
+        parcelBid(),
+        size: const Size(390, 844),
+        footer: true,
+      );
+      expect(find.text('Commander chez Zara'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('shopping-footer-ordered')));
+      await tester.pumpAndSettle();
+      expect(find.text("C'est commandé ?"), findsOneWidget);
+    });
+
+    testWidgets('commandé : plus de pied', (tester) async {
+      await pumpParcelBody(tester, orderedParcelBid(), footer: true);
+      expect(find.byKey(const Key('shopping-footer-ordered')), findsNothing);
+      expect(find.byKey(const Key('shopping-footer-shop')), findsNothing);
     });
   });
 

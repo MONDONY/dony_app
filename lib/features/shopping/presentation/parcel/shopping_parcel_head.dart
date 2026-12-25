@@ -31,14 +31,14 @@ class ShoppingParcelHead extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final sentence = shoppingParcelSentence(l, bid, track);
+    final sentence = _sentenceOf(l, bid, track);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
           child: Text(
-            shoppingParcelTitle(l, bid, track),
+            _titleOf(l, bid, track),
             key: const Key('shopping-parcel-title'),
             style: tt.displaySmall?.copyWith(
               fontWeight: FontWeight.w800,
@@ -85,11 +85,7 @@ bool _orderDayPassed(BidModel bid) {
 
 /// Titre de la fiche : « En route vers Moussa » une fois la commande passée,
 /// « À commander chez Zara » avant.
-String shoppingParcelTitle(
-  AppLocalizations l,
-  BidModel bid,
-  ShoppingTrack? track,
-) {
+String _titleOf(AppLocalizations l, BidModel bid, ShoppingTrack? track) {
   if (track != null) return shoppingTrackTitle(l, bid, track);
   // Resté à quai sans commande : rien n'est « resté » nulle part.
   if (shoppingIsDeferred(bid)) return l.shoppingStampDeferred;
@@ -101,11 +97,7 @@ String shoppingParcelTitle(
 
 /// Phrase sous le titre, nulle quand le titre dit tout. Jamais une date
 /// inventée ni une estimation dépassée.
-String? shoppingParcelSentence(
-  AppLocalizations l,
-  BidModel bid,
-  ShoppingTrack? track,
-) {
+String? _sentenceOf(AppLocalizations l, BidModel bid, ShoppingTrack? track) {
   final departs = _departs(l, bid);
   if (track == null) {
     if (shoppingIsDeferred(bid)) return l.shoppingLineDeferred;
@@ -178,8 +170,10 @@ String? _pickup(AppLocalizations l, ShoppingTrack track) {
   };
 }
 
-/// « Fatou peut le retirer avec son code. »
+/// « Fatou peut le retirer avec son code. », nul tant que ce code est bloqué ou
+/// expiré : la carte du code le dit.
 String? _ready(AppLocalizations l, BidModel bid) {
+  if (bid.needsNewPickupCode) return null;
   if (bid.recipientIsSender) return l.shoppingParcelReadyYou;
   final first = firstNameOf(bid.recipientName);
   return first.isEmpty ? null : l.shoppingParcelReady(first);

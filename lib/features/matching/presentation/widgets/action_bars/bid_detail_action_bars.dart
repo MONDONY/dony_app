@@ -17,6 +17,8 @@ import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_entry.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/confirm_delete_bid.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/recipient_change_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tile_sheets.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
@@ -34,9 +36,9 @@ void showSenderOptionsSheet(BuildContext context, BidModel bid) {
   showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
-    // Jusqu'à six entrées (signaler, contacter, partager, modifier le
-    // destinataire, annuler, supprimer) : la hauteur par défaut (9/16 de
-    // l'écran) ne suffit plus sur un petit téléphone, le contenu défile.
+    // Jusqu'à huit entrées (signaler, contacter, partager, détails d'un achat,
+    // modifier le destinataire, annuler, supprimer) : la hauteur par défaut
+    // (9/16 de l'écran) ne suffit plus sur un petit téléphone, le contenu défile.
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
@@ -304,6 +306,32 @@ class _SenderOptionsSheet extends StatelessWidget {
               ),
               const SizedBox(height: DonySpacing.sm),
             ],
+            // Achat en ligne sur un seul écran : il n'a plus la grille « Votre
+            // envoi », ces deux feuilles s'ouvrent d'ici. « Colis et
+            // destinataire » seulement quand la ligne « Retiré par … » ouvre
+            // « Prévenir » à sa place.
+            if (shoppingParcelOnOneScreen(bid)) ...[
+              if (senderTilesFor(bid).contains(SenderTile.prevenir)) ...[
+                _OptionTile(
+                  iconAsset: 'package',
+                  iconColor: cs.primary,
+                  iconBg: cs.primaryContainer,
+                  label: l.senderTileColis,
+                  subtitle: l.shoppingParcelRecipientHint,
+                  onTap: () => _openTile(context, SenderTile.colis),
+                ),
+                const SizedBox(height: DonySpacing.sm),
+              ],
+              _OptionTile(
+                iconAsset: 'file-text',
+                iconColor: cs.primary,
+                iconBg: cs.primaryContainer,
+                label: l.bidDetailMoreDetails,
+                subtitle: l.senderTileDetailsSubtitle,
+                onTap: () => _openTile(context, SenderTile.details),
+              ),
+              const SizedBox(height: DonySpacing.sm),
+            ],
             if (bid.canChangeRecipient) ...[
               _OptionTile(
                 iconAsset: 'square-pen',
@@ -409,6 +437,13 @@ class _SenderOptionsSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Ferme le menu, puis ouvre la feuille de [tile] avec le contexte de
+  /// l'écran.
+  void _openTile(BuildContext context, SenderTile tile) {
+    context.pop();
+    unawaited(openSenderTileSheet(outerContext, bid, tile, source: 'menu'));
   }
 
   /// Signalement réel du trajet (bid) — délègue au flux existant

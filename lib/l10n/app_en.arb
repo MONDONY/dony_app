@@ -15502,7 +15502,7 @@
   "shoppingParcelReadyYou": "Collect it with your code.",
   "shoppingParcelCopyByLine": "Line by line",
   "shoppingParcelCopyHelp": "Help with copying the address",
-  "shoppingParcelAddressTitle": "{traveler}'s address",
+  "shoppingParcelAddressTitle": "{elide, select, yes{} other{}}{traveler}'s address",
   "shoppingParcelAddressTitleBare": "Traveler's address",
   "shoppingParcelPhoneRow": "Phone, for the delivery driver",
   "shoppingParcelStepTraveler": "At {traveler}'s",
