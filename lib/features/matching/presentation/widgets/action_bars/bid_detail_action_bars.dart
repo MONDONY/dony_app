@@ -16,6 +16,7 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_entry.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/confirm_delete_bid.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/open_bid_conversation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/recipient_change_sheet.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tile_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
@@ -24,6 +25,7 @@ import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -285,9 +287,7 @@ class _SenderOptionsSheet extends StatelessWidget {
               subtitle: l.bidDetailContactTravelerSubtitle,
               onTap: () {
                 context.pop();
-                outerContext.read<ConversationOpenBloc>().add(
-                  ConversationOpenRequested(bid.id),
-                );
+                openBidConversation(outerContext, bid);
               },
             ),
             const SizedBox(height: DonySpacing.sm),
@@ -310,7 +310,7 @@ class _SenderOptionsSheet extends StatelessWidget {
             // envoi », ces deux feuilles s'ouvrent d'ici. « Colis et
             // destinataire » seulement quand la ligne « Retiré par … » ouvre
             // « Prévenir » à sa place.
-            if (shoppingParcelOnOneScreen(bid)) ...[
+            if (shoppingParcelHasTabs(bid)) ...[
               if (senderTilesFor(bid).contains(SenderTile.prevenir)) ...[
                 _OptionTile(
                   iconAsset: 'package',

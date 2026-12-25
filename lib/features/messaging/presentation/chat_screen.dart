@@ -39,12 +39,14 @@ import 'package:dony/features/messaging/data/chat_message_validator.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/data/models/message_model.dart';
 import 'package:dony/features/messaging/presentation/chat_deal.dart';
+import 'package:dony/features/messaging/presentation/chat_embed.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
 import 'package:dony/features/messaging/presentation/chat_thread_merge.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_bid_decision_bar.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_deal_body.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_deal_menu.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_embed_band.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_participant_title.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_photo.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_retention_banner.dart';
@@ -77,6 +79,10 @@ class ChatScreen extends StatefulWidget {
   /// conversation, qui ne change en rien.
   final ChatDeal? deal;
 
+  /// Discussion posée dans un autre écran, qui a déjà sa barre du haut. Nul :
+  /// la discussion est l'écran.
+  final ChatEmbed? embed;
+
   /// Détourne la navigation en test. En production, laisser `null` :
   /// `_navigate` retombe alors sur `context.push`, conformément à la règle
   /// GoRouter du projet.
@@ -100,6 +106,7 @@ class ChatScreen extends StatefulWidget {
     super.key,
     required this.conversation,
     this.deal,
+    this.embed,
     this.onNavigate,
     this.pickPhotoOverride,
     this.previewPhotoOverride,
@@ -282,6 +289,8 @@ class _ChatScreenState extends State<ChatScreen> {
     // qu'une frame soit produite ensuite, et l'écran resterait ouvert. Le
     // dialog de confirmation éventuellement au-dessus se referme de lui-même.
     if (!mounted) return;
+    final embed = widget.embed;
+    if (embed != null) return embed.onBlocked();
     _leaveToConversationList();
   }
 
@@ -378,6 +387,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   ConversationModel get _conversation =>
       _conversationOf(context.read<ChatBloc>().state);
+
+  /// Le suivi du colis : l'écran autour le porte déjà, sinon il s'ouvre.
+  void _openTracking(ConversationModel conversation) {
+    final embed = widget.embed;
+    if (embed != null) return embed.onOpenParcel();
+    _navigate(trackingPathFor(conversation), null);
+  }
 
   void _navigate(String path, Object? extra) {
     final override = widget.onNavigate;
@@ -1003,7 +1019,10 @@ class _ChatScreenState extends State<ChatScreen> {
     // Appel Yadony (audio dans l'app) : décidé par le back (`callAvailable`).
     // Le téléphone n'est jamais proposé seul : seulement en second choix,
     // quand l'appel Yadony existe et que le numéro est partageable.
-    final deal = widget.deal;
+    final embed = widget.embed;
+    // Dans un autre écran, le trajet et le statut sont déjà autour : seuls les
+    // rappels de la conversation restent au-dessus du fil.
+    final deal = widget.deal ?? (embed == null ? null : const ChatDeal());
     // Lu au-dessus du `Scaffold`, dont le corps ne voit plus le clavier ;
     // jamais lu sans échange, pour ne rien rebâtir de plus.
     final keyboardOpen =
@@ -1019,148 +1038,150 @@ class _ChatScreenState extends State<ChatScreen> {
         // caché jusqu'au paiement du transport, même si un back le servait.
         !chatHidesPhoneBeforePayment(conversation);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: cs.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 0,
-        leading: const DonyAppBarBackButton(),
-        // Avatar + nom : ouvrent le profil public du correspondant (Sentry
-        // FLUTTER-5E). Inactif si son compte est supprimé (readOnly) : le
-        // profil n'existe plus.
-        title: ChatParticipantHeader(
-          enabled: participant.id.isNotEmpty && !conversation.readOnly,
-          semanticsLabel: participant.gpPro
-              ? l.chatOpenGpProParticipantProfileSemantics(displayName)
-              : l.chatOpenParticipantProfileSemantics(displayName),
-          onTap: () => _navigate(
-            '/profile/public',
-            ProfilePublicArgs(userId: participant.id),
-          ),
-          child: ChatParticipantTitle(
-            name: displayName,
-            avatarName: participant.name.isNotEmpty ? participant.name : '?',
-            avatarUrl: participant.avatarUrl,
-            verified: participant.kycVerified,
-            gpPro: participant.gpPro,
-            subtitle: deal?.subtitle ?? participant.role,
-            subtitleStyle: deal == null ? null : tt.bodySmall,
-          ),
+    return _page(
+      // Avatar + nom : ouvrent le profil public du correspondant (Sentry
+      // FLUTTER-5E). Inactif si son compte est supprimé (readOnly) : le
+      // profil n'existe plus.
+      header: ChatParticipantHeader(
+        enabled: participant.id.isNotEmpty && !conversation.readOnly,
+        semanticsLabel: participant.gpPro
+            ? l.chatOpenGpProParticipantProfileSemantics(displayName)
+            : l.chatOpenParticipantProfileSemantics(displayName),
+        onTap: () => _navigate(
+          '/profile/public',
+          ProfilePublicArgs(userId: participant.id),
         ),
-        actions: [
-          if (canCallInApp)
-            BlocConsumer<ContactRevealBloc, ContactRevealState>(
-              listener: (context, state) {
-                if (state is ContactRevealSuccess) {
-                  unawaited(dialPhoneNumber(context, state.phoneNumber));
-                } else if (state is ContactRevealError) {
-                  ErrorPresenter.show(context, state.error);
-                }
-              },
-              builder: (context, state) {
-                final isRevealing = state is ContactRevealLoading;
-                return IconButton(
-                  tooltip: l.chatCallTooltip,
-                  onPressed: isRevealing
-                      ? null
-                      : () => _onCallTapped(participant, canCallByPhone),
-                  icon: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: isRevealing
-                        ? Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: cs.primary,
-                            ),
-                          )
-                        : DonyIcon('phone', size: 18, color: cs.primary),
-                  ),
-                );
-              },
-            ),
-          PopupMenuButton<String>(
-            // Trois points horizontaux, en bout d'en-tête : la place du
-            // scarabée de signalement, retiré de cet écran.
-            icon: DonyIcon('ellipsis', size: 22, color: cs.onSurface),
-            onSelected: (value) {
-              switch (value) {
-                case 'report':
-                  _navigate('/settings/report-incident', {
-                    'targetType': IncidentTargetType.user,
-                    'targetId': participant.id,
-                  });
-                case 'block':
-                  // showBlockMenu ouvre le menu ⋯ à une seule entrée — déjà
-                  // le cas ici (PopupMenuItem « Bloquer $name »). L'appeler
-                  // depuis ce menu produirait un menu dans un menu, le même
-                  // libellé affiché deux fois de suite. showBlockConfirmDialog
-                  // va directement au dialogue de confirmation.
-                  showBlockConfirmDialog(
-                    context,
-                    userId: participant.id,
-                    displayName: displayName,
-                  );
-                case 'delete':
-                  _confirmAndDelete();
-                case 'notifications':
-                  unawaited(notifications?.toggle());
-                default:
-                  for (final action in deal?.menu ?? const <ChatDealAction>[]) {
-                    if (action.id == value) action.onSelected();
-                  }
+        child: ChatParticipantTitle(
+          name: displayName,
+          avatarName: participant.name.isNotEmpty ? participant.name : '?',
+          avatarUrl: participant.avatarUrl,
+          verified: participant.kycVerified,
+          gpPro: participant.gpPro,
+          subtitle: embed?.subtitle ?? deal?.subtitle ?? participant.role,
+          subtitleStyle: deal == null ? null : tt.bodySmall,
+          subtitleMaxLines: embed == null ? 1 : 2,
+        ),
+      ),
+      actions: [
+        if (canCallInApp)
+          BlocConsumer<ContactRevealBloc, ContactRevealState>(
+            listener: (context, state) {
+              if (state is ContactRevealSuccess) {
+                unawaited(dialPhoneNumber(context, state.phoneNumber));
+              } else if (state is ContactRevealError) {
+                ErrorPresenter.show(context, state.error);
               }
             },
-            itemBuilder: (_) => [
-              if (notifications != null)
-                _notificationsMenuItem(
-                  muted: notifications.state.muted,
-                  cs: cs,
-                  tt: tt,
+            builder: (context, state) {
+              final isRevealing = state is ContactRevealLoading;
+              if (embed != null) {
+                return ChatEmbedCallButton(
+                  loading: isRevealing,
+                  onPressed: () => _onCallTapped(participant, canCallByPhone),
+                );
+              }
+              return IconButton(
+                tooltip: l.chatCallTooltip,
+                onPressed: isRevealing
+                    ? null
+                    : () => _onCallTapped(participant, canCallByPhone),
+                icon: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: isRevealing
+                      ? Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.primary,
+                          ),
+                        )
+                      : DonyIcon('phone', size: 18, color: cs.primary),
                 ),
-              for (final action in deal?.menu ?? const <ChatDealAction>[])
-                chatDealMenuItem(context, action),
-              PopupMenuItem(
-                value: 'report',
-                child: Row(
-                  children: [
-                    DonyIcon('flag', size: 20, color: cs.onSurfaceVariant),
-                    const SizedBox(width: DonySpacing.sm),
-                    Flexible(
-                      child: Text(
-                        l.chatReportUser(displayName),
-                        style: tt.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+              );
+            },
+          ),
+        PopupMenuButton<String>(
+          key: const Key('chat-menu'),
+          // Trois points horizontaux, en bout d'en-tête : la place du
+          // scarabée de signalement, retiré de cet écran.
+          icon: DonyIcon('ellipsis', size: 22, color: cs.onSurface),
+          onSelected: (value) {
+            switch (value) {
+              case 'report':
+                _navigate('/settings/report-incident', {
+                  'targetType': IncidentTargetType.user,
+                  'targetId': participant.id,
+                });
+              case 'block':
+                // showBlockMenu ouvre le menu ⋯ à une seule entrée — déjà
+                // le cas ici (PopupMenuItem « Bloquer $name »). L'appeler
+                // depuis ce menu produirait un menu dans un menu, le même
+                // libellé affiché deux fois de suite. showBlockConfirmDialog
+                // va directement au dialogue de confirmation.
+                showBlockConfirmDialog(
+                  context,
+                  userId: participant.id,
+                  displayName: displayName,
+                );
+              case 'delete':
+                _confirmAndDelete();
+              case 'notifications':
+                unawaited(notifications?.toggle());
+              default:
+                for (final action in deal?.menu ?? const <ChatDealAction>[]) {
+                  if (action.id == value) action.onSelected();
+                }
+            }
+          },
+          itemBuilder: (_) => [
+            if (notifications != null)
+              _notificationsMenuItem(
+                muted: notifications.state.muted,
+                cs: cs,
+                tt: tt,
               ),
-              PopupMenuItem(
-                value: 'block',
-                child: Row(
-                  children: [
-                    DonyIcon('ban', size: 20, color: cs.onSurfaceVariant),
-                    const SizedBox(width: DonySpacing.sm),
-                    Flexible(
-                      child: Text(
-                        l.chatBlockUser(displayName),
-                        style: tt.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+            for (final action in deal?.menu ?? const <ChatDealAction>[])
+              chatDealMenuItem(context, action),
+            PopupMenuItem(
+              value: 'report',
+              child: Row(
+                children: [
+                  DonyIcon('flag', size: 20, color: cs.onSurfaceVariant),
+                  const SizedBox(width: DonySpacing.sm),
+                  Flexible(
+                    child: Text(
+                      l.chatReportUser(displayName),
+                      style: tt.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
+            PopupMenuItem(
+              value: 'block',
+              child: Row(
+                children: [
+                  DonyIcon('ban', size: 20, color: cs.onSurfaceVariant),
+                  const SizedBox(width: DonySpacing.sm),
+                  Flexible(
+                    child: Text(
+                      l.chatBlockUser(displayName),
+                      style: tt.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Dans l'écran du colis, supprimer la conversation n'a pas de sens :
+            // l'onglet la rouvrirait aussitôt.
+            if (embed == null)
               PopupMenuItem(
                 value: 'delete',
                 child: Row(
@@ -1177,14 +1198,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
-            ],
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: cs.outlineVariant),
+          ],
         ),
-      ),
+      ],
       body: ChatVoiceScope(
         conversationId: widget.conversation.id,
         child: BlocConsumer<ChatBloc, ChatState>(
@@ -1433,6 +1449,46 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// La discussion est l'écran, ou se pose sous la barre d'un autre : une bande
+  /// remplace alors la sienne.
+  Widget _page({
+    required Widget header,
+    required List<Widget> actions,
+    required Widget body,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final embedded = widget.embed != null;
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: embedded
+          ? null
+          : AppBar(
+              backgroundColor: cs.surface,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              centerTitle: false,
+              titleSpacing: 0,
+              leading: const DonyAppBarBackButton(),
+              title: header,
+              actions: actions,
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Divider(height: 1, color: cs.outlineVariant),
+              ),
+            ),
+      body: embedded
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChatEmbedBand(header: header, actions: actions),
+                Expanded(child: body),
+              ],
+            )
+          : body,
+    );
+  }
+
   /// Sous un résumé déplié, le fil n'a parfois que quelques lignes : ce qui le
   /// remplace défile au lieu de déborder.
   Widget _fitted(Widget child) =>
@@ -1637,10 +1693,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             // au suivi du colis de ce fil.
                             onOpenTracking:
                                 systemMessageLinksToTracking(message)
-                                ? () => _navigate(
-                                    trackingPathFor(conversation),
-                                    null,
-                                  )
+                                ? () => _openTracking(conversation)
                                 : null,
                             onReport: canReport
                                 ? () => _reportMessage(message)

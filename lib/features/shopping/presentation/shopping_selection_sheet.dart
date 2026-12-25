@@ -11,14 +11,17 @@ import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
     show shoppingReserveLabel;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart'
+    show shoppingButtonMerchant;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Feuille « Ma liste », ouverte par la ligne du même nom sous le site d'un
-/// marchand ou par « Modifier » de la vitrine (« En cours ») : les articles
-/// de la sélection Yadony, boutique par boutique.
+/// marchand ou par une liste de la vitrine (« En cours »), qui y ajoute
+/// « Reprendre chez » : les articles de la sélection Yadony, boutique par
+/// boutique.
 ///
 /// Une puce par boutique s'il y en a plusieurs (une demande porte une seule
 /// boutique), la boutique du site choisie d'abord ; une ligne par article
@@ -52,12 +55,15 @@ abstract final class ShoppingSelectionSheet {
 
   /// [site] : boutique du site d'où la feuille est ouverte, nulle depuis
   /// la vitrine. [merchants] : boutiques de la vitrine proposées dans
-  /// « Continuer vos achats » (vide : pas de rangée).
+  /// « Continuer vos achats » (vide : pas de rangée). [onResume] : ajoute
+  /// « Reprendre chez » la boutique affichée ; reçoit ses articles quand la
+  /// feuille se referme.
   static Future<void> show(
     BuildContext context, {
     required String initialMerchantKey,
     ShoppingSelectionSite? site,
     List<ShoppingMerchant> merchants = const [],
+    ValueChanged<List<ShoppingSelectionItem>>? onResume,
   }) {
     // Lu avant la feuille : elle vit sur le navigateur racine.
     final router = GoRouter.maybeOf(context);
@@ -85,13 +91,16 @@ abstract final class ShoppingSelectionSheet {
                   state.items,
                   chosenKey,
                 );
-                final hasItems = state.items.any((i) => i.merchantKey == key);
+                final items = [
+                  for (final i in state.items)
+                    if (i.merchantKey == key) i,
+                ];
                 final ofSite = site != null && site.merchantKey == key;
-                return DonyButton(
+                final find = DonyButton(
                   key: const Key('shopping-selection-find-traveler'),
                   label: shoppingReserveLabel(context.l10n),
                   iconAsset: 'plane',
-                  onPressed: hasItems || ofSite
+                  onPressed: items.isNotEmpty || ofSite
                       ? () {
                           if (going) return;
                           going = true;
@@ -117,6 +126,28 @@ abstract final class ShoppingSelectionSheet {
                           }
                         }
                       : null,
+                );
+                if (onResume == null || items.isEmpty) return find;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: DonySpacing.sm,
+                  children: [
+                    find,
+                    DonyButton(
+                      key: const Key('shopping-selection-resume'),
+                      label: context.l10n.shoppingOngoingResume(
+                        shoppingButtonMerchant(items.first.merchantName),
+                      ),
+                      iconAsset: 'store',
+                      variant: DonyButtonVariant.secondary,
+                      onPressed: () {
+                        if (going) return;
+                        going = true;
+                        Navigator.of(context).pop();
+                        onResume(items);
+                      },
+                    ),
+                  ],
                 );
               },
             ),

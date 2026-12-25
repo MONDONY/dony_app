@@ -39,8 +39,10 @@ import 'package:dony/features/ratings/bloc/rating_event.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_tab_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_body.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
@@ -416,6 +418,10 @@ Future<void> pumpParcelScreen(
     ..registerFactory<TrackingBloc>(() => tracking)
     ..registerFactory<ConversationOpenBloc>(() => conversation)
     ..registerFactory<RatingBloc>(() => rating)
+    ..registerFactoryParam<ShoppingParcelTabCubit, ShoppingParcelTab, void>(
+      (initial, _) =>
+          ShoppingParcelTabCubit(getIt<AnalyticsService>(), initial: initial),
+    )
     ..registerLazySingleton<PaymentRepository>(() => payments);
   final auth = _MockAuthBloc();
   when(() => auth.state).thenReturn(

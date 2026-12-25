@@ -4,8 +4,6 @@
 import 'dart:async';
 
 import 'package:dony/core/config/shopping_flag.dart';
-import 'package:dony/core/currency/active_rates.dart';
-import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
@@ -16,13 +14,11 @@ import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
-import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_ongoing_section.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +128,9 @@ Finder _key(String key) => find.byKey(Key(key));
 final _section = find.byType(ShoppingOngoingSection, skipOffstage: false);
 final _title = _key('shopping-ongoing-title');
 
+/// La date ne se coupe pas en fin de ligne.
+const _leaves = 'Moussa part le jeu.\u00A010\u00A0janv.';
+
 void main() {
   late _MockAnalytics analytics;
   late _MockBidRepository bids;
@@ -200,6 +199,8 @@ void main() {
     Size size = const Size(400, 2400),
     bool reduceMotion = false,
     bool settled = true,
+    double textScale = 1,
+    bool dark = false,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -258,14 +259,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         routerConfig: router,
-        theme: AppTheme.light(),
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(disableAnimations: reduceMotion),
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: reduceMotion,
+            textScaler: TextScaler.linear(textScale),
+          ),
           child: child!,
         ),
       ),
@@ -284,12 +286,6 @@ void main() {
       if (e['event'] == AnalyticsEvents.shoppingOngoingTapped)
         {...e}..remove('event'),
   ];
-
-  String plain(String s) => s.replaceAll(RegExp('[  ]'), ' ');
-
-  bool hasText(WidgetTester tester, String expected) => tester
-      .widgetList<Text>(find.byType(Text))
-      .any((t) => t.data != null && plain(t.data!) == expected);
 
   group('rien à montrer', () {
     testWidgets('nothing to show: no title, no room taken', (tester) async {
@@ -359,7 +355,7 @@ void main() {
       when(listCall).thenThrow(Exception('hors ligne'));
       await pump(tester);
 
-      expect(find.text('Robe midi satinée'), findsOneWidget);
+      expect(find.text('Votre liste chez Zara'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
     });
   });
@@ -410,30 +406,42 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('one line per purchase, one button at most each', (tester) async {
+    ShoppingSelectionStore.add(_pick('z1'));
+    ShoppingSelectionStore.add(_pick('z2', name: 'Jupe'));
+    list([
+      _bid('order', items: [for (var i = 1; i <= 7; i++) _article(i)]),
+      _bid('pay', status: 'AWAITING_PAYMENT'),
+      _bid('talk', status: 'NEGOTIATING'),
+    ]);
+    await pump(tester);
+
+    Finder buttonsOf(String row) =>
+        find.descendant(of: _key(row), matching: find.byType(DonyButton));
+    expect(buttonsOf('shopping-ongoing-order-order'), findsOneWidget);
+    expect(buttonsOf('shopping-ongoing-pay-pay'), findsOneWidget);
+    expect(buttonsOf('shopping-ongoing-selection-zara'), findsOneWidget);
+    expect(buttonsOf('shopping-ongoing-talk-talk'), findsNothing);
+    expect(find.byType(DonyCard), findsNWidgets(4));
+    // Les articles sont dans le colis et dans « Ma liste ».
+    expect(find.textContaining('Article numéro'), findsNothing);
+    expect(find.text('Robe midi satinée'), findsNothing);
+    expect(find.byType(TextButton), findsNothing);
+  });
+
   group('à commander', () {
-    testWidgets('accepted parcel: items and order button open the site with '
-        'the parcel', (tester) async {
+    testWidgets('accepted parcel: « Commander » opens the site with the '
+        'parcel', (tester) async {
       list([
         _bid('a', items: [_article(1), _article(2)]),
       ]);
       await pump(tester);
 
       expect(find.text('À commander chez Zara'), findsOneWidget);
-      expect(
-        find.text('Accepté par Moussa, départ le jeu. 10 janv.'),
-        findsOneWidget,
-      );
-      expect(find.text('Article numéro 1'), findsOneWidget);
-      expect(find.text('Article numéro 2'), findsOneWidget);
-      expect(
-        find.text(
-          "Sur le site, l'adresse à copier s'affiche au-dessus du clavier",
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(_leaves), findsOneWidget);
       expect(find.textContaining('en espèces'), findsNothing);
 
-      await tap(tester, find.text('Commander chez Zara'));
+      await tap(tester, find.text('Commander'));
 
       expect(opened, [
         (
@@ -450,12 +458,12 @@ void main() {
       ]);
     });
 
-    testWidgets('Voir mon colis opens its page', (tester) async {
+    testWidgets('the line opens the parcel', (tester) async {
       final parcel = _bid('a');
       list([parcel]);
       await pump(tester);
 
-      await tap(tester, find.text('Voir mon colis'));
+      await tap(tester, find.text('À commander chez Zara'));
 
       expect(opened, [('/bids/a', parcel)]);
       expect(tapped(), [
@@ -463,39 +471,25 @@ void main() {
       ]);
     });
 
-    testWidgets("Voir l'article opens the item page in the web view, with the "
-        'parcel', (tester) async {
-      final platform = RecordingUrlLauncher();
-      installUrlLauncher(platform, addTearDown);
-      list([_bid('a')]);
+    testWidgets('without a date or a name: who accepted', (tester) async {
+      final base = _bid('a', travelerName: null);
+      list([
+        BidModel(
+          id: base.id,
+          announcementId: base.announcementId,
+          senderId: base.senderId,
+          status: base.status,
+          parcelKind: base.parcelKind,
+          shopping: base.shopping,
+          createdAt: base.createdAt,
+          updatedAt: base.updatedAt,
+        ),
+      ]);
       await pump(tester);
-
-      await tap(tester, find.text("Voir l'article"));
-
-      expect(opened, [
-        (
-          kShoppingSiteRoute,
-          ShoppingSiteArgs(
-            merchantCode: 'zara',
-            startUrl: Uri.parse('https://www.zara.com/fr/p1.html'),
-            bidId: 'a',
-          ),
-        ),
-      ]);
-      expect(platform.urls, isEmpty);
-      expect(tapped(), [
-        {'action': 'item', 'merchant': 'zara'},
-      ]);
-      // Le lien du navigateur, lui, n'est pas mesuré.
-      expect(
-        events.where(
-          (e) => e['event'] == AnalyticsEvents.shoppingItemLinkOpened,
-        ),
-        isEmpty,
-      );
+      expect(find.text('Accepté par le voyageur'), findsOneWidget);
     });
 
-    testWidgets('a shop only the back knows keeps its code on an item page', (
+    testWidgets('a shop only the back knows: its site, from the first item', (
       tester,
     ) async {
       list([
@@ -508,47 +502,17 @@ void main() {
       ]);
       await pump(tester);
 
-      await tap(tester, find.text("Voir l'article"));
+      await tap(tester, find.text('Commander'));
 
-      expect((opened.single.$2! as ShoppingSiteArgs).merchantCode, 'kiabi');
-    });
-
-    testWidgets('sixth item is behind the more link; from the sheet, the '
-        'item opens over the home and one screen only', (tester) async {
-      list([
-        _bid('a', items: [for (var i = 1; i <= 7; i++) _article(i)]),
+      expect(opened, [
+        (
+          kShoppingSiteRoute,
+          ShoppingSiteArgs(
+            startUrl: Uri.parse('https://www.kiabi.com/'),
+            bidId: 'a',
+          ),
+        ),
       ]);
-      detail(_bid('a'));
-      await pump(tester);
-
-      for (var i = 1; i <= 5; i++) {
-        expect(find.text('Article numéro $i'), findsOneWidget);
-      }
-      expect(find.text('Article numéro 6'), findsNothing);
-
-      await tap(tester, find.text('+ 2 autres articles'));
-      expect(find.text('Articles demandés'), findsOneWidget);
-      expect(find.text('Article numéro 7'), findsOneWidget);
-
-      final link = find.descendant(
-        of: find.byType(BottomSheet),
-        matching: _key('shopping-items-open-item-7'),
-      );
-      await tester.ensureVisible(link);
-      await tester.tap(link);
-      // Second appui pendant la fermeture : rien de plus, la vitrine reste.
-      await tester.tap(link, warnIfMissed: false);
-      await settle(tester);
-
-      expect(opened, hasLength(1));
-      expect(
-        (opened.single.$2! as ShoppingSiteArgs).startUrl,
-        Uri.parse('https://www.zara.com/fr/p7.html'),
-      );
-      router.pop();
-      await settle(tester);
-      expect(find.text('Articles demandés'), findsNothing);
-      expect(_title, findsOneWidget);
     });
 
     testWidgets('no safe address: the browser, a message if it fails, and '
@@ -570,9 +534,8 @@ void main() {
         ),
       ]);
       await pump(tester);
-      expect(find.textContaining('au-dessus du clavier'), findsNothing);
 
-      await tap(tester, find.text('Commander chez Boutique'));
+      await tap(tester, find.text('Commander'));
 
       expect(opened, isEmpty);
       expect(platform.urls, ['https://10.0.0.1/']);
@@ -584,47 +547,51 @@ void main() {
         findsOneWidget,
       );
       platform.result = true;
-      await tap(tester, find.text('Commander chez Boutique'));
+      await tap(tester, find.text('Commander'));
       expect(platform.urls, hasLength(2));
       await tester.pump(const Duration(seconds: 6));
     });
 
-    testWidgets('no site at all: only the parcel button', (tester) async {
+    testWidgets('no site at all: no button, the line still opens the parcel', (
+      tester,
+    ) async {
       list([_bid('a', merchantName: '', merchantCode: null, items: const [])]);
       await pump(tester);
 
-      expect(find.text('À commander chez le marchand'), findsOneWidget);
-      expect(_key('shopping-ongoing-shop-a'), findsNothing);
-      expect(
-        tester.widget<DonyButton>(_key('shopping-ongoing-parcel-a')).variant,
-        DonyButtonVariant.primary,
-      );
+      expect(find.byType(DonyButton), findsNothing);
+      await tap(tester, find.text('À commander chez le marchand'));
+      expect(opened.single.$1, '/bids/a');
     });
 
-    testWidgets('cash on delivery: the amount to prepare', (tester) async {
+    testWidgets('cash on delivery: the amount is in the parcel, not here', (
+      tester,
+    ) async {
       list([_bid('a', paymentMethod: BidPaymentMethod.cash, senderTotal: 45)]);
       await pump(tester);
 
-      expect(
-        hasText(tester, 'Transport : 45 € en espèces à la livraison'),
-        isTrue,
-        reason: [
-          for (final t in tester.widgetList<Text>(find.byType(Text))) t.data,
-        ].join('\n'),
-      );
+      expect(find.text('À commander chez Zara'), findsOneWidget);
+      expect(find.textContaining('45'), findsNothing);
     });
   });
 
-  testWidgets('transport to pay opens the thread', (tester) async {
-    list([_bid('a', status: 'AWAITING_PAYMENT')]);
-    await pump(tester);
+  group('transport à payer', () {
+    for (final (what, finder, action) in [
+      ('« Payer »', find.text('Payer'), 'pay'),
+      ('the line', find.text('Transport à payer pour Zara'), 'thread'),
+    ]) {
+      testWidgets('$what opens the request', (tester) async {
+        list([_bid('a', status: 'AWAITING_PAYMENT')]);
+        await pump(tester);
+        expect(find.text('Accepté par Moussa'), findsOneWidget);
 
-    await tap(tester, find.text('Payer le transport'));
+        await tap(tester, finder);
 
-    expect(opened.single.$1, '/bids/a/negotiation');
-    expect(tapped(), [
-      {'action': 'pay', 'merchant': 'zara'},
-    ]);
+        expect(opened.single.$1, '/bids/a/negotiation');
+        expect(tapped(), [
+          {'action': action, 'merchant': 'zara'},
+        ]);
+      });
+    }
   });
 
   group('en discussion', () {
@@ -649,24 +616,14 @@ void main() {
       await pump(tester);
 
       expect(find.text('Prix accepté, Moussa doit confirmer'), findsOneWidget);
-      expect(find.textContaining('Commander chez'), findsNothing);
+      expect(find.text('Commander'), findsNothing);
     });
   });
 
   group('sélection', () {
-    setUp(() {
-      list(const []);
-      ActiveRates.setServerRates({'XOF': 655.957});
-      debugShoppingReaderCurrency = () => SupportedCurrency.xof;
-    });
+    setUp(() => list(const []));
 
-    tearDown(() {
-      ActiveRates.resetForTest();
-      debugShoppingReaderCurrency = null;
-    });
-
-    testWidgets('selection card per shop with picture, quantity, options and '
-        "price in the reader's currency", (tester) async {
+    testWidgets('one line per shop with its number of items', (tester) async {
       ShoppingSelectionStore.add(_pick('z1', quantity: 2, options: 'M, bleu'));
       ShoppingSelectionStore.add(
         _pick(
@@ -683,22 +640,16 @@ void main() {
 
       final zara = _key('shopping-ongoing-selection-zara');
       final amazon = _key('shopping-ongoing-selection-amazon');
-      Finder inCard(Finder card, Finder what) =>
-          find.descendant(of: card, matching: what);
-      expect(inCard(zara, find.text('Robe midi satinée')), findsOneWidget);
-      expect(inCard(zara, find.text('Jupe')), findsOneWidget);
-      expect(inCard(zara, find.text('Quantité 2 · M, bleu')), findsOneWidget);
-      expect(inCard(zara, find.text('Prix non lu')), findsOneWidget);
-      expect(inCard(amazon, find.text('Bouilloire')), findsOneWidget);
-      expect(inCard(amazon, find.text('Jupe')), findsNothing);
-      expect(hasText(tester, '≈ 26 205 F CFA (39,95 €)'), isTrue);
-      expect(
-        find.text("Ne payez rien chez Zara avant l'accord d'un voyageur"),
-        findsOneWidget,
-      );
-      // Rien ne pousse à payer, rien ne se retire d'ici.
-      expect(find.textContaining('Commander chez'), findsNothing);
-      expect(find.text('Retirer'), findsNothing);
+      Finder inRow(Finder row, String text) =>
+          find.descendant(of: row, matching: find.text(text));
+      expect(inRow(zara, 'Votre liste chez Zara'), findsOneWidget);
+      expect(inRow(zara, '2 articles'), findsOneWidget);
+      expect(inRow(zara, 'Réserver'), findsOneWidget);
+      expect(inRow(amazon, 'Votre liste chez Amazon'), findsOneWidget);
+      expect(inRow(amazon, '1 article'), findsOneWidget);
+      // Rien ne pousse à payer.
+      expect(find.text('Commander'), findsNothing);
+      expect(find.text('Payer'), findsNothing);
     });
 
     testWidgets('the selection is shown before the parcels are read', (
@@ -710,22 +661,22 @@ void main() {
       await pump(tester, settled: false);
       await tester.pump();
 
-      expect(find.text('Robe midi satinée'), findsOneWidget);
+      expect(find.text('Votre liste chez Zara'), findsOneWidget);
       answer.complete([_bid('a')]);
       await settle(tester);
       expect(find.text('À commander chez Zara'), findsOneWidget);
     });
 
-    testWidgets('an item removed elsewhere leaves the card, then the card '
+    testWidgets('an item removed elsewhere leaves the count, then the line '
         'leaves', (tester) async {
       ShoppingSelectionStore.add(_pick('z1'));
       ShoppingSelectionStore.add(_pick('z2', name: 'Jupe'));
       await pump(tester);
+      expect(find.text('2 articles'), findsOneWidget);
 
       ShoppingSelectionStore.remove('z1');
       await settle(tester);
-      expect(find.text('Robe midi satinée'), findsNothing);
-      expect(find.text('Jupe'), findsOneWidget);
+      expect(find.text('1 article'), findsOneWidget);
 
       ShoppingSelectionStore.remove('z2');
       await settle(tester);
@@ -765,58 +716,7 @@ void main() {
       expect(tapped(), isEmpty);
     });
 
-    testWidgets('Reprendre chez opens the shop again, without a parcel', (
-      tester,
-    ) async {
-      ShoppingSelectionStore.add(_pick('z1'));
-      await pump(tester);
-
-      await tap(tester, find.text('Reprendre chez Zara'));
-
-      expect(opened, [
-        (
-          kShoppingSiteRoute,
-          ShoppingSiteArgs(
-            merchantCode: 'zara',
-            startUrl: Uri.parse('https://www.zara.com/fr/'),
-          ),
-        ),
-      ]);
-      expect(tapped(), [
-        {'action': 'resume', 'merchant': 'zara'},
-      ]);
-    });
-
-    testWidgets("Voir l'article of the selection: the item page, another "
-        'site under its own host', (tester) async {
-      ShoppingSelectionStore.add(
-        _pick(
-          's1',
-          key: 'shop.example.com',
-          code: null,
-          shop: 'shop.example.com',
-          url: 'https://shop.example.com/p/1',
-        ),
-      );
-      await pump(tester);
-
-      await tap(tester, find.text("Voir l'article"));
-
-      expect(opened, [
-        (
-          kShoppingSiteRoute,
-          ShoppingSiteArgs(startUrl: Uri.parse('https://shop.example.com/p/1')),
-        ),
-      ]);
-      // L'hôte n'est jamais mesuré.
-      expect(tapped(), [
-        {'action': 'item'},
-      ]);
-    });
-
-    testWidgets('Modifier and the more link open Ma liste on that shop', (
-      tester,
-    ) async {
+    testWidgets('the line opens Ma liste on that shop', (tester) async {
       for (var i = 1; i <= 6; i++) {
         ShoppingSelectionStore.add(_pick('z$i', name: 'Pièce $i'));
       }
@@ -830,20 +730,73 @@ void main() {
         ),
       );
       await pump(tester);
-      expect(find.text('Pièce 5'), findsOneWidget);
-      expect(find.text('Pièce 6'), findsNothing);
 
-      await tap(tester, find.text('+ 1 autre article'));
+      await tap(tester, find.text('Votre liste chez Zara'));
       expect(find.text('Ma liste'), findsOneWidget);
       expect(find.text('Pièce 6'), findsOneWidget);
-      expect(tapped(), isEmpty);
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await settle(tester);
 
-      await tap(tester, _key('shopping-ongoing-edit-amazon'));
+      await tap(tester, find.text('Votre liste chez Amazon'));
       expect(_key('shopping-selection-item-a1'), findsOneWidget);
       expect(tapped(), [
+        {'action': 'edit', 'merchant': 'zara'},
         {'action': 'edit', 'merchant': 'amazon'},
+      ]);
+    });
+
+    testWidgets('from Ma liste, « Reprendre chez » opens the shop again, '
+        'without a parcel, over the home', (tester) async {
+      ShoppingSelectionStore.add(_pick('z1'));
+      await pump(tester);
+
+      await tap(tester, find.text('Votre liste chez Zara'));
+      await tap(tester, find.text('Reprendre chez Zara'));
+
+      expect(find.text('Ma liste'), findsNothing);
+      expect(opened, [
+        (
+          kShoppingSiteRoute,
+          ShoppingSiteArgs(
+            merchantCode: 'zara',
+            startUrl: Uri.parse('https://www.zara.com/fr/'),
+          ),
+        ),
+      ]);
+      expect(tapped(), [
+        {'action': 'edit', 'merchant': 'zara'},
+        {'action': 'resume', 'merchant': 'zara'},
+      ]);
+      router.pop();
+      await settle(tester);
+      expect(_title, findsOneWidget);
+    });
+
+    testWidgets('a shop outside the list is reopened too, its host never '
+        'measured', (tester) async {
+      ShoppingSelectionStore.add(
+        _pick(
+          's1',
+          key: 'shop.example.com',
+          code: null,
+          shop: 'shop.example.com',
+          url: 'https://shop.example.com/p/1',
+        ),
+      );
+      await pump(tester);
+
+      await tap(tester, find.text('Votre liste chez shop.example.com'));
+      await tap(tester, _key('shopping-selection-resume'));
+
+      expect(opened, [
+        (
+          kShoppingSiteRoute,
+          ShoppingSiteArgs(startUrl: Uri.parse('https://shop.example.com/')),
+        ),
+      ]);
+      expect(tapped(), [
+        {'action': 'edit'},
+        {'action': 'resume'},
       ]);
     });
   });
@@ -856,7 +809,7 @@ void main() {
       final button = _key('shopping-ongoing-shop-a');
       await tester.tap(button);
       await tester.tap(button, warnIfMissed: false);
-      await tester.tap(_key('shopping-ongoing-parcel-a'), warnIfMissed: false);
+      await tester.tap(find.text('À commander chez Zara'), warnIfMissed: false);
       await settle(tester);
 
       expect(opened, hasLength(1));
@@ -888,7 +841,7 @@ void main() {
       detail(_bid('a'));
       await pump(tester);
 
-      await tap(tester, _key('shopping-ongoing-parcel-a'));
+      await tap(tester, find.text('À commander chez Zara'));
       router.pop();
       await settle(tester);
 
@@ -920,7 +873,7 @@ void main() {
       await settle(tester);
 
       verify(() => bids.getBidById('a')).called(1);
-      await tap(tester, _key('shopping-ongoing-parcel-a'));
+      await tap(tester, find.text('À commander chez Zara'));
       expect(opened.last.$1, '/bids/a');
     });
 
@@ -953,12 +906,12 @@ void main() {
       ShoppingSelectionStore.add(_pick('z1'));
       await pump(tester);
 
-      await tap(tester, _key('shopping-ongoing-edit-zara'));
+      await tap(tester, find.text('Votre liste chez Zara'));
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await settle(tester);
-      await tap(tester, _key('shopping-ongoing-resume-zara'));
+      await tap(tester, _key('shopping-ongoing-find-zara'));
 
-      expect(opened.single.$1, kShoppingSiteRoute);
+      expect(opened.single.$1, kShoppingTripsRoute);
     });
   });
 
@@ -998,7 +951,7 @@ void main() {
       await leaveAndComeBack(tester);
 
       expect(find.text('En discussion avec Moussa'), findsNothing);
-      expect(find.text('Payer le transport'), findsOneWidget);
+      expect(find.text('Payer'), findsOneWidget);
     });
 
     // Centre de contrôle, Face ID : l'app n'a pas quitté l'écran.
@@ -1052,9 +1005,8 @@ void main() {
 
     for (final finder in [
       _title,
-      find.text('Article numéro 1'),
-      find.text('Robe midi satinée'),
-      find.text('Accepté par Moussa, départ le jeu. 10 janv.'),
+      find.text('Votre liste chez Zara'),
+      find.text(_leaves),
       find.text('En discussion avec Moussa'),
     ]) {
       expect(
@@ -1070,11 +1022,17 @@ void main() {
     list([_bid('a')]);
     detail(_bid('a'));
     await pump(tester);
-    for (final key in ['shop-a', 'parcel-a', 'find-zara', 'resume-zara']) {
-      await tap(tester, _key('shopping-ongoing-$key'));
+    for (final target in [
+      _key('shopping-ongoing-shop-a'),
+      find.text('À commander chez Zara'),
+      _key('shopping-ongoing-find-zara'),
+    ]) {
+      await tap(tester, target);
       router.pop();
       await settle(tester);
     }
+    await tap(tester, find.text('Votre liste chez Zara'));
+    await tap(tester, _key('shopping-selection-resume'));
 
     expect(events, isNotEmpty);
     for (final event in events) {
@@ -1119,67 +1077,91 @@ void main() {
     });
   });
 
-  group('labels fit on one line at 360 dp', () {
+  testWidgets('a screen reader hears the line, then its button', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    list([_bid('a')]);
+    await pump(tester);
+
+    expect(
+      tester.getSemantics(find.text('À commander chez Zara')),
+      isSemantics(label: 'À commander chez Zara\n$_leaves', hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Commander')),
+      isSemantics(label: 'Commander', hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
+  group('360 dp: nothing cut, buttons on one line', () {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
-      testWidgets('${locale.languageCode}, long shop name included', (
-        tester,
-      ) async {
-        for (var i = 1; i <= 6; i++) {
+      for (final scale in [1.0, 1.5]) {
+        testWidgets('${locale.languageCode}, × $scale', (tester) async {
           ShoppingSelectionStore.add(
             _pick(
-              's$i',
-              key: 'longue',
-              code: null,
-              shop: _longShop,
-              name:
-                  'Robe midi satinée à fines bretelles, coupe ajustée et '
-                  'longueur mi-mollet $i',
-              price: 99999.99,
-              quantity: 99,
-              options: 'Taille XXL, coloris vert sauge, manches longues',
+              's1',
+              key: 'aliexpress',
+              code: 'aliexpress',
+              shop: 'AliExpress',
             ),
           );
-        }
-        list([
-          _bid(
-            'a',
-            merchantName: _longShop,
-            travelerName: 'Abdoulaye-Mohamed Koné',
-            paymentMethod: BidPaymentMethod.cash,
-            senderTotal: 1234.5,
-          ),
-          _bid('b', status: 'AWAITING_PAYMENT', merchantName: _longShop),
-          _bid('c', status: 'NEGOTIATING', merchantName: _longShop),
-          _bid('d', status: 'PENDING', paymentMethod: BidPaymentMethod.cash),
-        ]);
-        await pump(tester, locale: locale, size: const Size(360, 3600));
-
-        expect(tester.takeException(), isNull);
-        expectDonyButtonLabelsFit(tester, _section);
-        // Liens texte : entiers, sur une ligne, cible d'au moins 44 dp.
-        for (final button
-            in find
-                .descendant(of: _section, matching: find.byType(TextButton))
-                .evaluate()) {
-          final finder = find.byWidget(button.widget);
-          final text = find.descendant(
-            of: finder,
-            matching: find.byType(RichText),
+          list([
+            _bid(
+              'a',
+              merchantName: 'AliExpress',
+              travelerName: 'Abdoulaye-Mohamed Koné',
+            ),
+            _bid('b', status: 'AWAITING_PAYMENT', merchantName: 'AliExpress'),
+            _bid('c', status: 'NEGOTIATING', merchantName: 'AliExpress'),
+            _bid('d', status: 'PENDING', paymentMethod: BidPaymentMethod.cash),
+          ]);
+          await pump(
+            tester,
+            locale: locale,
+            size: const Size(360, 2400),
+            textScale: scale,
+            dark: true,
           );
-          for (final element in text.evaluate()) {
-            final paragraph = element.renderObject! as RenderParagraph;
+
+          expect(tester.takeException(), isNull);
+          expectDonyButtonLabelsFit(tester, _section);
+          for (final paragraph in renderedParagraphs(tester, _section)) {
+            final text = paragraph.text.toPlainText();
+            expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+            // Aucun mot coupé en deux.
             expect(
-              paragraph.getMaxIntrinsicWidth(double.infinity),
+              paragraph.getMinIntrinsicWidth(double.infinity),
               lessThanOrEqualTo(paragraph.size.width + 0.5),
-              reason: paragraph.text.toPlainText(),
+              reason: text,
             );
           }
-          expect(
-            tester.getSize(finder).height,
-            greaterThanOrEqualTo(kDonyMinTapTarget),
+          for (final button in find.byType(DonyButton).evaluate()) {
+            expect(
+              button.size!.height,
+              greaterThanOrEqualTo(kDonyMinTapTarget),
+            );
+          }
+        });
+      }
+
+      testWidgets(
+        '${locale.languageCode}, a very long shop name: no overflow',
+        (tester) async {
+          ShoppingSelectionStore.add(
+            _pick('s1', key: 'longue', code: null, shop: _longShop),
           );
-        }
-      });
+          list([
+            _bid('a', merchantName: _longShop),
+            _bid('b', status: 'AWAITING_PAYMENT', merchantName: _longShop),
+            _bid('c', status: 'NEGOTIATING', merchantName: _longShop),
+          ]);
+          await pump(tester, locale: locale, size: const Size(360, 2400));
+          expect(tester.takeException(), isNull);
+          expectDonyButtonLabelsFit(tester, _section);
+        },
+      );
     }
   });
 }

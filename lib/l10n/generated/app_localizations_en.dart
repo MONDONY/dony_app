@@ -29770,25 +29770,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingOngoingOrderLine(String traveler, String date) {
-    return 'Accepted by $traveler, leaving on $date';
+    return '$traveler leaves on $date';
   }
 
   @override
   String shoppingOngoingOrderLineNoDate(String traveler) {
     return 'Accepted by $traveler';
   }
-
-  @override
-  String get shoppingOngoingOrderHint =>
-      'On the site, the address to copy shows above the keyboard';
-
-  @override
-  String shoppingOngoingCash(String amount) {
-    return 'Transport: $amount cash on delivery';
-  }
-
-  @override
-  String get shoppingOngoingParcel => 'View my parcel';
 
   @override
   String shoppingOngoingPayTitle(String merchant) {
@@ -29801,17 +29789,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingOngoingSelectionNote(String merchant) {
-    return 'Don\'t pay $merchant before a traveler agrees';
-  }
-
-  @override
   String shoppingOngoingResume(String merchant) {
     return 'Resume at $merchant';
   }
-
-  @override
-  String get shoppingOngoingEdit => 'Edit';
 
   @override
   String shoppingOngoingTalkTitle(String traveler) {
@@ -29821,6 +29801,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shoppingOngoingConfirming(String traveler) {
     return 'Price agreed, $traveler must confirm';
+  }
+
+  @override
+  String get shoppingOngoingOrder => 'Order';
+
+  @override
+  String get shoppingOngoingPay => 'Pay';
+
+  @override
+  String shoppingParcelTitle(String merchant) {
+    return '$merchant parcel';
+  }
+
+  @override
+  String shoppingParcelCopyNumber(String number) {
+    return 'copy tracking number $number';
+  }
+
+  @override
+  String get shoppingParcelTabParcel => 'Parcel';
+
+  @override
+  String get shoppingParcelTabDiscussion => 'Discussion';
+
+  @override
+  String shoppingParcelTabUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingParcelLeaves(String date) {
+    return 'Leaves on $date';
+  }
+
+  @override
+  String shoppingParcelYouLeave(String date) {
+    return 'You leave on $date';
+  }
+
+  @override
+  String shoppingParcelLeft(String date) {
+    return 'Departed $date';
   }
 
   @override
@@ -30890,9 +30918,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatVoiceBeforePaymentMessage =>
       'Voice messages and calls open once the request is confirmed.';
-
-  @override
-  String get shoppingThreadPayTransport => 'Pay for transport';
 
   @override
   String get shoppingChatBannerTitle => 'Order under discussion';

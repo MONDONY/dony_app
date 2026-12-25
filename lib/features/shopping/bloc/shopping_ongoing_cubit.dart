@@ -14,28 +14,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Geste de la section « En cours » ; le nom est la valeur de la propriété
-/// `action` de `shopping_ongoing_tapped`. « Trouver un voyageur » n'y est
-/// pas : `shopping_find_traveler_tapped` le mesure déjà.
+/// `action` de `shopping_ongoing_tapped`. « Réserver » n'y est pas :
+/// `shopping_find_traveler_tapped` le mesure déjà.
 enum ShoppingOngoingAction {
-  /// « Commander chez » d'un colis accepté.
+  /// « Commander » d'un colis accepté.
   order,
 
-  /// « Voir l'article ».
+  /// « Voir l'article » : plus émis, les articles ont quitté la section.
   item,
 
-  /// « Voir mon colis ».
+  /// Ligne d'un colis à commander.
   parcel,
 
-  /// « Payer le transport ».
+  /// « Payer ».
   pay,
 
-  /// Ligne d'une proposition en discussion.
+  /// Ligne d'une discussion ou d'un transport à payer.
   thread,
 
-  /// « Reprendre chez » d'une boutique de la sélection.
+  /// « Reprendre chez » de « Ma liste », ouverte d'ici.
   resume,
 
-  /// « Modifier » la sélection.
+  /// Ligne d'une liste, qui ouvre « Ma liste ».
   edit,
 }
 

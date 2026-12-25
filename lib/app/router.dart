@@ -277,6 +277,7 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
@@ -716,6 +717,9 @@ final GoRouter appRouter = GoRouter(
           // Acceptation d'un achat en ligne : « Commander chez [marchand] »
           // du pied est mis en avant, une seule fois.
           focusShoppingOrder: action == 'shopping-order',
+          // Colis d'un achat en ligne : `?tab=discussion` ouvre directement la
+          // conversation.
+          initialTab: shoppingParcelTabOf(state.uri.queryParameters['tab']),
         );
       },
     ),

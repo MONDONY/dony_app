@@ -8,7 +8,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_de
     show RatingDoneBadge;
 import 'package:dony/features/matching/presentation/widgets/billet/talon_blocked_code_block.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
-import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/features/shopping/domain/shopping_reached_step.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
@@ -57,7 +57,7 @@ class ShoppingParcelBody extends StatefulWidget {
   final bool paymentLoaded;
 
   /// Achat en ligne réservé, en route ou remis.
-  static bool shows(BidModel bid) => shoppingParcelOnOneScreen(bid);
+  static bool shows(BidModel bid) => shoppingParcelHasTabs(bid);
 
   @override
   State<ShoppingParcelBody> createState() => _ShoppingParcelBodyState();

@@ -44,8 +44,13 @@ import 'package:dony/features/ratings/bloc/rating_entry_cubit.dart';
 import 'package:dony/features/ratings/bloc/rating_state.dart';
 import 'package:dony/features/ratings/data/rating_entry_resolver.dart';
 import 'package:dony/features/ratings/presentation/open_rating.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_tab_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
+import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_app_bar.dart';
 import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_body.dart';
+import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_discussion.dart';
+import 'package:dony/features/shopping/presentation/parcel/shopping_parcel_tab_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
@@ -90,6 +95,10 @@ class BidDetailScreen extends StatelessWidget {
   /// mis en avant une seule fois.
   final bool focusShoppingOrder;
 
+  /// Onglet ouvert d'abord (`?tab=discussion`), pour le colis d'un achat en
+  /// ligne seulement.
+  final ShoppingParcelTab initialTab;
+
   const BidDetailScreen({
     super.key,
     required this.bid,
@@ -99,6 +108,7 @@ class BidDetailScreen extends StatelessWidget {
     this.focusAmendment = false,
     this.openRatingQueue = false,
     this.focusShoppingOrder = false,
+    this.initialTab = ShoppingParcelTab.parcel,
   });
 
   @override
@@ -111,6 +121,10 @@ class BidDetailScreen extends StatelessWidget {
         BlocProvider(create: (_) => getIt<ConversationOpenBloc>()),
         BlocProvider(create: (_) => getIt<RatingBloc>()),
         BlocProvider(create: (_) => getIt<CancellationBloc>()),
+        // Créé à la première lecture : jamais pour un colis sans onglets.
+        BlocProvider(
+          create: (_) => getIt<ShoppingParcelTabCubit>(param1: initialTab),
+        ),
       ],
       child: _BidDetailView(
         initialBid: bid,
@@ -899,53 +913,40 @@ class _BidDetailViewState extends State<_BidDetailView>
                         : travelerVisibleTrackingNumber(_bid)) ??
                     _bid.id.substring(0, 6).toUpperCase();
 
-                return Scaffold(
-                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                  appBar: DonyAppBar(
-                    title: '#$bidCode',
-                    onBack: () {
-                      if (widget.fromPayment) {
-                        context.go('/home');
-                      } else if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/home');
-                      }
-                    },
-                    actions: [
-                      if (isSender && _bid.trackingToken != null)
-                        IconButton(
-                          icon: DonyIcon('share-curved', color: cs.onSurface),
-                          tooltip: l.bidDetailShareTracking,
-                          onPressed: () => shareTrackingLink(
-                            _bid,
-                            sharePositionOrigin: sharePositionOriginFor(
-                              context,
-                            ),
-                          ),
+                return _page(
+                  context,
+                  title: '#$bidCode',
+                  isSender: isSender,
+                  actions: [
+                    if (isSender && _bid.trackingToken != null)
+                      IconButton(
+                        icon: DonyIcon('share-curved', color: cs.onSurface),
+                        tooltip: l.bidDetailShareTracking,
+                        onPressed: () => shareTrackingLink(
+                          _bid,
+                          sharePositionOrigin: sharePositionOriginFor(context),
                         ),
-                      if (isSender)
-                        IconButton(
-                          icon: DonyIcon(
-                            'ellipsis-vertical',
-                            color: cs.onSurface,
-                          ),
-                          tooltip: l.bidDetailOptionsTitle,
-                          onPressed: () =>
-                              showSenderOptionsSheet(context, _bid),
+                      ),
+                    if (isSender)
+                      IconButton(
+                        icon: DonyIcon(
+                          'ellipsis-vertical',
+                          color: cs.onSurface,
                         ),
-                      if (!isSender)
-                        IconButton(
-                          icon: DonyIcon(
-                            'ellipsis-vertical',
-                            color: cs.onSurface,
-                          ),
-                          tooltip: l.bidDetailOptionsTitle,
-                          onPressed: () =>
-                              showTravelerOptionsSheet(context, _bid),
+                        tooltip: l.bidDetailOptionsTitle,
+                        onPressed: () => showSenderOptionsSheet(context, _bid),
+                      ),
+                    if (!isSender)
+                      IconButton(
+                        icon: DonyIcon(
+                          'ellipsis-vertical',
+                          color: cs.onSurface,
                         ),
-                    ],
-                  ),
+                        tooltip: l.bidDetailOptionsTitle,
+                        onPressed: () =>
+                            showTravelerOptionsSheet(context, _bid),
+                      ),
+                  ],
                   body: _skeletonLoading
                       ? const DonyDetailSkeleton()
                       : isSender
@@ -1017,6 +1018,69 @@ class _BidDetailViewState extends State<_BidDetailView>
         ), // BlocListener<RatingBloc>
       ), // BlocListener<CancellationBloc>
     ); // BlocListener<BidAcceptanceBloc>
+  }
+
+  void _leave() {
+    if (widget.fromPayment) {
+      context.go('/home');
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
+  }
+
+  /// La fiche, ou ses deux onglets pour un achat en ligne accepté.
+  Widget _page(
+    BuildContext context, {
+    required String title,
+    required bool isSender,
+    required List<Widget> actions,
+    required Widget body,
+    required Widget? bottomNavigationBar,
+  }) {
+    final background = Theme.of(context).scaffoldBackgroundColor;
+    if (_skeletonLoading || !shoppingParcelHasTabs(_bid)) {
+      return Scaffold(
+        backgroundColor: background,
+        appBar: DonyAppBar(title: title, onBack: _leave, actions: actions),
+        body: body,
+        bottomNavigationBar: bottomNavigationBar,
+      );
+    }
+    final tabs = context.watch<ShoppingParcelTabCubit>();
+    void showParcel() => tabs.show(ShoppingParcelTab.parcel);
+    final onParcel = tabs.state == ShoppingParcelTab.parcel;
+    final returns = tabs.returnsToParcel;
+    return PopScope(
+      // Android : le retour ramène de la discussion au colis. Ailleurs, il
+      // couperait le geste de retour au bord de l'écran.
+      canPop: !returns || Theme.of(context).platform != TargetPlatform.android,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) showParcel();
+      },
+      child: Scaffold(
+        backgroundColor: background,
+        // La discussion s'occupe elle-même du clavier.
+        resizeToAvoidBottomInset: onParcel,
+        appBar: ShoppingParcelAppBar(
+          bid: _bid,
+          isSender: isSender,
+          onBack: returns ? showParcel : _leave,
+          actions: actions,
+        ),
+        body: ShoppingParcelTabView(
+          tab: tabs.state,
+          parcel: body,
+          discussion: (_) => ShoppingParcelDiscussion(
+            bid: _bid,
+            isSender: isSender,
+            onOpenParcel: showParcel,
+          ),
+        ),
+        bottomNavigationBar: onParcel ? bottomNavigationBar : null,
+      ),
+    );
   }
 }
 
