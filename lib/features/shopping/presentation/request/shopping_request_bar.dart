@@ -400,7 +400,8 @@ class _RequestBar {
 }
 
 /// Ce qui se décide, une précision, et le geste. Clavier ouvert, il ne reste que
-/// le geste, avec la question quand elle porte un prix ([keepTitle]).
+/// le geste, avec la question quand elle porte un prix ([keepTitle]) ; en grand
+/// texte les boutons s'empilent, le prix se lit alors dans le résumé.
 class _Decision extends StatelessWidget {
   const _Decision({
     required this.compact,
@@ -424,13 +425,19 @@ class _Decision extends StatelessWidget {
   final bool keepTitle;
   final bool warning;
 
+  /// Agrandissement jusqu'où les trois boutons tiennent sur une ligne à 360 dp.
+  static const double _oneLine = 1.15;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final body = this.body;
     final action = this.action;
-    final titled = !compact || keepTitle || action == null;
+    final titled =
+        !compact ||
+        action == null ||
+        (keepTitle && MediaQuery.textScalerOf(context).scale(1) <= _oneLine);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

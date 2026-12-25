@@ -270,10 +270,25 @@ void main() {
   testWidgets('le nom ouvre le profil, avec ou sans la conversation', (
     tester,
   ) async {
-    await pump(tester, thread: requestThread());
-    await tester.tap(find.text('Moussa Diallo'));
-    await tester.pumpAndSettle();
-    expect(find.text('profil'), findsOneWidget);
+    const known = BidNegotiation(
+      bidId: 'bid1',
+      announcementId: 'ann1',
+      status: 'NEGOTIATING',
+      counterpartyName: 'Moussa Diallo',
+      counterpartyId: 'other',
+      parcelKind: 'SHOPPING',
+      messages: [requestProposal],
+    );
+    for (final conversation in [
+      ConversationOpenSuccess(dealConversation()),
+      const ConversationOpenError(OfflineException()),
+    ]) {
+      fakes.conversation(conversation);
+      await pump(tester, thread: known);
+      await tester.tap(find.text('Moussa Diallo'));
+      await tester.pumpAndSettle();
+      expect(find.text('profil'), findsOneWidget);
+    }
   });
 
   group('messagerie coupée par l équipe', () {
