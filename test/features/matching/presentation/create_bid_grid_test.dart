@@ -688,7 +688,8 @@ void main() {
 
         // Le code retiré : l'offre partirait sans lui, le devis aussi.
         await wizardTap(tester, find.byKey(const Key('summary-promo-remove')));
-        capturedQuotes();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(capturedQuotes().single.promoCode, isNull);
         await changeWeight(tester, 5);
         final sent = capturedQuotes();
         expect(sent, hasLength(1));
