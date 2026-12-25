@@ -78,8 +78,11 @@ class CorridorAlertSummaryCubit extends Cubit<CorridorAlertSummaryState> {
     }
     try {
       final alerts = await _repository.getMyAlerts();
+      // Écran quitté pendant la requête : le cubit est déjà fermé.
+      if (isClosed) return;
       emit(CorridorAlertSummaryState.fromAlerts(alerts));
     } catch (_) {
+      if (isClosed) return;
       emit(const CorridorAlertSummaryState.hidden());
     }
   }

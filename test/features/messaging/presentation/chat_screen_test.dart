@@ -1836,6 +1836,36 @@ void main() {
       expect(routes, ['/bids/bid-1']);
     });
 
+    // Le back écrit le message une seule fois, avec les deux langues : l'app en
+    // français d'un voyageur le lisait en anglais, langue de l'expéditeur.
+    testWidgets('écrit dans deux langues : affiché dans celle de l’app', (
+      tester,
+    ) async {
+      await pumpWith(tester, [
+        MessageModel.fromFirestore('s1', {
+          'senderId': 'SYSTEM',
+          'type': 'SYSTEM',
+          'body':
+              'Your traveler has arrived. Check the pickup instructions '
+              'in the tracking.',
+          'bodyByLanguage': {
+            'fr': arrived,
+            'en':
+                'Your traveler has arrived. Check the pickup instructions '
+                'in the tracking.',
+          },
+          'sentAt': '2026-12-25T10:00:00.000Z',
+        }),
+      ]);
+
+      expect(find.text(arrived), findsOneWidget);
+      expect(find.textContaining('Your traveler'), findsNothing);
+      expect(
+        find.byKey(const Key('chat-system-open-tracking')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('destinataire : le lien mène à sa réception', (tester) async {
       setSmsAuthEnabled(true);
       addTearDown(() => setSmsAuthEnabled(kSmsAuthEnabledDefault));
