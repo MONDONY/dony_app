@@ -14,7 +14,12 @@ import 'package:mocktail/mocktail.dart';
 import 'shopping_consent_test_helpers.dart';
 
 export 'shopping_consent_test_helpers.dart'
-    show MockPickupAddressRepository, MockShoppingRepository;
+    show
+        MockPickupAddressRepository,
+        MockShoppingRepository,
+        deliveryPhoneField,
+        deliveryPhoneText,
+        setPhoneHidden;
 
 class MockAnalyticsService extends Mock implements AnalyticsService {}
 

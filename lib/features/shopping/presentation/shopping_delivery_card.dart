@@ -74,10 +74,12 @@ class ShoppingCopyLine {
 }
 
 /// Lignes à copier de [address], dans l'ordre : nom sur le colis, rue,
-/// complément, code postal et ville. Une ligne vide est sautée. Partagées
-/// par la carte « Livrer chez » et la barre de copie.
+/// complément, code postal et ville, numéro à appeler si le voyageur en donne
+/// un. Une ligne vide est sautée. Partagées par la carte « Livrer chez » et la
+/// barre de copie.
 List<ShoppingCopyLine> shoppingCopyLines(ShoppingReceptionAddress address) {
   final extra = address.extra?.trim() ?? '';
+  final phone = address.phone?.trim() ?? '';
   return [
     if (address.recipientName.trim().isNotEmpty)
       ShoppingCopyLine(ShoppingCopyField.name, address.recipientName.trim()),
@@ -86,6 +88,7 @@ List<ShoppingCopyLine> shoppingCopyLines(ShoppingReceptionAddress address) {
     if (extra.isNotEmpty) ShoppingCopyLine(ShoppingCopyField.extra, extra),
     if (address.cityLine.isNotEmpty)
       ShoppingCopyLine(ShoppingCopyField.city, address.cityLine),
+    if (phone.isNotEmpty) ShoppingCopyLine(ShoppingCopyField.phone, phone),
   ];
 }
 
@@ -130,8 +133,8 @@ void logShoppingAddressCopied(
 /// Carte « Livrer chez [prénom] » de la fiche d'un achat en ligne (vue
 /// expéditeur) : l'adresse de réception du voyageur à recopier chez le
 /// marchand, une ligne par champ avec « Copier » (nom sur le colis, rue,
-/// complément, code postal et ville), « Tout copier », puis le téléphone du
-/// voyageur. Tant qu'une commande peut être passée, l'aide à la copie
+/// complément, code postal et ville, numéro à appeler), puis « Tout copier ».
+/// Tant qu'une commande peut être passée, l'aide à la copie
 /// ([ShoppingCopyHelp]) vient sous le titre.
 ///
 /// Rendue seulement quand le back sert l'adresse (`receptionAddress`), soit
@@ -140,7 +143,8 @@ void logShoppingAddressCopied(
 /// pays, servi en code à deux lettres, s'affiche par son nom quand l'app le
 /// connaît (« France »), sinon tel quel.
 ///
-/// Le numéro n'est jamais demandé à l'affichage : « Afficher le numéro » le
+/// Sans numéro donné pour la livraison, celui du compte du voyageur se demande
+/// sous « Tout copier », jamais à l'affichage : « Afficher le numéro » le
 /// demande au serveur au tap (`ContactRevealBloc`, `GET /bids/{id}/contact`,
 /// journalisé). Un voyageur qui masque son numéro : un texte à la place.
 /// Ni l'adresse ni le numéro ne sont journalisés ou mesurés : chaque copie
@@ -185,8 +189,10 @@ class ShoppingDeliveryCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final first = travelerFirstName.trim();
     final countryLabel = shoppingCountryLabel(l, address);
+    final lines = shoppingCopyLines(address);
+    final phoneGiven = lines.any((l) => l.field == ShoppingCopyField.phone);
     final rows = <Widget>[
-      for (final line in shoppingCopyLines(address))
+      for (final line in lines)
         _CopyRow(
           field: line.field.wire,
           onCopied: () => _logCopied(line.field),
@@ -250,11 +256,13 @@ class ShoppingDeliveryCard extends StatelessWidget {
               variant: DonyButtonVariant.secondary,
               onPressed: () => _copyAll(context, address, countryLabel),
             ),
-            const SizedBox(height: DonySpacing.sm),
-            _PhoneRow(
-              bid: bid,
-              onCopied: () => _logCopied(ShoppingCopyField.phone),
-            ),
+            if (!phoneGiven) ...[
+              const SizedBox(height: DonySpacing.sm),
+              _PhoneRow(
+                bid: bid,
+                onCopied: () => _logCopied(ShoppingCopyField.phone),
+              ),
+            ],
           ],
         ),
       ),
@@ -476,7 +484,7 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// Ligne du téléphone du voyageur : masqué jusqu'au tap sur « Afficher le
+/// Ligne du téléphone du compte du voyageur : masqué jusqu'au tap sur « Afficher le
 /// numéro », qui le demande au serveur. Voyageur qui ne partage pas son
 /// numéro (`travelerPhoneAvailable` faux, ou refus `phone-hidden-by-user`) :
 /// un texte à la place, sans erreur.

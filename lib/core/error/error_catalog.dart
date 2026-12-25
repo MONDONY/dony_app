@@ -1622,6 +1622,12 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.location_off_outlined,
     ),
+    'shopping-invalid-phone': _Entry(
+      title: (l) => l.errorShoppingInvalidPhoneTitle,
+      message: (l) => l.errorShoppingInvalidPhoneMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.phone_disabled_rounded,
+    ),
     'shopping-cart-proof-required': _Entry(
       title: (l) => l.errorShoppingCartProofRequiredTitle,
       message: (l) => l.errorShoppingCartProofRequiredMessage,

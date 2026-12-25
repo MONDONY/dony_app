@@ -10140,6 +10140,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.errorShoppingPickupAddressNotFoundTitle,
   'errorShoppingPickupAddressNotFoundMessage': (l) =>
       l.errorShoppingPickupAddressNotFoundMessage,
+  'errorShoppingInvalidPhoneTitle': (l) => l.errorShoppingInvalidPhoneTitle,
+  'errorShoppingInvalidPhoneMessage': (l) => l.errorShoppingInvalidPhoneMessage,
   'errorShoppingCartProofRequiredTitle': (l) =>
       l.errorShoppingCartProofRequiredTitle,
   'errorShoppingCartProofRequiredMessage': (l) =>
@@ -10726,8 +10728,15 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingConsentExtraLabel': (l) => l.shoppingConsentExtraLabel,
   'shoppingConsentExtraHint': (l) => l.shoppingConsentExtraHint,
   'shoppingConsentNameLabel': (l) => l.shoppingConsentNameLabel,
-  'shoppingConsentNameHelp': (l) =>
-      l.shoppingConsentNameHelp(placeholderMarker('sender')),
+  'shoppingConsentNameHelp': (l) => l.shoppingConsentNameHelp,
+  'shoppingConsentPhoneLabel': (l) => l.shoppingConsentPhoneLabel,
+  'shoppingConsentPhoneHint': (l) => l.shoppingConsentPhoneHint,
+  'shoppingConsentPhoneHelp': (l) => l.shoppingConsentPhoneHelp,
+  'shoppingConsentPhoneIncomplete': (l) => l.shoppingConsentPhoneIncomplete,
+  'shoppingDecisionPhone': (l) =>
+      l.shoppingDecisionPhone(placeholderMarker('phone')),
+  'shoppingDecisionContactHint': (l) =>
+      l.shoppingDecisionContactHint(placeholderMarker('sender')),
   'shoppingConsentCheckbox': (l) => l.shoppingConsentCheckbox,
   'shoppingConsentAfter': (l) => l.shoppingConsentAfter(
     placeholderMarker('sender'),
@@ -12339,7 +12348,8 @@ const textParameters = <String, List<String>>{
   'shoppingPriceApprox': ['converted', 'original'],
   'shoppingItemExtras': ['options'],
   'shoppingConsentSubtitle': ['sender', 'merchant'],
-  'shoppingConsentNameHelp': ['sender'],
+  'shoppingDecisionPhone': ['phone'],
+  'shoppingDecisionContactHint': ['sender'],
   'shoppingConsentAfter': ['sender', 'merchant'],
   'shoppingRequestTitle': ['merchant'],
   'shoppingRequestDelivered': ['date'],

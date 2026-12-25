@@ -23,6 +23,7 @@ class ReceptionConsentInput {
     this.postalCode,
     this.city,
     this.country,
+    this.phone,
   });
 
   final String? pickupAddressId;
@@ -34,6 +35,9 @@ class ReceptionConsentInput {
   final String? country;
   final String recipientName;
 
+  /// Numéro que le livreur appelle (E.164), nul si le voyageur n'en donne pas.
+  final String? phone;
+
   Map<String, dynamic> toJson() => {
     'pickupAddressId': ?pickupAddressId,
     'label': ?label,
@@ -43,6 +47,7 @@ class ReceptionConsentInput {
     'city': ?city,
     'country': ?country,
     'recipientName': recipientName,
+    'phone': ?phone,
     'consent': true,
   };
 }

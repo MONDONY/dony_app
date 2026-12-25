@@ -61,6 +61,7 @@ class ShoppingOptionFormCubit extends Cubit<ShoppingOptionFormState> {
     required ReceptionAddressInput address,
     required String recipientName,
     required double maxKg,
+    String? phone,
   }) => _run(tripId, () async {
     final saved = switch (address) {
       SavedReceptionAddress(:final address) => address,
@@ -80,6 +81,7 @@ class ShoppingOptionFormCubit extends Cubit<ShoppingOptionFormState> {
         recipientName: recipientName,
       ),
       recipientName: recipientName,
+      phone: phone,
     );
   });
 

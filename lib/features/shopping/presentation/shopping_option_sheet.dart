@@ -19,11 +19,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// « Achats en ligne » : le voyageur dit une fois où il reçoit les achats, à
-/// quel nom et jusqu'à quel poids. Ouverte à la publication ([tripId] nul :
+/// quel nom, quel numéro le livreur appelle et jusqu'à quel poids. Ouverte à la publication ([tripId] nul :
 /// l'option part avec le trajet) ou depuis son trajet.
 ///
-/// Rend l'option enregistrée, `null` si la feuille est fermée. L'adresse et le
-/// nom restent hors du replay (`maskReplay`), des mesures et des journaux.
+/// Rend l'option enregistrée, `null` si la feuille est fermée. L'adresse, le
+/// nom et le numéro restent hors du replay (`maskReplay`), des mesures et des journaux.
 abstract final class ShoppingOptionSheet {
   static const analyticsName = 'shopping/trip-option';
 
@@ -136,6 +136,14 @@ class _OptionFormState extends State<_OptionForm> {
     recipientName: widget.current.recipientName.isNotEmpty
         ? widget.current.recipientName
         : _travelerName(),
+    // Option déjà réglée sans numéro : le voyageur l'a voulu ainsi.
+    phone:
+        widget.current.phone ??
+        (widget.current.recipientName.isNotEmpty
+            ? ''
+            : suggestedDeliveryPhone(
+                maybeRead<AuthBloc>(context)?.state.currentUser,
+              )),
     preferredId: widget.current.pickupAddressId,
     known: _knownAddress(widget.current),
   );
@@ -198,6 +206,7 @@ class _OptionFormState extends State<_OptionForm> {
         tripId: widget.tripId,
         address: address,
         recipientName: _address.recipientName,
+        phone: _address.deliveryPhone,
         maxKg: _maxKg.value,
       ),
     );
@@ -266,7 +275,12 @@ class _OptionFormState extends State<_OptionForm> {
           controller: _address,
           extraMaxLength: kPickupAddressExtraMaxLength,
         ),
-        const SizedBox(height: DonySpacing.sm),
+        const SizedBox(height: DonySpacing.lg),
+        ReceptionNameField(controller: _address),
+        const SizedBox(height: DonySpacing.lg),
+        ReceptionPhoneField(controller: _address),
+        const SizedBox(height: DonySpacing.md),
+        // Sous l'adresse, le nom et le numéro : elle vaut pour les trois.
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -277,8 +291,6 @@ class _OptionFormState extends State<_OptionForm> {
             Expanded(child: Text(l.shoppingOptionAddressPrivate, style: muted)),
           ],
         ),
-        const SizedBox(height: DonySpacing.lg),
-        ReceptionNameField(controller: _address),
         const SizedBox(height: DonySpacing.lg),
         BidWeightField(
           weight: _maxKg,

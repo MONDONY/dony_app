@@ -16,8 +16,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Ce que le voyageur doit savoir avant de répondre à une commande en ligne :
-/// quand le colis arrive chez lui, l'adresse qu'il a réglée sur son trajet
-/// (« Changer » ouvre [ShoppingOptionSheet]) et sa vérification du contenu.
+/// quand le colis arrive chez lui, l'adresse et le numéro qu'il a réglés sur
+/// son trajet (« Changer » ouvre [ShoppingOptionSheet]) et sa vérification du
+/// contenu.
 ///
 /// Sans adresse réglée ([ShoppingTripOptionCubit] nul ou option incomplète),
 /// la ligne de l'adresse manque : elle se demande au moment d'accepter.
@@ -69,6 +70,8 @@ class ShoppingDecisionFacts extends StatelessWidget {
               .inDays;
     final sender = firstNameOf(negotiation.counterpartyName);
     final address = option != null && option.ready ? option.address : null;
+    final phone = option?.phone;
+    final who = sender.isEmpty ? l.shoppingSenderFallback : sender;
     return Column(
       key: const Key('shopping-decision-facts'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,9 +96,10 @@ class ShoppingDecisionFacts extends StatelessWidget {
                 address.extra?.trim() ?? '',
                 address.cityLine,
               ].where((p) => p.isNotEmpty).join(', '),
-              detail: l.shoppingDecisionAddressHint(
-                sender.isEmpty ? l.shoppingSenderFallback : sender,
-              ),
+              note: phone == null ? null : l.shoppingDecisionPhone(phone),
+              detail: phone == null
+                  ? l.shoppingDecisionAddressHint(who)
+                  : l.shoppingDecisionContactHint(who),
               action: TextButton(
                 key: const Key('shopping-decision-change'),
                 onPressed: () => unawaited(_change(context, option)),
@@ -123,11 +127,15 @@ class _Fact extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.detail,
+    this.note,
     this.action,
   });
 
   final String icon;
   final String title;
+
+  /// Ligne lisible comme le titre, avant [detail].
+  final String? note;
   final String? detail;
   final Widget? action;
 
@@ -135,6 +143,7 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final note = this.note;
     final detail = this.detail;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,6 +158,13 @@ class _Fact extends StatelessWidget {
                 title,
                 style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
+              if (note != null)
+                Text(
+                  note,
+                  style: tt.bodyMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               if (detail != null)
                 Text(
                   detail,

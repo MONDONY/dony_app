@@ -133,6 +133,22 @@ void main() {
       });
     });
 
+    test('numéro à appeler : envoyé seulement s\'il est donné', () {
+      const input = ReceptionConsentInput(
+        pickupAddressId: 'addr-1',
+        recipientName: 'Aïcha Diallo',
+        phone: '+33612345678',
+      );
+      expect(input.toJson()['phone'], '+33612345678');
+      expect(
+        const ReceptionConsentInput(
+          pickupAddressId: 'addr-1',
+          recipientName: 'Aïcha Diallo',
+        ).toJson().containsKey('phone'),
+        isFalse,
+      );
+    });
+
     test('adresse saisie : champs d\'adresse envoyés, id absent', () async {
       api.on('PUT', '/bids/$_bidId/shopping/reception-consent', {
         'bidId': _bidId,

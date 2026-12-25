@@ -29588,6 +29588,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'This saved address could not be found. Choose another one or enter it again.';
 
   @override
+  String get errorShoppingInvalidPhoneTitle => 'Incomplete number';
+
+  @override
+  String get errorShoppingInvalidPhoneMessage =>
+      'Write the number with the country code, for example +33 6 12 34 56 78, or leave it empty.';
+
+  @override
   String get errorShoppingCartProofRequiredTitle => 'Cart required';
 
   @override
@@ -31103,7 +31110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shoppingConsentSubtitle(String sender, String merchant) {
-    return '$sender will see this address once you accept, and will put it on their order from $merchant.';
+    return '$sender will see this after you accept and payment is made, and will put it on their order from $merchant.';
   }
 
   @override
@@ -31126,8 +31133,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingConsentNameLabel => 'Name on the parcel';
 
   @override
-  String shoppingConsentNameHelp(String sender) {
-    return 'The courier asks for this name. You can change it. $sender sees it once you accept.';
+  String get shoppingConsentNameHelp =>
+      'The courier asks for this name. You can change it.';
+
+  @override
+  String get shoppingConsentPhoneLabel => 'Number to call for delivery';
+
+  @override
+  String get shoppingConsentPhoneHint => 'E.g. +33 6 12 34 56 78';
+
+  @override
+  String get shoppingConsentPhoneHelp =>
+      'The courier calls you here. Use any number you like, or leave it empty.';
+
+  @override
+  String get shoppingConsentPhoneIncomplete =>
+      'Incomplete number. Add the country code, or leave it empty.';
+
+  @override
+  String shoppingDecisionPhone(String phone) {
+    return 'Phone: $phone';
+  }
+
+  @override
+  String shoppingDecisionContactHint(String sender) {
+    return '$sender will see them after you accept and payment is made';
   }
 
   @override
@@ -31896,7 +31926,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingOptionAddressPrivate =>
-      'Shown only to the customer whose order you accept.';
+      'Only the customer whose order you accept sees this.';
 
   @override
   String get shoppingOptionHomeLabel => 'Home';

@@ -11,7 +11,7 @@ const double kShoppingOptionMaxKg = 30;
 /// « Je reçois des achats en ligne » sur un trajet (yadony-back,
 /// `TripShoppingOptionResponse`) : lue et réglée par le seul voyageur.
 ///
-/// [toString] ne montre ni l'adresse ni le nom.
+/// [toString] ne montre ni l'adresse, ni le nom, ni le numéro.
 @immutable
 class TripShoppingOption {
   const TripShoppingOption({
@@ -21,6 +21,7 @@ class TripShoppingOption {
     this.pickupAddressId,
     this.address,
     this.recipientName = '',
+    this.phone,
   });
 
   /// Lit la réponse du back. Lève une [FormatException] sans `enabled`.
@@ -32,6 +33,7 @@ class TripShoppingOption {
     final maxKg = json['maxKg'];
     final addressId = json['pickupAddressId'];
     final name = json['recipientName'];
+    final phone = json['phone'];
     return TripShoppingOption(
       enabled: enabled,
       available: json['available'] != false,
@@ -41,6 +43,7 @@ class TripShoppingOption {
           : null,
       address: ShoppingReceptionAddress.fromJsonOrNull(json['address']),
       recipientName: name is String ? name.trim() : '',
+      phone: phone is String && phone.trim().isNotEmpty ? phone.trim() : null,
     );
   }
 
@@ -60,6 +63,10 @@ class TripShoppingOption {
   /// Nom écrit sur le colis.
   final String recipientName;
 
+  /// Numéro que le livreur appelle (E.164), nul sans numéro ou avec un back
+  /// qui ne le connaît pas. Facultatif : il ne compte pas dans [complete].
+  final String? phone;
+
   /// Adresse et nom présents : rien à redemander au voyageur.
   bool get complete =>
       pickupAddressId != null && address != null && recipientName.isNotEmpty;
@@ -74,6 +81,7 @@ class TripShoppingOption {
     pickupAddressId: pickupAddressId,
     address: address,
     recipientName: recipientName,
+    phone: phone,
   );
 
   /// Corps de `PUT /announcements/{id}/shopping-option`. Éteinte : le back
@@ -84,6 +92,7 @@ class TripShoppingOption {
           'maxKg': ?maxKg,
           'pickupAddressId': pickupAddressId,
           'recipientName': recipientName,
+          'phone': ?phone,
         }
       : const {'enabled': false};
 
@@ -95,11 +104,18 @@ class TripShoppingOption {
       other.maxKg == maxKg &&
       other.pickupAddressId == pickupAddressId &&
       other.recipientName == recipientName &&
+      other.phone == phone &&
       other.address?.street == address?.street;
 
   @override
-  int get hashCode =>
-      Object.hash(enabled, available, maxKg, pickupAddressId, recipientName);
+  int get hashCode => Object.hash(
+    enabled,
+    available,
+    maxKg,
+    pickupAddressId,
+    recipientName,
+    phone,
+  );
 
   @override
   String toString() =>

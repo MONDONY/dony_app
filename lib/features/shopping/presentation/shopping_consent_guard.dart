@@ -28,15 +28,20 @@ const kShoppingConsentRequiredCode = 'shopping-reception-consent-required';
 /// échoue pour une autre raison, contre-offre puis acceptation) rouvrirait la
 /// feuille. Rien de personnel dans un journal : elle vit en mémoire seulement.
 ///
-/// Valeur : l'adresse et le nom partis sans feuille, tels que l'écran les
-/// montrait ; nulle pour un accord donné dans la feuille.
+/// Valeur : l'adresse, le nom et le numéro partis sans feuille, tels que
+/// l'écran les montrait ; nulle pour un accord donné dans la feuille.
 final Map<String, _ShownSetting?> _consentRecorded = {};
 
-/// Adresse du carnet et nom sur le colis d'un accord donné sans feuille.
-typedef _ShownSetting = (String? pickupAddressId, String recipientName);
+/// Adresse du carnet, nom sur le colis et numéro à appeler d'un accord donné
+/// sans feuille.
+typedef _ShownSetting = (
+  String? pickupAddressId,
+  String recipientName,
+  String? phone,
+);
 
 _ShownSetting _settingOf(TripShoppingOption option) =>
-    (option.pickupAddressId, option.recipientName);
+    (option.pickupAddressId, option.recipientName, option.phone);
 
 /// Vide la mémoire de session : déconnexion, changement de compte ou
 /// nouvelle inscription (`resetShoppingSessionMemory`, appelé par
@@ -51,7 +56,7 @@ final ValueNotifier<Set<String>> _recording = ValueNotifier(const {});
 /// attendent.
 ValueListenable<Set<String>> get shoppingConsentRecording => _recording;
 
-/// Enregistre l'accord avec l'adresse et le nom réglés sur le trajet
+/// Enregistre l'accord avec l'adresse, le nom et le numéro réglés sur le trajet
 /// ([option]), sans feuille. `null` : l'adresse n'est plus au carnet, la
 /// feuille doit la redemander ; `false` : refusé, le message est montré.
 Future<bool?> _consentWithOption(
@@ -69,6 +74,7 @@ Future<bool?> _consentWithOption(
       ReceptionConsentInput(
         pickupAddressId: option.pickupAddressId,
         recipientName: option.recipientName,
+        phone: option.phone,
       ),
       merchant: shoppingMerchantAnalyticsCode(name: merchantName),
       fromOption: true,
@@ -110,10 +116,10 @@ bool isShoppingConsentRequired(Object? error) {
 /// accord. Nul hors espèces à la livraison.
 ///
 /// [option] : « Je reçois des achats en ligne » du trajet, complète. L'accord
-/// part alors avec son adresse et son nom, sans feuille : à ne passer que si
-/// l'écran montre cette adresse et ce à quoi le voyageur s'engage. C'est cette
-/// adresse que l'expéditeur verra : elle part de nouveau si l'accord connu en
-/// portait une autre (« Changer » après une contre-offre, accord donné
+/// part alors avec son adresse, son nom et son numéro, sans feuille : à ne
+/// passer que si l'écran les montre avec ce à quoi le voyageur s'engage. C'est
+/// ce que l'expéditeur verra : l'accord part de nouveau si celui qui est connu
+/// portait autre chose (« Changer » après une contre-offre, accord donné
 /// ailleurs).
 Future<bool> ensureShoppingConsent(
   BuildContext context, {

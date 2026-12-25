@@ -15,6 +15,18 @@ const shoppingTestAddress = ShoppingReceptionAddress(
   recipientName: 'Moussa Koné',
 );
 
+/// La même, avec le numéro que le voyageur donne pour la livraison.
+const shoppingTestAddressWithPhone = ShoppingReceptionAddress(
+  label: 'Maison',
+  street: '24 rue des Pyrénées',
+  extra: 'Bât. B, 3e étage',
+  postalCode: '75020',
+  city: 'Paris',
+  country: 'FR',
+  recipientName: 'Moussa Koné',
+  phone: '+33700000000',
+);
+
 /// Commande enregistrée par l'expéditeur.
 ShoppingOrder shoppingTestOrder({
   String id = 'order-1',

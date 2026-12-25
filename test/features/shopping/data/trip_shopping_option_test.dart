@@ -81,6 +81,32 @@ void main() {
     });
   });
 
+  group('numéro à appeler', () {
+    final withPhone = TripShoppingOption.fromJson(
+      _body()..['phone'] = ' +33612345678 ',
+    );
+
+    test('lu, envoyé, gardé quand l\'option s\'éteint', () {
+      expect(withPhone.phone, '+33612345678');
+      expect(withPhone.toRequest()['phone'], '+33612345678');
+      expect(withPhone.withEnabled(enabled: false).phone, '+33612345678');
+    });
+
+    test('ancien back, numéro vide : aucun, rien n\'est envoyé', () {
+      expect(TripShoppingOption.fromJson(_body()).phone, isNull);
+      final empty = TripShoppingOption.fromJson(_body()..['phone'] = '  ');
+      expect(empty.phone, isNull);
+      expect(empty.toRequest().containsKey('phone'), isFalse);
+      // Facultatif : l'option reste prête sans lui.
+      expect(empty.ready, isTrue);
+    });
+
+    test('un autre numéro est un autre réglage ; jamais dans un journal', () {
+      expect(withPhone, isNot(readyShoppingOption));
+      expect('$withPhone', isNot(contains('612345678')));
+    });
+  });
+
   test('toString ne montre ni l\'adresse ni le nom', () {
     final text = '$readyShoppingOption';
     expect(text, isNot(contains('Pyrénées')));
