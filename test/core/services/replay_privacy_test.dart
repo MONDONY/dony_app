@@ -133,7 +133,6 @@ void main() {
       expect(isReplaySensitivePath('/shopping/site'), isTrue);
       expect(isReplaySensitivePath('/shopping'), isFalse);
       expect(isReplaySensitivePath('/shopping/proposer'), isTrue);
-      expect(isReplaySensitivePath('/shopping/adresse/bid-1'), isTrue);
       expect(isReplaySensitivePath('/shoppingx'), isFalse);
     });
 

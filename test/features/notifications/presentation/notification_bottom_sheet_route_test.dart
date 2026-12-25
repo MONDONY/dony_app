@@ -17,7 +17,7 @@ NotificationModel _notif(String type, {Map<String, dynamic> data = const {}}) {
 void main() {
   group('routeForNotification', () {
     // Recette du 24/12 : le back enregistre `bids/{id}` pour toutes les apps ;
-    // la liste ouvrait la fiche au lieu de l'adresse, contrairement à la push.
+    // la liste ouvrait la fiche au lieu de la discussion, contrairement à la push.
     group('achat en ligne : même écran que la push, malgré le deeplink', () {
       const bidId = '4ed86aff-1111-4222-8333-444455556666';
       NotificationModel row(String type, {String? kind}) => NotificationModel(
@@ -31,16 +31,16 @@ void main() {
         data: {'type': type, 'bidId': bidId, 'parcelKind': ?kind},
       );
 
-      test('accepté ou payé : l adresse ; à payer : la demande', () {
+      test('accepté, payé ou à payer : la discussion', () {
         expect(
           routeForNotification(row('BID_ACCEPTED', kind: 'SHOPPING')),
-          '/shopping/adresse/$bidId',
+          '/bids/$bidId/negotiation',
         );
         expect(
           routeForNotification(
             row('MOBILE_MONEY_PAYMENT_CONFIRMED', kind: 'SHOPPING'),
           ),
-          '/shopping/adresse/$bidId',
+          '/bids/$bidId/negotiation',
         );
         expect(
           routeForNotification(row('MM_PAYMENT_PENDING', kind: 'SHOPPING')),

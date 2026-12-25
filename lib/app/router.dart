@@ -111,12 +111,8 @@ import 'package:dony/features/kyc/presentation/screens/kyc_webview_screen.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_form_bloc.dart';
-import 'package:dony/features/matching/bloc/bid_acceptance_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
 import 'package:dony/features/matching/bloc/bid_event.dart';
-import 'package:dony/features/matching/bloc/bid_negotiation_bloc.dart';
-import 'package:dony/features/matching/bloc/bid_negotiation_event.dart';
-import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
 import 'package:dony/features/matching/bloc/mobile_money_payment_bloc.dart';
 import 'package:dony/features/matching/bloc/pinned_trips_cubit.dart';
 import 'package:dony/features/matching/bloc/shipment_filter_cubit.dart';
@@ -136,7 +132,7 @@ import 'package:dony/features/matching/presentation/screens/announcement_list_sc
 import 'package:dony/features/matching/presentation/screens/bid_accepted_success_screen.dart';
 import 'package:dony/features/matching/presentation/screens/bid_detail_screen.dart';
 import 'package:dony/features/matching/presentation/screens/bid_list_screen.dart';
-import 'package:dony/features/matching/presentation/screens/bid_negotiation_thread_screen.dart';
+import 'package:dony/features/matching/presentation/screens/bid_negotiation_page.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/create_trip_wizard_screen.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_route.dart';
@@ -149,14 +145,12 @@ import 'package:dony/features/matching/presentation/screens/traveler_profile_scr
 import 'package:dony/features/matching/presentation/screens/trip_owner_detail_screen.dart';
 import 'package:dony/features/matching/presentation/screens/trip_poster_screen.dart';
 import 'package:dony/features/matching/presentation/widgets/create_bid_bottom_sheet.dart';
-import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
-import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/archived_conversations_screen.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_preview_screen.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
-import 'package:dony/features/messaging/presentation/chat_screen.dart';
+import 'package:dony/features/messaging/presentation/conversation_entry.dart';
 import 'package:dony/features/messaging/presentation/conversation_loader_screen.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
 import 'package:dony/features/notifications/presentation/announcements_inbox_screen.dart';
@@ -283,7 +277,6 @@ import 'package:dony/features/settings/presentation/screens/notification_setting
 import 'package:dony/features/settings/presentation/screens/privacy_settings_screen.dart';
 import 'package:dony/features/settings/presentation/screens/security_settings_screen.dart';
 import 'package:dony/features/settings/presentation/settings_screen.dart';
-import 'package:dony/features/shopping/presentation/shopping_address_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reception_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
@@ -660,36 +653,9 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/bids/:bidId/negotiation',
       builder: (context, state) {
-        final bidId = state.pathParameters['bidId']!;
-        // Sert seulement à poser les bulles du bon côté (FLUTTER-BM) : le fil
-        // sait se replier sans lui.
-        final authState = context.read<AuthBloc>().state;
-        final userId = authState is AuthAuthenticated
-            ? authState.user.id
-            : authState is AuthProfileUpdated
-            ? authState.user.id
-            : null;
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider<BidNegotiationBloc>(
-              create: (_) =>
-                  getIt<BidNegotiationBloc>()
-                    ..add(BidNegotiationFetchRequested(bidId)),
-            ),
-            // Accord en espèces côté voyageur (FLUTTER-H7) : le fil règle la
-            // commission par le même flux que le détail du colis. Pas de
-            // BidBloc ici : il masquerait le BidBloc global que
-            // refreshActivityAfterBidChange rafraîchit ; le refus du colis
-            // crée le sien sous la barre d'actions.
-            BlocProvider<BidAcceptanceBloc>(
-              create: (_) => getIt<BidAcceptanceBloc>(),
-            ),
-          ],
-          child: BidNegotiationThreadScreen(
-            bidId: bidId,
-            viewerUserId: userId,
-            archived: state.uri.queryParameters['archived'] == 'true',
-          ),
+        return BidNegotiationPage(
+          bidId: state.pathParameters['bidId']!,
+          archived: state.uri.queryParameters['archived'] == 'true',
         );
       },
     ),
@@ -1631,18 +1597,8 @@ final GoRouter appRouter = GoRouter(
         // extra. Depuis une notification (push ou boîte de réception), seul
         // l'id est disponible → ConversationLoaderScreen le récupère par API.
         if (state.extra is ConversationModel) {
-          final conversation = state.extra as ConversationModel;
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (_) => getIt<ChatBloc>()),
-              // Le numéro n'est plus dans la conversation : il est demandé au tap.
-              BlocProvider(create: (_) => getIt<ContactRevealBloc>()),
-              BlocProvider(
-                create: (_) =>
-                    getIt<ConversationNotificationsCubit>(param1: conversation),
-              ),
-            ],
-            child: ChatScreen(conversation: conversation),
+          return ConversationEntry(
+            conversation: state.extra! as ConversationModel,
           );
         }
         return ConversationLoaderScreen(
@@ -2820,8 +2776,7 @@ GoRoute buildShoppingReceptionRoute() => GoRoute(
 /// [ShoppingTripsArgs]), et « Réserver » `/shopping/proposer`
 /// ([ShoppingProposalArgs]). Sans `extra` (restauration, lien), le site, les
 /// voyageurs et la proposition renvoient à la vitrine. Toutes nommées par leur
-/// chemin. L'adresse du voyageur ([kShoppingAddressRoute]) suit un colis déjà
-/// créé : elle ne lit pas la visibilité du Shopping.
+/// chemin.
 ///
 /// Exception : le site ouvert pour un colis déjà créé (« Commander chez »,
 /// [ShoppingSiteArgs.bidId]) ne suit que l'interrupteur du back
@@ -2860,12 +2815,6 @@ List<GoRoute> buildShoppingRoutes() => [
     },
     builder: (_, state) =>
         ShoppingReserveScreen(args: state.extra! as ShoppingProposalArgs),
-  ),
-  GoRoute(
-    path: kShoppingAddressRoute,
-    name: kShoppingAddressRoute,
-    builder: (_, state) =>
-        ShoppingAddressScreen(bidId: state.pathParameters['bidId']!),
   ),
   GoRoute(
     path: kShoppingHomeRoute,

@@ -84,6 +84,7 @@ ShoppingProposalForm _form(
   ShoppingCartDraft draft, {
   BidPaymentMethod method = BidPaymentMethod.stripe,
   AnnouncementModel? trip,
+  String? message,
 }) => ShoppingProposalForm(
   draft: draft,
   trip: trip ?? _trip(),
@@ -94,6 +95,7 @@ ShoppingProposalForm _form(
   customsAccepted: true,
   method: method,
   recipient: _awa,
+  message: message,
 );
 
 const _awa = ShoppingRecipient.person(name: 'Awa Diop', phone: '+221771234567');
@@ -151,6 +153,7 @@ void main() {
         parcelValue: any(named: 'parcelValue'),
         customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         shopping: any(named: 'shopping'),
+        message: any(named: 'message'),
       ),
     ).thenAnswer((_) => answer());
   }
@@ -188,6 +191,33 @@ void main() {
     ShoppingTripChoiceStore.choose(choice('trip-2'));
     await build().submit(_form(_draft([_item('b')])));
     expect(ShoppingTripChoiceStore.value?.tripId, 'trip-2');
+  });
+
+  test('le mot du client part avec la demande, jamais dans une mesure ni un '
+      'journal', () async {
+    stubPropose(() async => _negotiation());
+    final form = _form(_draft([_item('a')]), message: 'Petit carton');
+    await build().submit(form);
+    final sent = verify(
+      () => negotiations.propose(
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        recipientUsername: any(named: 'recipientUsername'),
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        paymentMethod: any(named: 'paymentMethod'),
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        shopping: any(named: 'shopping'),
+        message: captureAny(named: 'message'),
+      ),
+    ).captured;
+    expect(sent, ['Petit carton']);
+    expect('$events', isNot(contains('Petit carton')));
+    expect('$form', isNot(contains('Petit carton')));
   });
 
   test('proposition partie : la personne et le moyen servent à la suivante, '

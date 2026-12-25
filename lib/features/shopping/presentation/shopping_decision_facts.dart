@@ -9,16 +9,14 @@ import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/presentation/shopping_option_sheet.dart';
-import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
-    show shoppingEstimatedDayLabel;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Ce que le voyageur doit savoir avant de répondre à une commande en ligne :
-/// quand le colis arrive chez lui, l'adresse et le numéro qu'il a réglés sur
-/// son trajet (« Changer » ouvre [ShoppingOptionSheet]) et sa vérification du
-/// contenu.
+/// l'adresse et le numéro qu'il a réglés sur son trajet (« Changer » ouvre
+/// [ShoppingOptionSheet]) et sa vérification du contenu. Quand le colis arrive
+/// chez lui est dit au-dessus des boutons.
 ///
 /// Sans adresse réglée ([ShoppingTripOptionCubit] nul ou option incomplète),
 /// la ligne de l'adresse manque : elle se demande au moment d'accepter.
@@ -59,15 +57,6 @@ class ShoppingDecisionFacts extends StatelessWidget {
 
   Widget _facts(BuildContext context, TripShoppingOption? option) {
     final l = context.l10n;
-    final delivery = negotiation.shoppingExpectedDeliveryDate;
-    final departure = negotiation.departureDate;
-    final spare = delivery == null || departure == null
-        ? 0
-        : DateTime.utc(departure.year, departure.month, departure.day)
-              .difference(
-                DateTime.utc(delivery.year, delivery.month, delivery.day),
-              )
-              .inDays;
     final sender = firstNameOf(negotiation.counterpartyName);
     final address = option != null && option.ready ? option.address : null;
     final phone = option?.phone;
@@ -77,15 +66,6 @@ class ShoppingDecisionFacts extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DonySpacing.md,
       children: [
-        if (delivery != null)
-          _Fact(
-            icon: 'package',
-            title: l.shoppingDecisionArrives(
-              // « 15 déc. » reste entier en fin de ligne.
-              shoppingEstimatedDayLabel(l, delivery).replaceAll(' ', '\u00A0'),
-            ),
-            detail: spare > 0 ? l.shoppingDecisionMargin(spare) : null,
-          ),
         if (option != null && address != null)
           DonyReplayMask(
             child: _Fact(
@@ -194,11 +174,10 @@ class ShoppingDecisionCommitment extends StatelessWidget {
       builder: (context, option) => option == null || !option.ready
           ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.only(bottom: DonySpacing.md),
+              padding: const EdgeInsets.only(top: DonySpacing.xs),
               child: Text(
                 context.l10n.shoppingDecisionCommitment,
                 key: const Key('shopping-decision-commitment'),
-                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

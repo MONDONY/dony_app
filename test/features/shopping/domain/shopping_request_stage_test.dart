@@ -57,33 +57,79 @@ void main() {
     }
   });
 
-  test('après l accord, plus loin ou annulé : l écran d avant', () {
-    for (final status in [
-      'DISPUTED',
-      'PARCEL_REFUSED',
-      'HANDED_OVER',
-      'IN_TRANSIT',
-      'DELIVERED',
-    ]) {
-      expect(stage(requestThread(status: status)), isNull, reason: status);
+  test('chaque moment du voyageur', () {
+    ShoppingRequestStage? traveler(
+      String status, {
+      bool myTurn = false,
+      List<BidNegotiationMessage> messages = const [requestProposal],
+    }) => stage(
+      requestThread(
+        role: 'TRAVELER',
+        status: status,
+        myTurn: myTurn,
+        messages: messages,
+      ),
+    );
+    expect(
+      traveler('NEGOTIATING', myTurn: true),
+      ShoppingRequestStage.toAnswer,
+    );
+    expect(traveler('NEGOTIATING'), ShoppingRequestStage.awaitingSender);
+    expect(traveler('AWAITING_PAYMENT'), ShoppingRequestStage.awaitingPayment);
+    expect(traveler('PENDING'), ShoppingRequestStage.commissionToSettle);
+    // Demande qui n'est pas passée par la négociation : elle s'accepte.
+    expect(
+      traveler('PENDING', messages: const []),
+      ShoppingRequestStage.paidToAnswer,
+    );
+    expect(traveler('PAYMENT_ESCROWED'), ShoppingRequestStage.paidToAnswer);
+    expect(traveler('ACCEPTED'), ShoppingRequestStage.confirmed);
+    expect(traveler('NEGOTIATION_CLOSED'), ShoppingRequestStage.closed);
+  });
+
+  test('après l accord : en route jusqu à la livraison, ou terminé', () {
+    for (final role in ['SENDER', 'TRAVELER']) {
+      for (final status in [
+        'HANDED_OVER',
+        'IN_TRANSIT',
+        'ARRIVED',
+        'DELIVERED',
+        'COMPLETED',
+      ]) {
+        expect(
+          stage(requestThread(status: status, role: role)),
+          ShoppingRequestStage.underway,
+          reason: '$role $status',
+        );
+      }
+      for (final status in ['NO_SHOW', 'PARCEL_REFUSED', 'INCONNU']) {
+        expect(
+          stage(requestThread(status: status, role: role)),
+          ShoppingRequestStage.ended,
+          reason: '$role $status',
+        );
+      }
     }
   });
 
-  test('trajet annulé pendant l attente : fermée, un autre voyageur', () {
-    expect(
-      stage(requestThread(status: 'CANCELLED')),
-      ShoppingRequestStage.closed,
-    );
-    // Après un accord, le client a pu payer le marchand.
-    expect(
-      stage(
-        requestThread(
-          status: 'CANCELLED',
-          messages: const [requestProposal, requestAccept],
+  test('arrêtée sans refus : fermée avant tout accord, terminée après', () {
+    for (final status in ['CANCELLED', 'EXPIRED']) {
+      expect(stage(requestThread(status: status)), ShoppingRequestStage.closed);
+      // Après un accord, le client a pu payer le marchand.
+      expect(
+        stage(
+          requestThread(
+            status: status,
+            messages: const [requestProposal, requestAccept],
+          ),
         ),
-      ),
-      isNull,
-    );
+        ShoppingRequestStage.ended,
+      );
+      expect(
+        stage(requestThread(status: status, messages: const [])),
+        ShoppingRequestStage.ended,
+      );
+    }
   });
 
   test('refusée après le paiement : le transport est rendu', () {
@@ -121,9 +167,9 @@ void main() {
     );
   });
 
-  test('voyageur, ou colis ordinaire : jamais', () {
-    expect(stage(requestThread(role: 'TRAVELER')), isNull);
+  test('colis ordinaire : jamais', () {
     expect(stage(requestThread(shopping: false)), isNull);
+    expect(stage(requestThread(shopping: false, role: 'TRAVELER')), isNull);
   });
 
   group('qui a fermé', () {
@@ -150,30 +196,6 @@ void main() {
         ShoppingRequestClosure.byTraveler,
       );
     });
-  });
-
-  test('mots du voyageur : les derniers, jamais ceux du client', () {
-    expect(
-      shoppingTravelerWords(
-        requestThread(
-          messages: [
-            requestProposal,
-            requestCounter('t-1', 40, body: ' Il me reste peu de place. '),
-          ],
-        ),
-      ),
-      'Il me reste peu de place.',
-    );
-    expect(
-      shoppingTravelerWords(requestThread(messages: [requestProposal])),
-      isNull,
-    );
-    expect(
-      shoppingTravelerWords(
-        requestThread(messages: [requestProposal, requestCounter('t-1', 40)]),
-      ),
-      isNull,
-    );
   });
 
   test('heure du back sans fuseau : lue en UTC', () {

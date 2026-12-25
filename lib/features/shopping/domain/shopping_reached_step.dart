@@ -54,15 +54,13 @@ ShoppingReachedStep? shoppingReachedStepOf(BidModel bid) {
   return received ? ShoppingReachedStep.received : ShoppingReachedStep.booked;
 }
 
-/// Même chose pour « Votre demande » au moment [stage].
+/// Même chose pour la demande vue par le client au moment [stage] ; plus loin
+/// que l'adresse, la fiche du colis mesure la suite.
 ShoppingReachedStep? shoppingReachedStepAt(ShoppingRequestStage stage) =>
     switch (stage) {
       ShoppingRequestStage.toPay ||
       ShoppingRequestStage.cashToConfirm ||
       ShoppingRequestStage.paidToConfirm => ShoppingReachedStep.agreed,
       ShoppingRequestStage.booked => ShoppingReachedStep.booked,
-      ShoppingRequestStage.waiting ||
-      ShoppingRequestStage.overdue ||
-      ShoppingRequestStage.counterOffer ||
-      ShoppingRequestStage.closed => null,
+      _ => null,
     };

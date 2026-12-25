@@ -7100,6 +7100,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'errorCounterNetTravelerOnlyTitle': (l) => l.errorCounterNetTravelerOnlyTitle,
   'errorCounterNetTravelerOnlyMessage': (l) =>
       l.errorCounterNetTravelerOnlyMessage,
+  'errorMessagingMutedTitle': (l) => l.errorMessagingMutedTitle,
+  'errorMessagingMutedMessage': (l) => l.errorMessagingMutedMessage,
   'errorCounterSameAmountTitle': (l) => l.errorCounterSameAmountTitle,
   'errorCounterSameAmountMessage': (l) => l.errorCounterSameAmountMessage,
   'requestMyNegotiationYourTurn': (l) => l.requestMyNegotiationYourTurn,
@@ -10519,116 +10521,130 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReserveSomeoneElseHint': (l) => l.shoppingReserveSomeoneElseHint,
   'shoppingReservePickupCode': (l) => l.shoppingReservePickupCode,
   'shoppingRequestScreenTitle': (l) => l.shoppingRequestScreenTitle,
-  'shoppingRequestWaitingTitle': (l) =>
-      l.shoppingRequestWaitingTitle(placeholderMarker('traveler')),
-  'shoppingRequestWaitingBody': (l) =>
-      l.shoppingRequestWaitingBody(placeholderMarker('merchant')),
-  'shoppingRequestNextTitle': (l) =>
-      l.shoppingRequestNextTitle(placeholderMarker('traveler')),
-  'shoppingRequestStepPay': (l) => l.shoppingRequestStepPay,
-  'shoppingRequestStepPayHint': (l) =>
-      l.shoppingRequestStepPayHint(placeholderMarker('price')),
-  'shoppingRequestStepConfirm': (l) =>
-      l.shoppingRequestStepConfirm(placeholderMarker('traveler')),
-  'shoppingRequestStepConfirmHint': (l) => l.shoppingRequestStepConfirmHint,
-  'shoppingRequestStepAddress': (l) => l.shoppingRequestStepAddress,
-  'shoppingRequestStepAddressHint': (l) =>
-      l.shoppingRequestStepAddressHint(placeholderMarker('traveler')),
-  'shoppingRequestStepOrder': (l) =>
-      l.shoppingRequestStepOrder(placeholderMarker('merchant')),
-  'shoppingRequestStepOrderHint': (l) =>
-      l.shoppingRequestStepOrderHint(placeholderMarker('date')),
   'shoppingRequestStepPriceAgreed': (l) =>
       l.shoppingRequestStepPriceAgreed(placeholderMarker('price')),
-  'shoppingRequestReplyDue': (l) => l.shoppingRequestReplyDue(
-    placeholderMarker('day'),
-    placeholderMarker('time'),
-    placeholderMarker('date'),
-  ),
   'shoppingRequestOverdueTitle': (l) =>
       l.shoppingRequestOverdueTitle(placeholderMarker('traveler')),
   'shoppingRequestOverdueBody': (l) => l.shoppingRequestOverdueBody,
-  'shoppingRequestOfferTitle': (l) => l.shoppingRequestOfferTitle(
-    placeholderMarker('traveler'),
-    placeholderMarker('price'),
-  ),
   'shoppingRequestOfferBody': (l) => l.shoppingRequestOfferBody,
   'shoppingRequestQuote': (l) =>
       l.shoppingRequestQuote(placeholderMarker('message')),
-  'shoppingRequestOfferMine': (l) => l.shoppingRequestOfferMine,
   'shoppingRequestOfferTheirs': (l) => l.shoppingRequestOfferTheirs,
-  'shoppingRequestOfferWithItems': (l) => l.shoppingRequestOfferWithItems,
-  'shoppingRequestAcceptPrice': (l) =>
-      l.shoppingRequestAcceptPrice(placeholderMarker('price')),
-  'shoppingRequestOfferAnother': (l) => l.shoppingRequestOfferAnother,
   'shoppingRequestDecline': (l) => l.shoppingRequestDecline,
   'shoppingRequestRefusedTitle': (l) =>
       l.shoppingRequestRefusedTitle(placeholderMarker('traveler')),
   'shoppingRequestCancelledTitle': (l) => l.shoppingRequestCancelledTitle,
   'shoppingRequestExpiredTitle': (l) => l.shoppingRequestExpiredTitle,
   'shoppingRequestClosedBody': (l) => l.shoppingRequestClosedBody,
-  'shoppingRequestPayTitle': (l) =>
-      l.shoppingRequestPayTitle(placeholderMarker('traveler')),
   'shoppingRequestPayBody': (l) => l.shoppingRequestPayBody,
-  'shoppingRequestPayPrice': (l) => l.shoppingRequestPayPrice,
-  'shoppingRequestPayPriceFor': (l) =>
-      l.shoppingRequestPayPriceFor(placeholderMarker('weight')),
-  'shoppingRequestPayFee': (l) => l.shoppingRequestPayFee,
-  'shoppingRequestPayTotal': (l) => l.shoppingRequestPayTotal,
   'shoppingRequestPayCard': (l) => l.shoppingRequestPayCard,
   'shoppingRequestPayMobileMoney': (l) => l.shoppingRequestPayMobileMoney,
-  'shoppingRequestPayChosen': (l) => l.shoppingRequestPayChosen,
-  'shoppingRequestPaySafe': (l) => l.shoppingRequestPaySafe,
-  'shoppingRequestPayItemsLater': (l) =>
-      l.shoppingRequestPayItemsLater(placeholderMarker('merchant')),
   'shoppingRequestPayButton': (l) =>
       l.shoppingRequestPayButton(placeholderMarker('price')),
-  'shoppingRequestAgreedTitle': (l) =>
-      l.shoppingRequestAgreedTitle(placeholderMarker('traveler')),
-  'shoppingRequestAgreedBody': (l) =>
-      l.shoppingRequestAgreedBody(placeholderMarker('merchant')),
-  'shoppingRequestStepAddressHere': (l) => l.shoppingRequestStepAddressHere,
-  'shoppingRequestStepAddressHereHint': (l) =>
-      l.shoppingRequestStepAddressHereHint,
   'shoppingRequestDoneTitle': (l) => l.shoppingRequestDoneTitle,
-  'shoppingRequestPaidTitle': (l) => l.shoppingRequestPaidTitle,
-  'shoppingRequestStepPaid': (l) =>
-      l.shoppingRequestStepPaid(placeholderMarker('price')),
-  'shoppingRequestStepPaidHint': (l) => l.shoppingRequestStepPaidHint,
   'shoppingRequestRefundedBody': (l) => l.shoppingRequestRefundedBody,
   'shoppingRequestOverdueWaitBody': (l) => l.shoppingRequestOverdueWaitBody,
   'shoppingAddressOrderLate': (l) =>
       l.shoppingAddressOrderLate(placeholderMarker('date')),
-  'shoppingRequestDoneBody': (l) =>
-      l.shoppingRequestDoneBody(placeholderMarker('traveler')),
-  'shoppingRequestSeeAddress': (l) => l.shoppingRequestSeeAddress,
-  'shoppingRequestWrite': (l) =>
-      l.shoppingRequestWrite(placeholderMarker('traveler')),
-  'shoppingRequestWriteGeneric': (l) => l.shoppingRequestWriteGeneric,
   'shoppingRequestCancel': (l) => l.shoppingRequestCancel,
   'shoppingRequestCancelTitle': (l) => l.shoppingRequestCancelTitle,
   'shoppingRequestCancelBody': (l) =>
       l.shoppingRequestCancelBody(placeholderMarker('traveler')),
   'shoppingRequestCancelConfirm': (l) => l.shoppingRequestCancelConfirm,
   'shoppingRequestCancelKeep': (l) => l.shoppingRequestCancelKeep,
-  'shoppingAddressPaid': (l) => l.shoppingAddressPaid,
   'shoppingAddressConfirmed': (l) => l.shoppingAddressConfirmed,
-  'shoppingAddressTitle': (l) =>
-      l.shoppingAddressTitle(placeholderMarker('traveler')),
-  'shoppingAddressBody': (l) =>
-      l.shoppingAddressBody(placeholderMarker('merchant')),
-  'shoppingAddressFollows': (l) => l.shoppingAddressFollows,
   'shoppingAddressOrderBefore': (l) =>
       l.shoppingAddressOrderBefore(placeholderMarker('date')),
   'shoppingAddressSeeParcel': (l) => l.shoppingAddressSeeParcel,
   'shoppingAddressErrorTitle': (l) => l.shoppingAddressErrorTitle,
   'shoppingReserveShop': (l) => l.shoppingReserveShop,
   'shoppingSelectionDone': (l) => l.shoppingSelectionDone,
-  'shoppingThreadChatTooltip': (l) =>
-      l.shoppingThreadChatTooltip(placeholderMarker('role')),
-  'shoppingThreadPurchaseStep': (l) =>
-      l.shoppingThreadPurchaseStep(placeholderMarker('who')),
   'shoppingThreadExpiry': (l) => l.shoppingThreadExpiry,
+  'shoppingDealReplyBy': (l) => l.shoppingDealReplyBy(
+    placeholderMarker('day'),
+    placeholderMarker('time'),
+    placeholderMarker('date'),
+  ),
+  'shoppingDealWaiting': (l) => l.shoppingDealWaiting,
+  'shoppingDealOverdue': (l) => l.shoppingDealOverdue,
+  'shoppingDealOffers': (l) => l.shoppingDealOffers,
+  'shoppingDealAccepted': (l) => l.shoppingDealAccepted,
+  'shoppingDealMustConfirm': (l) => l.shoppingDealMustConfirm,
+  'shoppingDealAwaitsAnswer': (l) => l.shoppingDealAwaitsAnswer,
+  'shoppingDealLooksAtPrice': (l) => l.shoppingDealLooksAtPrice,
+  'shoppingDealMustPay': (l) => l.shoppingDealMustPay,
+  'shoppingDealAwaitsConfirm': (l) => l.shoppingDealAwaitsConfirm,
+  'shoppingDealClosed': (l) => l.shoppingDealClosed,
+  'shoppingDealStateToAnswer': (l) => l.shoppingDealStateToAnswer,
+  'shoppingDealStateToConfirm': (l) => l.shoppingDealStateToConfirm,
+  'shoppingDealStateClosed': (l) => l.shoppingDealStateClosed,
+  'shoppingDealDeparture': (l) =>
+      l.shoppingDealDeparture(placeholderMarker('date')),
+  'shoppingDealShow': (l) => l.shoppingDealShow,
+  'shoppingDealHide': (l) => l.shoppingDealHide,
+  'shoppingDealPayment': (l) => l.shoppingDealPayment,
+  'shoppingDealRequestOf': (l) => l.shoppingDealRequestOf(
+    placeholderMarker('elide'),
+    placeholderMarker('sender'),
+  ),
+  'shoppingDealItemsFrom': (l) => l.shoppingDealItemsFrom(
+    intPlaceholderValue,
+    placeholderMarker('merchant'),
+  ),
+  'shoppingDealTransport': (l) =>
+      l.shoppingDealTransport(placeholderMarker('price')),
+  'shoppingDealForYou': (l) => l.shoppingDealForYou(placeholderMarker('price')),
+  'shoppingDealTheyOffer': (l) =>
+      l.shoppingDealTheyOffer(placeholderMarker('name')),
+  'shoppingDealYouOffer': (l) => l.shoppingDealYouOffer,
+  'shoppingDealInsteadOf': (l) =>
+      l.shoppingDealInsteadOf(placeholderMarker('price')),
+  'shoppingDealTheyRefused': (l) =>
+      l.shoppingDealTheyRefused(placeholderMarker('name')),
+  'shoppingDealTheyStopped': (l) =>
+      l.shoppingDealTheyStopped(placeholderMarker('name')),
+  'shoppingDealYouRefused': (l) => l.shoppingDealYouRefused,
+  'shoppingDealPayNothing': (l) =>
+      l.shoppingDealPayNothing(placeholderMarker('merchant')),
+  'shoppingDealReplyRoom': (l) => l.shoppingDealReplyRoom,
+  'shoppingDealReplyDate': (l) =>
+      l.shoppingDealReplyDate(placeholderMarker('date')),
+  'shoppingDealAcceptTitle': (l) =>
+      l.shoppingDealAcceptTitle(placeholderMarker('price')),
+  'shoppingDealWithItems': (l) =>
+      l.shoppingDealWithItems(placeholderMarker('price')),
+  'shoppingDealOtherPrice': (l) => l.shoppingDealOtherPrice,
+  'shoppingDealPayCard': (l) => l.shoppingDealPayCard,
+  'shoppingDealPayMobileMoney': (l) => l.shoppingDealPayMobileMoney,
+  'shoppingDealPaid': (l) => l.shoppingDealPaid,
+  'shoppingDealAddressSoon': (l) => l.shoppingDealAddressSoon,
+  'shoppingDealConfirmTitle': (l) =>
+      l.shoppingDealConfirmTitle(placeholderMarker('traveler')),
+  'shoppingDealCashBody': (l) =>
+      l.shoppingDealCashBody(placeholderMarker('price')),
+  'shoppingDealConfirmBody': (l) => l.shoppingDealConfirmBody,
+  'shoppingDealOrderBefore': (l) =>
+      l.shoppingDealOrderBefore(placeholderMarker('date')),
+  'shoppingDealOrderNow': (l) => l.shoppingDealOrderNow,
+  'shoppingDealAddressFollows': (l) => l.shoppingDealAddressFollows,
+  'shoppingDealDeliverTo': (l) =>
+      l.shoppingDealDeliverTo(placeholderMarker('traveler')),
+  'shoppingDealForDriver': (l) =>
+      l.shoppingDealForDriver(placeholderMarker('phone')),
+  'shoppingDealCancelledTitle': (l) => l.shoppingDealCancelledTitle,
+  'shoppingDealCancelledBody': (l) => l.shoppingDealCancelledBody,
+  'shoppingDealNet': (l) => l.shoppingDealNet(placeholderMarker('price')),
+  'shoppingDealBoxArrives': (l) =>
+      l.shoppingDealBoxArrives(placeholderMarker('date')),
+  'shoppingDealSenderAnswers': (l) =>
+      l.shoppingDealSenderAnswers(placeholderMarker('sender')),
+  'shoppingDealSenderPays': (l) =>
+      l.shoppingDealSenderPays(placeholderMarker('sender')),
+  'shoppingDealWeTellYou': (l) => l.shoppingDealWeTellYou,
+  'shoppingDealRefuse': (l) => l.shoppingDealRefuse,
+  'shoppingReserveWord': (l) =>
+      l.shoppingReserveWord(placeholderMarker('traveler')),
+  'chatVoiceBeforePaymentMessage': (l) => l.chatVoiceBeforePaymentMessage,
   'shoppingThreadPayTransport': (l) => l.shoppingThreadPayTransport,
   'shoppingChatBannerTitle': (l) => l.shoppingChatBannerTitle,
   'shoppingChatBannerLink': (l) => l.shoppingChatBannerLink,
@@ -11044,8 +11060,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingOptionSaved': (l) => l.shoppingOptionSaved,
   'shoppingOptionDisabled': (l) => l.shoppingOptionDisabled,
   'shoppingOptionNotSaved': (l) => l.shoppingOptionNotSaved,
-  'shoppingDecisionArrives': (l) =>
-      l.shoppingDecisionArrives(placeholderMarker('date')),
   'shoppingDecisionMargin': (l) =>
       l.shoppingDecisionMargin(intPlaceholderValue),
   'shoppingDecisionAddressHint': (l) =>
@@ -12307,37 +12321,38 @@ const textParameters = <String, List<String>>{
   'shoppingReserveTransportFor': ['weight'],
   'shoppingReservePriceHint': ['traveler'],
   'shoppingReserveWhoTitle': ['city'],
-  'shoppingRequestWaitingTitle': ['traveler'],
-  'shoppingRequestWaitingBody': ['merchant'],
-  'shoppingRequestNextTitle': ['traveler'],
-  'shoppingRequestStepPayHint': ['price'],
-  'shoppingRequestStepConfirm': ['traveler'],
-  'shoppingRequestStepAddressHint': ['traveler'],
-  'shoppingRequestStepOrder': ['merchant'],
-  'shoppingRequestStepOrderHint': ['date'],
   'shoppingRequestStepPriceAgreed': ['price'],
-  'shoppingRequestReplyDue': ['day', 'time', 'date'],
   'shoppingRequestOverdueTitle': ['traveler'],
-  'shoppingRequestOfferTitle': ['traveler', 'price'],
   'shoppingRequestQuote': ['message'],
-  'shoppingRequestAcceptPrice': ['price'],
   'shoppingRequestRefusedTitle': ['traveler'],
-  'shoppingRequestPayTitle': ['traveler'],
-  'shoppingRequestPayPriceFor': ['weight'],
-  'shoppingRequestPayItemsLater': ['merchant'],
   'shoppingRequestPayButton': ['price'],
-  'shoppingRequestAgreedTitle': ['traveler'],
-  'shoppingRequestAgreedBody': ['merchant'],
-  'shoppingRequestStepPaid': ['price'],
   'shoppingAddressOrderLate': ['date'],
-  'shoppingRequestDoneBody': ['traveler'],
-  'shoppingRequestWrite': ['traveler'],
   'shoppingRequestCancelBody': ['traveler'],
-  'shoppingAddressTitle': ['traveler'],
-  'shoppingAddressBody': ['merchant'],
   'shoppingAddressOrderBefore': ['date'],
-  'shoppingThreadChatTooltip': ['role'],
-  'shoppingThreadPurchaseStep': ['who'],
+  'shoppingDealReplyBy': ['day', 'time', 'date'],
+  'shoppingDealDeparture': ['date'],
+  'shoppingDealRequestOf': ['elide', 'sender'],
+  'shoppingDealItemsFrom': ['merchant'],
+  'shoppingDealTransport': ['price'],
+  'shoppingDealForYou': ['price'],
+  'shoppingDealTheyOffer': ['name'],
+  'shoppingDealInsteadOf': ['price'],
+  'shoppingDealTheyRefused': ['name'],
+  'shoppingDealTheyStopped': ['name'],
+  'shoppingDealPayNothing': ['merchant'],
+  'shoppingDealReplyDate': ['date'],
+  'shoppingDealAcceptTitle': ['price'],
+  'shoppingDealWithItems': ['price'],
+  'shoppingDealConfirmTitle': ['traveler'],
+  'shoppingDealCashBody': ['price'],
+  'shoppingDealOrderBefore': ['date'],
+  'shoppingDealDeliverTo': ['traveler'],
+  'shoppingDealForDriver': ['phone'],
+  'shoppingDealNet': ['price'],
+  'shoppingDealBoxArrives': ['date'],
+  'shoppingDealSenderAnswers': ['sender'],
+  'shoppingDealSenderPays': ['sender'],
+  'shoppingReserveWord': ['traveler'],
   'shoppingSiteCardParcelLine': ['merchant', 'date'],
   'shoppingSiteCardOptionDetail': ['traveler', 'date'],
   'shoppingSiteCardOptionTraveler': ['traveler'],
@@ -12411,7 +12426,6 @@ const textParameters = <String, List<String>>{
   'shoppingOptionExample': ['weight', 'amount'],
   'shoppingOptionSummary': ['place', 'weight'],
   'shoppingOptionRefused': ['types'],
-  'shoppingDecisionArrives': ['date'],
   'shoppingDecisionAddressHint': ['sender'],
   'shoppingReceiveOrderLine': ['merchant', 'sender'],
   'shoppingReceiveWeightPlanned': ['weight'],

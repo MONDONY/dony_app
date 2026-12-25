@@ -54,12 +54,11 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
       '/announcements/$announcementId/bids',
 
     // Acceptation d'un achat en ligne (`parcelKind: SHOPPING` dans les
-    // données, même valeur que la fiche du colis) : l'adresse du voyageur
-    // s'ouvre, avec « Commander chez [marchand] ». Commande déjà passée ou
-    // colis plus loin : cet écran renvoie de lui-même à la fiche. Sans ce
+    // données, même valeur que la fiche du colis) : sa discussion, où l'adresse
+    // du voyageur vient d'arriver, avec « Commander chez [marchand] ». Sans ce
     // champ, la fiche s'ouvre comme pour tout colis.
     'BID_ACCEPTED' when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
-      '/shopping/adresse/$bidId',
+      '/bids/$bidId/negotiation',
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
     // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre
@@ -127,8 +126,8 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SENDER_NOSHOW_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
     // Demande annulée par l'expéditeur avant paiement (yadony-back, voyageur).
     'BID_CANCELLED_BEFORE_PAYMENT' when _isUuid(bidId) => '/bids/$bidId',
-    // Achat en ligne : la demande du client, qui montre ce qu'il paie puis
-    // ouvre l'adresse du voyageur. Autre colis : le paiement lui-même.
+    // Achat en ligne : la discussion du colis, où il paie puis reçoit l'adresse
+    // du voyageur. Autre colis : le paiement lui-même.
     'MM_PAYMENT_PENDING'
         when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
       '/bids/$bidId/negotiation',
@@ -137,7 +136,7 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'HANDOVER_REMINDER_H2' when _isUuid(bidId) => '/bids/$bidId',
     'MOBILE_MONEY_PAYMENT_CONFIRMED'
         when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
-      '/shopping/adresse/$bidId',
+      '/bids/$bidId/negotiation',
     'MOBILE_MONEY_PAYMENT_CONFIRMED' when _isUuid(bidId) => '/bids/$bidId',
     'PARCEL_RETURNED' when _isUuid(bidId) => '/bids/$bidId',
     // Trajet annulé alors que le voyageur avait déjà le colis : la fiche du

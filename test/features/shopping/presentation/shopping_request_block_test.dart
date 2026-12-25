@@ -4,7 +4,6 @@ import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
@@ -241,72 +240,17 @@ void main() {
       expect(find.byKey(const Key('shopping-request-block')), findsNothing);
     });
 
-    testWidgets('discussion : même bloc depuis le fil', (tester) async {
-      await pump(
-        tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            role: 'TRAVELER',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingExpectedDeliveryDate: DateTime(2026, 12, 15),
-            shoppingParcelValue: 79.9,
-            shoppingParcelValueCurrency: 'EUR',
-            shoppingCartCaptureUrl: _capture,
-            counterpartyName: 'Awa T.',
-          ),
-        ),
-      );
-
-      expect(find.text('Achat en ligne Zara · 79,90\u00A0€'), findsOneWidget);
-      expect(find.text("Panier d'Awa"), findsOneWidget);
-      expect(find.text('Ouvrir le panier'), findsNothing);
-    });
-
-    testWidgets('discussion : les articles du fil, côté voyageur', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            role: 'TRAVELER',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingItems: [shoppingTestItem()],
-            counterpartyName: 'Awa T.',
-          ),
-        ),
-      );
-      expect(find.text("Liste d'Awa · 1 article"), findsOneWidget);
-      expect(find.text('Robe en lin'), findsOneWidget);
-    });
-
     testWidgets('sender reads an estimated delivery, « Votre liste », '
         'pas de consigne de vérification', (tester) async {
       await pump(
         tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingExpectedDeliveryDate: DateTime(2026, 12, 15),
-            shoppingCartUrl: 'https://www.zara.com/fr/panier',
-            shoppingItems: [shoppingTestItem()],
-          ),
+        ShoppingRequestBlock.ofBid(
+          _bid(items: [shoppingTestItem()]),
+          forTraveler: false,
         ),
       );
 
-      expect(find.text('Achat en ligne Zara'), findsOneWidget);
+      expect(find.text('Achat en ligne Zara · 79,90\u00A0€'), findsOneWidget);
       expect(
         find.text('Livraison estimée chez le voyageur vers le 15 déc.'),
         findsOneWidget,

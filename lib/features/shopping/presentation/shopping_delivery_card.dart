@@ -49,7 +49,8 @@ enum ShoppingCopyField {
 /// Surface d'où l'adresse est copiée, valeur `surface` de
 /// `shopping_address_copied`.
 enum ShoppingCopySurface {
-  /// Carte « Livrer chez » (fiche du colis, carte du bas du site marchand).
+  /// Carte « Livrer chez » (fiche du colis, carte du bas du site marchand) et
+  /// bulle de l'adresse dans la discussion.
   card('card'),
 
   /// Barre de copie au-dessus du clavier, sur le site marchand
@@ -254,14 +255,11 @@ class ShoppingDeliveryCard extends StatelessWidget {
               label: l.shoppingCopyAll,
               iconAsset: 'copy',
               variant: DonyButtonVariant.secondary,
-              onPressed: () => _copyAll(context, address, countryLabel),
+              onPressed: () => copyShoppingAddress(context, bid),
             ),
             if (!phoneGiven) ...[
               const SizedBox(height: DonySpacing.sm),
-              _PhoneRow(
-                bid: bid,
-                onCopied: () => _logCopied(ShoppingCopyField.phone),
-              ),
+              ShoppingTravelerPhone(bid: bid),
             ],
           ],
         ),
@@ -272,25 +270,34 @@ class ShoppingDeliveryCard extends StatelessWidget {
   /// Mesure `shopping_address_copied` depuis la carte (`surface: card`).
   void _logCopied(ShoppingCopyField field) =>
       logShoppingAddressCopied(bid, field, ShoppingCopySurface.card);
+}
 
-  void _copyAll(
-    BuildContext context,
-    ShoppingReceptionAddress address,
-    String? country,
-  ) {
-    unawaited(HapticFeedback.selectionClick());
-    unawaited(
-      Clipboard.setData(
-        ClipboardData(text: address.copyAllTextWith(country: country)),
+/// « Tout copier » : l'adresse entière de [bid], pays et numéro compris, mesurée
+/// sans sa valeur.
+void copyShoppingAddress(BuildContext context, BidModel bid) {
+  final address = bid.shopping?.receptionAddress;
+  if (address == null) return;
+  final l = context.l10n;
+  unawaited(HapticFeedback.selectionClick());
+  unawaited(
+    Clipboard.setData(
+      ClipboardData(
+        text: address.copyAllTextWith(
+          country: shoppingCountryLabel(l, address),
+        ),
       ),
-    );
-    _logCopied(ShoppingCopyField.all);
-    DonySnackbar.show(
-      context,
-      message: context.l10n.shoppingCopyAllDone,
-      type: DonySnackbarType.success,
-    );
-  }
+    ),
+  );
+  logShoppingAddressCopied(
+    bid,
+    ShoppingCopyField.all,
+    ShoppingCopySurface.card,
+  );
+  DonySnackbar.show(
+    context,
+    message: l.shoppingCopyAllDone,
+    type: DonySnackbarType.success,
+  );
 }
 
 /// Une ligne de l'adresse : libellé, valeur, et « Copier » qui ne copie
@@ -488,13 +495,10 @@ class _Pill extends StatelessWidget {
 /// numéro », qui le demande au serveur. Voyageur qui ne partage pas son
 /// numéro (`travelerPhoneAvailable` faux, ou refus `phone-hidden-by-user`) :
 /// un texte à la place, sans erreur.
-class _PhoneRow extends StatelessWidget {
-  const _PhoneRow({required this.bid, required this.onCopied});
+class ShoppingTravelerPhone extends StatelessWidget {
+  const ShoppingTravelerPhone({super.key, required this.bid});
 
   final BidModel bid;
-
-  /// Appelée quand le numéro est copié (mesure du champ, jamais du numéro).
-  final VoidCallback onCopied;
 
   /// Masque affiché avant la demande : aucun chiffre du numéro n'est connu.
   static const _masked = '•• •• •• ••'; // i18n-ignore : masque, pas un texte
@@ -531,7 +535,12 @@ class _PhoneRow extends StatelessWidget {
                   key: const Key('shopping-copy-phone'),
                   text: phone,
                   fieldLabel: l.shoppingPhoneLabel,
-                  onCopied: onCopied,
+                  // Le champ seul, jamais le numéro.
+                  onCopied: () => logShoppingAddressCopied(
+                    bid,
+                    ShoppingCopyField.phone,
+                    ShoppingCopySurface.card,
+                  ),
                 ),
               ],
             );

@@ -54,6 +54,7 @@ class ShoppingProposalForm {
     required this.recipient,
     this.weightByHand = false,
     this.priceOffered = false,
+    this.message,
   });
 
   final ShoppingCartDraft draft;
@@ -78,7 +79,11 @@ class ShoppingProposalForm {
   final bool weightByHand;
   final bool priceOffered;
 
-  /// Jamais un nom, un téléphone ni un prix.
+  /// Mot du client pour le voyageur, nul s'il n'a rien écrit : il ouvre la
+  /// discussion. Jamais mesuré.
+  final String? message;
+
+  /// Jamais un nom, un téléphone, un prix ni le mot du client.
   @override
   String toString() =>
       'ShoppingProposalForm(${draft.merchantCode ?? 'other'}, '
@@ -141,7 +146,7 @@ const Set<String> kShoppingProposalOutdatedDateCodes = {
 
 /// Envoie la demande de « Réserver » : une proposition de prix au voyageur
 /// SANS AUCUN paiement (`POST /announcements/{id}/bids/negotiation` avec le
-/// bloc `shopping`). Le transport se paie après l'accord du voyageur, depuis
+/// bloc `shopping`, et le mot du client s'il en a écrit un). Le transport se paie après l'accord du voyageur, depuis
 /// le fil (carte ou mobile money), ou en espèces à la livraison, par la
 /// personne qui reçoit le colis. Jamais `/bids/checkout`, jamais la feuille
 /// Stripe, jamais un dépôt mobile money ici.
@@ -228,6 +233,7 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         parcelValue: form.parcelValue,
         customsRiskAcknowledged: form.customsAccepted,
         shopping: shopping,
+        message: form.message,
       );
       // La proposition existe côté serveur, même si l'écran a été quitté
       // pendant l'envoi : sélection et mesures suivent toujours.

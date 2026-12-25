@@ -1281,33 +1281,41 @@ void main() {
       }
     });
 
-    test('mobile money d’un achat en ligne : la demande, puis l’adresse', () {
-      String? route(String type, [String? kind]) =>
-          resolveNotificationRoute(type, {'bidId': bidId, 'parcelKind': ?kind});
-      expect(
-        route('MM_PAYMENT_PENDING', 'SHOPPING'),
-        '/bids/$bidId/negotiation',
-      );
-      expect(
-        route('MOBILE_MONEY_PAYMENT_CONFIRMED', 'SHOPPING'),
-        '/shopping/adresse/$bidId',
-      );
-      // Colis ordinaire, ou voyageur : inchangé.
-      expect(route('MM_PAYMENT_PENDING'), '/bids/$bidId/mobile-money/awaiting');
-      expect(route('MOBILE_MONEY_PAYMENT_CONFIRMED'), '/bids/$bidId');
-    });
+    test(
+      'mobile money d’un achat en ligne : sa discussion, avant et après',
+      () {
+        String? route(String type, [String? kind]) => resolveNotificationRoute(
+          type,
+          {'bidId': bidId, 'parcelKind': ?kind},
+        );
+        expect(
+          route('MM_PAYMENT_PENDING', 'SHOPPING'),
+          '/bids/$bidId/negotiation',
+        );
+        expect(
+          route('MOBILE_MONEY_PAYMENT_CONFIRMED', 'SHOPPING'),
+          '/bids/$bidId/negotiation',
+        );
+        // Colis ordinaire, ou voyageur : inchangé.
+        expect(
+          route('MM_PAYMENT_PENDING'),
+          '/bids/$bidId/mobile-money/awaiting',
+        );
+        expect(route('MOBILE_MONEY_PAYMENT_CONFIRMED'), '/bids/$bidId');
+      },
+    );
 
-    // Acceptation d'un achat en ligne : l'adresse du voyageur, avec « Commander
-    // chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
+    // Acceptation d'un achat en ligne : sa discussion, où l'adresse du voyageur
+    // vient d'arriver, avec « Commander chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
     // dans les données de la push (même valeur que la fiche du colis).
-    test('acceptation d’un achat en ligne : l’adresse du voyageur', () {
+    test('acceptation d’un achat en ligne : sa discussion', () {
       expect(
         resolveNotificationRoute('BID_ACCEPTED', {
           'type': 'BID_ACCEPTED',
           'bidId': bidId,
           'parcelKind': 'SHOPPING',
         }),
-        '/shopping/adresse/$bidId',
+        '/bids/$bidId/negotiation',
       );
     });
 

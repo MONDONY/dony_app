@@ -240,6 +240,35 @@ void main() {
     expect(ErrorCatalog.lookup(error, l10n: _fr).title, 'Adresse introuvable');
   });
 
+  group('messaging-muted : messagerie coupée par l équipe', () {
+    test('sans détail : envoyer le prix sans message, en FR et en EN', () {
+      const error = ForbiddenException('', 'messaging-muted');
+      final fr = ErrorCatalog.lookup(error, l10n: _fr);
+      expect(fr.title, 'Messagerie suspendue');
+      expect(
+        fr.message,
+        'Votre messagerie est temporairement suspendue. Envoyez votre prix '
+        'sans message.',
+      );
+      final en = ErrorCatalog.lookup(error, l10n: _en);
+      expect(en.title, 'Messages suspended');
+      expect(en.message, contains('without a message'));
+    });
+
+    test('même code pour un appel ou une question : le détail du serveur dit '
+        'lequel, jamais « votre prix »', () {
+      const error = ForbiddenException(
+        'Votre messagerie est temporairement suspendue : vous ne pouvez pas '
+            'appeler.',
+        'messaging-muted',
+      );
+      expect(
+        ErrorCatalog.lookup(error, l10n: _fr).message,
+        endsWith('vous ne pouvez pas appeler.'),
+      );
+    });
+  });
+
   test('feature-disabled : toujours « Fonction indisponible »', () {
     const error = NotFoundException(apiCode: 'feature-disabled');
 

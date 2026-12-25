@@ -11,7 +11,6 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
-import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
@@ -27,7 +26,6 @@ import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
-import 'package:dony/features/shopping/presentation/shopping_address_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
@@ -42,7 +40,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../helpers/fake_web_view_platform.dart';
 import '../helpers/shopping_departures_test_helpers.dart';
-import '../helpers/shopping_fiche_test_helpers.dart';
 import '../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
@@ -104,10 +101,8 @@ void main() {
       kShoppingSiteRoute,
       kShoppingTripsRoute,
       kShoppingProposalRoute,
-      kShoppingAddressRoute,
       kShoppingHomeRoute,
     ]);
-    expect(shoppingAddressLocation('b-1'), '/shopping/adresse/b-1');
     for (final route in buildShoppingRoutes()) {
       expect(route.name, route.path, reason: route.path);
     }
@@ -208,8 +203,6 @@ void main() {
   group('navigation', () {
     late List<String> visited;
 
-    late _MockBidRepository bidRepository;
-
     setUp(() async {
       visited = [];
       FakeWebViewPlatform.reset();
@@ -245,7 +238,7 @@ void main() {
       );
       final auth = _MockAuthRepository();
       when(auth.getProfile).thenThrow(Exception('hors ligne'));
-      final bids = bidRepository = _MockBidRepository();
+      final bids = _MockBidRepository();
       when(
         () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
       ).thenAnswer((_) async => const []);
@@ -684,26 +677,6 @@ void main() {
 
         expect(find.byType(ShoppingReserveScreen), findsNothing);
         expect(visited, ['/home']);
-      });
-
-      testWidgets('l adresse d un colis déjà créé s ouvre quand même', (
-        tester,
-      ) async {
-        when(() => bidRepository.getBidById('b-1')).thenAnswer(
-          (_) async => shoppingTestBid(
-            shopping: shoppingTestView(),
-            travelerPhoneAvailable: false,
-          ),
-        );
-        getIt.registerFactory<ShoppingAddressCubit>(
-          () => ShoppingAddressCubit(bidRepository),
-        );
-        final router = await pump(tester, '/host');
-        router.go(shoppingAddressLocation('b-1'));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(ShoppingAddressScreen), findsOneWidget);
-        expect(visited, isEmpty);
       });
 
       testWidgets('« Commander chez » d un colis déjà créé : le site s ouvre '

@@ -172,12 +172,18 @@ class _VoiceSignalsState extends State<_VoiceSignals> {
 class ChatVoiceInput extends StatelessWidget {
   const ChatVoiceInput({
     super.key,
-    required this.attachState,
+    required this.micState,
     required this.showTopBorder,
     required this.composer,
+    this.beforePayment = false,
   });
 
-  final ChatAttachState attachState;
+  /// Micro actif, grisé ou absent (`chatMicStateFor`).
+  final ChatAttachState micState;
+
+  /// Micro grisé alors que les photos sont permises : il manque le paiement du
+  /// transport.
+  final bool beforePayment;
   final bool showTopBorder;
 
   /// Le composeur habituel, avec le micro quand [DonyComposerMic] est donné.
@@ -210,13 +216,16 @@ class ChatVoiceInput extends StatelessWidget {
             onSend: () => unawaited(cubit.send()),
           );
         }
-        final available = attachState != ChatAttachState.hidden;
+        final available = micState != ChatAttachState.hidden;
         return composer(
           available
               ? DonyComposerMic(
-                  locked: attachState == ChatAttachState.locked,
+                  locked: micState == ChatAttachState.locked,
                   onTap: () => unawaited(cubit.start()),
-                  onLocked: () => showVoiceLockedSheet(context),
+                  onLocked: () => showVoiceLockedSheet(
+                    context,
+                    beforePayment: beforePayment,
+                  ),
                 )
               : null,
         );
@@ -225,8 +234,9 @@ class ChatVoiceInput extends StatelessWidget {
   }
 }
 
-/// Micro grisé : la demande n'est pas encore acceptée et payée.
-void showVoiceLockedSheet(BuildContext context) {
+/// Micro grisé : la demande n'est pas encore acceptée et payée, ou, pour un
+/// achat en ligne ([beforePayment]), le transport n'est pas encore payé.
+void showVoiceLockedSheet(BuildContext context, {bool beforePayment = false}) {
   final l = context.l10n;
   unawaited(
     DonyBottomSheet.show<void>(
@@ -240,7 +250,9 @@ void showVoiceLockedSheet(BuildContext context) {
         ),
       ),
       child: Text(
-        l.chatVoiceLockedMessage,
+        beforePayment
+            ? l.chatVoiceBeforePaymentMessage
+            : l.chatVoiceLockedMessage,
         key: const Key('chat-voice-locked-message'),
         style: Theme.of(context).textTheme.bodyMedium,
       ),

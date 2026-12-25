@@ -2427,10 +2427,21 @@ abstract final class AnalyticsEvents {
   /// `negotiation-rate-limited`, `contact-kyc-required`…).
   static const shoppingProposalFailed = 'shopping_proposal_failed';
 
-  /// « Discuter » du fil de négociation d'une commande en ligne (lot 3) :
-  /// conversation du colis ouverte (`GET /conversations/bid/{bidId}`).
-  /// Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de nom.
+  /// Demande d'un achat en ligne ouverte (`/bids/{id}/negotiation`) : la
+  /// conversation du colis, qui en est l'écran, vient d'être lue
+  /// (`GET /conversations/bid/{bidId}`). Pas depuis Messages, où elle est déjà
+  /// là. Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de
+  /// nom.
   static const shoppingThreadChatOpened = 'shopping_thread_chat_opened';
+
+  /// Résumé épinglé d'une demande d'achat déplié ou replié par le lecteur.
+  /// Propriétés `expanded` (booléen) et `role` (`sender` / `traveler`).
+  static const shoppingRequestSummaryToggled =
+      'shopping_request_summary_toggled';
+
+  /// Phrase toute prête touchée par le client, sa demande envoyée : elle
+  /// remplit la saisie. Propriété `position` (1 ou 2), jamais le texte.
+  static const shoppingQuickReplyUsed = 'shopping_quick_reply_used';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux

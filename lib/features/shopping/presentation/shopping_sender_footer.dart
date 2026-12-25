@@ -87,6 +87,7 @@ class ShoppingSenderFooter extends StatelessWidget {
     required this.bid,
     this.launcher,
     this.focus,
+    this.flat = false,
   });
 
   final BidModel bid;
@@ -96,6 +97,9 @@ class ShoppingSenderFooter extends StatelessWidget {
 
   /// Mise en avant du bouton principal, une seule fois.
   final ShoppingOrderFocus? focus;
+
+  /// Sans halo, dans une barre fixe.
+  final bool flat;
 
   /// Le pied a quelque chose à proposer : colis accepté, commandes encore
   /// modifiables, aucune enregistrée. Jamais « Commander » pour un voyageur
@@ -115,6 +119,7 @@ class ShoppingSenderFooter extends StatelessWidget {
           key: const Key('shopping-footer-ordered'),
           label: l.shoppingOrderPlaced,
           iconAsset: 'clipboard-check',
+          flat: flat,
           onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
         ),
       );
@@ -125,6 +130,7 @@ class ShoppingSenderFooter extends StatelessWidget {
         bid: bid,
         uri: uri,
         launcher: launcher,
+        flat: flat,
         label: merchant.isEmpty
             ? l.shoppingOpenShop
             : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
@@ -143,6 +149,7 @@ class _ShopButton extends StatefulWidget {
     required this.bid,
     required this.uri,
     required this.label,
+    required this.flat,
     this.launcher,
   });
 
@@ -151,6 +158,7 @@ class _ShopButton extends StatefulWidget {
   /// Site à ouvrir dans le navigateur quand la vitrine ne peut pas l'ouvrir.
   final Uri uri;
   final String label;
+  final bool flat;
   final ExternalUrlLauncher? launcher;
 
   @override
@@ -226,6 +234,7 @@ class _ShopButtonState extends State<_ShopButton> {
       key: const Key('shopping-footer-shop'),
       label: widget.label,
       iconAsset: inApp ? 'store' : 'external-link',
+      flat: widget.flat,
       onPressed: _open,
     );
   }

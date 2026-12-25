@@ -23,6 +23,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 const _gap = SizedBox(height: DonySpacing.md);
 
+/// Longueur du mot pour le voyageur acceptée par le back.
+const int kShoppingReserveWordMax = 280;
+
 /// Ce que les champs de « Réserver » contiennent, gardé d'une étape à l'autre
 /// et recopié dans [ShoppingReserveCubit]. Possédé par l'écran, qui l'appelle
 /// à [dispose].
@@ -48,6 +51,10 @@ class ReserveFields {
 
   /// Valeur de la commande, quand un article n'a pas de prix.
   final value = TextEditingController();
+
+  /// Mot facultatif pour le voyageur : il part avec la demande, jamais gardé
+  /// ailleurs que dans ce champ.
+  final word = TextEditingController();
 
   /// Case douane de l'encart partagé : recopiée de l'état et vers lui.
   final customs = ValueNotifier<bool>(false);
@@ -100,6 +107,7 @@ class ReserveFields {
     phone.dispose();
     section.dispose();
     value.dispose();
+    word.dispose();
     customs.dispose();
   }
 }
@@ -326,6 +334,8 @@ class _Field extends StatefulWidget {
     required this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.onFocusLost,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final Key fieldKey;
@@ -335,6 +345,8 @@ class _Field extends StatefulWidget {
   final TextInputType keyboardType;
   final TextCapitalization textCapitalization;
   final VoidCallback? onFocusLost;
+  final int maxLines;
+  final int? maxLength;
 
   @override
   State<_Field> createState() => _FieldState();
@@ -393,6 +405,8 @@ class _FieldState extends State<_Field> {
         focusNode: _focus,
         keyboardType: widget.keyboardType,
         textCapitalization: widget.textCapitalization,
+        maxLines: widget.maxLines,
+        maxLength: widget.maxLength,
       ),
     );
   }
@@ -458,8 +472,8 @@ class _MethodStep extends StatelessWidget {
   }
 }
 
-/// La relecture : trois lignes à corriger d'un toucher, le total, et la case
-/// douane au-delà de 500 €.
+/// La relecture : trois lignes à corriger d'un toucher, le total, un mot
+/// facultatif pour le voyageur, et la case douane au-delà de 500 €.
 class _ReviewStep extends StatelessWidget {
   const _ReviewStep({required this.state, required this.fields});
 
@@ -479,6 +493,19 @@ class _ReviewStep extends StatelessWidget {
         _gap,
         ReserveCashNote(state: state),
       ],
+      _gap,
+      _Field(
+        fieldKey: const Key('shopping-reserve-word'),
+        label: context.l10n.shoppingReserveWord(
+          reserveTravelerMid(context.l10n, state.trip),
+        ),
+        hint: '',
+        controller: fields.word,
+        keyboardType: TextInputType.multiline,
+        textCapitalization: TextCapitalization.sentences,
+        maxLines: 4,
+        maxLength: kShoppingReserveWordMax,
+      ),
       if (state.highValue) ...[
         _gap,
         BidDisclaimerCheck(

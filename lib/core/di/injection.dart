@@ -1109,7 +1109,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
-  // « Faites livrer chez Moussa » (`/shopping/adresse/:bidId`).
+  // Adresse du voyageur, dans la discussion d'un achat réservé.
   getIt.registerFactory<ShoppingAddressCubit>(
     () => ShoppingAddressCubit(getIt<BidRepository>()),
   );

@@ -130,6 +130,8 @@ void main() {
       AnalyticsEvents.shoppingProposalSent,
       AnalyticsEvents.shoppingProposalFailed,
       AnalyticsEvents.shoppingThreadChatOpened,
+      AnalyticsEvents.shoppingRequestSummaryToggled,
+      AnalyticsEvents.shoppingQuickReplyUsed,
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.shoppingSiteCardFailed,
@@ -253,6 +255,11 @@ void main() {
       AnalyticsEvents.shoppingThreadChatOpened,
       'shopping_thread_chat_opened',
     );
+    expect(
+      AnalyticsEvents.shoppingRequestSummaryToggled,
+      'shopping_request_summary_toggled',
+    );
+    expect(AnalyticsEvents.shoppingQuickReplyUsed, 'shopping_quick_reply_used');
   });
 
   test('noms exacts de l’accueil Shopping par voyageur', () {
