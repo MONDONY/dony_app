@@ -169,8 +169,8 @@ class ShoppingParcelDates extends StatelessWidget {
   }
 
   /// « 31 » plutôt que « 31 déc. » quand la date d'avant dit déjà le mois :
-  /// un quart de la largeur suffit alors ; nul sinon. Français seulement (« around 31 » ne
-  /// se dit pas), jamais pour le premier du mois.
+  /// un quart de la largeur suffit alors. Nul sinon, en anglais (« around 31 »
+  /// ne se dit pas) et le premier du mois.
   static String? _shortDay(
     AppLocalizations l,
     DateTime date,
