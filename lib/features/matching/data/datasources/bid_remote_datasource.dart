@@ -34,6 +34,7 @@ class BidRemoteDatasource {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    String? promoCode,
   }) async {
     final body = <String, dynamic>{
       'announcementId': announcementId,
@@ -48,6 +49,11 @@ class BidRemoteDatasource {
     };
     // Poids omis en mode GRID pur (le backend exige ≥ 0.1 kg s'il est présent).
     if (weightKg > 0) body['weightKg'] = weightKg;
+    // Relu strictement par le back : un code devenu invalide est refusé (422
+    // `promo-*`) au lieu de débiter le prix plein. Un back plus ancien l'ignore.
+    if (promoCode != null && promoCode.isNotEmpty) {
+      body['promoCode'] = promoCode.trim().toUpperCase();
+    }
     if (photoKeys != null && photoKeys.isNotEmpty) {
       body['photoKeys'] = photoKeys;
     }

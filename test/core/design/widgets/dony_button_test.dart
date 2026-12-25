@@ -437,4 +437,40 @@ void main() {
       },
     );
   });
+
+  testWidgets('flat : aucune ombre, pour toutes les variantes pleines', (
+    tester,
+  ) async {
+    for (final variant in [
+      DonyButtonVariant.primary,
+      DonyButtonVariant.success,
+      DonyButtonVariant.destructive,
+      DonyButtonVariant.accent,
+    ]) {
+      for (final flat in [true, false]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: DonyButton(
+                label: 'OK',
+                variant: variant,
+                flat: flat,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final box = tester.widget<AnimatedContainer>(
+          find.descendant(
+            of: find.byType(DonyButton),
+            matching: find.byType(AnimatedContainer),
+          ),
+        );
+        final shadows = (box.decoration! as BoxDecoration).boxShadow!;
+        expect(shadows.isEmpty, flat, reason: '$variant, flat: $flat');
+      }
+    }
+  });
 }

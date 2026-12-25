@@ -30,6 +30,10 @@ class BidCheckoutRequested extends BidEvent {
   /// 500 €). Faux sous le seuil.
   final bool customsRiskAcknowledged;
 
+  /// Code promo accepté par le devis : le total affiché en dépend, il part
+  /// donc aussi avec le paiement par carte. `null` sans code.
+  final String? promoCode;
+
   BidCheckoutRequested({
     required this.announcementId,
     required this.weightKg,
@@ -42,6 +46,7 @@ class BidCheckoutRequested extends BidEvent {
     this.photoKeys,
     required this.parcelValue,
     required this.customsRiskAcknowledged,
+    this.promoCode,
   });
 }
 

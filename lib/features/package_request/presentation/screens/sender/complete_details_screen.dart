@@ -286,7 +286,7 @@ class _CompleteDetailsViewState extends State<_CompleteDetailsView> {
                     Positioned(
                       left: 20,
                       right: 20,
-                      bottom: MediaQuery.of(context).padding.bottom + 20,
+                      bottom: DonyLayout.actionBarBottom(context),
                       child: DonyButton(
                         label: state.isLoading
                             ? l10n.requestCreateSendingLabel

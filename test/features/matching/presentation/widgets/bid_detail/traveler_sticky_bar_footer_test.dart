@@ -174,52 +174,46 @@ void main() {
 
   group('V1 : ligne [Refuser | Accepter]', () {
     for (final status in ['PENDING', 'PAYMENT_ESCROWED']) {
-      testWidgets('$status : deux DonyButton de 54 sur une ligne, Refuser à '
-          'gauche en 1/3, Accepter à droite en 2/3, « Poser une question » '
-          'dessous', (tester) async {
+      testWidgets('$status : une seule ligne de 54, bulle « Poser une '
+          'question », Refuser, puis Accepter plus large', (tester) async {
         await pumpBar(tester, _bid(status: status));
 
-        // Les deux boutons de décision, plus « Poser une question » empilé
-        // dessous en pleine largeur.
-        expect(find.byType(DonyButton), findsNWidgets(3));
-        final ask = find.widgetWithText(DonyButton, 'Poser une question');
-        expect(ask, findsOneWidget);
+        expect(find.byType(DonyButton), findsNWidgets(2));
+        final ask = find.byTooltip('Poser une question');
         final decline = find.widgetWithText(DonyButton, 'Refuser');
         final accept = find.widgetWithText(DonyButton, 'Accepter');
-        expect(decline, findsOneWidget);
-        expect(accept, findsOneWidget);
+        expect(ask, findsOneWidget);
 
         expect(
           button(tester, decline).variant,
           DonyButtonVariant.destructiveGhost,
         );
-        // Sans icône : avec elle, « Refuser » rétrécit dans 1/3 de 360 dp.
         expect(button(tester, decline).iconAsset, isNull);
         expect(button(tester, accept).variant, DonyButtonVariant.success);
         expect(button(tester, accept).iconAsset, 'check');
 
+        final q = tester.getRect(find.byKey(const Key('traveler-pending-ask')));
         final d = tester.getRect(decline);
         final a = tester.getRect(accept);
-        expect(d.top, a.top);
-        expect(d.height, 54);
-        expect(a.height, 54);
+        expect({q.top, d.top, a.top}, hasLength(1));
+        expect({q.height, d.height, a.height}, {54});
+        expect(q.right, lessThan(d.left));
         expect(d.right, lessThan(a.left));
-        expect(a.width, closeTo(d.width * 2, 0.5));
-        expect(tester.getRect(ask).top, greaterThan(d.bottom));
-        expect(
-          tester.getRect(ask).width,
-          closeTo(d.width * 3 + (a.left - d.right), 0.5),
-        );
-        // Aucun OutlinedButton / FilledButton brut dans le footer : le seul
-        // OutlinedButton est celui que le DonyButton secondaire porte lui-même.
-        expect(find.byType(OutlinedButton), findsOneWidget);
-        expect(
-          find.descendant(of: ask, matching: find.byType(OutlinedButton)),
-          findsOneWidget,
-        );
+        expect(a.width, closeTo(d.width * 1.5, 0.5));
         expect(find.byType(FilledButton), findsNothing);
       });
     }
+
+    testWidgets('petit téléphone et texte agrandi : la question passe sur une '
+        'deuxième ligne, avec son texte', (tester) async {
+      await pumpBar(tester, _bid(), textScale: 1.3);
+
+      expect(tester.takeException(), isNull);
+      final ask = find.widgetWithText(DonyButton, 'Poser une question');
+      final accept = find.widgetWithText(DonyButton, 'Accepter');
+      expect(ask, findsOneWidget);
+      expect(tester.getRect(ask).top, greaterThan(tester.getRect(accept).top));
+    });
 
     testWidgets('tap Refuser ouvre la feuille du motif', (tester) async {
       await pumpBar(tester, _bid());
@@ -490,7 +484,6 @@ void main() {
           for (final label in [
             l.bidDetailDeclineRequestButton,
             l.bidDetailAcceptRequestButton,
-            l.bidDetailAskQuestionButton,
           ]) {
             expect(
               labelScale(tester, find.widgetWithText(DonyButton, label), label),

@@ -27,6 +27,7 @@ class BidRepository {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    String? promoCode,
   }) => _datasource.checkoutBid(
     announcementId: announcementId,
     weightKg: weightKg,
@@ -39,6 +40,7 @@ class BidRepository {
     gridItems: gridItems,
     parcelValue: parcelValue,
     customsRiskAcknowledged: customsRiskAcknowledged,
+    promoCode: promoCode,
   );
 
   Future<BidQuoteResponse> quoteBid({

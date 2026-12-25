@@ -450,71 +450,58 @@ class _BottomBar extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final h = DonyLayout.hPadding(context);
     final review = state.step == ShoppingReserveStep.review;
     final missing = state.stepMissing;
     final note = missing == null
         ? null
         : reserveMissingNote(l, missing, review: review);
     // Clavier ouvert : la barre remonte au-dessus de lui.
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: cs.surface,
-          border: Border(top: BorderSide(color: cs.outlineVariant)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(h, DonySpacing.md, h, DonySpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (note != null) ...[
-                  Text(
-                    note,
-                    key: const Key('shopping-reserve-note'),
-                    textAlign: TextAlign.center,
-                    style: tt.titleSmall?.copyWith(color: cs.warning),
-                  ),
-                  const SizedBox(height: DonySpacing.sm),
-                ],
-                if (review && missing == null && !state.highValue) ...[
-                  Text(
-                    l.shoppingReserveCustomsLine,
-                    key: const Key('shopping-reserve-customs-line'),
-                    textAlign: TextAlign.center,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: DonySpacing.sm),
-                ],
-                if (review)
-                  BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
-                    builder: (context, sending) => DonyButton(
-                      key: const Key('shopping-reserve-send'),
-                      label: reserveSendLabel(l, state.trip),
-                      iconAsset: 'send',
-                      flat: true,
-                      isLoading: sending is ShoppingProposalSending,
-                      onPressed: missing == null ? onSend : null,
-                    ),
-                  )
-                else
-                  DonyButton(
-                    key: const Key('shopping-reserve-next'),
-                    label: l.commonContinue,
-                    flat: true,
-                    onPressed: missing == null ? onNext : null,
-                  ),
-              ],
+    return DonyActionBar(
+      aboveKeyboard: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (note != null) ...[
+            Text(
+              note,
+              key: const Key('shopping-reserve-note'),
+              textAlign: TextAlign.center,
+              style: tt.titleSmall?.copyWith(color: cs.warning),
             ),
-          ),
-        ),
+            const SizedBox(height: DonySpacing.sm),
+          ],
+          if (review && missing == null && !state.highValue) ...[
+            Text(
+              l.shoppingReserveCustomsLine,
+              key: const Key('shopping-reserve-customs-line'),
+              textAlign: TextAlign.center,
+              style: tt.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: DonySpacing.sm),
+          ],
+          if (review)
+            BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
+              builder: (context, sending) => DonyButton(
+                key: const Key('shopping-reserve-send'),
+                label: reserveSendLabel(l, state.trip),
+                iconAsset: 'send',
+                flat: true,
+                isLoading: sending is ShoppingProposalSending,
+                onPressed: missing == null ? onSend : null,
+              ),
+            )
+          else
+            DonyButton(
+              key: const Key('shopping-reserve-next'),
+              label: l.commonContinue,
+              flat: true,
+              onPressed: missing == null ? onNext : null,
+            ),
+        ],
       ),
     );
   }

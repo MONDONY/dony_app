@@ -3534,7 +3534,6 @@ class _DatePresetSheetState extends State<_DatePresetSheet> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -3546,7 +3545,7 @@ class _DatePresetSheetState extends State<_DatePresetSheet> {
         DonySpacing.lg,
         0,
         DonySpacing.lg,
-        bottomPad + DonySpacing.base,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3699,7 +3698,6 @@ class _RatingFilterSheetState extends State<_RatingFilterSheet> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
 
     const ratings = [4.0, 4.5, 4.7, 5.0];
     return Container(
@@ -3713,7 +3711,7 @@ class _RatingFilterSheetState extends State<_RatingFilterSheet> {
         DonySpacing.lg,
         0,
         DonySpacing.lg,
-        bottomPad + DonySpacing.base,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3799,7 +3797,6 @@ class _WeightRangeSheetState extends State<_WeightRangeSheet> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
 
     return Container(
       decoration: BoxDecoration(
@@ -3812,7 +3809,7 @@ class _WeightRangeSheetState extends State<_WeightRangeSheet> {
         DonySpacing.lg,
         0,
         DonySpacing.lg,
-        bottomPad + DonySpacing.base,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3935,7 +3932,6 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
     final isAtMax = _maxPrice >= _kMax;
 
     return Container(
@@ -3949,7 +3945,7 @@ class _PriceFilterSheetState extends State<_PriceFilterSheet> {
         DonySpacing.lg,
         0,
         DonySpacing.lg,
-        bottomPad + DonySpacing.base,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

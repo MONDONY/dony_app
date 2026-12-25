@@ -101,35 +101,28 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
         ),
         // Bouton épinglé hors du défilement, décalé de la hauteur du clavier :
         // il restait sous le champ d'explication, caché dès qu'on tapait.
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              DonySpacing.md,
-              DonySpacing.sm,
-              DonySpacing.md,
-              DonySpacing.md + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: BlocBuilder<IncidentPhotosCubit, List<IncidentPhotoUpload>>(
-              builder: (context, photos) {
-                return BlocBuilder<IncidentReportCubit, IncidentReportState>(
-                  builder: (context, state) {
-                    final photosCubit = context.read<IncidentPhotosCubit>();
-                    final canSubmit =
-                        _reason != null &&
-                        !photosCubit.hasUploading &&
-                        state is! IncidentReportSubmitting;
-                    return SizedBox(
-                      width: double.infinity,
-                      child: DonyButton(
-                        label: context.l10n.reportSendButton,
-                        isLoading: state is IncidentReportSubmitting,
-                        onPressed: canSubmit ? () => _submit(context) : null,
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+        bottomNavigationBar: DonyActionBar(
+          aboveKeyboard: true,
+          child: BlocBuilder<IncidentPhotosCubit, List<IncidentPhotoUpload>>(
+            builder: (context, photos) {
+              return BlocBuilder<IncidentReportCubit, IncidentReportState>(
+                builder: (context, state) {
+                  final photosCubit = context.read<IncidentPhotosCubit>();
+                  final canSubmit =
+                      _reason != null &&
+                      !photosCubit.hasUploading &&
+                      state is! IncidentReportSubmitting;
+                  return SizedBox(
+                    width: double.infinity,
+                    child: DonyButton(
+                      label: context.l10n.reportSendButton,
+                      isLoading: state is IncidentReportSubmitting,
+                      onPressed: canSubmit ? () => _submit(context) : null,
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
         body: SafeArea(

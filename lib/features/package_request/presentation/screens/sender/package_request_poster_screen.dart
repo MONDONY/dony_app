@@ -305,13 +305,7 @@ class _PackageRequestPosterScreenState
       ),
       // « Partager l'affiche » est l'action principale : fixée en bas, elle ne
       // se perd plus sous l'affiche (retour testeur FLUTTER-VH).
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(
-          DonySpacing.lg,
-          DonySpacing.sm,
-          DonySpacing.lg,
-          DonySpacing.md,
-        ),
+      bottomNavigationBar: DonyActionBar(
         child: ValueListenableBuilder<bool>(
           valueListenable: _busy,
           builder: (context, busy, _) => DonyButton(

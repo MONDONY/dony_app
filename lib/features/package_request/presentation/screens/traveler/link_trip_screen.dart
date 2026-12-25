@@ -269,31 +269,23 @@ class _LinkTripScreenState extends State<LinkTripScreen> {
                     : ValueListenableBuilder<AnnouncementModel?>(
                         valueListenable: _selectedTripNotifier,
                         builder: (context, selectedTrip, _) {
-                          return SafeArea(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                DonySpacing.lg,
-                                DonySpacing.sm,
-                                DonySpacing.lg,
-                                DonySpacing.base,
-                              ),
-                              child: DonySelectBar(
-                                defaultLabel:
-                                    context.l10n.negotiationSelectTripLabel,
-                                confirmedLabel:
-                                    context.l10n.negotiationConfirmTripLabel,
-                                selectedSummary: selectedTrip != null
-                                    ? (selectedTrip.isKgFree
-                                          ? '${DateFormat.MMMEd(context.l10n.localeName).format(selectedTrip.departureDate)} · ${context.l10n.tripKgFree}'
-                                          : '${DateFormat.MMMEd(context.l10n.localeName).format(selectedTrip.departureDate)} · ${context.l10n.negotiationLinkTripKgAvailable('${selectedTrip.availableKg}')}')
-                                    : null,
-                                selectedCount: selectedTrip != null
-                                    ? context.l10n.negotiationSelectedTripCount
-                                    : null,
-                                onConfirm: selectedTrip != null
-                                    ? _confirmTrip
-                                    : null,
-                              ),
+                          return DonyActionBar(
+                            child: DonySelectBar(
+                              defaultLabel:
+                                  context.l10n.negotiationSelectTripLabel,
+                              confirmedLabel:
+                                  context.l10n.negotiationConfirmTripLabel,
+                              selectedSummary: selectedTrip != null
+                                  ? (selectedTrip.isKgFree
+                                        ? '${DateFormat.MMMEd(context.l10n.localeName).format(selectedTrip.departureDate)} · ${context.l10n.tripKgFree}'
+                                        : '${DateFormat.MMMEd(context.l10n.localeName).format(selectedTrip.departureDate)} · ${context.l10n.negotiationLinkTripKgAvailable('${selectedTrip.availableKg}')}')
+                                  : null,
+                              selectedCount: selectedTrip != null
+                                  ? context.l10n.negotiationSelectedTripCount
+                                  : null,
+                              onConfirm: selectedTrip != null
+                                  ? _confirmTrip
+                                  : null,
                             ),
                           );
                         },

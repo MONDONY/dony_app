@@ -327,9 +327,17 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// Devis en cours : le bouton « Appliquer » de la feuille du code attend.
   final _quoteLoadingNotifier = ValueNotifier<bool>(false);
 
-  /// Code accepté (libellé du devis), ou code sans effet à cause du minimum
-  /// de frais : affiché dans la feuille du code ([_syncPromoApplied]).
+  /// Réduction accordée par le code (« 50 % de réduction sur les frais
+  /// Yadony ») : la feuille du code se ferme dessus ([_syncPromoApplied]).
   final _promoAppliedLabelNotifier = ValueNotifier<String?>(null);
+
+  /// Code valable mais sans effet sur ce montant : la feuille reste ouverte et
+  /// le dit.
+  final _promoInfoNotifier = ValueNotifier<String?>(null);
+
+  /// Feuille du code ouverte : elle montre elle-même les refus, un message de
+  /// l'écran passerait dessous.
+  bool _promoSheetOpen = false;
 
   /// Attente avant le devis automatique sous grille : un devis par geste
   /// posé, pas un par cran du poids.
@@ -747,6 +755,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _promoErrorNotifier.dispose();
     _quoteLoadingNotifier.dispose();
     _promoAppliedLabelNotifier.dispose();
+    _promoInfoNotifier.dispose();
     _weightNotifier.dispose();
     _categoriesNotifier.dispose();
     _catalogNotifier.dispose();
@@ -763,18 +772,20 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     _payBusyNotifier.value = _submittingNotifier.value || _bidLoading;
   }
 
-  /// Ligne verte (ou d'information) de la feuille du code, d'après le devis.
+  /// Réponse de la feuille du code, d'après le devis : réduction accordée, ou
+  /// code accepté sans effet.
   void _syncPromoApplied() {
     if (!mounted) return;
     final quote = _quoteNotifier.value;
     final l = context.l10n;
-    _promoAppliedLabelNotifier.value = switch (quote) {
-      BidQuoteResponse(promoIneffectiveBecauseMinimum: true) =>
-        l.promoIneffectiveCommissionMinimum,
-      BidQuoteResponse(promoApplied: true, :final promoLabel) =>
-        promoLabel ?? l.bidCreatePromoAppliedDefaultLabel,
-      _ => null,
-    };
+    final applied = quote is BidQuoteResponse && quote.promoApplied;
+    _promoInfoNotifier.value =
+        quote is BidQuoteResponse && !applied && _activePromoCode != null
+        ? l.promoIneffectiveCommissionMinimum
+        : null;
+    _promoAppliedLabelNotifier.value = applied
+        ? promoGainLabel(l, _activePromoCode ?? '', quote.promoLabel)
+        : null;
   }
   // ── Valeur du colis et carte douane ─────────────────────────────────────────
 
@@ -1041,6 +1052,20 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     );
   }
 
+  /// Code accepté par le serveur, tant que le champ le porte encore : celui que
+  /// reprend le devis de fond et qui part avec la demande. Un code tapé sans
+  /// « Appliquer », ou refusé, n'a pas changé le total : il ne part pas.
+  String? get _activePromoCode {
+    final code = _appliedPromoCode;
+    return code != null && _promoCtrl.text.trim() == code ? code : null;
+  }
+
+  /// Croix de la ligne du code : retire la réduction.
+  void _removePromoCode() {
+    _promoCtrl.clear();
+    _applyPromoCode();
+  }
+
   void _invalidateQuote() {
     if (_quoteNotifier.value != null) _quoteNotifier.value = null;
     if (_promoErrorNotifier.value != null) _promoErrorNotifier.value = null;
@@ -1062,11 +1087,11 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
   /// spécial et le bon de parrainage de l'expéditeur, que l'app ne connaît
   /// pas. Un devis est donc demandé après chaque changement de poids ou
   /// d'articles, avec le code promo accepté s'il y en a un, sans code sinon ;
-  /// le calcul local s'affiche en attendant. Sans grille, aucun appel (le
-  /// devis ne sert qu'au code promo).
+  /// le calcul local s'affiche en attendant. Sans grille, un appel seulement
+  /// si un code est accepté : le total doit garder sa réduction.
   void _scheduleAutoQuote() {
     _autoQuoteTimer?.cancel();
-    if (!commissionGridActive ||
+    if ((!commissionGridActive && _activePromoCode == null) ||
         _submittingNotifier.value ||
         _netTotal() <= 0) {
       return;
@@ -1081,14 +1106,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
       BidQuoteRequested(
         announcementId: widget.announcement.id,
         weightKg: weight > 0 ? weight : null,
-        // Seulement si le champ porte encore le code accepté, normalisé comme
-        // à l'envoi : un code effacé ou changé sans « Appliquer » ne part pas
-        // avec l'offre, il ne doit pas baisser le total affiché.
-        promoCode:
-            _appliedPromoCode != null &&
-                _promoCtrl.text.trim() == _appliedPromoCode
-            ? _appliedPromoCode
-            : null,
+        promoCode: _activePromoCode,
         gridItems: _selectedGridItems(),
         backgroundKey: _quoteInputsKey,
       ),
@@ -1153,25 +1171,27 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
     }
   }
 
-  void _openPromoSheet() => unawaited(
-    PromoCodeSheet.show(
-      context,
-      ctrl: _promoCtrl,
-      error: _promoErrorNotifier,
-      onApply: _applyPromoCode,
-      loading: _quoteLoadingNotifier,
-      appliedLabel: _promoAppliedLabelNotifier,
-    ),
-  );
+  void _openPromoSheet() {
+    _promoErrorNotifier.value = null;
+    _promoSheetOpen = true;
+    unawaited(
+      PromoCodeSheet.show(
+        context,
+        ctrl: _promoCtrl,
+        error: _promoErrorNotifier,
+        onApply: _applyPromoCode,
+        loading: _quoteLoadingNotifier,
+        appliedLabel: _promoAppliedLabelNotifier,
+        info: _promoInfoNotifier,
+      ).whenComplete(() => _promoSheetOpen = false),
+    );
+  }
 
   /// Données de l'offre, lues au moment d'envoyer. `null` sans valeur
   /// estimée (le parcours la réclame à l'écran 3).
   _CollectedFormData? _collectFormData() {
     final parcelValue = _parcelValueNotifier.value;
     if (parcelValue == null) return null;
-    final promoCode = _promoCtrl.text.trim().isNotEmpty
-        ? _promoCtrl.text.trim()
-        : null;
     return _CollectedFormData(
       weightKg: _weightNotifier.value,
       description: _descriptionValue,
@@ -1182,7 +1202,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           : _recipientPhoneCtrl.text.trim(),
       recipientUsername: _recipientSection.username,
       gridItems: _selectedGridItems(),
-      promoCode: promoCode,
+      promoCode: _activePromoCode,
       photoKeys: _photosCubit.readyKeys,
       parcelValue: parcelValue,
       customsRiskAcknowledged: _customsRiskAcknowledged,
@@ -1235,6 +1255,7 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           photoKeys: data.photoKeys,
           parcelValue: data.parcelValue,
           customsRiskAcknowledged: data.customsRiskAcknowledged,
+          promoCode: data.promoCode,
         ),
       );
     }
@@ -1437,10 +1458,25 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         return;
       }
       if (key == null) {
-        _appliedPromoCode = _requestedPromoCode;
+        final code = _appliedPromoCode = _requestedPromoCode;
+        // Texte retouché pendant la vérification : le total affiché est celui du
+        // code vérifié, c'est lui qui doit partir avec la demande.
+        if (code != null && _promoCtrl.text.trim() != code) {
+          _promoCtrl.text = code;
+        }
         _promoErrorNotifier.value = null;
       }
       _quoteNotifier.value = state.quote;
+      // Feuille fermée pendant la vérification : la confirmation se montre ici.
+      final gain = _promoAppliedLabelNotifier.value;
+      if (key == null && gain != null && !_promoSheetOpen) {
+        DonySnackbar.show(
+          context,
+          title: context.l10n.bidPromoAppliedTitle,
+          message: gain,
+          type: DonySnackbarType.success,
+        );
+      }
     } else if (state is BidQuoteBackgroundPromoRejected) {
       // Le code accepté plus tôt ne l'est plus : le devis de fond repart sans
       // code (BLoC) et le message promo habituel prévient, sans bloquer.
@@ -1449,16 +1485,25 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
         ErrorPresenter.show(context, state.error);
       }
     } else if (state is BidPromoError) {
+      // Refusé par la feuille du code, ou à l'envoi de la demande.
+      _submittingNotifier.value = false;
       _appliedPromoCode = null;
       _quoteNotifier.value = null;
       _promoErrorNotifier.value = ErrorPresenter.resolve(
         state.error,
         l10n: context.l10n,
       ).message;
-      ErrorPresenter.show(context, state.error);
+      if (!_promoSheetOpen) ErrorPresenter.show(context, state.error);
       // Sous grille, le total redevient celui du serveur sans code (taux
       // spécial, bon), pas le calcul local.
       _scheduleAutoQuote();
+    } else if (state is BidError && _promoSheetOpen) {
+      // Devis du code en échec (réseau…) : dit dans la feuille, sinon le
+      // message resterait caché dessous.
+      _promoErrorNotifier.value = ErrorPresenter.resolve(
+        state.error,
+        l10n: context.l10n,
+      ).message;
     } else if (state is BidError) {
       _submittingNotifier.value = false;
       if (_isContactKycRequired(state.error)) {
@@ -1737,10 +1782,34 @@ class _CreateBidScreenState extends State<CreateBidScreen> {
           negotiation: widget.negotiation,
         ),
         onPromo: _openPromoSheet,
+        promo: _summaryPromo,
+        onRemovePromo: _removePromoCode,
         onEdit: _editFromSummary,
       );
     },
   );
+
+  /// Code appliqué, montré sous le total. `null` sans réduction réelle.
+  SummaryPromo? get _summaryPromo {
+    final quote = _quoteNotifier.value;
+    final gain = _promoAppliedLabelNotifier.value;
+    if (quote is! BidQuoteResponse || !quote.promoApplied || gain == null) {
+      return null;
+    }
+    // Prix sans le code, comme dans le détail du prix.
+    final before = commissionGridActive
+        ? quote.netEur + quote.commissionEur
+        : _localSenderTotal();
+    final saved = before - quote.totalEur;
+    final real = saved > 0.005;
+    final currency = widget.announcement.currency;
+    return SummaryPromo(
+      code: _activePromoCode ?? '',
+      gain: gain,
+      originalTotal: real ? formatPriceIn(before, currency) : null,
+      saved: real ? '−${formatPriceIn(saved, currency)}' : null,
+    );
+  }
 
   /// Bas de l'écran 4 : bouton de paiement (« Payer 47,50 € », « Envoyer ma
   /// demande », « Envoyer ma proposition ») et « Précédent ».

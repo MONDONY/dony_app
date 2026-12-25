@@ -228,7 +228,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
           final cs = Theme.of(context).colorScheme;
           final tt = Theme.of(context).textTheme;
           final h = DonyLayout.hPadding(context);
-          final bottom = MediaQuery.paddingOf(context).bottom;
+          final bottom = DonyLayout.actionBarBottom(context);
 
           return Stack(
             fit: StackFit.expand,
@@ -338,7 +338,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                         h,
                         DonySpacing.base,
                         h,
-                        DonySpacing.base + bottom,
+                        bottom,
                       ),
                       child: DonyButton(
                         label: context.l10n.authOtpVerify,

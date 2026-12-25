@@ -1544,22 +1544,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outline)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          DonySpacing.lg,
-          DonySpacing.md,
-          DonySpacing.lg,
-          MediaQuery.of(context).padding.bottom + DonySpacing.md,
-        ),
-        child: child,
-      ),
-    );
+    return DonyActionBar(child: child);
   }
 }
 

@@ -527,7 +527,7 @@ class _DonySuccessScreenState extends State<DonySuccessScreen>
                       h,
                       DonySpacing.sm,
                       h,
-                      DonySpacing.lg + systemBottom,
+                      DonyLayout.actionBarGap(systemBottom),
                     ),
                     child: DonyLayout.constrained(
                       context,

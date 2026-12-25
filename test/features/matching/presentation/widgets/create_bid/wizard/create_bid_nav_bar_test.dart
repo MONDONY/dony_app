@@ -54,6 +54,7 @@ void main() {
     testWidgets('$step : « Précédent » (contour) puis « Suivant » (plein)', (
       tester,
     ) async {
+      await loadAppFonts();
       await tester.pumpWidget(wrap(step));
 
       final buttons = tester
