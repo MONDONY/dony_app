@@ -396,11 +396,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('En cours'), findsOneWidget);
 
-      final resume = find.byKey(const Key('shopping-ongoing-resume-zara'));
-      await tester.ensureVisible(resume);
-      await tester.tap(resume);
-      await settleSite(tester);
+      // La boutique se rouvre depuis « Ma liste », que la ligne ouvre.
+      Future<void> resume() async {
+        final list = find.byKey(const Key('shopping-ongoing-selection-zara'));
+        await tester.ensureVisible(list);
+        await tester.tap(list);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('shopping-selection-resume')));
+        await settleSite(tester);
+      }
 
+      await resume();
       expect(find.byType(ShoppingSiteScreen), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
@@ -410,10 +416,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('En cours'), findsOneWidget);
 
-      // Le retour est vu : le bouton sert encore.
-      await tester.ensureVisible(resume);
-      await tester.tap(resume);
-      await settleSite(tester);
+      // Le retour est vu : la ligne sert encore.
+      await resume();
       expect(find.byType(ShoppingSiteScreen), findsOneWidget);
     });
 

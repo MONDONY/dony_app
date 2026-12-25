@@ -10227,23 +10227,31 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingOngoingOrderLineNoDate': (l) =>
       l.shoppingOngoingOrderLineNoDate(placeholderMarker('traveler')),
-  'shoppingOngoingOrderHint': (l) => l.shoppingOngoingOrderHint,
-  'shoppingOngoingCash': (l) =>
-      l.shoppingOngoingCash(placeholderMarker('amount')),
-  'shoppingOngoingParcel': (l) => l.shoppingOngoingParcel,
   'shoppingOngoingPayTitle': (l) =>
       l.shoppingOngoingPayTitle(placeholderMarker('merchant')),
   'shoppingOngoingSelectionTitle': (l) =>
       l.shoppingOngoingSelectionTitle(placeholderMarker('merchant')),
-  'shoppingOngoingSelectionNote': (l) =>
-      l.shoppingOngoingSelectionNote(placeholderMarker('merchant')),
   'shoppingOngoingResume': (l) =>
       l.shoppingOngoingResume(placeholderMarker('merchant')),
-  'shoppingOngoingEdit': (l) => l.shoppingOngoingEdit,
   'shoppingOngoingTalkTitle': (l) =>
       l.shoppingOngoingTalkTitle(placeholderMarker('traveler')),
   'shoppingOngoingConfirming': (l) =>
       l.shoppingOngoingConfirming(placeholderMarker('traveler')),
+  'shoppingOngoingOrder': (l) => l.shoppingOngoingOrder,
+  'shoppingOngoingPay': (l) => l.shoppingOngoingPay,
+  'shoppingParcelTitle': (l) =>
+      l.shoppingParcelTitle(placeholderMarker('merchant')),
+  'shoppingParcelCopyNumber': (l) =>
+      l.shoppingParcelCopyNumber(placeholderMarker('number')),
+  'shoppingParcelTabParcel': (l) => l.shoppingParcelTabParcel,
+  'shoppingParcelTabDiscussion': (l) => l.shoppingParcelTabDiscussion,
+  'shoppingParcelTabUnread': (l) =>
+      l.shoppingParcelTabUnread(intPlaceholderValue),
+  'shoppingParcelLeaves': (l) =>
+      l.shoppingParcelLeaves(placeholderMarker('date')),
+  'shoppingParcelYouLeave': (l) =>
+      l.shoppingParcelYouLeave(placeholderMarker('date')),
+  'shoppingParcelLeft': (l) => l.shoppingParcelLeft(placeholderMarker('date')),
   'shoppingMerchantDeliveryDays': (l) =>
       l.shoppingMerchantDeliveryDays(intPlaceholderValue),
   'shoppingOtherSiteTitle': (l) => l.shoppingOtherSiteTitle,
@@ -10646,7 +10654,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingReserveWord(placeholderMarker('traveler')),
   'chatVoiceNotOpenYetTitle': (l) => l.chatVoiceNotOpenYetTitle,
   'chatVoiceBeforePaymentMessage': (l) => l.chatVoiceBeforePaymentMessage,
-  'shoppingThreadPayTransport': (l) => l.shoppingThreadPayTransport,
   'shoppingChatBannerTitle': (l) => l.shoppingChatBannerTitle,
   'shoppingChatBannerLink': (l) => l.shoppingChatBannerLink,
   'shoppingSiteCardFindTitle': (l) => l.shoppingSiteCardFindTitle,
@@ -12256,13 +12263,16 @@ const textParameters = <String, List<String>>{
   'shoppingOngoingOrderTitle': ['merchant'],
   'shoppingOngoingOrderLine': ['traveler', 'date'],
   'shoppingOngoingOrderLineNoDate': ['traveler'],
-  'shoppingOngoingCash': ['amount'],
   'shoppingOngoingPayTitle': ['merchant'],
   'shoppingOngoingSelectionTitle': ['merchant'],
-  'shoppingOngoingSelectionNote': ['merchant'],
   'shoppingOngoingResume': ['merchant'],
   'shoppingOngoingTalkTitle': ['traveler'],
   'shoppingOngoingConfirming': ['traveler'],
+  'shoppingParcelTitle': ['merchant'],
+  'shoppingParcelCopyNumber': ['number'],
+  'shoppingParcelLeaves': ['date'],
+  'shoppingParcelYouLeave': ['date'],
+  'shoppingParcelLeft': ['date'],
   'shoppingSiteHostLine': ['host'],
   'shoppingSiteReminder': ['merchant'],
   'shoppingDestinationLine': ['city'],

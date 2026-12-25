@@ -47698,10 +47698,10 @@ abstract class AppLocalizations {
   /// **'À commander chez {merchant}'**
   String shoppingOngoingOrderTitle(String merchant);
 
-  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander. {traveler} = prénom du voyageur (ou « le voyageur »), {date} = « jeu. 10 janv. ».
+  /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander. {traveler} = prénom du voyageur (ou « Le voyageur »), {date} = « jeu. 10 janv. ».
   ///
   /// In fr, this message translates to:
-  /// **'Accepté par {traveler}, départ le {date}'**
+  /// **'{traveler} part le {date}'**
   String shoppingOngoingOrderLine(String traveler, String date);
 
   /// Vitrine Shopping, section « En cours » : sous le titre d'un colis à commander dont la date de départ n'est pas connue. {traveler} = prénom du voyageur (ou « le voyageur »).
@@ -47709,24 +47709,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Accepté par {traveler}'**
   String shoppingOngoingOrderLineNoDate(String traveler);
-
-  /// Vitrine Shopping, section « En cours » : indice au-dessus de « Commander chez », quand le site s'ouvre dans l'app (barre de copie de l'adresse du voyageur).
-  ///
-  /// In fr, this message translates to:
-  /// **'Sur le site, l\'adresse à copier s\'affiche au-dessus du clavier'**
-  String get shoppingOngoingOrderHint;
-
-  /// Vitrine Shopping, section « En cours » : carte d'un colis à commander dont le transport se paie en espèces à la livraison. {amount} = montant avec sa devise.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transport : {amount} en espèces à la livraison'**
-  String shoppingOngoingCash(String amount);
-
-  /// Vitrine Shopping, section « En cours » : bouton secondaire d'un colis à commander, ouvre la fiche du colis. Une ligne à 360 dp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir mon colis'**
-  String get shoppingOngoingParcel;
 
   /// Vitrine Shopping, section « En cours » : titre de la carte d'une commande dont le prix est accordé et le transport reste à payer, au-dessus de « Payer le transport ». {merchant} = boutique.
   ///
@@ -47740,23 +47722,11 @@ abstract class AppLocalizations {
   /// **'Votre liste chez {merchant}'**
   String shoppingOngoingSelectionTitle(String merchant);
 
-  /// Vitrine Shopping, section « En cours » : note sous les articles de la sélection, au-dessus de « Trouver un voyageur ». {merchant} = boutique.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ne payez rien chez {merchant} avant l\'accord d\'un voyageur'**
-  String shoppingOngoingSelectionNote(String merchant);
-
   /// Vitrine Shopping, section « En cours » : bouton secondaire de la carte de sélection, rouvre le site de la boutique dans l'app. {merchant} = boutique (raccourcie). Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Reprendre chez {merchant}'**
   String shoppingOngoingResume(String merchant);
-
-  /// Vitrine Shopping, section « En cours » : lien d'en-tête de la carte de sélection, ouvre la feuille « Ma liste ». Une ligne.
-  ///
-  /// In fr, this message translates to:
-  /// **'Modifier'**
-  String get shoppingOngoingEdit;
 
   /// Vitrine Shopping, section « En cours » : ligne d'une proposition en cours de discussion, ouvre le fil. {traveler} = prénom du voyageur (ou « le voyageur »).
   ///
@@ -47769,6 +47739,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prix accepté, {traveler} doit confirmer'**
   String shoppingOngoingConfirming(String traveler);
+
+  /// Vitrine Shopping, section « En cours » : bouton à droite d'un colis à commander, ouvre le site de la boutique. Un mot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get shoppingOngoingOrder;
+
+  /// Vitrine Shopping, section « En cours » : bouton à droite d'une demande acceptée dont le transport reste à payer. Un mot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get shoppingOngoingPay;
+
+  /// Colis d'un achat en ligne : titre de l'écran, dans la barre du haut. {merchant} = boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis {merchant}'**
+  String shoppingParcelTitle(String merchant);
+
+  /// Colis d'un achat en ligne : lu par le lecteur d'écran après le titre, la ligne du numéro de suivi le copie. {number} = « DON-K4P8TR2M ».
+  ///
+  /// In fr, this message translates to:
+  /// **'copier le numéro de suivi {number}'**
+  String shoppingParcelCopyNumber(String number);
+
+  /// Colis d'un achat en ligne : premier onglet, l'état du colis. Tient dans une demi-largeur de téléphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get shoppingParcelTabParcel;
+
+  /// Colis d'un achat en ligne : second onglet, la conversation avec l'autre partie. Tient dans une demi-largeur de téléphone, à côté d'une pastille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion'**
+  String get shoppingParcelTabDiscussion;
+
+  /// Colis d'un achat en ligne : lu par le lecteur d'écran après « Discussion » quand une pastille rouge est affichée.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message non lu} other{{count} messages non lus}}'**
+  String shoppingParcelTabUnread(int count);
+
+  /// Onglet « Discussion » d'un achat en ligne, sous le nom du voyageur, avant son départ. {date} = « mar. 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Part le {date}'**
+  String shoppingParcelLeaves(String date);
+
+  /// Onglet « Discussion » d'un achat en ligne vu par le voyageur, sous le nom du client, avant le départ. {date} = « mar. 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous partez le {date}'**
+  String shoppingParcelYouLeave(String date);
+
+  /// Onglet « Discussion » d'un achat en ligne, sous le nom, une fois le voyageur parti. {date} = « mar. 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ le {date}'**
+  String shoppingParcelLeft(String date);
 
   /// Vitrine Shopping, tuile d'une boutique : délai indicatif de livraison du marchand en France, affiché seulement s'il est connu. {days} = nombre de jours.
   ///
@@ -49345,12 +49375,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les messages vocaux et les appels s\'ouvrent une fois la demande confirmée.'**
   String get chatVoiceBeforePaymentMessage;
-
-  /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord. Aussi sur la vitrine Shopping (« En cours »), où il ouvre ce fil.
-  ///
-  /// In fr, this message translates to:
-  /// **'Payer le transport'**
-  String get shoppingThreadPayTransport;
 
   /// Conversation d'un colis dont la commande en ligne est encore en négociation : titre du bandeau en tête du chat.
   ///
