@@ -110,12 +110,13 @@ class ThreadStateCtaBar extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
+          bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               DonySpacing.lg,
-              DonySpacing.md,
+              DonyActionBar.topPadding,
               DonySpacing.lg,
-              DonySpacing.md,
+              DonyLayout.actionBarBottom(context),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -1135,26 +1135,7 @@ class _GpProActionBar extends StatelessWidget {
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DonySpacing.base,
-            DonySpacing.md,
-            DonySpacing.base,
-            DonySpacing.md,
-          ),
-          child: row,
-        ),
-      ),
-    );
+    return DonyActionBar(child: row);
   }
 
   Future<void> _sendParcel(BuildContext context) async {

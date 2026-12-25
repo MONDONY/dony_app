@@ -11,6 +11,7 @@ void main() {
   late ValueNotifier<String?> error;
   late ValueNotifier<bool> loading;
   late ValueNotifier<String?> applied;
+  late ValueNotifier<String?> info;
   late int applies;
 
   setUp(() {
@@ -18,12 +19,15 @@ void main() {
     error = ValueNotifier(null);
     loading = ValueNotifier(false);
     applied = ValueNotifier(null);
+    info = ValueNotifier(null);
     applies = 0;
+    DonySnackbar.clearDedup();
     addTearDown(() {
       ctrl.dispose();
       error.dispose();
       loading.dispose();
       applied.dispose();
+      info.dispose();
     });
   });
 
@@ -41,6 +45,7 @@ void main() {
             error: error,
             loading: loading,
             appliedLabel: applied,
+            info: info,
             onApply: () => applies++,
           ),
           child: const Text('ouvrir'),
@@ -81,7 +86,8 @@ void main() {
     expect(applies, 1);
   });
 
-  testWidgets('message de refus et code accepté sous le champ', (tester) async {
+  testWidgets('refus ou code sans effet : dit sous le champ, la feuille reste '
+      'ouverte', (tester) async {
     await open(tester);
 
     error.value = 'Code inconnu';
@@ -89,10 +95,24 @@ void main() {
     expect(find.text('Code inconnu'), findsOneWidget);
 
     error.value = null;
-    applied.value = '-5 % sur les frais';
-    await tester.pump();
+    info.value = 'Ne change rien';
+    await tester.pumpAndSettle();
     expect(find.text('Code inconnu'), findsNothing);
+    expect(find.text('Ne change rien'), findsOneWidget);
+    expect(find.byKey(const Key('promo-code-field')), findsOneWidget);
+  });
+
+  testWidgets('code accepté : la feuille se ferme et un message le confirme en '
+      'haut', (tester) async {
+    await open(tester);
+    applied.value = '-5 % sur les frais';
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('promo-code-field')), findsNothing);
+    expect(find.text('Code promo appliqué'), findsOneWidget);
     expect(find.text('-5 % sur les frais'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Code promo appliqué'), findsNothing);
   });
 
   testWidgets('devis en cours : bouton en chargement, inactif', (tester) async {

@@ -515,7 +515,7 @@ class _WalletTopupMethodScreenState extends State<WalletTopupMethodScreen> {
               DonySpacing.lg,
               0,
               DonySpacing.lg,
-              MediaQuery.paddingOf(context).bottom + DonySpacing.lg,
+              DonyLayout.actionBarBottom(context),
             ),
             child: offersCard
                 ? DonyButton(

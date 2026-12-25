@@ -105,6 +105,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
         gridItems: event.gridItems,
         parcelValue: event.parcelValue,
         customsRiskAcknowledged: event.customsRiskAcknowledged,
+        promoCode: event.promoCode,
       );
       emit(BidCheckoutReady(response));
       // Offre carte créée en attente de paiement : sans cet événement, une
@@ -125,7 +126,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
     } catch (e) {
       final error = unwrapDioError(e);
       _logSubmitFailed('card', error);
-      emit(BidError(error));
+      emit(_submitError(error));
     } finally {
       _checkoutInProgress = false;
     }
@@ -168,9 +169,16 @@ class BidBloc extends Bloc<BidEvent, BidState> {
     } catch (e) {
       final error = unwrapDioError(e);
       _logSubmitFailed(event.paymentMethod.name, error);
-      emit(BidError(error));
+      emit(_submitError(error));
     }
   }
+
+  /// Code promo expiré ou épuisé entre le devis et l'envoi : [BidPromoError],
+  /// l'écran retire la réduction au lieu de garder un total qui n'existe plus.
+  static BidState _submitError(AppException error) =>
+      _promoErrorCodes.contains(error.code)
+      ? BidPromoError(error)
+      : BidError(error);
 
   /// Envoi d'offre refusé (prix sous le minimum, limite, réseau…). Propriétés
   /// `payment_method` et `error_code` (`unknown` sans code métier).
@@ -553,6 +561,7 @@ class BidBloc extends Bloc<BidEvent, BidState> {
     'promo-expired',
     'promo-limit-reached',
     'promo-not-eligible',
+    'promo-not-owner',
   };
 
   /// Devis d'arrière-plan (grille de commission) : jamais d'erreur affichée.

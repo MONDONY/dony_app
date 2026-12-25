@@ -37,7 +37,7 @@ class InquiryLockedBar extends StatelessWidget {
         DonySpacing.base,
         DonySpacing.md,
         DonySpacing.base,
-        DonySpacing.md + MediaQuery.of(context).padding.bottom,
+        DonyLayout.actionBarBottom(context),
       ),
       decoration: BoxDecoration(
         color: cs.surface,

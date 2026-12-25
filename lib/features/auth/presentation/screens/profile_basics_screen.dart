@@ -119,7 +119,7 @@ class _ProfileBasicsScreenState extends State<ProfileBasicsScreen> {
   @override
   Widget build(BuildContext context) {
     final h = DonyLayout.hPadding(context);
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final bottom = DonyLayout.actionBarBottom(context);
     final l = context.l10n;
 
     return BlocConsumer<ProfileBasicsCubit, ProfileBasicsState>(
@@ -149,6 +149,7 @@ class _ProfileBasicsScreenState extends State<ProfileBasicsScreen> {
             children: [
               const AuthFlowBackground(),
               SafeArea(
+                bottom: false,
                 child: DonyLayout.constrained(
                   context,
                   Padding(
@@ -156,7 +157,7 @@ class _ProfileBasicsScreenState extends State<ProfileBasicsScreen> {
                       h,
                       DonySpacing.base,
                       h,
-                      DonySpacing.base + bottom,
+                      bottom,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -207,24 +207,16 @@ class _IntroView extends StatelessWidget {
           );
         },
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DonySpacing.lg,
-            DonySpacing.sm,
-            DonySpacing.lg,
-            DonySpacing.base,
-          ),
-          child: DonyButton(
-            label: l.connectOnboardingCta,
-            iconAsset: 'arrow-right',
-            onPressed: isLoading
-                ? null
-                : () => context.read<ConnectOnboardingBloc>().add(
-                    const ConnectOnboardingLinkRequested(),
-                  ),
-            isLoading: isLoading,
-          ),
+      bottomNavigationBar: DonyActionBar(
+        child: DonyButton(
+          label: l.connectOnboardingCta,
+          iconAsset: 'arrow-right',
+          onPressed: isLoading
+              ? null
+              : () => context.read<ConnectOnboardingBloc>().add(
+                  const ConnectOnboardingLinkRequested(),
+                ),
+          isLoading: isLoading,
         ),
       ),
     );

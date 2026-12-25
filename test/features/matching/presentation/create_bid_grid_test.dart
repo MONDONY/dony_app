@@ -399,13 +399,14 @@ void main() {
         expect(squash(textOf(tester, totalKey)), '21,10 €');
         // Frais après code = total − net.
         expect(squash(textOf(tester, feeKey)), '1,10 €');
-        final struck = tester.widget<Text>(
+        // Même prix barré à côté du total et dans le détail du prix.
+        final struck = tester.widgetList<Text>(
           find.byWidgetPredicate(
             (w) =>
                 w is Text && w.style?.decoration == TextDecoration.lineThrough,
           ),
         );
-        expect(squash(struck.data!), '21,40 €');
+        expect(struck.map((t) => squash(t.data!)), ['21,40 €', '21,40 €']);
         // Pas de ligne de réduction : les lignes (net + frais) somment déjà
         // au total, une réduction en plus la compterait deux fois.
         expect(find.text('Réduction code promo'), findsNothing);
@@ -664,8 +665,8 @@ void main() {
     );
 
     testWidgets(
-      'code accepté, champ vidé sans « Appliquer », changement de poids : '
-      'devis de fond sans code',
+      'code accepté puis retiré par la croix, changement de poids : devis de '
+      'fond sans code',
       (tester) async {
         useTestCommissionGrid();
         await openAt(tester, 8);
@@ -685,15 +686,10 @@ void main() {
         await tester.pumpAndSettle();
         capturedQuotes();
 
-        // Le champ vidé : l'offre partirait sans code, le devis aussi.
-        await tester.enterText(
-          find.ancestor(
-            of: find.text('WELCOME10'),
-            matching: find.byType(TextFormField),
-          ),
-          '',
-        );
-        await tester.pump();
+        // Le code retiré : l'offre partirait sans lui, le devis aussi.
+        await wizardTap(tester, find.byKey(const Key('summary-promo-remove')));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(capturedQuotes().single.promoCode, isNull);
         await changeWeight(tester, 5);
         final sent = capturedQuotes();
         expect(sent, hasLength(1));

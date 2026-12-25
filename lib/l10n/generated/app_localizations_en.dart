@@ -27773,6 +27773,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bidWizardSendButton => 'Send my request';
 
   @override
+  String get bidPromoAppliedTitle => 'Promo code applied';
+
+  @override
+  String get bidPromoRemove => 'Remove the promo code';
+
+  @override
+  String bidPromoPriceBefore(String price) {
+    return 'Price without the code: $price';
+  }
+
+  @override
   String get bidWizardPromoLink => '+ Promo code';
 
   @override

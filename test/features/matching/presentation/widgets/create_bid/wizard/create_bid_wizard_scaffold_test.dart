@@ -129,7 +129,12 @@ void main() {
     await tester.pumpWidget(scaffold());
 
     final bar = tester.widget<DecoratedBox>(
-      find.byKey(const Key('step-wizard-bottom-bar')),
+      find
+          .descendant(
+            of: find.byKey(const Key('step-wizard-bottom-bar')),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
     );
     final deco = bar.decoration as BoxDecoration;
     expect(deco.color, AppTheme.light().colorScheme.surface);
@@ -190,18 +195,19 @@ void main() {
       tester.getRect(find.byKey(const Key('step-wizard-bottom-bar'))).bottom -
       tester.getRect(find.text('pied')).bottom;
 
-  testWidgets('sans clavier, la barre garde la zone sûre du bas', (
-    tester,
-  ) async {
-    final dpr = tester.view.devicePixelRatio;
-    tester.view.viewPadding = FakeViewPadding(bottom: 34 * dpr);
-    tester.view.padding = FakeViewPadding(bottom: 34 * dpr);
-    addTearDown(tester.view.resetViewPadding);
-    addTearDown(tester.view.resetPadding);
-    await tester.pumpWidget(scaffold());
+  testWidgets(
+    'sans clavier, 24 px au-dessus du bas, sans ajouter la zone sûre',
+    (tester) async {
+      final dpr = tester.view.devicePixelRatio;
+      tester.view.viewPadding = FakeViewPadding(bottom: 34 * dpr);
+      tester.view.padding = FakeViewPadding(bottom: 34 * dpr);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetPadding);
+      await tester.pumpWidget(scaffold());
 
-    expect(bottomGap(tester), DonySpacing.md + 34);
-  });
+      expect(bottomGap(tester), DonySpacing.xl);
+    },
+  );
 
   testWidgets('clavier ouvert : aucune marge basse en plus de la barre', (
     tester,

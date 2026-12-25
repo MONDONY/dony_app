@@ -610,6 +610,36 @@ void main() {
       expect(result.clientSecret, 'pi_secret_xxx');
     });
 
+    test(
+      'checkoutBid envoie le code promo en majuscules, rien sans code',
+      () async {
+        final bodies = <Map<dynamic, dynamic>>[];
+        when(
+          () => mockDio.post('/bids/checkout', data: any(named: 'data')),
+        ).thenAnswer((inv) async {
+          bodies.add(inv.namedArguments[const Symbol('data')] as Map);
+          return _ok(checkoutJson, '/bids/checkout');
+        });
+
+        for (final code in [' welcome10 ', null]) {
+          await datasource.checkoutBid(
+            parcelValue: 120,
+            customsRiskAcknowledged: false,
+            announcementId: 'ann-001',
+            weightKg: 5.0,
+            description: 'Vêtements',
+            contentCategory: 'CLOTHING',
+            recipientName: 'Fatou',
+            recipientPhone: '+221',
+            promoCode: code,
+          );
+        }
+
+        expect(bodies.first['promoCode'], 'WELCOME10');
+        expect(bodies.last.containsKey('promoCode'), isFalse);
+      },
+    );
+
     test('checkoutBid with gridItems includes gridItems in body', () async {
       dynamic capturedBody;
       when(

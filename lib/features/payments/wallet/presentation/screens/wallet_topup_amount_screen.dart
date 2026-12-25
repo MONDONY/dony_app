@@ -843,7 +843,7 @@ class _MobileMoneyStickyButton extends StatelessWidget {
             DonySpacing.lg,
             0,
             DonySpacing.lg,
-            MediaQuery.paddingOf(context).bottom + DonySpacing.lg,
+            DonyLayout.actionBarBottom(context),
           ),
           child: DonyButton(
             label: label,
@@ -1064,7 +1064,7 @@ class _StickyButton extends StatelessWidget {
             DonySpacing.lg,
             0,
             DonySpacing.lg,
-            MediaQuery.paddingOf(context).bottom + DonySpacing.lg,
+            DonyLayout.actionBarBottom(context),
           ),
           child: DonyButton(
             label: label,

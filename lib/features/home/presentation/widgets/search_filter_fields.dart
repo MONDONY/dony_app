@@ -112,7 +112,6 @@ class SimpleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -124,7 +123,7 @@ class SimpleSheet extends StatelessWidget {
         DonySpacing.lg,
         0,
         DonySpacing.lg,
-        bottomPad + DonySpacing.base,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

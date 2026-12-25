@@ -172,19 +172,10 @@ class _ScanBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
     final blocked =
         TravelerStickyBar.scanBlockedBySupplement(bid) ||
         TravelerStickyBar.scanBlockedByAmendment(bid);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
+    return DonyActionBar(
       // Mode Valider du Suivi, sur le trajet de ce colis (FLUTTER-9N) :
       // le QR lu y ouvre l'étape suivante, le retour ramène au colis.
       // Un supplément (ou une modification) en attente bloque la remise : le
@@ -212,16 +203,7 @@ class _ShoppingReceptionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
+    return DonyActionBar(
       child: DonyButton(
         key: const Key('traveler-shopping-reception-btn'),
         label: context.l10n.shoppingReceiveCta,
@@ -290,16 +272,7 @@ class _DeliverBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
+    return DonyActionBar(
       // Redirige vers l'étape Arrivée du hub de scan (identify → confirm), qui
       // dispatche ConfirmDeliveryRequested et libère le paiement — au lieu de
       // l'écran de réception autonome (/tracking/confirm).

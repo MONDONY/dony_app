@@ -44518,6 +44518,24 @@ abstract class AppLocalizations {
   /// **'Envoyer ma demande'**
   String get bidWizardSendButton;
 
+  /// Titre du message vert quand le code promo est accepté, la feuille du code se ferme
+  ///
+  /// In fr, this message translates to:
+  /// **'Code promo appliqué'**
+  String get bidPromoAppliedTitle;
+
+  /// Croix de la ligne du code appliqué, récapitulatif de la demande (lecteur d'écran et appui long)
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le code promo'**
+  String get bidPromoRemove;
+
+  /// Prix barré du récapitulatif, lu par le lecteur d'écran
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix sans le code : {price}'**
+  String bidPromoPriceBefore(String price);
+
   /// Écran 4 : lien qui ouvre la feuille du code promo
   ///
   /// In fr, this message translates to:

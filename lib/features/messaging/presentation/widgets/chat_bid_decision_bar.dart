@@ -185,17 +185,10 @@ class _DecisionBody extends StatelessWidget {
           return MediaQuery.removePadding(
             context: context,
             removeBottom: true,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Theme.of(context).colorScheme.outline),
-                ),
-              ),
-              child: TravelerPendingBar(
-                bid: bid,
-                isLoading: loading,
-                showAskQuestion: false,
-              ),
+            child: TravelerPendingBar(
+              bid: bid,
+              isLoading: loading,
+              showAskQuestion: false,
             ),
           );
         },

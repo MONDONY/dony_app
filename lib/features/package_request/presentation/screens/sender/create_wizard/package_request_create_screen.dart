@@ -1055,28 +1055,9 @@ class _StickyCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFinalStep = currentStep == 2;
-    final bottomInset = MediaQuery.of(context).viewPadding.bottom;
-    final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outline)),
-        boxShadow: const [
-          BoxShadow(
-            color: DonyColors.shadow,
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.fromLTRB(
-        DonySpacing.lg,
-        DonySpacing.md,
-        DonySpacing.lg,
-        bottomInset + DonySpacing.md,
-      ),
+    return DonyActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1084,56 +1065,39 @@ class _StickyCta extends StatelessWidget {
             const _CguNotice(),
             const SizedBox(height: DonySpacing.sm),
           ],
-          if (currentStep > 0)
-            Row(
-              children: [
-                SizedBox(
-                  width: 112,
-                  child: DonyButton(
-                    label: l10n.commonBack,
-                    variant: DonyButtonVariant.secondary,
-                    onPressed: isSubmitting
-                        ? null
-                        : () => context.read<PackageRequestFormBloc>().add(
-                            const FormStepBack(),
-                          ),
-                  ),
-                ),
-                const SizedBox(width: DonySpacing.sm),
-                Expanded(
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: canContinueNotifier,
-                    builder: (context, canContinue, _) => _withDisabledTap(
-                      DonyButton(
-                        label: isSubmitting
-                            ? l10n.requestCreatePublishingLabel
-                            : isFinalStep
-                            ? l10n.requestCreatePreviewButton
-                            : l10n.commonContinue,
-                        iconRightAsset: 'arrow-right',
-                        onPressed: (isSubmitting || !canContinue)
-                            ? null
-                            : onPressed,
-                        isLoading: isSubmitting,
-                      ),
-                      disabled: !isSubmitting && !canContinue,
+          ValueListenableBuilder<bool>(
+            valueListenable: canContinueNotifier,
+            builder: (context, canContinue, _) => DonyActionRow(
+              secondary: currentStep == 0
+                  ? null
+                  : DonyBarAction(
+                      label: l10n.commonBack,
+                      variant: DonyButtonVariant.secondary,
+                      onPressed: isSubmitting
+                          ? null
+                          : () => context.read<PackageRequestFormBloc>().add(
+                              const FormStepBack(),
+                            ),
                     ),
-                  ),
-                ),
-              ],
-            )
-          else
-            ValueListenableBuilder<bool>(
-              valueListenable: canContinueNotifier,
-              builder: (context, canContinue, _) => DonyButton(
+              primary: DonyBarAction(
                 label: isSubmitting
                     ? l10n.requestCreatePublishingLabel
+                    : isFinalStep
+                    ? l10n.requestCreatePreviewButton
                     : l10n.commonContinue,
                 iconRightAsset: 'arrow-right',
                 onPressed: (isSubmitting || !canContinue) ? null : onPressed,
                 isLoading: isSubmitting,
+                // Première étape : pas de zone de toucher sur le bouton grisé.
+                wrap: currentStep == 0
+                    ? null
+                    : (button) => _withDisabledTap(
+                        button,
+                        disabled: !isSubmitting && !canContinue,
+                      ),
               ),
             ),
+          ),
         ],
       ),
     );

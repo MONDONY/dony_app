@@ -212,7 +212,7 @@ class _OnboardingView extends StatelessWidget {
                 h,
                 DonySpacing.base,
                 h,
-                DonySpacing.base + MediaQuery.paddingOf(context).bottom,
+                DonyLayout.actionBarBottom(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -462,7 +462,7 @@ class _ActiveAccountView extends StatelessWidget {
             h,
             DonySpacing.base,
             h,
-            DonySpacing.base + MediaQuery.paddingOf(context).bottom,
+            DonyLayout.actionBarBottom(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -634,7 +634,7 @@ class _SuccessView extends StatelessWidget {
                 h,
                 DonySpacing.base,
                 h,
-                DonySpacing.base + MediaQuery.paddingOf(context).bottom,
+                DonyLayout.actionBarBottom(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
