@@ -65,6 +65,8 @@ void main() {
     double textScale = 1,
     String? proposalAmount,
     ValueListenable<bool>? locked,
+    SummaryPromo? promo,
+    VoidCallback? onRemovePromo,
   }) => MaterialApp(
     theme: AppTheme.light(),
     locale: locale,
@@ -95,6 +97,8 @@ void main() {
               priceDetail: const Text('détail du prix'),
               notices: const Text('les avis'),
               onPromo: () => promoTaps++,
+              promo: promo,
+              onRemovePromo: onRemovePromo,
               onEdit: edits.add,
               negotiation: negotiation,
               proposalAmount: proposalAmount,
@@ -176,7 +180,7 @@ void main() {
     expect(find.text('Total par carte, frais inclus'), findsOneWidget);
     expect(find.text('47,50 €'), findsOneWidget);
     expect(find.text('Payer 47,50 €'), findsOneWidget);
-    expect(find.text('Précédent'), findsOneWidget);
+    expect(find.byKey(const Key('summary-previous-button')), findsOneWidget);
   });
 
   testWidgets('les cartes forment un groupe radio pour le lecteur '
@@ -491,7 +495,7 @@ void main() {
       await pump(tester, screen());
 
       await tester.tap(find.text('Payer 47,50 €'));
-      await tester.tap(find.text('Précédent'));
+      await tester.tap(find.byKey(const Key('summary-previous-button')));
       await tester.pump();
       expect(payTaps, 1);
       expect(previousTaps, 1);
@@ -581,7 +585,11 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           expect(find.text(label), findsOneWidget);
-          expect(find.text(labels[2]), findsOneWidget);
+          // « Précédent » : flèche ronde sur la même ligne, libellé gardé pour
+          // le lecteur d'écran.
+          expect(find.text(labels[2]), findsNothing);
+          expect(find.byTooltip(labels[2]), findsOneWidget);
+          expect(tester.getSize(find.byType(SummaryBottomBar)).height, 54);
           for (final button in find.byType(DonyButton).evaluate()) {
             final fitted = find.descendant(
               of: find.byWidget(button.widget),
@@ -601,6 +609,47 @@ void main() {
       });
     }
   });
+
+  test('promoGainLabel : le code déjà affiché à côté n\'est pas répété', () {
+    final l = lookupAppLocalizations(AppL10n.fr);
+    expect(
+      promoGainLabel(l, 'roue-l4pu', 'Code ROUE-L4PU : 50 % de réduction'),
+      '50 % de réduction',
+    );
+    expect(promoGainLabel(l, 'X1', 'Code X1: 5% off'), '5% off');
+    expect(promoGainLabel(l, 'X1', 'Offre de Noël'), 'Offre de Noël');
+    expect(promoGainLabel(l, 'X1', 'Code X1'), 'Code appliqué');
+    expect(promoGainLabel(l, 'X1', null), 'Code appliqué');
+  });
+
+  for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 2.0)]) {
+    testWidgets('code appliqué, $width dp, texte × $scale : rien ne déborde, '
+        'la croix retire', (tester) async {
+      await loadAppFonts();
+      var removed = 0;
+      await pump(
+        tester,
+        screen(
+          textScale: scale,
+          promo: const SummaryPromo(
+            code: 'ROUE-USER-L4PU',
+            gain: '50 % de réduction sur les frais Yadony',
+            originalTotal: '1 054 300 F CFA',
+            saved: '−105 400 F CFA',
+          ),
+          onRemovePromo: () => removed++,
+        ),
+        size: Size(width, 2200),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('summary-promo-link')), findsNothing);
+      final remove = find.byKey(const Key('summary-promo-remove'));
+      await tester.ensureVisible(remove);
+      await tester.pump();
+      await tester.tap(remove);
+      expect(removed, 1);
+    });
+  }
 
   testWidgets('390 × 844, 3 moyens, carte choisie : tuiles et cartes de '
       'paiement visibles sans défiler', (tester) async {

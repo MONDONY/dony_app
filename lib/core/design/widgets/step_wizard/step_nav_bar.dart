@@ -1,3 +1,4 @@
+import 'package:dony/core/design/widgets/dony_action_bar.dart';
 import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -33,14 +34,6 @@ class StepNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    // `flat` : pas de halo sous le bouton plein, il déborderait sur le contenu
-    // qui défile derrière la barre.
-    final next = DonyButton(
-      label: nextLabel ?? l10n.bidWizardNext,
-      onPressed: onNext,
-      flat: true,
-    );
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,23 +42,22 @@ class StepNavBar extends StatelessWidget {
           const _MissingHint(),
           const SizedBox(height: 10),
         ],
-        if (isFirst)
-          next
-        else
-          Row(
-            children: [
-              Expanded(
-                flex: 10,
-                child: DonyButton(
+        // Texte agrandi ou petit écran : « Précédent » passe sous « Suivant ».
+        DonyActionRow(
+          secondaryFlex: 10,
+          primaryFlex: 14,
+          secondary: isFirst
+              ? null
+              : DonyBarAction(
                   label: l10n.bidWizardPrevious,
                   onPressed: onPrevious,
                   variant: DonyButtonVariant.secondary,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(flex: 14, child: next),
-            ],
+          primary: DonyBarAction(
+            label: nextLabel ?? l10n.bidWizardNext,
+            onPressed: onNext,
           ),
+        ),
       ],
     );
   }

@@ -54,30 +54,22 @@ class PosterPlacementScreen extends StatelessWidget {
             body: sent
                 ? _Sent(filePath: args.filePath, focalY: state.focalY)
                 : _Placement(filePath: args.filePath, state: state),
-            bottomNavigationBar: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DonySpacing.base,
-                  DonySpacing.sm,
-                  DonySpacing.base,
-                  DonySpacing.base,
-                ),
-                child: sent
-                    ? DonyButton(
-                        key: const Key('vitrine-sent-back'),
-                        label: l.vitrineSentBack,
-                        onPressed: () => context.pop(true),
-                      )
-                    : DonyButton(
-                        key: const Key('vitrine-place-send'),
-                        label: l.vitrinePlaceSend,
-                        iconAsset: 'send',
-                        isLoading: state.status == PlacementStatus.sending,
-                        onPressed: state.status == PlacementStatus.sending
-                            ? null
-                            : () => context.read<PosterPlacementCubit>().send(),
-                      ),
-              ),
+            bottomNavigationBar: DonyActionBar(
+              child: sent
+                  ? DonyButton(
+                      key: const Key('vitrine-sent-back'),
+                      label: l.vitrineSentBack,
+                      onPressed: () => context.pop(true),
+                    )
+                  : DonyButton(
+                      key: const Key('vitrine-place-send'),
+                      label: l.vitrinePlaceSend,
+                      iconAsset: 'send',
+                      isLoading: state.status == PlacementStatus.sending,
+                      onPressed: state.status == PlacementStatus.sending
+                          ? null
+                          : () => context.read<PosterPlacementCubit>().send(),
+                    ),
             ),
           );
         },

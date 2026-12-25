@@ -25910,6 +25910,12 @@
   "@bidWizardSendButton": {
     "description": "Écran 4 : bouton d'envoi en mobile money ou en espèces (rien n'est payé ici)"
   },
+  "bidPromoAppliedTitle": "Code promo appliqué",
+  "@bidPromoAppliedTitle": {"description": "Titre du message vert quand le code promo est accepté, la feuille du code se ferme"},
+  "bidPromoRemove": "Retirer le code promo",
+  "@bidPromoRemove": {"description": "Croix de la ligne du code appliqué, récapitulatif de la demande (lecteur d'écran et appui long)"},
+  "bidPromoPriceBefore": "Prix sans le code : {price}",
+  "@bidPromoPriceBefore": {"description": "Prix barré du récapitulatif, lu par le lecteur d'écran", "placeholders": {"price": {"type": "String"}}},
   "bidWizardPromoLink": "+ Code promo",
   "@bidWizardPromoLink": {
     "description": "Écran 4 : lien qui ouvre la feuille du code promo"

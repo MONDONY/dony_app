@@ -84,7 +84,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           final cs = Theme.of(context).colorScheme;
           final tt = Theme.of(context).textTheme;
           final h = DonyLayout.hPadding(context);
-          final bottom = MediaQuery.paddingOf(context).bottom;
+          final bottom = DonyLayout.actionBarBottom(context);
 
           return Stack(
             fit: StackFit.expand,
@@ -237,7 +237,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                           h,
                           DonySpacing.base,
                           h,
-                          DonySpacing.base + bottom,
+                          bottom,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

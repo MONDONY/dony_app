@@ -103,7 +103,7 @@ class _ReferralCodeScreenState extends State<ReferralCodeScreen> {
   @override
   Widget build(BuildContext context) {
     final h = DonyLayout.hPadding(context);
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final bottom = DonyLayout.actionBarBottom(context);
     final l = context.l10n;
 
     return BlocConsumer<ReferralBloc, ReferralState>(
@@ -117,6 +117,7 @@ class _ReferralCodeScreenState extends State<ReferralCodeScreen> {
             children: [
               const AuthFlowBackground(),
               SafeArea(
+                bottom: false,
                 child: DonyLayout.constrained(
                   context,
                   Padding(
@@ -124,7 +125,7 @@ class _ReferralCodeScreenState extends State<ReferralCodeScreen> {
                       h,
                       DonySpacing.base,
                       h,
-                      DonySpacing.base + bottom,
+                      bottom,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

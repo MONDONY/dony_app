@@ -201,6 +201,24 @@ Un `OutlinedButton` est le bouton secondaire (nouveau style lot 3b) : le thème 
 
 Un bouton Material écrit à la main (`FilledButton`, `OutlinedButton`, `TextButton`…) prend sa forme du thème : ne jamais lui donner de `shape`. `test/core/design/button_shape_guard_test.dart` le refuse.
 
+### `DonyActionBar` / `DonyActionRow` — barres du bas
+
+Toute barre d'actions fixe en bas d'un écran passe par `DonyActionBar` : fond, filet, 10 px en haut, et marge du bas unique (`DonyLayout.actionBarBottom`). Ne **jamais** écrire `MediaQuery.padding.bottom + DonySpacing.x` sous un bouton : les deux marges s'additionnaient et laissaient 50 px de vide sur un iPhone. Règle : 24 px au-dessus d'une barre de gestes, zone des trois boutons Android + 8, 12 sans marge système ou clavier ouvert. `aboveKeyboard: true` dans un `bottomNavigationBar` qui doit remonter avec le clavier. Le pied des `DonyBottomSheet` suit la même règle.
+
+Deux ou trois actions : `DonyActionRow`, jamais une `Row` ou une `Column` à la main.
+
+```dart
+DonyActionBar(
+  child: DonyActionRow(
+    lead: DonyBarAction(label: 'Précédent', iconAsset: 'arrow-left', onPressed: ...),   // rond, icône seule
+    secondary: DonyBarAction(label: 'Refuser', variant: ..., onPressed: ...),
+    primary: DonyBarAction(label: 'Accepter', onPressed: ...),
+  ),
+)
+```
+
+La rangée mesure les libellés à l'échelle de texte du téléphone. S'ils ne tiennent pas (petit écran, texte agrandi), les icônes partent, puis les boutons passent sur deux lignes (`lead` retrouve son texte), puis chacun prend toute la largeur, le principal en haut. Rien ne rétrécit, rien n'est coupé.
+
 ### `DonyChip` — filtres et puces de choix
 
 Pilule de 44 de haut, choisie en bleu nuit (`cs.inverseSurface` / `cs.onInverseSurface`), sinon gris clair (`cs.surfaceContainerHighest` / `cs.onSurface`), sans contour ni ombre (contour seulement en contraste élevé). `leading` / `trailing` (icône `DonyIcon`, émoji, point rouge) et `singleLine: true` dans une rangée qui défile. Tout filtre ou puce de choix fait à la main (accueil, listes, formulaires : poids, montant, jours, contenu, dates) délègue à `DonyChip` ou en reprend exactement la forme (nouveau style lot 3b, décision du 10/12/2026 : bleu nuit aussi dans les formulaires). Aucun `BorderRadius.circular(n)` en dur avec n ≥ 10 : `test/core/design/filter_chip_guard_test.dart` le refuse.

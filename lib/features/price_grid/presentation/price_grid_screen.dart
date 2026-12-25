@@ -391,54 +391,42 @@ class _VitrineFooterState extends State<_VitrineFooter> {
     final l = context.l10n;
     final minimum = commissionMinimumFor(ActiveCurrency.current?.code);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outline)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          DonySpacing.lg,
-          DonySpacing.md,
-          DonySpacing.lg,
-          MediaQuery.paddingOf(context).bottom + DonySpacing.base,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l.priceGridVitrineCount(widget.count),
-              key: const Key('price-grid-count'),
-              textAlign: TextAlign.center,
-              style: tt.bodyMedium?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+    return DonyActionBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.priceGridVitrineCount(widget.count),
+            key: const Key('price-grid-count'),
+            textAlign: TextAlign.center,
+            style: tt.bodyMedium?.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            const SizedBox(height: DonySpacing.xs),
-            Text(
-              minimum == null
-                  ? l.priceGridCommissionNotice
-                  : l.priceGridCommissionNoticeGrid,
-              textAlign: TextAlign.center,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.xs),
+          Text(
+            minimum == null
+                ? l.priceGridCommissionNotice
+                : l.priceGridCommissionNoticeGrid,
+            textAlign: TextAlign.center,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.md),
+          ValueListenableBuilder<bool>(
+            valueListenable: _leaving,
+            builder: (context, leaving, _) => DonyButton(
+              key: const Key('price-grid-done'),
+              label: l.commonDone,
+              flat: true,
+              isLoading: leaving,
+              onPressed: _done,
             ),
-            const SizedBox(height: DonySpacing.md),
-            ValueListenableBuilder<bool>(
-              valueListenable: _leaving,
-              builder: (context, leaving, _) => DonyButton(
-                key: const Key('price-grid-done'),
-                label: l.commonDone,
-                flat: true,
-                isLoading: leaving,
-                onPressed: _done,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

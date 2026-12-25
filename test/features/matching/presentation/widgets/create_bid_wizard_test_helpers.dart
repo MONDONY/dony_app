@@ -41,21 +41,19 @@ Future<void> wizardTap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Bouton « Suivant » de la barre du bas (indépendant de la langue).
-Finder get wizardNextButton => find
-    .descendant(
-      of: find.byType(CreateBidNavBar),
-      matching: find.byType(DonyButton),
-    )
-    .last;
+/// Bouton « Suivant » de la barre du bas (indépendant de la langue et de la
+/// place des boutons : côte à côte, ou l'un sous l'autre).
+Finder get wizardNextButton => _navButton(DonyButtonVariant.primary);
+
+Finder _navButton(DonyButtonVariant variant) => find.descendant(
+  of: find.byType(CreateBidNavBar),
+  matching: find.byWidgetPredicate(
+    (w) => w is DonyButton && w.variant == variant,
+  ),
+);
 
 /// Bouton « Précédent » de la barre du bas des écrans 2 et 3.
-Finder get wizardPreviousButton => find
-    .descendant(
-      of: find.byType(CreateBidNavBar),
-      matching: find.byType(DonyButton),
-    )
-    .first;
+Finder get wizardPreviousButton => _navButton(DonyButtonVariant.secondary);
 
 Future<void> wizardNext(WidgetTester tester) =>
     wizardTap(tester, wizardNextButton);

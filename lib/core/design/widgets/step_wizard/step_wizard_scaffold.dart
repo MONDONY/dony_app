@@ -57,9 +57,6 @@ class StepWizardScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    // `paddingOf` et non `viewPadding` : clavier ouvert, la zone sûre du bas
-    // est déjà couverte, `viewPadding` garderait ~34 px de vide au-dessus.
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return PopScope(
       canPop: false,
@@ -149,21 +146,9 @@ class StepWizardScaffold extends StatelessWidget {
                 child: body,
               ),
             ),
-            DecoratedBox(
+            DonyActionBar(
               key: const Key('step-wizard-bottom-bar'),
-              decoration: BoxDecoration(
-                color: cs.surface,
-                border: Border(top: BorderSide(color: cs.outlineVariant)),
-              ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  DonySpacing.lg,
-                  DonySpacing.md,
-                  DonySpacing.lg,
-                  bottomInset + DonySpacing.md,
-                ),
-                child: SizedBox(width: double.infinity, child: bottom),
-              ),
+              child: SizedBox(width: double.infinity, child: bottom),
             ),
           ],
         ),

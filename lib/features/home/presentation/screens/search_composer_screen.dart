@@ -235,43 +235,40 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
           );
         },
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: BlocBuilder<SearchComposerBloc, SearchComposerState>(
-            buildWhen: (previous, current) =>
-                current.resultCount != previous.resultCount,
-            builder: (context, state) {
-              // Le compteur remplace la liste absente de cet écran. Il ne
-              // conditionne jamais l'activation du bouton : chercher sans
-              // compteur (comptage en échec) reste possible.
-              final label = state.resultCount == null
-                  ? l.homeComposerSearch
-                  : l.homeComposerSearchWithCount(state.resultCount!);
-              return DonyButton(
-                label: label,
-                // `context.read` et non le `state` capturé par ce
-                // `BlocBuilder` : son `buildWhen` ne rebuild que sur
-                // `resultCount`, qui peut ne jamais changer (comptage en
-                // échec, resté `null` du début à la fin) alors que les
-                // filtres, eux, ont bougé. Lire l'état au tap plutôt que celui
-                // du dernier rebuild garantit que ce sont les VRAIS derniers
-                // filtres qui reviennent, pas une capture périmée.
-                onPressed: () {
-                  final latest = context.read<SearchComposerBloc>().state;
-                  if (widget.hubStyle) {
-                    unawaited(
-                      context.read<ComposerQuickSearchCubit>().rememberCorridor(
-                        departure: latest.filters.departureCity,
-                        arrival: latest.filters.arrivalCity,
-                      ),
-                    );
-                  }
-                  context.pop(latest.filters);
-                },
-              );
-            },
-          ),
+      bottomNavigationBar: DonyActionBar(
+        child: BlocBuilder<SearchComposerBloc, SearchComposerState>(
+          buildWhen: (previous, current) =>
+              current.resultCount != previous.resultCount,
+          builder: (context, state) {
+            // Le compteur remplace la liste absente de cet écran. Il ne
+            // conditionne jamais l'activation du bouton : chercher sans
+            // compteur (comptage en échec) reste possible.
+            final label = state.resultCount == null
+                ? l.homeComposerSearch
+                : l.homeComposerSearchWithCount(state.resultCount!);
+            return DonyButton(
+              label: label,
+              // `context.read` et non le `state` capturé par ce
+              // `BlocBuilder` : son `buildWhen` ne rebuild que sur
+              // `resultCount`, qui peut ne jamais changer (comptage en
+              // échec, resté `null` du début à la fin) alors que les
+              // filtres, eux, ont bougé. Lire l'état au tap plutôt que celui
+              // du dernier rebuild garantit que ce sont les VRAIS derniers
+              // filtres qui reviennent, pas une capture périmée.
+              onPressed: () {
+                final latest = context.read<SearchComposerBloc>().state;
+                if (widget.hubStyle) {
+                  unawaited(
+                    context.read<ComposerQuickSearchCubit>().rememberCorridor(
+                      departure: latest.filters.departureCity,
+                      arrival: latest.filters.arrivalCity,
+                    ),
+                  );
+                }
+                context.pop(latest.filters);
+              },
+            );
+          },
         ),
       ),
     );

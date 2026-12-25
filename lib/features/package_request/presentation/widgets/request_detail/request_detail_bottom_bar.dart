@@ -90,7 +90,6 @@ class RequestDetailBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
     final rawPrimary = primaryButtonFor(
       l,
@@ -113,39 +112,24 @@ class RequestDetailBottomBar extends StatelessWidget {
           )
         : null;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        DonySpacing.lg,
-        DonySpacing.md,
-        DonySpacing.lg,
-        DonySpacing.md + MediaQuery.of(context).padding.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outline)),
-      ),
-      child: Row(
-        children: [
-          if (secondary != null) ...[
-            Expanded(
-              child: DonyButton(
+    return DonyActionBar(
+      child: DonyActionRow(
+        primaryFlex: 1,
+        secondary: secondary == null
+            ? null
+            : DonyBarAction(
                 label: secondary.label,
                 iconAsset: secondary.icon,
                 variant: DonyButtonVariant.secondary,
                 onPressed: busy ? null : secondary.onTap,
               ),
-            ),
-            const SizedBox(width: DonySpacing.sm),
-          ],
-          Expanded(
-            child: DonyButton(
-              label: primary.label,
-              iconAsset: primary.icon,
-              isLoading: busy && primary.enabled,
-              onPressed: busy || !primary.enabled ? null : onPrimary,
-            ),
-          ),
-        ],
+        primary: DonyBarAction(
+          label: primary.label,
+          iconAsset: primary.icon,
+          flat: false,
+          isLoading: busy && primary.enabled,
+          onPressed: busy || !primary.enabled ? null : onPrimary,
+        ),
       ),
     );
   }

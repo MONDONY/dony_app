@@ -89,6 +89,8 @@ class SummaryStep extends StatefulWidget {
     required this.notices,
     required this.onPromo,
     required this.onEdit,
+    this.promo,
+    this.onRemovePromo,
     this.negotiation = false,
     this.proposalAmount,
     this.locked,
@@ -117,6 +119,13 @@ class SummaryStep extends StatefulWidget {
   /// Avis sous le paiement ([SummaryNotices]).
   final Widget notices;
   final VoidCallback onPromo;
+
+  /// Code promo appliqué : prix d'avant barré à côté du total, ligne du code
+  /// dessous à la place de « + Code promo ».
+  final SummaryPromo? promo;
+
+  /// Croix de la ligne du code.
+  final VoidCallback? onRemovePromo;
   final void Function(CreateBidStep step) onEdit;
 
   /// Prix proposé, déjà formaté (proposition de prix seulement). Affiché à la
@@ -180,6 +189,7 @@ class _SummaryStepState extends State<SummaryStep> {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final promo = widget.promo;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,17 +267,44 @@ class _SummaryStepState extends State<SummaryStep> {
                 ),
               ),
               const SizedBox(width: DonySpacing.sm),
-              Text(
-                amount,
-                key: const Key('summary-total-amount'),
-                style: tt.headlineMedium?.copyWith(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              // Prix d'avant et nouveau prix : l'un sous l'autre quand la ligne
+              // est trop courte.
+              Flexible(
+                flex: 2,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: DonySpacing.sm,
+                  children: [
+                    if (promo?.originalTotal case final before?)
+                      Text(
+                        before,
+                        key: const Key('summary-original-total'),
+                        semanticsLabel: l.bidPromoPriceBefore(before),
+                        style: tt.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          decoration: TextDecoration.lineThrough,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    Text(
+                      amount,
+                      key: const Key('summary-total-amount'),
+                      style: tt.headlineMedium?.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          if (promo != null) ...[
+            const SizedBox(height: DonySpacing.sm),
+            _PromoLine(promo: promo, onRemove: widget.onRemovePromo),
+          ],
           const SizedBox(height: DonySpacing.xs),
         ],
         // Wrap : à grande taille de texte, « + Code promo » passe sous
@@ -292,7 +329,7 @@ class _SummaryStepState extends State<SummaryStep> {
                       onTap: () => _detailOpen.value = !open,
                     ),
                   ),
-                if (!widget.negotiation)
+                if (!widget.negotiation && promo == null)
                   _TextLink(
                     key: const Key('summary-promo-link'),
                     label: l.bidWizardPromoLink,
@@ -672,6 +709,108 @@ class _PaymentChoiceCard extends StatelessWidget {
 }
 
 /// Lien texte d'une ligne, icône et texte sur la même ligne.
+/// Code promo appliqué, prêt à afficher par [SummaryStep].
+class SummaryPromo {
+  const SummaryPromo({
+    required this.code,
+    required this.gain,
+    this.originalTotal,
+    this.saved,
+  });
+
+  final String code;
+
+  /// « 50 % de réduction sur les frais Yadony » ([promoGainLabel]).
+  final String gain;
+
+  /// Total sans le code et montant gagné, formatés. `null` : aucun gain réel,
+  /// rien n'est barré.
+  final String? originalTotal;
+  final String? saved;
+}
+
+/// Ce que fait le code, tiré du libellé du devis (« Code WELCOME10 : 10 % de
+/// réduction ») sans y répéter le code, déjà affiché à côté.
+String promoGainLabel(AppLocalizations l, String code, String? label) {
+  final text = label?.trim() ?? '';
+  final at = code.isEmpty ? -1 : text.toUpperCase().indexOf(code.toUpperCase());
+  final gain = at < 0
+      ? text
+      : text
+            .substring(at + code.length)
+            .replaceFirst(RegExp(r'^[\s:\u00A0\u202F]+'), '')
+            .trim();
+  return gain.isEmpty ? l.bidCreatePromoAppliedDefaultLabel : gain;
+}
+
+/// Ligne verte du code appliqué : code, réduction, montant gagné, croix.
+class _PromoLine extends StatelessWidget {
+  const _PromoLine({required this.promo, required this.onRemove});
+
+  final SummaryPromo promo;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('summary-promo-applied'),
+      padding: const EdgeInsets.only(left: DonySpacing.md),
+      decoration: BoxDecoration(
+        color: cs.successLight,
+        borderRadius: BorderRadius.circular(DonyRadius.field),
+      ),
+      child: Row(
+        children: [
+          DonyIcon('ticket', size: 20, color: cs.success),
+          const SizedBox(width: DonySpacing.sm),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: DonySpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (promo.code.isNotEmpty)
+                    DonyReplayMask(
+                      child: Text(
+                        promo.code,
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    promo.gain,
+                    style: tt.bodySmall?.copyWith(color: cs.success),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (promo.saved case final saved?) ...[
+            const SizedBox(width: DonySpacing.sm),
+            Text(
+              saved,
+              style: tt.labelLarge?.copyWith(
+                color: cs.success,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+          IconButton(
+            key: const Key('summary-promo-remove'),
+            tooltip: context.l10n.bidPromoRemove,
+            onPressed: onRemove,
+            icon: DonyIcon('x', size: 18, color: cs.success),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TextLink extends StatelessWidget {
   const _TextLink({
     super.key,
@@ -854,34 +993,25 @@ class SummaryBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ValueListenableBuilder<bool>(
-          valueListenable: submitting,
-          builder: (context, busy, _) => DonyButton(
-            key: const Key('summary-pay-button'),
-            label: ctaLabel,
-            isLoading: busy,
-            onPressed: busy ? null : onPay,
-            // Pas de halo : il déborderait sur le contenu qui défile.
-            flat: true,
-          ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: submitting,
+      builder: (context, busy, _) => DonyActionRow(
+        // Inactif pendant l'envoi : l'écran ne change pas sous une demande en
+        // cours.
+        lead: DonyBarAction(
+          key: const Key('summary-previous-button'),
+          label: context.l10n.bidWizardPrevious,
+          iconAsset: 'arrow-left',
+          onPressed: busy ? null : onPrevious,
         ),
-        const SizedBox(height: DonySpacing.xs),
-        // Inactif pendant l'envoi : l'écran ne change pas sous une demande
-        // en cours.
-        ValueListenableBuilder<bool>(
-          valueListenable: submitting,
-          builder: (context, busy, _) => DonyButton(
-            key: const Key('summary-previous-button'),
-            label: context.l10n.bidWizardPrevious,
-            onPressed: busy ? null : onPrevious,
-            variant: DonyButtonVariant.ghost,
-          ),
+        leadStackedVariant: DonyButtonVariant.ghost,
+        primary: DonyBarAction(
+          key: const Key('summary-pay-button'),
+          label: ctaLabel,
+          isLoading: busy,
+          onPressed: busy ? null : onPay,
         ),
-      ],
+      ),
     );
   }
 }

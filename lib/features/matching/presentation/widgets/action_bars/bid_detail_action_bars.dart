@@ -91,71 +91,44 @@ class TravelerPendingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
-      // Refuser (1/3) | Accepter (2/3), deux DonyButton de 52 px sur une ligne,
-      // puis « Poser une question » pleine largeur dessous : trois libellés ne
-      // tiennent pas côte à côte à 360 dp, on les empile (principal en haut).
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: DonyButton(
-                  label: l.bidDetailDeclineRequestButton,
-                  // Sans icône : à 360 dp, 1/3 de la ligne laisse 70 px au contenu
-                  // du bouton ; l'icône (22 px) forcerait « Refuser » / « Decline »
-                  // à rétrécir dans le FittedBox du DonyButton.
-                  variant: DonyButtonVariant.destructiveGhost,
-                  onPressed: isLoading
-                      ? null
-                      : () => _showRejectDialog(context),
-                ),
-              ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                flex: 2,
-                child: DonyButton(
-                  label: l.bidDetailAcceptRequestButton,
-                  iconAsset: 'check',
-                  variant: DonyButtonVariant.success,
-                  isLoading: isLoading,
-                  onPressed: isLoading
-                      ? null
-                      : () async {
-                          if (!await confirmBidAccept(context, bid)) {
-                            return;
-                          }
-                          if (context.mounted) dispatchBidAccept(context, bid);
-                        },
-                ),
-              ),
-            ],
-          ),
-          if (showAskQuestion) ...[
-            const SizedBox(height: DonySpacing.sm),
-            DonyButton(
-              label: l.bidDetailAskQuestionButton,
-              iconAsset: 'message-circle',
-              variant: DonyButtonVariant.secondary,
-              onPressed: isLoading
-                  ? null
-                  : () => context.read<ConversationOpenBloc>().add(
-                      PendingBidQuestionOpenRequested(bid.id),
-                    ),
-            ),
-          ],
-        ],
+    return DonyActionBar(
+      // « Poser une question » en rond, puis Refuser | Accepter, sur une ligne.
+      // Libellés trop longs pour l'écran ou texte agrandi : la question passe
+      // dessous avec son texte ([DonyActionRow]).
+      child: DonyActionRow(
+        secondaryFlex: 2,
+        primaryFlex: 3,
+        lead: showAskQuestion
+            ? DonyBarAction(
+                key: const Key('traveler-pending-ask'),
+                label: l.bidDetailAskQuestionButton,
+                iconAsset: 'message-circle',
+                onPressed: isLoading
+                    ? null
+                    : () => context.read<ConversationOpenBloc>().add(
+                        PendingBidQuestionOpenRequested(bid.id),
+                      ),
+              )
+            : null,
+        secondary: DonyBarAction(
+          label: l.bidDetailDeclineRequestButton,
+          variant: DonyButtonVariant.destructiveGhost,
+          onPressed: isLoading ? null : () => _showRejectDialog(context),
+        ),
+        primary: DonyBarAction(
+          label: l.bidDetailAcceptRequestButton,
+          iconAsset: 'check',
+          variant: DonyButtonVariant.success,
+          flat: false,
+          isLoading: isLoading,
+          onPressed: isLoading
+              ? null
+              : () async {
+                  if (!await confirmBidAccept(context, bid)) return;
+                  if (context.mounted) dispatchBidAccept(context, bid);
+                },
+        ),
       ),
     );
   }
@@ -185,16 +158,7 @@ class ConfirmPresenceBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
+    return DonyActionBar(
       child: DonyButton(
         label: context.l10n.bidDetailConfirmPresence,
         iconAsset: 'map-pin',
