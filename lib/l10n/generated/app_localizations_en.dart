@@ -31744,6 +31744,167 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String shoppingParcelDeparts(String traveler, String date) {
+    return '$traveler leaves on $date';
+  }
+
+  @override
+  String shoppingParcelExpected(String traveler, String date) {
+    return '$traveler should get it around $date';
+  }
+
+  @override
+  String shoppingParcelPickupFrom(String date) {
+    return 'Ready to collect from $date';
+  }
+
+  @override
+  String shoppingParcelPickupAfter(String date) {
+    return 'Ready to collect after $date';
+  }
+
+  @override
+  String shoppingParcelReady(String recipient) {
+    return '$recipient can collect it with their code.';
+  }
+
+  @override
+  String get shoppingParcelReadyYou => 'Collect it with your code.';
+
+  @override
+  String get shoppingParcelCopyByLine => 'Line by line';
+
+  @override
+  String get shoppingParcelCopyHelp => 'Help with copying the address';
+
+  @override
+  String shoppingParcelAddressTitle(String elide, String traveler) {
+    return '$traveler\'s address';
+  }
+
+  @override
+  String get shoppingParcelAddressTitleBare => 'Traveler\'s address';
+
+  @override
+  String get shoppingParcelPhoneRow => 'Phone, for the delivery driver';
+
+  @override
+  String shoppingParcelStepTraveler(String traveler) {
+    return 'At $traveler\'s';
+  }
+
+  @override
+  String get shoppingParcelStepDeparture => 'Departure';
+
+  @override
+  String get shoppingParcelStepPickup => 'Pickup';
+
+  @override
+  String get shoppingParcelStepPickedUp => 'Collected';
+
+  @override
+  String get shoppingParcelNumberMissing => 'Order number to add';
+
+  @override
+  String get shoppingParcelNumberAdd => 'Add';
+
+  @override
+  String shoppingParcelAtTraveler(String traveler, String city) {
+    return 'At $traveler\'s, in $city';
+  }
+
+  @override
+  String get shoppingParcelAddressAgain => 'Their address, for another order';
+
+  @override
+  String get shoppingParcelAddressOnly => 'Their address';
+
+  @override
+  String shoppingParcelToPay(String amount, String merchant) {
+    return '$amount to pay at $merchant';
+  }
+
+  @override
+  String get shoppingParcelTripTracking => 'Trip tracking';
+
+  @override
+  String get shoppingParcelCodeHint => 'Needed to collect the parcel';
+
+  @override
+  String shoppingParcelPickedBy(String recipient, String city) {
+    return 'Collected by $recipient, in $city';
+  }
+
+  @override
+  String shoppingParcelPickedByYou(String city) {
+    return 'Collected by you, in $city';
+  }
+
+  @override
+  String get shoppingParcelCodeLeaves =>
+      'The code goes out when the parcel arrives';
+
+  @override
+  String get shoppingParcelYourCode => 'With your pickup code';
+
+  @override
+  String get shoppingParcelTransportPaid => 'Transport paid';
+
+  @override
+  String shoppingParcelTransportHeld(String amount) {
+    return '$amount, on hold until delivery';
+  }
+
+  @override
+  String shoppingParcelTransportReleased(String amount) {
+    return '$amount, released at delivery';
+  }
+
+  @override
+  String get shoppingParcelTransportCash => 'Transport in cash';
+
+  @override
+  String shoppingParcelTransportCashDue(String amount) {
+    return '$amount to hand over at delivery';
+  }
+
+  @override
+  String shoppingParcelTransportCashDone(String amount) {
+    return '$amount handed over at delivery';
+  }
+
+  @override
+  String get shoppingParcelTransportToPay => 'Transport to pay';
+
+  @override
+  String get shoppingParcelLateHint => 'Wait, or cancel at no cost';
+
+  @override
+  String shoppingParcelOrders(int count, String merchant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $merchant orders',
+      one: '$merchant order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingParcelOrdersBare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: 'Your order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingParcelRecipientHint => 'Weight, contents, contact details';
+
+  @override
   String get shoppingNextTripTitle => 'This purchase did not leave with you';
 
   @override

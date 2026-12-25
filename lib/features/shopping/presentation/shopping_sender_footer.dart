@@ -74,9 +74,9 @@ class ShoppingOrderFocus {
 /// changée, la fiche est relue (une commande a pu y être enregistrée). Sans
 /// site à ouvrir, « C'est commandé » ouvre la feuille de commande.
 ///
-/// Un seul bouton : le rappel de commande de la fiche, toujours là en même
-/// temps que ce pied, porte « C'est commandé » quand le pied a un site à ouvrir
-/// (`ShoppingOrderReminderBanner.carriesOrderButton`).
+/// Un seul bouton par défaut ; [showOrdered] ajoute « C'est commandé » sous
+/// « Commander chez [marchand] », quand il y a un site à ouvrir (fiche du
+/// client).
 ///
 /// [focus] : le bouton principal est entouré d'un anneau quelques secondes
 /// (le pied est collé en bas de la fiche, toujours visible : rien à faire
@@ -88,6 +88,7 @@ class ShoppingSenderFooter extends StatelessWidget {
     this.launcher,
     this.focus,
     this.flat = false,
+    this.showOrdered = false,
   });
 
   final BidModel bid;
@@ -100,6 +101,9 @@ class ShoppingSenderFooter extends StatelessWidget {
 
   /// Sans halo, dans une barre fixe.
   final bool flat;
+
+  /// « C'est commandé », clair, sous « Commander chez [marchand] ».
+  final bool showOrdered;
 
   /// Le pied a quelque chose à proposer : colis accepté, commandes encore
   /// modifiables, aucune enregistrée. Jamais « Commander » pour un voyageur
@@ -124,17 +128,34 @@ class ShoppingSenderFooter extends StatelessWidget {
         ),
       );
     }
-    return _FocusRing(
+    final shop = _FocusRing(
       focus: focus,
       child: _ShopButton(
         bid: bid,
         uri: uri,
         launcher: launcher,
-        flat: flat,
+        // Son halo déborderait sur « C'est commandé ».
+        flat: flat || showOrdered,
         label: merchant.isEmpty
             ? l.shoppingOpenShop
             : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
       ),
+    );
+    if (!showOrdered) return shop;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        shop,
+        const SizedBox(height: DonySpacing.sm),
+        DonyButton(
+          key: const Key('shopping-footer-ordered'),
+          label: l.shoppingOrderPlaced,
+          variant: DonyButtonVariant.secondary,
+          compact: true,
+          onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
+        ),
+      ],
     );
   }
 }

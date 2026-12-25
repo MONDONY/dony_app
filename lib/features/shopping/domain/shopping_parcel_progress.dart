@@ -21,6 +21,23 @@ const _ordersFrozen = {
   ShoppingState.closed,
 };
 
+/// Statuts où la fiche d'un achat en ligne tient sur un seul écran : du colis
+/// réservé au colis remis.
+const _oneScreenStatuses = {
+  'ACCEPTED',
+  'HANDED_OVER',
+  'IN_TRANSIT',
+  'ARRIVED',
+  'COMPLETED',
+  'DELIVERED',
+};
+
+/// La fiche du client tient sur un seul écran (`ShoppingParcelBody`) : achat
+/// en ligne réservé, en route ou remis. Une demande, un refus, une annulation
+/// et tout colis ordinaire gardent la fiche commune.
+bool shoppingParcelOnOneScreen(BidModel bid) =>
+    bid.isShopping && _oneScreenStatuses.contains(bid.status);
+
 /// Étape en cours de la frise d'un colis achat en ligne, de 1 à
 /// [kShoppingParcelSteps], ou `null` : colis ordinaire, ou statut hors des
 /// rails (avant l'accord du voyageur, annulé, refusé).

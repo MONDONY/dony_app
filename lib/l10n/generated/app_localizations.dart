@@ -50666,6 +50666,234 @@ abstract class AppLocalizations {
   /// **'C\'est noté, nous prévenons {traveler}.'**
   String shoppingDeferredWaitSaved(String traveler);
 
+  /// Fiche d'un achat en ligne, sous le titre : jour de départ du voyageur. Le point final est ajouté par l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} part le {date}'**
+  String shoppingParcelDeparts(String traveler, String date);
+
+  /// Fiche d'un achat commandé, sous « En route vers … » : date estimée d'arrivée chez le voyageur. Le point final est ajouté par l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'{traveler} devrait le recevoir vers le {date}'**
+  String shoppingParcelExpected(String traveler, String date);
+
+  /// Fiche d'un achat parti avec le voyageur : premier jour de retrait. Le point final est ajouté par l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'À retirer dès le {date}'**
+  String shoppingParcelPickupFrom(String date);
+
+  /// Fiche d'un achat parti avec le voyageur, trajet sans heure d'arrivée : retrait après le départ. Le point final est ajouté par l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'À retirer après le {date}'**
+  String shoppingParcelPickupAfter(String date);
+
+  /// Fiche d'un achat arrivé : la personne qui le retire donne son code.
+  ///
+  /// In fr, this message translates to:
+  /// **'{recipient} peut le retirer avec son code.'**
+  String shoppingParcelReady(String recipient);
+
+  /// Fiche d'un achat arrivé, quand l'expéditeur le retire lui-même.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirez-le avec votre code.'**
+  String get shoppingParcelReadyYou;
+
+  /// Bouton à côté de « Tout copier » : ouvre l'adresse du voyageur, une ligne à copier à la fois. Court : côte à côte à 360 dp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne par ligne'**
+  String get shoppingParcelCopyByLine;
+
+  /// Bouton « ? » de l'adresse du voyageur : nom lu et infobulle, et titre de la feuille d'aide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide pour copier l\'adresse'**
+  String get shoppingParcelCopyHelp;
+
+  /// Feuille de l'adresse du voyageur : titre. {elide} : yes si le prénom commence par une voyelle ou un h.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse {elide, select, yes{d\'} other{de }}{traveler}'**
+  String shoppingParcelAddressTitle(String elide, String traveler);
+
+  /// Feuille de l'adresse du voyageur : titre sans prénom connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du voyageur'**
+  String get shoppingParcelAddressTitleBare;
+
+  /// Feuille de l'adresse du voyageur : libellé du numéro que le livreur appelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone, pour le livreur'**
+  String get shoppingParcelPhoneRow;
+
+  /// Rangée des quatre dates d'un achat : arrivée chez le voyageur. Très court : un quart de la largeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez {traveler}'**
+  String shoppingParcelStepTraveler(String traveler);
+
+  /// Rangée des quatre dates d'un achat : départ du voyageur. Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ'**
+  String get shoppingParcelStepDeparture;
+
+  /// Rangée des quatre dates d'un achat : retrait à l'arrivée. Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'À retirer'**
+  String get shoppingParcelStepPickup;
+
+  /// Rangée des quatre dates d'un achat : colis retiré. Très court.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré'**
+  String get shoppingParcelStepPickedUp;
+
+  /// Ligne de la commande, sans numéro : ce qui manque. À droite, « Ajouter ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de commande à ajouter'**
+  String get shoppingParcelNumberMissing;
+
+  /// Ligne de la commande sans numéro : lien court à droite, qui ouvre la commande. Lu « Ajouter le numéro ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get shoppingParcelNumberAdd;
+
+  /// Ligne de l'adresse du voyageur, une fois la commande passée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez {traveler}, à {city}'**
+  String shoppingParcelAtTraveler(String traveler, String city);
+
+  /// Sous « Chez Moussa, à Paris », tant qu'une commande peut encore être ajoutée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son adresse, pour une autre commande'**
+  String get shoppingParcelAddressAgain;
+
+  /// Sous « Chez Moussa, à Paris », quand les commandes ne bougent plus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son adresse'**
+  String get shoppingParcelAddressOnly;
+
+  /// Ligne des articles, avant la commande : ce que le client paiera à la boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} à payer à {merchant}'**
+  String shoppingParcelToPay(String amount, String merchant);
+
+  /// Ligne qui ouvre le suivi du voyageur et les lieux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi du voyage'**
+  String get shoppingParcelTripTracking;
+
+  /// Ligne du code de retrait : à quoi il sert.
+  ///
+  /// In fr, this message translates to:
+  /// **'À donner pour retirer le colis'**
+  String get shoppingParcelCodeHint;
+
+  /// Ligne de la personne qui retire le colis à l'arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré par {recipient}, à {city}'**
+  String shoppingParcelPickedBy(String recipient, String city);
+
+  /// Même ligne, quand l'expéditeur retire lui-même le colis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retiré par vous, à {city}'**
+  String shoppingParcelPickedByYou(String city);
+
+  /// Sous « Retiré par … » : quand le code de retrait est envoyé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code part à l\'arrivée du colis'**
+  String get shoppingParcelCodeLeaves;
+
+  /// Sous « Retiré par vous … ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec votre code de retrait'**
+  String get shoppingParcelYourCode;
+
+  /// Ligne du transport, payé dans l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport payé'**
+  String get shoppingParcelTransportPaid;
+
+  /// Sous « Transport payé », avant la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount}, bloqués jusqu\'à la livraison'**
+  String shoppingParcelTransportHeld(String amount);
+
+  /// Sous « Transport payé », colis livré.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount}, libérés à la livraison'**
+  String shoppingParcelTransportReleased(String amount);
+
+  /// Ligne du transport payé en espèces à la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport en espèces'**
+  String get shoppingParcelTransportCash;
+
+  /// Sous « Transport en espèces », avant la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} à remettre à la livraison'**
+  String shoppingParcelTransportCashDue(String amount);
+
+  /// Sous « Transport en espèces », colis livré.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} remis à la livraison'**
+  String shoppingParcelTransportCashDone(String amount);
+
+  /// Ligne du transport, paiement échoué ou introuvable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transport à payer'**
+  String get shoppingParcelTransportToPay;
+
+  /// Sous « Et si … livre en retard ? ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendre, ou annuler sans frais'**
+  String get shoppingParcelLateHint;
+
+  /// Ligne des commandes passées chez la boutique. Le montant suit, après une virgule.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Commande {merchant}} other{{count} commandes {merchant}}}'**
+  String shoppingParcelOrders(int count, String merchant);
+
+  /// Même ligne, sans nom de boutique.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Votre commande} other{{count} commandes}}'**
+  String shoppingParcelOrdersBare(int count);
+
+  /// Menu de la fiche d'un achat : sous « Colis et destinataire ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Poids, contenu, coordonnées'**
+  String get shoppingParcelRecipientHint;
+
   /// Voyageur, achat arrivé après son départ : titre.
   ///
   /// In fr, this message translates to:

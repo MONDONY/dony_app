@@ -10937,6 +10937,75 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingDeferredLimit': (l) => l.shoppingDeferredLimit,
   'shoppingDeferredWaitSaved': (l) =>
       l.shoppingDeferredWaitSaved(placeholderMarker('traveler')),
+  'shoppingParcelDeparts': (l) => l.shoppingParcelDeparts(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingParcelExpected': (l) => l.shoppingParcelExpected(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingParcelPickupFrom': (l) =>
+      l.shoppingParcelPickupFrom(placeholderMarker('date')),
+  'shoppingParcelPickupAfter': (l) =>
+      l.shoppingParcelPickupAfter(placeholderMarker('date')),
+  'shoppingParcelReady': (l) =>
+      l.shoppingParcelReady(placeholderMarker('recipient')),
+  'shoppingParcelReadyYou': (l) => l.shoppingParcelReadyYou,
+  'shoppingParcelCopyByLine': (l) => l.shoppingParcelCopyByLine,
+  'shoppingParcelCopyHelp': (l) => l.shoppingParcelCopyHelp,
+  'shoppingParcelAddressTitle': (l) => l.shoppingParcelAddressTitle(
+    placeholderMarker('elide'),
+    placeholderMarker('traveler'),
+  ),
+  'shoppingParcelAddressTitleBare': (l) => l.shoppingParcelAddressTitleBare,
+  'shoppingParcelPhoneRow': (l) => l.shoppingParcelPhoneRow,
+  'shoppingParcelStepTraveler': (l) =>
+      l.shoppingParcelStepTraveler(placeholderMarker('traveler')),
+  'shoppingParcelStepDeparture': (l) => l.shoppingParcelStepDeparture,
+  'shoppingParcelStepPickup': (l) => l.shoppingParcelStepPickup,
+  'shoppingParcelStepPickedUp': (l) => l.shoppingParcelStepPickedUp,
+  'shoppingParcelNumberMissing': (l) => l.shoppingParcelNumberMissing,
+  'shoppingParcelNumberAdd': (l) => l.shoppingParcelNumberAdd,
+  'shoppingParcelAtTraveler': (l) => l.shoppingParcelAtTraveler(
+    placeholderMarker('traveler'),
+    placeholderMarker('city'),
+  ),
+  'shoppingParcelAddressAgain': (l) => l.shoppingParcelAddressAgain,
+  'shoppingParcelAddressOnly': (l) => l.shoppingParcelAddressOnly,
+  'shoppingParcelToPay': (l) => l.shoppingParcelToPay(
+    placeholderMarker('amount'),
+    placeholderMarker('merchant'),
+  ),
+  'shoppingParcelTripTracking': (l) => l.shoppingParcelTripTracking,
+  'shoppingParcelCodeHint': (l) => l.shoppingParcelCodeHint,
+  'shoppingParcelPickedBy': (l) => l.shoppingParcelPickedBy(
+    placeholderMarker('recipient'),
+    placeholderMarker('city'),
+  ),
+  'shoppingParcelPickedByYou': (l) =>
+      l.shoppingParcelPickedByYou(placeholderMarker('city')),
+  'shoppingParcelCodeLeaves': (l) => l.shoppingParcelCodeLeaves,
+  'shoppingParcelYourCode': (l) => l.shoppingParcelYourCode,
+  'shoppingParcelTransportPaid': (l) => l.shoppingParcelTransportPaid,
+  'shoppingParcelTransportHeld': (l) =>
+      l.shoppingParcelTransportHeld(placeholderMarker('amount')),
+  'shoppingParcelTransportReleased': (l) =>
+      l.shoppingParcelTransportReleased(placeholderMarker('amount')),
+  'shoppingParcelTransportCash': (l) => l.shoppingParcelTransportCash,
+  'shoppingParcelTransportCashDue': (l) =>
+      l.shoppingParcelTransportCashDue(placeholderMarker('amount')),
+  'shoppingParcelTransportCashDone': (l) =>
+      l.shoppingParcelTransportCashDone(placeholderMarker('amount')),
+  'shoppingParcelTransportToPay': (l) => l.shoppingParcelTransportToPay,
+  'shoppingParcelLateHint': (l) => l.shoppingParcelLateHint,
+  'shoppingParcelOrders': (l) => l.shoppingParcelOrders(
+    intPlaceholderValue,
+    placeholderMarker('merchant'),
+  ),
+  'shoppingParcelOrdersBare': (l) =>
+      l.shoppingParcelOrdersBare(intPlaceholderValue),
+  'shoppingParcelRecipientHint': (l) => l.shoppingParcelRecipientHint,
   'shoppingNextTripTitle': (l) => l.shoppingNextTripTitle,
   'shoppingNextTripWaiting': (l) =>
       l.shoppingNextTripWaiting(placeholderMarker('sender')),
@@ -12404,6 +12473,22 @@ const textParameters = <String, List<String>>{
   'shoppingDeferredWaiting': ['traveler'],
   'shoppingDeferredPickup': ['traveler'],
   'shoppingDeferredWaitSaved': ['traveler'],
+  'shoppingParcelDeparts': ['traveler', 'date'],
+  'shoppingParcelExpected': ['traveler', 'date'],
+  'shoppingParcelPickupFrom': ['date'],
+  'shoppingParcelPickupAfter': ['date'],
+  'shoppingParcelReady': ['recipient'],
+  'shoppingParcelAddressTitle': ['elide', 'traveler'],
+  'shoppingParcelStepTraveler': ['traveler'],
+  'shoppingParcelAtTraveler': ['traveler', 'city'],
+  'shoppingParcelToPay': ['amount', 'merchant'],
+  'shoppingParcelPickedBy': ['recipient', 'city'],
+  'shoppingParcelPickedByYou': ['city'],
+  'shoppingParcelTransportHeld': ['amount'],
+  'shoppingParcelTransportReleased': ['amount'],
+  'shoppingParcelTransportCashDue': ['amount'],
+  'shoppingParcelTransportCashDone': ['amount'],
+  'shoppingParcelOrders': ['merchant'],
   'shoppingNextTripWaiting': ['sender'],
   'shoppingNextTripNotChosen': ['sender'],
   'shoppingNextTripNone': ['sender', 'city'],

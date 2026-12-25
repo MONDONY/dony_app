@@ -2188,9 +2188,16 @@ abstract final class AnalyticsEvents {
   /// embarquée reconnue par son nom ; absent sinon), `field`
   /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
   /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
-  /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
-  /// marchand, clavier ouvert).
+  /// carte « Livrer chez » ; `sheet` : feuille « Adresse de … » de la fiche du
+  /// colis ; `keyboard_bar` : barre de copie du site marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
+
+  /// Ligne touchée dans la fiche d'un achat en ligne, côté client
+  /// (`ShoppingParcelLines`). Propriétés `line` (nom technique de la ligne :
+  /// `order`, `order_number`, `address`, `reception`, `items`, `tracking`,
+  /// `places`, `pickup_code`, `recipient`, `transport`, `late`) et `merchant`.
+  /// Jamais un nom, une adresse, un numéro, un article ni un montant.
+  static const shoppingParcelLineOpened = 'shopping_parcel_line_opened';
 
   /// Article coché ou décoché dans « Mettez ces articles dans le panier », sur
   /// le site ouvert pour commander un colis (`ShoppingCartChecksCubit`).

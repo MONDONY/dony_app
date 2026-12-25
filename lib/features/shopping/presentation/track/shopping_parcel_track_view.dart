@@ -255,6 +255,14 @@ class _Line extends StatelessWidget {
   }
 }
 
+/// « Et si Zara livre en retard ? », « … le marchand … » sans nom connu.
+String shoppingLateQuestion(AppLocalizations l, BidModel bid) {
+  final merchant = bid.shopping?.merchantName.trim() ?? '';
+  return l.shoppingLateTitle(
+    merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
+  );
+}
+
 /// « Et si Zara livre en retard ? » : la question que se pose tout le monde
 /// après avoir commandé, avec sa réponse, tant que l'achat n'est pas reçu.
 class ShoppingLateCard extends StatelessWidget {
@@ -274,7 +282,6 @@ class ShoppingLateCard extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final merchant = bid.shopping?.merchantName.trim() ?? '';
     return DonyCard(
       key: const Key('shopping-late-card'),
       child: Row(
@@ -289,9 +296,7 @@ class ShoppingLateCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l.shoppingLateTitle(
-                    merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
-                  ),
+                  shoppingLateQuestion(l, bid),
                   style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: DonySpacing.xs),
