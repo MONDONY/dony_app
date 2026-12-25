@@ -17,6 +17,7 @@ class DonyAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DonyAppBar({
     super.key,
     required this.title,
+    this.subtitle,
     this.variant = DonyAppBarVariant.compact,
     this.onBack,
     this.showBackButton = true,
@@ -32,6 +33,9 @@ class DonyAppBar extends StatelessWidget implements PreferredSizeWidget {
        );
 
   final String title;
+
+  /// Ligne courte sous le titre (« Paris vers Abidjan, mar. 5 janv. »).
+  final String? subtitle;
   final DonyAppBarVariant variant;
   final VoidCallback? onBack;
   final bool showBackButton;
@@ -61,14 +65,35 @@ class DonyAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final heading = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tt.headlineMedium,
+    );
 
     return AppBar(
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: tt.headlineMedium,
-      ),
+      title: subtitle == null
+          ? heading
+          : Column(
+              crossAxisAlignment: centerTitle
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                heading,
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    height: 1.3,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
       centerTitle: centerTitle,
       scrolledUnderElevation: 0,
       leading: showBackButton

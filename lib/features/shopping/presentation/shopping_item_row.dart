@@ -74,7 +74,7 @@ class ShoppingItemRow extends StatelessWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        _Thumbnail(path: item.localImagePath, size: _thumb),
+        ShoppingLocalThumbnail(path: item.localImagePath, size: _thumb),
         const SizedBox(width: DonySpacing.md),
         Expanded(
           child: Column(
@@ -269,8 +269,12 @@ class ShoppingMoreItemsLink extends StatelessWidget {
 
 /// Vignette de l'image gardée sur le téléphone, ou une icône sans image
 /// (jamais téléchargée, ou déjà effacée).
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.path, required this.size});
+class ShoppingLocalThumbnail extends StatelessWidget {
+  const ShoppingLocalThumbnail({
+    super.key,
+    required this.path,
+    required this.size,
+  });
 
   final String? path;
   final double size;

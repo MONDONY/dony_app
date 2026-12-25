@@ -28,8 +28,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 ///   ([cartChecks]) ;
 /// - voyageur choisi ([ShoppingTripChoiceStore], gardé dans le même coffre
 ///   que la liste) et ville de livraison ([destinationMemory]) ;
-/// - poids, destinataire et moyen de paiement réglés sur « Réserver »
-///   ([ShoppingReservationMemory]) ;
+/// - poids, destinataire et moyen de paiement réglés sur « Réserver », et
+///   ceux de la dernière demande partie ([ShoppingReservationMemory]) ;
 /// - étapes d'achat déjà mesurées ([ShoppingReachedLog]) ;
 /// - rappel de paiement du site marchand déjà vu ([bannerMemory], clé Hive
 ///   `shopping_payment_reminder_seen` comprise ; nul si la mémoire n'est pas

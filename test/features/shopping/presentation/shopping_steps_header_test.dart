@@ -70,6 +70,68 @@ void main() {
     expect(checks, findsOneWidget);
   });
 
+  group('avancée dans « Réserver »', () {
+    final primary = AppTheme.light().colorScheme.primary;
+    final segments = find.byWidgetPredicate(
+      (w) => '${w.key}'.contains('shopping-step-segment-'),
+    );
+    Color? segment(WidgetTester tester, int i) =>
+        (tester
+                    .widget<AnimatedContainer>(
+                      find.byKey(Key('shopping-step-segment-$i')),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color;
+
+    testWidgets('deux segments sur quatre, à la place de sa barre', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ShoppingStepsBar(
+          step: ShoppingJourneyStep.reserve,
+          progress: (filled: 2, total: 4),
+        ),
+      );
+      expect(segments, findsNWidgets(4));
+      expect(segment(tester, 0), primary);
+      expect(segment(tester, 1), primary);
+      expect(segment(tester, 2), isNot(primary));
+      expect(segment(tester, 3), isNot(primary));
+      expect(find.byKey(const Key('shopping-step-bar-1')), findsNothing);
+      expect(barColor(tester, 0), primary);
+      expect(barColor(tester, 2), isNot(primary));
+      // Assez large pour se lire : plus que ses voisines.
+      expect(
+        tester
+                .getTopRight(find.byKey(const Key('shopping-step-segment-3')))
+                .dx -
+            tester
+                .getTopLeft(find.byKey(const Key('shopping-step-segment-0')))
+                .dx,
+        greaterThan(
+          tester.getSize(find.byKey(const Key('shopping-step-bar-0'))).width,
+        ),
+      );
+    });
+
+    testWidgets('sans avancée : trois barres égales, comme avant', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ShoppingStepsBar(step: ShoppingJourneyStep.reserve),
+      );
+      expect(segments, findsNothing);
+      final widths = {
+        for (var i = 0; i < 3; i++)
+          tester.getSize(find.byKey(Key('shopping-step-bar-$i'))).width,
+      };
+      expect(widths, hasLength(1));
+    });
+  });
+
   testWidgets('étape en cours en gras, les autres non', (tester) async {
     await pump(
       tester,
@@ -155,19 +217,31 @@ void main() {
   ) async {
     for (final locale in [AppL10n.fr, AppL10n.en]) {
       for (final scale in [1.0, 1.3, 2.0]) {
-        for (final done in [false, true]) {
-          await pump(
-            tester,
-            ShoppingStepsBar(step: ShoppingJourneyStep.order, done: done),
-            locale: locale,
-            width: 360,
-            textScale: scale,
-          );
-          final reason = '$locale, texte à $scale, fait : $done';
-          expect(tester.takeException(), isNull, reason: reason);
+        for (final (reason, bar) in const [
+          ('en cours', ShoppingStepsBar(step: ShoppingJourneyStep.order)),
+          (
+            'fait',
+            ShoppingStepsBar(step: ShoppingJourneyStep.order, done: true),
+          ),
+          (
+            'avancée',
+            ShoppingStepsBar(
+              step: ShoppingJourneyStep.reserve,
+              progress: (filled: 1, total: 4),
+            ),
+          ),
+        ]) {
+          await pump(tester, bar, locale: locale, width: 360, textScale: scale);
+          expect(tester.takeException(), isNull, reason: '$locale $reason');
           for (final text in find.byType(RichText).evaluate()) {
             final paragraph = text.renderObject! as RenderParagraph;
-            expect(paragraph.didExceedMaxLines, isFalse, reason: reason);
+            expect(
+              paragraph.didExceedMaxLines,
+              isFalse,
+              reason:
+                  '$locale, texte à $scale, $reason : '
+                  '${paragraph.text.toPlainText()}',
+            );
           }
         }
       }

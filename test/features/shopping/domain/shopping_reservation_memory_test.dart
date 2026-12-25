@@ -33,8 +33,36 @@ void main() {
 
   test('vidée au changement de compte', () {
     ShoppingReservationMemory.update('zara', (c) => c.copyWith(recipient: awa));
+    ShoppingReservationMemory.rememberSent(
+      'CI',
+      recipient: awa,
+      method: BidPaymentMethod.cash,
+    );
     resetShoppingSessionMemory();
     expect(ShoppingReservationMemory.of('zara').recipient, isNull);
+    expect(ShoppingReservationMemory.sentTo('CI'), isNull);
+  });
+
+  test('demande partie : la personne et le moyen, par pays d arrivée', () {
+    expect(ShoppingReservationMemory.sentTo('CI'), isNull);
+    ShoppingReservationMemory.rememberSent(
+      'ci',
+      recipient: awa,
+      method: BidPaymentMethod.cash,
+    );
+    // Oublier une liste ne touche pas à ce qui sert aux suivantes.
+    ShoppingReservationMemory.forget('zara');
+    final sent = ShoppingReservationMemory.sentTo('CI');
+    expect((sent?.recipient, sent?.method), (awa, BidPaymentMethod.cash));
+    expect(ShoppingReservationMemory.sentTo('SN'), isNull);
+    // Pays d'arrivée inconnu : rien à retenir.
+    ShoppingReservationMemory.rememberSent(
+      null,
+      recipient: awa,
+      method: BidPaymentMethod.cash,
+    );
+    expect(ShoppingReservationMemory.sentTo(null), isNull);
+    expect('$sent', isNot(contains('Awa')));
   });
 
   test('ni nom, ni numéro, ni compte dans un journal', () {
