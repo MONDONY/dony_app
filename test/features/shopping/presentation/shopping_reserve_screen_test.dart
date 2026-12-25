@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/active_rates.dart';
+import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -16,11 +17,15 @@ import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/kyc/bloc/kyc_bloc.dart';
 import 'package:dony/features/kyc/bloc/kyc_event.dart';
 import 'package:dony/features/kyc/bloc/kyc_state.dart';
+import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_negotiation.dart';
+import 'package:dony/features/matching/data/models/mobile_money_network.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
+import 'package:dony/features/recipients/data/models/recipient.dart';
 import 'package:dony/features/recipients/data/repositories/recipient_invitation_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
@@ -29,8 +34,10 @@ import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/presentation/reserve/reserve_cards.dart';
 import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,7 +70,10 @@ class _FakeRecipientEvent extends Fake implements RecipientEvent {}
 class _MockInvitationRepo extends Mock
     implements RecipientInvitationRepository {}
 
+class _MockAnnouncements extends Mock implements AnnouncementRepository {}
+
 void main() {
+  late _MockAnnouncements announcements;
   late _MockNegotiations negotiations;
   late _MockAnalytics analytics;
   late _MockRecipientBloc recipientBloc;
@@ -81,6 +91,10 @@ void main() {
   });
 
   setUp(() async {
+    announcements = _MockAnnouncements();
+    when(
+      () => announcements.getAnnouncementDetail(any()),
+    ).thenThrow(Exception('hors ligne'));
     negotiations = _MockNegotiations();
     analytics = _MockAnalytics();
     recipientBloc = _MockRecipientBloc();
@@ -100,6 +114,10 @@ void main() {
     final invitations = _MockInvitationRepo();
     when(() => invitations.parcelDesignationOffered).thenReturn(false);
     getIt
+      ..registerSingleton<AnalyticsService>(analytics)
+      ..registerFactory<TripMobileMoneyNetworksCubit>(
+        () => TripMobileMoneyNetworksCubit(announcements),
+      )
       ..registerSingleton<RecipientInvitationRepository>(invitations)
       ..registerFactory<ShoppingProposalCubit>(
         () => ShoppingProposalCubit(negotiations, _MockShopping(), analytics),
@@ -178,13 +196,15 @@ void main() {
     UserModel? user,
     Locale locale = AppL10n.fr,
     double width = 400,
+    double height = 1400,
     double textScale = 1,
+    ThemeData? theme,
   }) async {
-    phone(tester, width: width);
+    phone(tester, width: width, height: height);
     await tester.pumpWidget(
       signedIn(
         MaterialApp(
-          theme: AppTheme.light(),
+          theme: theme ?? AppTheme.light(),
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -254,8 +274,9 @@ void main() {
 
   Finder k(String key) => find.byKey(Key(key));
   final send = k('shopping-reserve-send');
-  bool enabled(WidgetTester tester) =>
-      tester.widget<DonyButton>(send).onPressed != null;
+  final next = k('shopping-reserve-next');
+  bool enabled(WidgetTester tester, Finder button) =>
+      tester.widget<DonyButton>(button).onPressed != null;
   String textOf(WidgetTester tester, String key) =>
       tester.widget<Text>(k(key)).data!.replaceAll('\u00A0', ' ');
 
@@ -265,53 +286,285 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tout est rempli : le bouton est actif dès l ouverture', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pump(tester);
-    expect(find.bySemanticsLabel('Étape 2 sur 3 : Réserver'), findsOneWidget);
-    expect(find.text('Réserver Moussa'), findsNWidgets(2));
-    expect(
-      find.text('Paris vers Abidjan, départ mar. 5 janv.'),
-      findsOneWidget,
+  /// « Continuer », [times] fois.
+  Future<void> go(WidgetTester tester, [int times = 1]) async {
+    for (var i = 0; i < times; i++) {
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  /// Une demande est déjà partie vers la Côte d'Ivoire : l'écran s'ouvre sur
+  /// la relecture.
+  void alreadySent({
+    ShoppingRecipient recipient = const ShoppingRecipient.person(
+      name: 'Fatou Koné',
+      phone: '+2250700000012',
+    ),
+    BidPaymentMethod method = BidPaymentMethod.stripe,
+  }) => ShoppingReservationMemory.rememberSent(
+    'CI',
+    recipient: recipient,
+    method: method,
+  );
+
+  group('les quatre étapes', () {
+    testWidgets('le colis d abord : la liste et le poids, rien d autre', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(find.bySemanticsLabel('Étape 2 sur 3 : Réserver'), findsOneWidget);
+      expect(find.text('Réserver Moussa'), findsOneWidget);
+      expect(find.text('Paris vers Abidjan, mar. 5 janv.'), findsOneWidget);
+      expect(find.text('Que transporte Moussa ?'), findsOneWidget);
+      expect(find.text('1 sur 4'), findsOneWidget);
+      expect(
+        tester.widget<ShoppingStepsBar>(find.byType(ShoppingStepsBar)).progress,
+        (filled: 1, total: 4),
+      );
+      expect(find.text('Ma liste chez Zara'), findsOneWidget);
+      expect(find.text('Taille M'), findsOneWidget);
+      expect(find.textContaining('39,95'), findsOneWidget);
+      expect(find.text("D'après vos articles"), findsOneWidget);
+      expect(textOf(tester, 'bid-weight-value'), '1,5 kg');
+      expect(k('shopping-reserve-note'), findsNothing);
+      expect(send, findsNothing);
+      expect(enabled(tester, next), isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('la personne, le paiement, puis la relecture', (tester) async {
+      await pump(tester);
+      await go(tester);
+      expect(find.text('Qui récupère le colis à Abidjan ?'), findsOneWidget);
+      expect(find.text('2 sur 4'), findsOneWidget);
+      expect(find.text('Moi, Awa Koné'), findsOneWidget);
+      expect(find.text('+2250708123456'), findsOneWidget);
+      expect(k('shopping-reserve-recipient-name'), findsNothing);
+
+      await go(tester);
+      expect(find.text('Comment payer le transport ?'), findsOneWidget);
+      expect(find.text('3 sur 4'), findsOneWidget);
+      expect(find.text('Transport, 1,5 kg, frais compris'), findsOneWidget);
+      expect(textOf(tester, 'shopping-reserve-price'), '32,10 €');
+      expect(find.text('Vous ne payez rien maintenant.'), findsOneWidget);
+
+      await go(tester);
+      expect(find.text('Vérifiez et envoyez'), findsOneWidget);
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(
+        textOf(tester, 'shopping-reserve-parcel'),
+        'Zara, 2 articles, 1,5 kg',
+      );
+      expect(find.text('Remis à Abidjan à'), findsOneWidget);
+      expect(textOf(tester, 'shopping-reserve-recipient'), 'Moi, Awa Koné');
+      expect(
+        textOf(tester, 'shopping-reserve-method'),
+        'Par carte, après son accord',
+      );
+      expect(textOf(tester, 'shopping-reserve-items-total'), '75,90 €');
+      expect(textOf(tester, 'shopping-reserve-transport'), '32,10 €');
+      expect(textOf(tester, 'shopping-reserve-total'), '108 €');
+      expect(next, findsNothing);
+      expect(find.text('Envoyer à Moussa'), findsOneWidget);
+      expect(enabled(tester, send), isTrue);
+      expect(find.byType(CustomsNoticeCard), findsNothing);
+      // Lue avant d'envoyer : au-dessus du bouton, jamais dans ce qui défile.
+      expect(
+        find.text(
+          "En envoyant, vous confirmez : rien d'interdit, et la douane à votre "
+          'charge.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: k('shopping-reserve-customs-line'),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('retour du téléphone et flèche : l étape d avant, puis on '
+        'quitte', (tester) async {
+      await pumpPushed(tester);
+      await go(tester, 3);
+      await back(tester);
+      expect(find.text('3 sur 4'), findsOneWidget);
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('2 sur 4'), findsOneWidget);
+      await back(tester);
+      expect(find.text('1 sur 4'), findsOneWidget);
+      await back(tester);
+      expect(find.byType(ShoppingReserveScreen), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('la flèche de la première étape quitte aussi', (tester) async {
+      await pumpPushed(tester);
+      await tester.tap(find.byType(DonyAppBarBackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(ShoppingReserveScreen), findsNothing);
+    });
+
+    testWidgets(
+      'iPhone : glisser depuis le bord ramène à l étape d avant',
+      (tester) async {
+        await pump(tester);
+        await go(tester);
+        await tester.flingFrom(const Offset(4, 700), const Offset(220, 0), 900);
+        await tester.pumpAndSettle();
+        expect(find.text('1 sur 4'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
-    expect(find.text('Ma liste chez Zara'), findsOneWidget);
-    expect(find.text("D'après vos articles"), findsOneWidget);
-    expect(textOf(tester, 'bid-weight-value'), '1,5 kg');
-    expect(find.text('Remis à Abidjan à'), findsOneWidget);
-    expect(textOf(tester, 'shopping-reserve-recipient'), 'Moi, Awa Koné');
-    expect(
-      textOf(tester, 'shopping-reserve-method'),
-      'Par carte, quand Moussa aura accepté',
-    );
-    expect(textOf(tester, 'shopping-reserve-items-total'), '75,90 €');
-    expect(textOf(tester, 'shopping-reserve-transport'), '32,10 €');
-    expect(textOf(tester, 'shopping-reserve-total'), '108 €');
-    // La carte du voyageur annonce 20 €/kg, sans les frais.
-    expect(find.text('Frais de service Yadony inclus'), findsOneWidget);
-    expect(
-      find.text(
-        "En réservant, vous confirmez : rien d'interdit, et la douane (taxe ou "
-        'saisie) à votre charge.',
-      ),
-      findsOneWidget,
-    );
-    // Lue avant d'envoyer : au-dessus du bouton, jamais dans ce qui défile.
-    expect(
-      find.ancestor(
-        of: k('shopping-reserve-customs-line'),
-        matching: find.byType(ListView),
-      ),
-      findsNothing,
-    );
-    expect(find.byType(CustomsNoticeCard), findsNothing);
-    expect(
-      textOf(tester, 'shopping-reserve-note'),
-      'Vous ne payez rien maintenant.',
-    );
-    expect(enabled(tester), isTrue);
-    handle.dispose();
+
+    testWidgets('chaque ligne de la relecture se corrige, puis on y revient', (
+      tester,
+    ) async {
+      allowCash();
+      await pump(tester);
+      await go(tester, 3);
+
+      await tap(tester, 'shopping-reserve-review-parcel');
+      expect(find.text('1 sur 4'), findsOneWidget);
+      await tap(tester, 'bid-weight-increment');
+      await go(tester);
+      expect(
+        textOf(tester, 'shopping-reserve-parcel'),
+        'Zara, 2 articles, 2 kg',
+      );
+      expect(textOf(tester, 'shopping-reserve-total'), '118,70 €');
+
+      await tap(tester, 'shopping-reserve-review-method');
+      await tap(tester, 'shopping-reserve-method-CASH');
+      await go(tester);
+      expect(
+        textOf(tester, 'shopping-reserve-method'),
+        'En espèces, à la livraison',
+      );
+
+      await tap(tester, 'shopping-reserve-review-recipient');
+      expect(find.text('2 sur 4'), findsOneWidget);
+      // Le retour aussi ramène à la relecture.
+      await back(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
+    });
+
+    testWidgets('petit écran : chaque étape s ouvre en haut de page', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        args: argsOf(items: [for (var i = 0; i < 9; i++) reserveItem('$i')]),
+        user: reserveUser(country: 'FR'),
+        width: 360,
+        height: 640,
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -900),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1 sur 4').hitTestable(), findsNothing);
+      await go(tester);
+      expect(find.text('2 sur 4').hitTestable(), findsOneWidget);
+    });
+
+    // « Continuer » et « Envoyer » sont au même endroit.
+    testWidgets('double appui : une seule étape, et rien ne part sans '
+        'relecture', (tester) async {
+      stubSent();
+      await pump(tester);
+      Future<void> doubleTap() async {
+        final at = tester.getCenter(next);
+        await tester.tapAt(at);
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.tapAt(at);
+        await tester.pumpAndSettle();
+      }
+
+      await doubleTap();
+      expect(find.text('2 sur 4'), findsOneWidget);
+      await doubleTap();
+      expect(find.text('3 sur 4'), findsOneWidget);
+      await doubleTap();
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(opened, isEmpty);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(opened, ['bid-1']);
+    });
+
+    testWidgets('chaque étape affichée est mesurée, sans rien de personnel', (
+      tester,
+    ) async {
+      await pump(tester);
+      await go(tester, 3);
+      await back(tester);
+      final sent = verify(
+        () => analytics.logEvent(
+          AnalyticsEvents.shoppingReserveStepViewed,
+          properties: captureAny(named: 'properties'),
+        ),
+      ).captured;
+      expect(sent, [
+        for (final step in [1, 2, 3, 4, 3]) {'step': step, 'merchant': 'zara'},
+      ]);
+    });
+  });
+
+  group('deuxième demande de la session', () {
+    testWidgets('la relecture d abord, déjà remplie : un seul toucher', (
+      tester,
+    ) async {
+      alreadySent();
+      stubSent();
+      await pump(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(textOf(tester, 'shopping-reserve-recipient'), 'Fatou Koné');
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(opened, ['bid-1']);
+    });
+
+    testWidgets('envoi réussi : la suivante s ouvre sur la relecture', (
+      tester,
+    ) async {
+      stubSent();
+      await pump(tester);
+      await go(tester, 3);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
+    });
+
+    testWidgets('une ligne se corrige : les champs du proche sont remplis', (
+      tester,
+    ) async {
+      alreadySent();
+      await pump(tester);
+      await tap(tester, 'shopping-reserve-review-recipient');
+      TextField field(String key) => tester.widget<TextField>(k(key));
+      expect(
+        field('shopping-reserve-recipient-name').controller!.text,
+        'Fatou Koné',
+      );
+      expect(
+        field('shopping-reserve-recipient-phone').controller!.text,
+        '+2250700000012',
+      );
+    });
   });
 
   testWidgets('la demande part une seule fois, sans aucun paiement', (
@@ -320,6 +573,7 @@ void main() {
     final answer = Completer<BidNegotiation>();
     stubPropose(() => answer.future);
     await pump(tester);
+    await go(tester, 3);
     await tester.tap(send);
     await tester.pump();
     await tester.tap(send, warnIfMissed: false);
@@ -360,92 +614,144 @@ void main() {
     expect('$sent', isNot(contains('Awa')));
   });
 
-  testWidgets('client d un autre pays : le bouton demande qui récupère', (
-    tester,
-  ) async {
-    stubSent();
-    await pump(tester, user: reserveUser(country: 'FR'));
-    expect(textOf(tester, 'shopping-reserve-recipient'), 'À indiquer');
-    expect(
-      textOf(tester, 'shopping-reserve-note'),
-      "Dites d'abord qui récupère le colis.",
-    );
-    await tester.tap(send);
-    await tester.pumpAndSettle();
-    expect(find.text('Qui récupère le colis à Abidjan ?'), findsOneWidget);
-    expect(opened, isEmpty);
+  group('la personne', () {
+    testWidgets('client d un autre pays : un proche à indiquer, champ par '
+        'champ', (tester) async {
+      stubSent();
+      await pump(tester, user: reserveUser(country: 'FR'));
+      await go(tester);
+      expect(find.text('Un proche'), findsOneWidget);
+      expect(
+        textOf(tester, 'shopping-reserve-note'),
+        'Indiquez son prénom et son nom.',
+      );
+      expect(enabled(tester, next), isFalse);
+      await tester.enterText(
+        k('shopping-reserve-recipient-name'),
+        'Ibrahim Koné',
+      );
+      await tester.enterText(k('shopping-reserve-recipient-phone'), '12');
+      await tester.pumpAndSettle();
+      expect(
+        textOf(tester, 'shopping-reserve-note'),
+        'Indiquez son numéro de téléphone complet.',
+      );
+      expect(enabled(tester, next), isFalse);
+      await tester.enterText(
+        k('shopping-reserve-recipient-phone'),
+        '0544210987',
+      );
+      await tester.pumpAndSettle();
+      expect(k('shopping-reserve-note'), findsNothing);
+      await go(tester, 2);
 
-    DonyButton validate() =>
-        tester.widget<DonyButton>(k('shopping-reserve-recipient-validate'));
-    expect(validate().onPressed, isNull);
-    await tester.enterText(k('recipient-step-name-field'), 'Ibrahim Koné');
-    await tester.enterText(k('recipient-step-phone-field'), '12');
-    await tester.pumpAndSettle();
-    expect(validate().onPressed, isNull);
-    await tester.enterText(k('recipient-step-phone-field'), '0544210987');
-    await tester.pumpAndSettle();
-    await tap(tester, 'shopping-reserve-recipient-validate');
+      expect(textOf(tester, 'shopping-reserve-recipient'), 'Ibrahim Koné');
+      expect(
+        find.ancestor(
+          of: k('shopping-reserve-recipient'),
+          matching: find.byType(DonyReplayMask),
+        ),
+        findsWidgets,
+      );
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      verify(
+        () => negotiations.propose(
+          announcementId: any(named: 'announcementId'),
+          weightKg: any(named: 'weightKg'),
+          description: any(named: 'description'),
+          contentCategory: any(named: 'contentCategory'),
+          recipientName: 'Ibrahim Koné',
+          recipientPhone: '+2250544210987',
+          proposedTotalEur: any(named: 'proposedTotalEur'),
+          paymentMethod: any(named: 'paymentMethod'),
+          parcelValue: any(named: 'parcelValue'),
+          customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+          shopping: any(named: 'shopping'),
+        ),
+      ).called(1);
+    });
 
-    expect(textOf(tester, 'shopping-reserve-recipient'), 'Ibrahim Koné');
-    expect(
-      find.ancestor(
-        of: k('shopping-reserve-recipient'),
-        matching: find.byType(DonyReplayMask),
-      ),
-      findsWidgets,
-    );
-    await tester.tap(send);
-    await tester.pumpAndSettle();
-    verify(
-      () => negotiations.propose(
-        announcementId: any(named: 'announcementId'),
-        weightKg: any(named: 'weightKg'),
-        description: any(named: 'description'),
-        contentCategory: any(named: 'contentCategory'),
-        recipientName: 'Ibrahim Koné',
-        recipientPhone: '+2250544210987',
-        proposedTotalEur: any(named: 'proposedTotalEur'),
-        paymentMethod: any(named: 'paymentMethod'),
-        parcelValue: any(named: 'parcelValue'),
-        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
-        shopping: any(named: 'shopping'),
-      ),
-    ).called(1);
-  });
+    testWidgets('un proche tapé au format local est gardé dans le carnet', (
+      tester,
+    ) async {
+      when(
+        () => recipientBloc.state,
+      ).thenReturn(const RecipientState(loaded: true));
+      await pump(tester, user: reserveUser(country: 'FR'));
+      await go(tester);
+      await tester.enterText(
+        k('shopping-reserve-recipient-name'),
+        'Ibrahim Koné',
+      );
+      // Le champ garde le focus jusqu'à « Continuer ».
+      await tester.enterText(
+        k('shopping-reserve-recipient-phone'),
+        '0544210987',
+      );
+      await tester.pumpAndSettle();
+      await go(tester);
+      final saved = verify(
+        () => recipientBloc.add(captureAny()),
+      ).captured.whereType<RecipientCreated>();
+      expect(saved.single.phoneE164, '+2250544210987');
+      expect(saved.single.fullName, 'Ibrahim Koné');
+    });
 
-  testWidgets('un proche tapé au format local est gardé dans le carnet', (
-    tester,
-  ) async {
-    when(
-      () => recipientBloc.state,
-    ).thenReturn(const RecipientState(loaded: true));
-    await pump(tester, user: reserveUser(country: 'FR'));
-    await tester.tap(send);
-    await tester.pumpAndSettle();
-    await tester.enterText(k('recipient-step-name-field'), 'Ibrahim Koné');
-    // Le champ garde le focus jusqu'à « Valider ».
-    await tester.enterText(k('recipient-step-phone-field'), '0544210987');
-    await tester.pumpAndSettle();
-    await tap(tester, 'shopping-reserve-recipient-validate');
-    final saved = verify(
-      () => recipientBloc.add(captureAny()),
-    ).captured.whereType<RecipientCreated>();
-    expect(saved.single.phoneE164, '+2250544210987');
-    expect(saved.single.fullName, 'Ibrahim Koné');
-  });
+    testWidgets('« Moi », un proche, puis « Moi » : le choix suit', (
+      tester,
+    ) async {
+      await pump(tester);
+      await go(tester);
+      await tap(tester, 'shopping-reserve-recipient-other');
+      expect(k('shopping-reserve-recipient-name'), findsOneWidget);
+      expect(enabled(tester, next), isFalse);
+      await tap(tester, 'shopping-reserve-recipient-me');
+      expect(k('shopping-reserve-recipient-name'), findsNothing);
+      await go(tester, 2);
+      expect(textOf(tester, 'shopping-reserve-recipient'), 'Moi, Awa Koné');
+    });
 
-  testWidgets('« Moi » puis un proche : la feuille garde le choix', (
-    tester,
-  ) async {
-    await pump(tester);
-    await tap(tester, 'shopping-reserve-change-recipient');
-    expect(find.text('+2250708123456'), findsOneWidget);
-    expect(k('recipient-step-name-field'), findsNothing);
-    await tap(tester, 'shopping-reserve-recipient-other');
-    expect(k('recipient-step-name-field'), findsOneWidget);
-    await tap(tester, 'shopping-reserve-recipient-me');
-    await tap(tester, 'shopping-reserve-recipient-validate');
-    expect(textOf(tester, 'shopping-reserve-recipient'), 'Moi, Awa Koné');
+    testWidgets('un proche récent du carnet, en un toucher', (tester) async {
+      when(() => recipientBloc.state).thenReturn(
+        const RecipientState(
+          loaded: true,
+          recipients: [
+            Recipient(
+              id: 'r-1',
+              fullName: 'Fatou Koné',
+              phoneE164: '+2250700000012',
+              country: 'CI',
+            ),
+          ],
+        ),
+      );
+      await pump(tester, user: reserveUser(country: 'FR'));
+      await go(tester);
+      await tester.tap(find.widgetWithText(DonyChip, 'Fatou'));
+      await tester.pumpAndSettle();
+      await go(tester, 2);
+      expect(textOf(tester, 'shopping-reserve-recipient'), 'Fatou Koné');
+    });
+
+    testWidgets('sans nom ni numéro au compte : pas de « Moi »', (
+      tester,
+    ) async {
+      await pump(tester, user: reserveUser(phone: null));
+      await go(tester);
+      expect(k('shopping-reserve-recipient-me'), findsNothing);
+      expect(k('shopping-reserve-recipient-name'), findsOneWidget);
+    });
+
+    testWidgets('la saisie reste d une étape à l autre', (tester) async {
+      await pump(tester, user: reserveUser(country: 'FR'));
+      await go(tester);
+      await tester.enterText(k('shopping-reserve-recipient-name'), 'Ibrahim');
+      await tester.pumpAndSettle();
+      await back(tester);
+      await go(tester);
+      expect(find.text('Ibrahim'), findsOneWidget);
+    });
   });
 
   testWidgets('poids réglé à la main : le prix et le total suivent', (
@@ -455,11 +761,16 @@ void main() {
     await tap(tester, 'bid-weight-increment');
     expect(textOf(tester, 'bid-weight-value'), '2 kg');
     expect(find.text('Réglé par vous'), findsOneWidget);
-    expect(textOf(tester, 'shopping-reserve-transport'), '42,80 €');
+    await go(tester, 2);
+    expect(find.text('Transport, 2 kg, frais compris'), findsOneWidget);
+    expect(textOf(tester, 'shopping-reserve-price'), '42,80 €');
+    await go(tester);
     expect(textOf(tester, 'shopping-reserve-total'), '118,70 €');
   });
 
-  testWidgets('trop lourd pour le voyageur : l écran le dit', (tester) async {
+  testWidgets('trop lourd pour le voyageur : l écran le dit, même à la '
+      'deuxième demande', (tester) async {
+    alreadySent();
     await pump(tester, args: argsOf(maxKg: 1));
     expect(find.text('Moussa prend 1 kg au plus'), findsOneWidget);
     final more = k('bid-weight-increment');
@@ -471,34 +782,48 @@ void main() {
   testWidgets('proposer un prix : une option, le prix demandé reste dit', (
     tester,
   ) async {
-    stubSent();
     await pump(tester);
+    await go(tester, 2);
     await tap(tester, 'shopping-reserve-offer-price');
     expect(textOf(tester, 'shopping-reserve-price-asked'), '32,10 €');
     await tap(tester, 'shopping-reserve-price-less');
     await tap(tester, 'shopping-reserve-price-less');
     await tap(tester, 'shopping-reserve-price-validate');
-    expect(textOf(tester, 'shopping-reserve-transport'), '30,10 €');
+    expect(textOf(tester, 'shopping-reserve-price'), '30,10 €');
     expect(
       textOf(tester, 'shopping-reserve-offered'),
       'Votre prix, au lieu de 32,10 €',
     );
-    expect(find.text('Frais de service Yadony inclus'), findsNothing);
     // Saisie au clavier, virgule comprise.
     await tap(tester, 'shopping-reserve-offer-price');
     await tester.enterText(k('shopping-reserve-price-field'), '25,5');
     await tester.pumpAndSettle();
     await tap(tester, 'shopping-reserve-price-validate');
-    expect(textOf(tester, 'shopping-reserve-transport'), '25,50 €');
-    expect(textOf(tester, 'shopping-reserve-total'), '101,40 €');
+    expect(textOf(tester, 'shopping-reserve-price'), '25,50 €');
     // Vide : rien à valider.
     await tap(tester, 'shopping-reserve-offer-price');
     await tester.enterText(k('shopping-reserve-price-field'), '');
     await tester.pumpAndSettle();
+    expect(enabled(tester, k('shopping-reserve-price-validate')), isFalse);
+    Navigator.of(tester.element(k('shopping-reserve-price-field'))).pop();
+    await tester.pumpAndSettle();
+    await go(tester);
+    expect(textOf(tester, 'shopping-reserve-total'), '101,40 €');
+  });
+
+  testWidgets('trajet sans prix : il faut en proposer un', (tester) async {
+    await pump(tester, args: argsOf(trip: reserveTrip(price: null)));
+    await go(tester, 2);
     expect(
-      tester.widget<DonyButton>(k('shopping-reserve-price-validate')).onPressed,
-      isNull,
+      textOf(tester, 'shopping-reserve-note'),
+      "Proposez d'abord un prix pour le transport.",
     );
+    expect(enabled(tester, next), isFalse);
+    await tap(tester, 'shopping-reserve-offer-price');
+    await tester.enterText(k('shopping-reserve-price-field'), '20');
+    await tester.pumpAndSettle();
+    await tap(tester, 'shopping-reserve-price-validate');
+    expect(enabled(tester, next), isTrue);
   });
 
   testWidgets('francs CFA : pas de décimales, un pas de 500', (tester) async {
@@ -513,12 +838,7 @@ void main() {
         ),
       ),
     );
-    expect(
-      textOf(tester, 'shopping-reserve-method'),
-      'Par Mobile Money, quand Moussa aura accepté',
-    );
-    // Un seul moyen : rien à changer.
-    expect(k('shopping-reserve-change-method'), findsNothing);
+    await go(tester, 2);
     await tap(tester, 'shopping-reserve-offer-price');
     final field = tester.widget<TextField>(k('shopping-reserve-price-field'));
     final before = int.parse(field.controller!.text);
@@ -526,29 +846,75 @@ void main() {
     expect(int.parse(field.controller!.text), before + 500);
   });
 
-  testWidgets('article sans prix : pas de total, et l écran dit pourquoi', (
-    tester,
-  ) async {
+  testWidgets('article sans prix : sa valeur à l étape du colis, et pas de '
+      'total à la relecture', (tester) async {
     await pump(
       tester,
       args: argsOf(
         items: [reserveItem('Robe'), reserveItem('Sac', price: null)],
       ),
     );
+    expect(find.text('Prix non lu'), findsOneWidget);
+    expect(
+      textOf(tester, 'shopping-reserve-note'),
+      'Indiquez la valeur de votre commande.',
+    );
+    expect(enabled(tester, next), isFalse);
+    await tester.ensureVisible(k('shopping-reserve-value-field'));
+    await tester.enterText(k('shopping-reserve-value-field'), '80');
+    await tester.pumpAndSettle();
+    await go(tester, 3);
     expect(k('shopping-reserve-total'), findsNothing);
     expect(
       find.text("Un article n'a pas de prix : pas de total possible."),
       findsOneWidget,
     );
+    expect(enabled(tester, send), isTrue);
+    // Revenu au colis, la valeur tapée est toujours là.
+    await tap(tester, 'shopping-reserve-review-parcel');
     expect(
-      textOf(tester, 'shopping-reserve-note'),
-      'Indiquez la valeur de votre commande.',
+      tester
+          .widget<TextField>(k('shopping-reserve-value-field'))
+          .controller!
+          .text,
+      '80',
     );
-    expect(enabled(tester), isFalse);
-    await tester.ensureVisible(k('shopping-reserve-value-field'));
-    await tester.enterText(k('shopping-reserve-value-field'), '80');
+  });
+
+  testWidgets('case douane cochée puis valeur corrigée : la case se décoche, '
+      'le clavier reste', (tester) async {
+    await pump(tester, args: argsOf(items: [reserveItem('Sac', price: null)]));
+    await tester.enterText(k('shopping-reserve-value-field'), '600');
     await tester.pumpAndSettle();
-    expect(enabled(tester), isTrue);
+    await go(tester, 3);
+    final check = find.descendant(
+      of: find.byType(CustomsNoticeCard),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    await tap(tester, 'shopping-reserve-review-parcel');
+    await tester.enterText(k('shopping-reserve-value-field'), '60');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .state<EditableTextState>(
+            find.descendant(
+              of: k('shopping-reserve-value-field'),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .widget
+          .focusNode
+          .hasFocus,
+      isTrue,
+    );
+    await tester.enterText(k('shopping-reserve-value-field'), '600');
+    await tester.pumpAndSettle();
+    await go(tester);
+    expect(tester.widget<Checkbox>(check).value, isFalse);
+    expect(enabled(tester, send), isFalse);
   });
 
   testWidgets('articles dans une autre devise : total précédé de « ≈ »', (
@@ -560,21 +926,46 @@ void main() {
       tester,
       args: argsOf(items: [reserveItem('Robe', currency: 'GBP')]),
     );
+    await go(tester, 3);
     expect(textOf(tester, 'shopping-reserve-items-total'), startsWith('≈ '));
     expect(textOf(tester, 'shopping-reserve-total'), startsWith('≈ '));
   });
 
-  testWidgets('plus de 500 € : case douane obligatoire', (tester) async {
+  testWidgets('lecteur en francs CFA : chaque prix dans sa devise', (
+    tester,
+  ) async {
+    debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+    ActiveRates.setServerRates({'XOF': 655.957});
+    addTearDown(ActiveRates.resetForTest);
+    await pump(tester);
+    expect(find.textContaining('≈ 26'), findsOneWidget);
+    await go(tester, 2);
+    expect(
+      textOf(tester, 'shopping-reserve-reader-price'),
+      allOf(startsWith('environ 21'), endsWith('F CFA')),
+    );
+    await go(tester);
+    expect(
+      textOf(tester, 'shopping-reserve-reader-total'),
+      startsWith('environ 70'),
+    );
+  });
+
+  testWidgets('plus de 500 € : case douane obligatoire à la relecture', (
+    tester,
+  ) async {
     await pump(
       tester,
       args: argsOf(items: [reserveItem('Robe de soirée', price: 564)]),
     );
+    expect(find.byType(CustomsNoticeCard), findsNothing);
+    await go(tester, 3);
     expect(k('shopping-reserve-customs-line'), findsNothing);
     expect(
       textOf(tester, 'shopping-reserve-note'),
       'Cochez la case pour continuer.',
     );
-    expect(enabled(tester), isFalse);
+    expect(enabled(tester, send), isFalse);
     final check = find.descendant(
       of: find.byType(CustomsNoticeCard),
       matching: find.byType(Checkbox),
@@ -582,75 +973,186 @@ void main() {
     await tester.ensureVisible(check);
     await tester.tap(check);
     await tester.pumpAndSettle();
-    expect(enabled(tester), isTrue);
+    expect(enabled(tester, send), isTrue);
   });
 
-  group('espèces', () {
-    // Back antérieur (sans `cashAllowed`) ou interrupteur fermé.
-    testWidgets('jamais proposées si le back ne les autorise pas', (
-      tester,
-    ) async {
-      await pump(tester);
-      expect(k('shopping-reserve-change-method'), findsNothing);
-    });
+  group('moyens de paiement du trajet', () {
+    bool selected(WidgetTester tester, String method) => tester
+        .widget<ReserveChoiceTile>(k('shopping-reserve-method-$method'))
+        .selected;
+    List<String> offered(WidgetTester tester) => [
+      for (final t in tester.widgetList<ReserveChoiceTile>(
+        find.byType(ReserveChoiceTile),
+      ))
+        t.title,
+    ];
 
-    testWidgets('en dernier, et l écran dit qui paie, où et combien', (
+    Future<void> openMethods(
+      WidgetTester tester, {
+      required Set<BidPaymentMethod> methods,
+      String currency = 'EUR',
+      String traveler = 'Moussa Diallo',
+    }) async {
+      await pump(
+        tester,
+        args: argsOf(
+          items: [reserveItem('Robe', price: 40, currency: currency)],
+          trip: reserveTrip(
+            currency: currency,
+            methods: methods,
+            traveler: traveler,
+          ),
+        ),
+      );
+      await go(tester, 2);
+    }
+
+    testWidgets('carte et espèces : ces deux-là, la carte choisie', (
       tester,
     ) async {
       allowCash();
-      await pump(tester);
-      await tap(tester, 'shopping-reserve-change-method');
-      final card = k('shopping-reserve-method-STRIPE');
-      final cash = k('shopping-reserve-method-CASH');
-      expect(
-        tester.getTopLeft(cash).dy,
-        greaterThan(tester.getTopLeft(card).dy),
+      await openMethods(
+        tester,
+        methods: {BidPaymentMethod.cash, BidPaymentMethod.stripe},
       );
       expect(
-        find.descendant(
-          of: card,
-          matching: find.byIcon(Icons.radio_button_checked),
-        ),
+        find.text('Ceux que Moussa accepte sur ce trajet.'),
         findsOneWidget,
       );
-      await tap(tester, 'shopping-reserve-method-CASH');
-      await tap(tester, 'shopping-reserve-method-validate');
+      expect(offered(tester), ['Par carte', 'En espèces']);
+      expect(find.text('Quand Moussa aura accepté'), findsOneWidget);
+      expect(find.text('À la livraison, à Abidjan'), findsOneWidget);
+      expect(selected(tester, 'STRIPE'), isTrue);
+      expect(selected(tester, 'CASH'), isFalse);
+    });
 
+    testWidgets('Mobile Money et espèces : les opérateurs du voyageur, relus '
+        'de son trajet', (tester) async {
+      allowCash();
+      MobileMoneyNetwork network(String code, String label, String brand) =>
+          MobileMoneyNetwork(
+            code: code,
+            label: label,
+            brand: brand,
+            country: 'CI',
+          );
+      when(() => announcements.getAnnouncementDetail('trip-1')).thenAnswer(
+        (_) async => AnnouncementModel(
+          id: 'trip-1',
+          travelerId: 't-1',
+          departureCity: 'Dakar',
+          arrivalCity: 'Abidjan',
+          departureDate: DateTime(2027, 1, 9),
+          availableKg: 10,
+          totalKg: 20,
+          status: 'ACTIVE',
+          acceptedMobileMoneyNetworks: [
+            network('WAVE_CIV', 'Wave', 'WAVE'),
+            network('ORANGE_CIV', 'Orange Money', 'ORANGE'),
+          ],
+          createdAt: DateTime(2026, 12),
+          updatedAt: DateTime(2026, 12),
+        ),
+      );
+      await openMethods(
+        tester,
+        currency: 'XOF',
+        methods: {BidPaymentMethod.mobileMoney, BidPaymentMethod.cash},
+      );
+      expect(offered(tester), ['Mobile Money', 'En espèces']);
+      expect(find.text('Wave, Orange Money'), findsOneWidget);
+      expect(selected(tester, 'MOBILE_MONEY'), isTrue);
+      await go(tester);
       expect(
         textOf(tester, 'shopping-reserve-method'),
-        'En espèces, à la livraison',
+        'Par Mobile Money, après son accord',
       );
-      expect(find.text('Transport, en espèces'), findsOneWidget);
+    });
+
+    testWidgets('opérateurs inconnus : le texte général', (tester) async {
+      await openMethods(
+        tester,
+        currency: 'XOF',
+        methods: {BidPaymentMethod.mobileMoney},
+      );
       expect(
-        find.textContaining(
-          'vous les remettez en main propre en recevant le colis, à Abidjan',
-        ),
+        find.text("Depuis votre numéro, ou celui d'un proche"),
         findsOneWidget,
       );
+    });
+
+    testWidgets('un seul moyen : déjà choisi, rien à toucher ; sans prénom, '
+        '« le voyageur »', (tester) async {
+      await openMethods(
+        tester,
+        methods: {BidPaymentMethod.stripe},
+        traveler: '',
+      );
+      expect(offered(tester), ['Par carte']);
+      expect(selected(tester, 'STRIPE'), isTrue);
+      expect(
+        find.text('Ceux que le voyageur accepte sur ce trajet.'),
+        findsOneWidget,
+      );
+      expect(enabled(tester, next), isTrue);
+      await go(tester);
+      expect(find.text('Envoyer la demande'), findsOneWidget);
+    });
+
+    testWidgets('aucun moyen possible : dit au-dessus du bouton', (
+      tester,
+    ) async {
+      await openMethods(tester, methods: const {});
+      expect(offered(tester), isEmpty);
+      expect(find.textContaining('Ceux que'), findsNothing);
+      expect(
+        textOf(tester, 'shopping-reserve-note'),
+        "Ce voyageur n'accepte aucun moyen de paiement disponible ici.",
+      );
+      expect(enabled(tester, next), isFalse);
+    });
+
+    // Back antérieur (sans `cashAllowed`) ou interrupteur fermé.
+    testWidgets('espèces jamais proposées si le back ne les autorise pas', (
+      tester,
+    ) async {
+      await openMethods(
+        tester,
+        methods: {BidPaymentMethod.cash, BidPaymentMethod.stripe},
+      );
+      expect(offered(tester), ['Par carte']);
+    });
+  });
+
+  group('espèces', () {
+    testWidgets('l écran dit qui paie, où et combien, et le redit à la '
+        'relecture', (tester) async {
+      allowCash();
+      await pump(tester);
+      await go(tester, 2);
+      final note = find.textContaining(
+        'vous les remettez en main propre en recevant le colis, à Abidjan',
+      );
+      expect(note, findsNothing);
+      await tap(tester, 'shopping-reserve-method-CASH');
+      expect(note, findsOneWidget);
+      await go(tester);
+      expect(note, findsOneWidget);
       expect(textOf(tester, 'shopping-reserve-transport'), '32,10 €');
     });
 
     testWidgets('un proche récupère : c est lui qui paie', (tester) async {
       allowCash();
-      ShoppingReservationMemory.update(
-        'zara',
-        (c) => c.copyWith(
-          recipient: const ShoppingRecipient.person(
-            name: 'Ibrahim',
-            phone: '+2250544210987',
-          ),
-          recipientCountry: 'CI',
-          method: BidPaymentMethod.cash,
-        ),
-      );
+      alreadySent(method: BidPaymentMethod.cash);
       await pump(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
       expect(
         find.textContaining('la personne qui reçoit le colis les remet'),
         findsOneWidget,
       );
     });
 
-    testWidgets('422 : elles quittent l écran, la carte les remplace', (
+    testWidgets('422 : elles quittent le choix, à refaire avant de relire', (
       tester,
     ) async {
       allowCash();
@@ -665,15 +1167,25 @@ void main() {
         (c) => c.copyWith(method: BidPaymentMethod.cash),
       );
       await pump(tester);
+      await go(tester, 3);
       await tester.tap(send);
       await tester.pumpAndSettle();
+      expect(find.text('3 sur 4'), findsOneWidget);
+      expect(k('shopping-reserve-method-CASH'), findsNothing);
       expect(
-        textOf(tester, 'shopping-reserve-method'),
-        'Par carte, quand Moussa aura accepté',
+        tester
+            .widget<ReserveChoiceTile>(k('shopping-reserve-method-STRIPE'))
+            .selected,
+        isTrue,
       );
       expect(k('shopping-reserve-cash-note'), findsNothing);
-      expect(enabled(tester), isTrue);
       expect(opened, isEmpty);
+      await go(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(
+        textOf(tester, 'shopping-reserve-method'),
+        'Par carte, après son accord',
+      );
     });
 
     testWidgets('422 sur un trajet en espèces seules : retour aux voyageurs', (
@@ -690,6 +1202,7 @@ void main() {
         tester,
         args: argsOf(trip: reserveTrip(methods: {BidPaymentMethod.cash})),
       );
+      await go(tester, 3);
       await tester.tap(send);
       await tester.pumpAndSettle();
       expect(result(), ShoppingProposalResult.reloadTrips);
@@ -713,6 +1226,11 @@ void main() {
       await tap(tester, 'shopping-selection-done');
       expect(find.text('Baskets en toile'), findsNothing);
       expect(textOf(tester, 'bid-weight-value'), '0,5 kg');
+      await go(tester, 3);
+      expect(
+        textOf(tester, 'shopping-reserve-parcel'),
+        'Zara, 1 article, 0,5 kg',
+      );
       expect(textOf(tester, 'shopping-reserve-items-total'), '39,95 €');
     });
 
@@ -724,19 +1242,44 @@ void main() {
     testWidgets('liste vide : le bouton s éteint', (tester) async {
       await pump(tester, args: argsOf(items: const []));
       expect(k('shopping-reserve-no-items'), findsOneWidget);
-      expect(enabled(tester), isFalse);
+      expect(k('bid-weight-value'), findsNothing);
+      expect(enabled(tester, next), isFalse);
+    });
+
+    testWidgets('vidée depuis la relecture : elle le dit, rien ne part', (
+      tester,
+    ) async {
+      reserveList.forEach(ShoppingSelectionStore.add);
+      registerSelectionCubit(analytics);
+      await pump(tester);
+      await go(tester, 3);
+      await tap(tester, 'shopping-reserve-review-parcel');
+      await tap(tester, 'shopping-reserve-edit-list');
+      for (final item in reserveList) {
+        await tap(tester, 'shopping-selection-remove-${item.localId}');
+      }
+      if (k('shopping-selection-done').evaluate().isNotEmpty) {
+        await tap(tester, 'shopping-selection-done');
+      }
+      await back(tester);
+      expect(find.text('4 sur 4'), findsOneWidget);
+      expect(
+        textOf(tester, 'shopping-reserve-note'),
+        startsWith('Aucun article de cette boutique'),
+      );
       expect(k('shopping-reserve-total'), findsNothing);
+      expect(enabled(tester, send), isFalse);
     });
   });
 
-  testWidgets('voyageur qui veut un profil vérifié : la vérification d abord', (
-    tester,
-  ) async {
+  testWidgets('voyageur qui veut un profil vérifié : la vérification à '
+      'l envoi', (tester) async {
     await pump(
       tester,
       args: argsOf(trip: reserveTrip(acceptsUnverified: false)),
       user: reserveUser(kycStatus: 'NOT_STARTED'),
     );
+    await go(tester, 3);
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(find.text('Vérification requise'), findsOneWidget);
@@ -753,9 +1296,26 @@ void main() {
       ),
     );
     final result = await pumpPushed(tester);
+    await go(tester, 3);
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(result(), ShoppingProposalResult.reloadTrips);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('trop de demandes : le message, et la relecture reste', (
+    tester,
+  ) async {
+    stubPropose(
+      () async =>
+          throw const RateLimitException('trop', kNegotiationRateLimitedCode),
+    );
+    await pump(tester);
+    await go(tester, 3);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(find.text('4 sur 4'), findsOneWidget);
+    expect(enabled(tester, send), isTrue);
     expect(opened, isEmpty);
   });
 
@@ -775,6 +1335,7 @@ void main() {
       ],
     );
     await pump(tester);
+    await go(tester, 3);
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(
@@ -826,6 +1387,7 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(router.push(kShoppingProposalRoute));
     await tester.pumpAndSettle();
+    await go(tester, 3);
     await tester.tap(send);
     await tester.pumpAndSettle();
 
@@ -842,53 +1404,114 @@ void main() {
     expect(router.canPop(), isFalse);
   });
 
-  testWidgets('clavier ouvert : étapes effacées, bouton au-dessus', (
-    tester,
-  ) async {
-    await pump(tester);
-    final before = tester.getBottomLeft(send).dy;
-    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
-    addTearDown(tester.view.resetViewInsets);
-    await tester.pumpAndSettle();
-    expect(k('shopping-steps-bar'), findsNothing);
-    expect(tester.getBottomLeft(send).dy, lessThan(before - 250));
+  group('clavier ouvert, 360 x 640', () {
+    for (final field in [
+      'shopping-reserve-recipient-name',
+      'shopping-reserve-recipient-phone',
+    ]) {
+      testWidgets('$field et « Continuer » restent visibles', (tester) async {
+        await pump(
+          tester,
+          user: reserveUser(country: 'FR'),
+          width: 360,
+          height: 640,
+        );
+        await go(tester);
+        // Clavier et barre « Terminé » (44) de `DonyKeyboardScope`.
+        const keyboard = 280.0 + 44;
+        tester.view.viewInsets = const FakeViewPadding(bottom: keyboard * 3);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(k(field));
+        await tester.showKeyboard(k(field));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(k('shopping-steps-bar'), findsNothing);
+
+        final button = tester.getRect(next);
+        expect(button.bottom, lessThanOrEqualTo(640 - keyboard));
+        final input = tester.getRect(k(field));
+        expect(input.bottom, lessThanOrEqualTo(button.top));
+        expect(
+          input.top,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy),
+        );
+      });
+    }
   });
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
-    testWidgets('360 dp : une ligne par libellé (${locale.languageCode})', (
-      tester,
-    ) async {
+    final lang = locale.languageCode;
+
+    testWidgets('360 dp : une ligne par libellé ($lang)', (tester) async {
       allowCash();
       reserveList.forEach(ShoppingSelectionStore.add);
       registerSelectionCubit(analytics);
       await pump(tester, locale: locale, width: 360);
-      expect(tester.takeException(), isNull);
-      expectDonyButtonLabelsFit(tester, find.byType(ShoppingReserveScreen));
-      expect(
-        find.ancestor(of: send, matching: find.byType(ListView)),
-        findsNothing,
-      );
-      for (final (open, close) in [
-        ('shopping-reserve-change-method', 'shopping-reserve-method-validate'),
-        ('shopping-reserve-offer-price', 'shopping-reserve-price-validate'),
-        (
-          'shopping-reserve-change-recipient',
-          'shopping-reserve-recipient-validate',
-        ),
-        ('shopping-reserve-edit-list', 'shopping-selection-done'),
-      ]) {
-        await tap(tester, open);
-        expect(tester.takeException(), isNull, reason: open);
-        expectDonyButtonLabelsFit(tester, find.byType(BottomSheet));
-        await tap(tester, close);
+      for (var step = 0; step < 4; step++) {
+        expect(tester.takeException(), isNull, reason: 'étape ${step + 1}');
+        expectDonyButtonLabelsFit(tester, find.byType(ShoppingReserveScreen));
+        // Bas fixe : jamais dans ce qui défile.
+        expect(
+          find.ancestor(
+            of: step < 3 ? next : send,
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+        if (step < 3) await go(tester);
       }
+      await tap(tester, 'shopping-reserve-review-method');
+      await tap(tester, 'shopping-reserve-offer-price');
+      expect(tester.takeException(), isNull);
+      expectDonyButtonLabelsFit(tester, find.byType(BottomSheet));
     });
 
-    testWidgets('360 dp, texte agrandi : rien ne déborde '
-        '(${locale.languageCode})', (tester) async {
-      await pump(tester, locale: locale, width: 360, textScale: 1.5);
-      expect(tester.takeException(), isNull);
-    });
+    for (final (mode, theme, scale) in [
+      ('grand texte', AppTheme.light(), 1.5),
+      ('très grand texte', AppTheme.light(), 2.0),
+      ('sombre', AppTheme.dark(), 1.0),
+    ]) {
+      testWidgets('360 x 640, $mode : rien ne déborde ($lang)', (tester) async {
+        allowCash();
+        debugShoppingReaderCurrency = () => SupportedCurrency.xof;
+        ActiveRates.setServerRates({'XOF': 655.957});
+        addTearDown(ActiveRates.resetForTest);
+        await pump(
+          tester,
+          args: argsOf(
+            items: [...reserveList, reserveItem('Sac', price: null)],
+          ),
+          user: reserveUser(country: 'FR'),
+          locale: locale,
+          width: 360,
+          height: 640,
+          textScale: scale,
+          theme: theme,
+        );
+        await tester.ensureVisible(k('shopping-reserve-value-field'));
+        await tester.enterText(k('shopping-reserve-value-field'), '600');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'colis');
+        await go(tester);
+        await tester.enterText(
+          k('shopping-reserve-recipient-name'),
+          'Ibrahim Koné',
+        );
+        await tester.enterText(
+          k('shopping-reserve-recipient-phone'),
+          '0544210987',
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'personne');
+        await go(tester);
+        await tap(tester, 'shopping-reserve-method-CASH');
+        expect(tester.takeException(), isNull, reason: 'paiement');
+        await go(tester);
+        expect(tester.takeException(), isNull, reason: 'relecture');
+        expect(send, findsOneWidget);
+      });
+    }
   }
 }
 

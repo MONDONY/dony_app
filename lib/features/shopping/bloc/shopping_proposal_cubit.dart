@@ -39,8 +39,7 @@ const int kShoppingProposalUploadConcurrency = 3;
 
 /// Saisie de « Réserver », lue par [ShoppingProposalCubit.submit].
 ///
-/// Le destinataire est soit un compte Yadony ([recipientUsername]), soit un
-/// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor].
+/// [method] vient de [ShoppingProposalCubit.methodsFor].
 @immutable
 class ShoppingProposalForm {
   const ShoppingProposalForm({
@@ -52,9 +51,7 @@ class ShoppingProposalForm {
     required this.parcelValue,
     required this.customsAccepted,
     required this.method,
-    this.recipientName,
-    this.recipientPhone,
-    this.recipientUsername,
+    required this.recipient,
     this.weightByHand = false,
     this.priceOffered = false,
   });
@@ -72,9 +69,9 @@ class ShoppingProposalForm {
   final double parcelValue;
   final bool customsAccepted;
   final BidPaymentMethod method;
-  final String? recipientName;
-  final String? recipientPhone;
-  final String? recipientUsername;
+
+  /// Un compte Yadony, ou un nom et un téléphone.
+  final ShoppingRecipient recipient;
 
   /// Ce que le client a changé de lui-même, pour les mesures : le poids
   /// proposé, et le prix du voyageur.
@@ -223,13 +220,9 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         contentCategory: joinBidContentCategories({
           for (final d in details) d.name.replaceAll(',', ' ').trim(),
         }),
-        recipientName: form.recipientUsername == null
-            ? form.recipientName?.trim()
-            : null,
-        recipientPhone: form.recipientUsername == null
-            ? form.recipientPhone?.trim()
-            : null,
-        recipientUsername: form.recipientUsername,
+        recipientName: form.recipient.name,
+        recipientPhone: form.recipient.phone,
+        recipientUsername: form.recipient.username,
         proposedTotalEur: form.proposedTotal,
         paymentMethod: form.method,
         parcelValue: form.parcelValue,
@@ -250,6 +243,13 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
       );
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
+      // Écran encore ouvert seulement : fermé par une déconnexion, il écrirait
+      // une personne du compte parti dans la mémoire du suivant.
+      ShoppingReservationMemory.rememberSent(
+        form.trip.arrivalCountryCode,
+        recipient: form.recipient,
+        method: form.method,
+      );
       emit(ShoppingProposalSent(negotiation.bidId));
     } on Object catch (e) {
       if (isClosed) return;

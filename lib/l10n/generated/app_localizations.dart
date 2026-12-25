@@ -28013,6 +28013,18 @@ abstract class AppLocalizations {
   /// **'Dans Yadony : il suivra le colis dans l\'app.'**
   String get recipientSectionLinkedOnYadony;
 
+  /// Destinataire, puce après les proches récents : ouvre « Mes destinataires ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon carnet'**
+  String get recipientSectionBook;
+
+  /// Destinataire, puce : choisir un compte Yadony par son identifiant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte Yadony'**
+  String get recipientSectionYadonyAccount;
+
   /// Feuille « Ajouter un destinataire Yadony » : libellé du champ nom de la personne invitée.
   ///
   /// In fr, this message translates to:
@@ -48272,12 +48284,6 @@ abstract class AppLocalizations {
   /// **'Poids estimé'**
   String get shoppingProposalWeightLabel;
 
-  /// Réserver : titre du choix du moyen de paiement du transport (carte ou mobile money, payés après l'accord du voyageur ; espèces à la livraison en dernier quand le trajet et le back les acceptent).
-  ///
-  /// In fr, this message translates to:
-  /// **'Paiement du transport'**
-  String get shoppingProposalMethodTitle;
-
   /// Achat en ligne : nom du moyen de paiement du transport réglé en espèces par la personne qui reçoit le colis, au voyageur, à la livraison. Choix de « Réserver » (une ligne à 360 dp) et ligne « Moyen de paiement » de la fiche du colis.
   ///
   /// In fr, this message translates to:
@@ -48440,41 +48446,65 @@ abstract class AppLocalizations {
   /// **'Trop de propositions en peu de temps. Réessayez dans un moment.'**
   String get shoppingProposalRateLimited;
 
-  /// Réserver (/shopping/proposer) : titre de l'écran et bouton d'envoi. {traveler} = prénom. Une ligne à 360 dp.
+  /// Réserver (/shopping/proposer) : titre de l'écran, à toutes les étapes. {traveler} = prénom. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
   /// **'Réserver {traveler}'**
   String shoppingReserveTitle(String traveler);
 
-  /// Réserver : titre et bouton sans prénom connu, ou prénom trop long.
+  /// Réserver : titre sans prénom connu, ou prénom trop long.
   ///
   /// In fr, this message translates to:
   /// **'Réserver ce voyageur'**
   String get shoppingReserveTitleGeneric;
 
-  /// Réserver : bande sous les étapes. {date} = « mar. 5 janv. ».
+  /// Réserver, relecture : bouton qui envoie la demande. {traveler} = prénom. Une ligne à 360 dp.
   ///
   /// In fr, this message translates to:
-  /// **'{departure} vers {arrival}, départ {date}'**
+  /// **'Envoyer à {traveler}'**
+  String shoppingReserveSend(String traveler);
+
+  /// Réserver, relecture : bouton sans prénom connu, ou prénom trop long.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get shoppingReserveSendGeneric;
+
+  /// Réserver : à droite de la question, « 1 sur 4 ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{step} sur {total}'**
+  String shoppingReserveCount(int step, int total);
+
+  /// Réserver : sous le titre, dans la barre du haut. {date} = départ, « mar. 5 janv. ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{departure} vers {arrival}, {date}'**
   String shoppingReserveTrip(String departure, String arrival, String date);
+
+  /// Réserver, colis : question de l'étape. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Que transporte {traveler} ?'**
+  String shoppingReserveParcelTitle(String traveler);
+
+  /// Réserver, relecture : titre de l'étape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez et envoyez'**
+  String get shoppingReserveReviewTitle;
+
+  /// Réserver, relecture : libellé de la ligne « Zara, 2 articles, 1,5 kg ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis'**
+  String get shoppingReserveReviewParcel;
 
   /// Réserver : titre de la carte des articles.
   ///
   /// In fr, this message translates to:
   /// **'Ma liste chez {merchant}'**
   String shoppingReserveList(String merchant);
-
-  /// Réserver : lien à droite d'une ligne déjà remplie.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer'**
-  String get shoppingReserveChange;
-
-  /// Réserver : lien à droite d'une ligne vide (personne qui récupère le colis).
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquer'**
-  String get shoppingReserveSet;
 
   /// Réserver : sous « Poids estimé », poids proposé par l'app.
   ///
@@ -48494,7 +48524,7 @@ abstract class AppLocalizations {
   /// **'{traveler} prend {weight} au plus'**
   String shoppingReserveWeightMax(String traveler, String weight);
 
-  /// Réserver : libellé de la ligne de la personne qui récupère le colis.
+  /// Réserver, relecture : libellé de la personne qui récupère le colis.
   ///
   /// In fr, this message translates to:
   /// **'Remis à {city} à'**
@@ -48506,23 +48536,23 @@ abstract class AppLocalizations {
   /// **'Moi, {name}'**
   String shoppingReserveMe(String name);
 
-  /// Réserver : personne qui récupère le colis pas encore connue.
+  /// Réserver, relecture : une ligne à compléter (personne ou moyen de paiement).
   ///
   /// In fr, this message translates to:
   /// **'À indiquer'**
   String get shoppingReserveNobody;
 
-  /// Réserver : moyen de paiement du transport. {traveler} = prénom ou « le voyageur ».
+  /// Réserver, relecture : moyen de paiement du transport.
   ///
   /// In fr, this message translates to:
-  /// **'Par carte, quand {traveler} aura accepté'**
-  String shoppingReserveByCard(String traveler);
+  /// **'Par carte, après son accord'**
+  String get shoppingReserveByCard;
 
-  /// Réserver : moyen de paiement du transport. {traveler} = prénom ou « le voyageur ».
+  /// Réserver, relecture : moyen de paiement du transport.
   ///
   /// In fr, this message translates to:
-  /// **'Par Mobile Money, quand {traveler} aura accepté'**
-  String shoppingReserveByMobileMoney(String traveler);
+  /// **'Par Mobile Money, après son accord'**
+  String get shoppingReserveByMobileMoney;
 
   /// Réserver : moyen de paiement du transport.
   ///
@@ -48536,17 +48566,11 @@ abstract class AppLocalizations {
   /// **'Articles, payés à {merchant}'**
   String shoppingReserveItemsTotal(String merchant);
 
-  /// Réserver : ligne du total, transport payé dans l'app.
+  /// Réserver, relecture : libellé du moyen de paiement du transport, et ligne du total.
   ///
   /// In fr, this message translates to:
-  /// **'Transport, payé à Yadony'**
+  /// **'Transport'**
   String get shoppingReserveTransport;
-
-  /// Réserver : ligne du total, transport payé en espèces à la livraison.
-  ///
-  /// In fr, this message translates to:
-  /// **'Transport, en espèces'**
-  String get shoppingReserveTransportCash;
 
   /// Réserver : articles et transport.
   ///
@@ -48560,7 +48584,7 @@ abstract class AppLocalizations {
   /// **'≈ {amount}'**
   String shoppingReserveApprox(String amount);
 
-  /// Réserver : montant dans la devise du lecteur, sous le total.
+  /// Réserver : montant dans la devise du lecteur, sous un prix.
   ///
   /// In fr, this message translates to:
   /// **'environ {amount}'**
@@ -48584,10 +48608,10 @@ abstract class AppLocalizations {
   /// **'Votre prix, au lieu de {price}'**
   String shoppingReserveOffered(String price);
 
-  /// Réserver : engagement pris en envoyant la demande, sous 500 € d'articles.
+  /// Réserver, relecture : engagement pris en envoyant la demande, sous 500 € d'articles.
   ///
   /// In fr, this message translates to:
-  /// **'En réservant, vous confirmez : rien d\'interdit, et la douane (taxe ou saisie) à votre charge.'**
+  /// **'En envoyant, vous confirmez : rien d\'interdit, et la douane à votre charge.'**
   String get shoppingReserveCustomsLine;
 
   /// Réserver : encart des espèces, le client récupère lui-même le colis. {amount} = « 18,00 €, environ 11 800 F CFA ».
@@ -48602,7 +48626,7 @@ abstract class AppLocalizations {
   /// **'Prévoyez {amount} : la personne qui reçoit le colis les remet en main propre, à {city}. Yadony ne garde pas cet argent et ne peut pas le rembourser.'**
   String shoppingReserveCashOther(String amount, String city);
 
-  /// Réserver : au-dessus du bouton d'envoi.
+  /// Réserver, paiement du transport : sous le prix.
   ///
   /// In fr, this message translates to:
   /// **'Vous ne payez rien maintenant.'**
@@ -48626,11 +48650,23 @@ abstract class AppLocalizations {
   /// **'Ce voyageur n\'accepte aucun moyen de paiement disponible ici.'**
   String get shoppingReserveMissingMethod;
 
-  /// Réserver : au-dessus du bouton, qui ouvre alors le choix de la personne.
+  /// Réserver, relecture : pourquoi le bouton est éteint.
   ///
   /// In fr, this message translates to:
   /// **'Dites d\'abord qui récupère le colis.'**
   String get shoppingReserveMissingRecipient;
+
+  /// Réserver, personne qui récupère le colis : pourquoi « Continuer » est éteint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez son prénom et son nom.'**
+  String get shoppingReserveMissingName;
+
+  /// Réserver, personne qui récupère le colis : pourquoi « Continuer » est éteint, numéro vide ou incomplet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez son numéro de téléphone complet.'**
+  String get shoppingReserveMissingPhone;
 
   /// Réserver : pourquoi le bouton est éteint, plus de 500 € d'articles.
   ///
@@ -48644,41 +48680,59 @@ abstract class AppLocalizations {
   /// **'Demande envoyée.'**
   String get shoppingReserveSent;
 
-  /// Réserver, moyen de paiement : titre de la feuille.
+  /// Réserver, paiement du transport : question de l'étape.
   ///
   /// In fr, this message translates to:
   /// **'Comment payer le transport ?'**
   String get shoppingReserveMethodTitle;
 
-  /// Réserver, moyen de paiement : sous « Carte bancaire ». {traveler} = prénom ou « le voyageur ».
+  /// Réserver, paiement du transport : sous la question « Comment payer le transport ? », les moyens de la liste. {traveler} = prénom ou « le voyageur ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Ceux que {traveler} accepte sur ce trajet.'**
+  String shoppingReserveMethodsOf(String traveler);
+
+  /// Réserver, paiement du transport : choix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par carte'**
+  String get shoppingReserveMethodCard;
+
+  /// Réserver, paiement du transport : choix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money'**
+  String get shoppingReserveMethodMobileMoney;
+
+  /// Réserver, paiement du transport : choix.
+  ///
+  /// In fr, this message translates to:
+  /// **'En espèces'**
+  String get shoppingReserveMethodCash;
+
+  /// Réserver, paiement du transport : sous « Par carte ». {traveler} = prénom ou « le voyageur ».
   ///
   /// In fr, this message translates to:
   /// **'Quand {traveler} aura accepté'**
   String shoppingReserveMethodCardHint(String traveler);
 
-  /// Réserver, moyen de paiement : sous « Mobile Money ».
+  /// Réserver, paiement du transport : sous « Mobile Money », quand les opérateurs du voyageur ne sont pas connus.
   ///
   /// In fr, this message translates to:
   /// **'Depuis votre numéro, ou celui d\'un proche'**
   String get shoppingReserveMethodMobileMoneyHint;
 
-  /// Réserver, moyen de paiement : sous « Espèces à la livraison ».
+  /// Réserver, paiement du transport : sous « En espèces ».
   ///
   /// In fr, this message translates to:
-  /// **'{price} en main propre, à {city}'**
-  String shoppingReserveMethodCashHint(String price, String city);
+  /// **'À la livraison, à {city}'**
+  String shoppingReserveMethodCashHint(String city);
 
-  /// Réserver, moyen de paiement : note sous les choix. {traveler} = prénom ou « Le voyageur ».
+  /// Réserver, paiement du transport : au-dessus du prix. {weight} = « 1,5 kg ».
   ///
   /// In fr, this message translates to:
-  /// **'{traveler} voit ce choix avant d\'accepter. Vos articles se paient toujours à {merchant}, à part.'**
-  String shoppingReserveMethodNote(String traveler, String merchant);
-
-  /// Réserver : bouton des feuilles.
-  ///
-  /// In fr, this message translates to:
-  /// **'Valider'**
-  String get shoppingReserveValidate;
+  /// **'Transport, {weight}, frais compris'**
+  String shoppingReserveTransportFor(String weight);
 
   /// Réserver, prix proposé : prix du voyageur pour ce poids.
   ///
@@ -48710,7 +48764,7 @@ abstract class AppLocalizations {
   /// **'Valider ce prix'**
   String get shoppingReservePriceValidate;
 
-  /// Réserver, personne qui récupère le colis : titre de la feuille.
+  /// Réserver, personne qui récupère le colis : question de l'étape.
   ///
   /// In fr, this message translates to:
   /// **'Qui récupère le colis à {city} ?'**
@@ -48721,6 +48775,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un proche'**
   String get shoppingReserveSomeoneElse;
+
+  /// Réserver, personne qui récupère le colis : sous « Un proche ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Je donne son nom et son numéro'**
+  String get shoppingReserveSomeoneElseHint;
+
+  /// Réserver, personne qui récupère le colis : sous le numéro du proche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code de retrait arrive par SMS sur ce numéro.'**
+  String get shoppingReservePickupCode;
 
   /// Demande d’achat en ligne vue par le client (/bids/:id/negotiation) : titre de l’écran, tous états confondus.
   ///

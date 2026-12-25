@@ -24,6 +24,7 @@ class BidParcelValueField extends StatelessWidget {
     this.scrollTarget = false,
     this.onFocusLost,
     this.fieldKey = const Key('recipient-step-value-field'),
+    this.verticalPadding = 0,
   });
 
   final TextEditingController controller;
@@ -38,6 +39,10 @@ class BidParcelValueField extends StatelessWidget {
   final VoidCallback? onFocusLost;
   final Key fieldKey;
 
+  /// Air au-dessus et au-dessous de la ligne : nulle dans « Faire une demande »,
+  /// dont l'encart douane doit tenir sans défiler.
+  final double verticalPadding;
+
   @override
   Widget build(BuildContext context) => MissingFieldFrame(
     active: active,
@@ -47,7 +52,10 @@ class BidParcelValueField extends StatelessWidget {
     focusNode: focusNode,
     radius: BorderRadius.circular(DonyRadius.card),
     child: BidFormCard(
-      padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+      padding: EdgeInsets.symmetric(
+        horizontal: DonySpacing.base,
+        vertical: verticalPadding,
+      ),
       child: ParcelValueField(
         compact: true,
         fieldKey: fieldKey,

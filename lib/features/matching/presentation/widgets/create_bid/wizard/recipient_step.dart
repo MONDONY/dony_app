@@ -18,8 +18,8 @@ import 'package:flutter/material.dart';
 /// groupés dans une carte et le lien vers le carnet). Valeur :
 /// [BidParcelValueField] compact, sur une ligne. Douane :
 /// [BidDisclaimerCheck], qui passe à la version « grande valeur » au-delà
-/// de 500 € ([highValue], calculé par l'écran). Ces trois champs sont
-/// partagés avec la proposition d'une commande en ligne.
+/// de 500 € ([highValue], calculé par l'écran). La valeur et la douane sont
+/// partagées avec la réservation d'une commande en ligne.
 ///
 /// L'écran ne possède aucun état métier : contrôleurs et notifiers viennent de
 /// `CreateBidScreen`, qui en tire le destinataire, `parcelValue` et

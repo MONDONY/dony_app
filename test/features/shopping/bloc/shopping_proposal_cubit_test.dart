@@ -16,6 +16,7 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,11 +54,13 @@ AnnouncementModel _trip({
     BidPaymentMethod.stripe,
     BidPaymentMethod.cash,
   },
+  String? country,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 't-1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
+  arrivalCountryCode: country,
   departureDate: DateTime(2026, 12, 30),
   availableKg: 10,
   totalKg: 20,
@@ -90,9 +93,10 @@ ShoppingProposalForm _form(
   parcelValue: 39.95,
   customsAccepted: true,
   method: method,
-  recipientName: 'Awa Diop',
-  recipientPhone: '+221771234567',
+  recipient: _awa,
 );
+
+const _awa = ShoppingRecipient.person(name: 'Awa Diop', phone: '+221771234567');
 
 BidNegotiation _negotiation() => BidNegotiation.fromJson(const {
   'bidId': 'bid-1',
@@ -184,6 +188,33 @@ void main() {
     ShoppingTripChoiceStore.choose(choice('trip-2'));
     await build().submit(_form(_draft([_item('b')])));
     expect(ShoppingTripChoiceStore.value?.tripId, 'trip-2');
+  });
+
+  test('proposition partie : la personne et le moyen servent à la suivante, '
+      'jamais après un refus ni un écran fermé', () async {
+    addTearDown(ShoppingReservationMemory.clear);
+    final trip = _trip(country: 'SN');
+    ShoppingProposalForm form() => _form(_draft([_item('a')]), trip: trip);
+
+    stubPropose(() async => throw Exception('coupure'));
+    await build().submit(form());
+    expect(ShoppingReservationMemory.sentTo('SN'), isNull);
+
+    // Écran quitté, peut-être par une déconnexion : rien du compte parti ne
+    // doit être écrit après elle.
+    final answer = Completer<BidNegotiation>();
+    stubPropose(() => answer.future);
+    final left = build();
+    final sending = left.submit(form());
+    await left.close();
+    answer.complete(_negotiation());
+    await sending;
+    expect(ShoppingReservationMemory.sentTo('SN'), isNull);
+
+    stubPropose(() async => _negotiation());
+    await build().submit(form());
+    final sent = ShoppingReservationMemory.sentTo('SN');
+    expect((sent?.recipient, sent?.method), (_awa, BidPaymentMethod.stripe));
   });
 
   test('submit never calls checkout nor Stripe : seule la proposition part, '

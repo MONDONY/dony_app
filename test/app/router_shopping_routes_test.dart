@@ -6,7 +6,9 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
+import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
@@ -52,6 +54,9 @@ class _MockBidRepository extends Mock implements BidRepository {}
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockAnnouncementRepository extends Mock
+    implements AnnouncementRepository {}
 
 class _MockNegotiationRepository extends Mock
     implements BidNegotiationRepository {}
@@ -283,6 +288,10 @@ void main() {
           () => ShoppingTripsCubit(shopping, auth, analytics),
         )
         // « Réserver » : rien n'est envoyé dans ces tests.
+        ..registerSingleton<AnalyticsService>(analytics)
+        ..registerFactory<TripMobileMoneyNetworksCubit>(
+          () => TripMobileMoneyNetworksCubit(_MockAnnouncementRepository()),
+        )
         ..registerFactory<ShoppingProposalCubit>(
           () => ShoppingProposalCubit(
             _MockNegotiationRepository(),

@@ -1,32 +1,28 @@
 import 'dart:async';
 
-import 'package:dony/core/customs/customs_value.dart' show readParcelValue;
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/utils/maybe_read.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/kyc/presentation/widgets/kyc_required_bottom_sheet.dart';
-import 'package:dony/features/matching/data/models/bid_model.dart'
-    show BidPaymentMethod;
+import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/presentation/activity_refresh.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_form/bid_disclaimer_check.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_form/bid_parcel_value_field.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reserve_cubit.dart';
 import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
-import 'package:dony/features/shopping/domain/shopping_order_total.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
-import 'package:dony/features/shopping/presentation/reserve/reserve_cards.dart';
 import 'package:dony/features/shopping/presentation/reserve/reserve_labels.dart';
-import 'package:dony/features/shopping/presentation/reserve/reserve_sheets.dart';
+import 'package:dony/features/shopping/presentation/reserve/reserve_steps.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
-import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/l10n/l10n.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -36,25 +32,26 @@ typedef ShoppingRequestOpener =
     void Function(BuildContext context, String bidId);
 
 /// « Réserver Moussa » (`/shopping/proposer`), ouvert depuis un voyageur
-/// choisi ([ShoppingProposalArgs]) : la demande entière sur une page, déjà
-/// remplie ([ShoppingReserveCubit]).
+/// choisi ([ShoppingProposalArgs]) : une question par étape, déjà remplie
+/// ([ShoppingReserveCubit]). Le colis (la liste et son poids), la personne qui
+/// le récupère, le paiement du transport, puis la relecture, qui envoie.
 ///
-/// La liste, le poids estimé d'après les articles, qui récupère le colis, le
-/// moyen de payer le transport, puis articles + transport. Le moyen se choisit
-/// ici : le voyageur le voit avant d'accepter. Le bouton est actif dès
-/// l'ouverture pour une liste avec des prix et un client qui vit dans le pays
-/// d'arrivée ; sinon une ligne dit la seule chose qui manque, et le bouton
-/// ouvre lui-même le choix de la personne quand c'est elle.
+/// « Continuer » n'avance que si l'étape est complète ; ce qui manque est dit
+/// au-dessus. Le retour (flèche, geste, bouton du téléphone) ramène à l'étape
+/// d'avant, et quitte à la première. À la relecture, toucher une ligne rouvre
+/// son étape, puis « Continuer » y revient. Une demande déjà partie pendant la
+/// session et rien qui manque : l'écran s'ouvre sur la relecture.
 ///
 /// AUCUN paiement ici. Sous 500 € d'articles, une phrase au-dessus du bouton
-/// vaut engagement sur la douane ; au-delà, la case est obligatoire. Un article sans prix : pas
-/// de total, et la valeur de la commande se saisit, car le back l'exige.
+/// vaut engagement sur la douane ; au-delà, la case est obligatoire. Un
+/// article sans prix : pas de total, et la valeur de la commande se saisit à
+/// l'étape du colis, car le back l'exige.
 ///
 /// Envoi par [ShoppingProposalCubit]. Succès : la demande remplace toute la
 /// pile, posée sur la vitrine Shopping. Espèces refusées par le back (422
-/// `shopping-cash-not-allowed`) : elles quittent l'écran ; trajet en espèces
-/// seules, ou date refusée : retour à la vue des voyageurs, qui se relit
-/// ([ShoppingProposalResult.reloadTrips]).
+/// `shopping-cash-not-allowed`) : elles quittent le choix, et l'étape du
+/// paiement se rouvre ; trajet en espèces seules, ou date refusée : retour à la
+/// vue des voyageurs, qui se relit ([ShoppingProposalResult.reloadTrips]).
 class ShoppingReserveScreen extends StatelessWidget {
   const ShoppingReserveScreen({
     super.key,
@@ -81,7 +78,13 @@ class ShoppingReserveScreen extends StatelessWidget {
           trip: args.trip,
           maxKg: args.maxKg,
           user: maybeRead<AuthBloc>(context)?.state.currentUser,
+          analytics: getIt<AnalyticsService>(),
         ),
+      ),
+      // Lus dès l'ouverture : connus quand l'étape du paiement s'affiche.
+      BlocProvider<TripMobileMoneyNetworksCubit>(
+        lazy: false,
+        create: (_) => getIt<TripMobileMoneyNetworksCubit>()..load(args.trip),
       ),
     ],
     child: _ReserveView(
@@ -108,9 +111,12 @@ class _ReserveView extends StatefulWidget {
 }
 
 class _ReserveViewState extends State<_ReserveView> {
-  // Case douane de l'encart partagé : recopiée de l'état et vers lui.
-  final _customs = ValueNotifier<bool>(false);
-  final _value = TextEditingController();
+  /// « Continuer » et « Envoyer » occupent la même place : le deuxième appui
+  /// d'un double appui sauterait une étape, ou enverrait sans relecture.
+  static const _doubleTap = Duration(milliseconds: 300);
+
+  late final ReserveFields _fields;
+  Timer? _stepShown;
 
   ShoppingReserveCubit get _form => context.read<ShoppingReserveCubit>();
   UserModel? get _user => maybeRead<AuthBloc>(context)?.state.currentUser;
@@ -118,60 +124,36 @@ class _ReserveViewState extends State<_ReserveView> {
   @override
   void initState() {
     super.initState();
-    _customs.addListener(_onCustoms);
-    _value.addListener(_onValue);
+    _fields = ReserveFields(_form);
+    _form.opened();
   }
 
   @override
   void dispose() {
-    _customs.dispose();
-    _value.dispose();
+    _stepShown?.cancel();
+    _fields.dispose();
     super.dispose();
   }
 
-  void _onCustoms() {
-    if (_customs.value == _form.state.customsAccepted) return;
-    _form.acceptCustoms(accepted: _customs.value);
+  void _onStep(BuildContext context, ShoppingReserveState state) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _stepShown?.cancel();
+    _stepShown = Timer(_doubleTap, () {});
   }
 
-  void _onValue() =>
-      _form.typeValue(readParcelValue(_value.text, _form.state.currency));
+  bool get _stepJustShown => _stepShown?.isActive ?? false;
 
-  Future<void> _editList() async {
-    await ShoppingSelectionSheet.edit(
-      context,
-      merchantKey: widget.args.draft.merchantKey,
-    );
-    if (mounted) _form.reloadItems();
-  }
-
-  Future<void> _chooseMethod() async {
-    final method = await showReserveMethodSheet(context, _form.state);
-    if (mounted && method != null) _form.setMethod(method);
-  }
-
-  Future<void> _offerPrice() async {
-    final price = await showReservePriceSheet(context, _form.state);
-    if (mounted && price != null) _form.offerPrice(price);
-  }
-
-  Future<void> _chooseRecipient() async {
-    final recipient = await showReserveRecipientSheet(
-      context,
-      _form.state,
-      me: shoppingRecipientMe(_user),
-      createRecipientBloc: widget.createRecipientBloc,
-    );
-    if (mounted && recipient != null) _form.setRecipient(recipient);
+  void _next() {
+    if (_stepJustShown || _form.state.stepMissing != null) return;
+    if (_form.state.step == ShoppingReserveStep.recipient) {
+      _fields.saveRecipient();
+    }
+    _form.next();
   }
 
   void _submit() {
     final state = _form.state;
-    if (state.missing == ShoppingReserveMissing.recipient) {
-      unawaited(_chooseRecipient());
-      return;
-    }
-    if (state.missing != null) return;
+    if (_stepJustShown || state.missing != null) return;
     final user = _user;
     // Le voyageur n'accepte que les profils vérifiés : la vérification
     // d'abord, rien ne part (le back refuserait en 403).
@@ -183,7 +165,6 @@ class _ReserveViewState extends State<_ReserveView> {
       );
       return;
     }
-    final recipient = state.recipient!;
     unawaited(
       context.read<ShoppingProposalCubit>().submit(
         ShoppingProposalForm(
@@ -197,9 +178,7 @@ class _ReserveViewState extends State<_ReserveView> {
           // est toujours affichée quand il envoie.
           customsAccepted: state.customsAccepted || !state.highValue,
           method: state.method!,
-          recipientName: recipient.name,
-          recipientPhone: recipient.phone,
-          recipientUsername: recipient.username,
+          recipient: state.recipient!,
           weightByHand: state.weightByHand,
           priceOffered: state.offeredPrice != null,
         ),
@@ -296,115 +275,159 @@ class _ReserveViewState extends State<_ReserveView> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final h = DonyLayout.hPadding(context);
     // Lu au-dessus du Scaffold : son corps ne voit plus le clavier.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    const gap = SizedBox(height: DonySpacing.md);
-    return BlocListener<ShoppingProposalCubit, ShoppingProposalState>(
-      listener: _onSending,
-      child: BlocConsumer<ShoppingReserveCubit, ShoppingReserveState>(
-        listenWhen: (a, b) => a.customsAccepted != b.customsAccepted,
-        listener: (_, state) => _customs.value = state.customsAccepted,
-        builder: (context, state) => Scaffold(
-          appBar: DonyAppBar(title: reserveTitle(l, state.trip)),
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!keyboardOpen) ...[
-                const ShoppingStepsBar(step: ShoppingJourneyStep.reserve),
-                ReserveTripStrip(state: state),
-              ],
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    h,
-                    DonySpacing.md,
-                    h,
-                    DonySpacing.lg,
-                  ),
-                  children: [
-                    ReserveListCard(
-                      state: state,
-                      onEdit: _form.listEditable
-                          ? () => unawaited(_editList())
-                          : null,
-                    ),
-                    gap,
-                    ReserveDetailsCard(
-                      state: state,
-                      onWeight: _form.setWeight,
-                      onRecipient: () => unawaited(_chooseRecipient()),
-                      onMethod: () => unawaited(_chooseMethod()),
-                    ),
-                    if (state.items.isNotEmpty) ...[
-                      gap,
-                      ReserveTotalCard(
-                        state: state,
-                        onOfferPrice: () => unawaited(_offerPrice()),
-                      ),
-                      if (state.itemsTotal is ShoppingItemsUnpriced) ...[
-                        gap,
-                        BidParcelValueField(
-                          controller: _value,
-                          currency: state.currency,
-                          highValue: state.highValue,
-                          fieldKey: const Key('shopping-reserve-value-field'),
-                        ),
-                      ],
-                    ],
-                    if (state.method == BidPaymentMethod.cash) ...[
-                      gap,
-                      ReserveCashNote(state: state),
-                    ],
-                    if (state.highValue) ...[
-                      gap,
-                      BidDisclaimerCheck(
-                        accepted: _customs,
-                        currency: state.currency,
-                        highValue: true,
-                      ),
-                    ],
-                  ],
-                ),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ShoppingProposalCubit, ShoppingProposalState>(
+          listener: _onSending,
+        ),
+        BlocListener<ShoppingReserveCubit, ShoppingReserveState>(
+          listenWhen: (a, b) => a.customsAccepted != b.customsAccepted,
+          listener: (_, state) => _fields.customs.value = state.customsAccepted,
+        ),
+        BlocListener<ShoppingReserveCubit, ShoppingReserveState>(
+          listenWhen: (a, b) => a.step != b.step,
+          listener: _onStep,
+        ),
+      ],
+      child: BlocBuilder<ShoppingReserveCubit, ShoppingReserveState>(
+        builder: (context, state) => PopScope(
+          canPop: state.canLeave,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _form.previous();
+          },
+          child: Scaffold(
+            appBar: DonyAppBar(
+              title: reserveTitle(l, state.trip),
+              subtitle: l.shoppingReserveTrip(
+                state.trip.departureCity,
+                state.trip.arrivalCity,
+                shoppingDayLabel(l, state.trip.departureDate),
               ),
-            ],
+              onBack: state.canLeave ? null : _form.previous,
+            ),
+            body: _BackSwipe(
+              onBack: state.canLeave ? null : _form.previous,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!keyboardOpen)
+                    ShoppingStepsBar(
+                      step: ShoppingJourneyStep.reserve,
+                      progress: (
+                        filled: state.step.index + 1,
+                        total: ShoppingReserveStep.values.length,
+                      ),
+                    ),
+                  Expanded(child: _steps(context, state)),
+                ],
+              ),
+            ),
+            bottomNavigationBar: _BottomBar(
+              state: state,
+              onNext: _next,
+              onSend: _submit,
+            ),
           ),
-          bottomNavigationBar: _BottomBar(state: state, onSend: _submit),
+        ),
+      ),
+    );
+  }
+
+  /// L'étape affichée ; la suivante arrive en fondu, en haut de page.
+  Widget _steps(BuildContext context, ShoppingReserveState state) {
+    final h = DonyLayout.hPadding(context);
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : DonyDuration.base,
+      switchInCurve: DonyCurve.easeOut,
+      switchOutCurve: DonyCurve.easeOut,
+      layoutBuilder: (current, previous) =>
+          Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      child: SingleChildScrollView(
+        key: ValueKey(state.step),
+        padding: EdgeInsets.fromLTRB(h, DonySpacing.lg, h, DonySpacing.lg),
+        child: ReserveStepView(
+          state: state,
+          fields: _fields,
+          createRecipientBloc: widget.createRecipientBloc,
         ),
       ),
     );
   }
 }
 
-/// Bas fixe : « Vous ne payez rien maintenant. », ou la seule chose qui
-/// manque, puis « Réserver Moussa », en chargement pendant l'envoi.
+/// Glissement depuis le bord gauche, sur iPhone : `PopScope` l'éteint quand
+/// l'écran ne doit pas se fermer, il ramène ici à l'étape d'avant.
+class _BackSwipe extends StatelessWidget {
+  const _BackSwipe({required this.onBack, required this.child});
+
+  /// Nul à la première étape : le geste du système quitte l'écran.
+  final VoidCallback? onBack;
+  final Widget child;
+
+  static const double _edge = 20;
+  static const double _minVelocity = 300;
+
+  @override
+  Widget build(BuildContext context) {
+    final back = onBack;
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (back != null && defaultTargetPlatform == TargetPlatform.iOS)
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: _edge,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              onHorizontalDragEnd: (details) {
+                if ((details.primaryVelocity ?? 0) > _minVelocity) back();
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Bas fixe : la chose qui manque, ou l'engagement douane à la relecture, puis
+/// « Continuer » ou « Envoyer à Moussa », en chargement pendant l'envoi.
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.state, required this.onSend});
+  const _BottomBar({
+    required this.state,
+    required this.onNext,
+    required this.onSend,
+  });
 
   final ShoppingReserveState state;
+  final VoidCallback onNext;
   final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final h = DonyLayout.hPadding(context);
-    final missing = state.missing;
-    final note = switch (missing) {
-      // La carte de la liste le dit déjà.
-      ShoppingReserveMissing.items => null,
-      ShoppingReserveMissing.value => l.shoppingReserveMissingValue,
-      ShoppingReserveMissing.method => l.shoppingReserveMissingMethod,
-      ShoppingReserveMissing.price => l.shoppingReserveMissingPrice,
-      ShoppingReserveMissing.customs => l.shoppingReserveMissingCustoms,
-      ShoppingReserveMissing.recipient => l.shoppingReserveMissingRecipient,
-      null => l.shoppingReserveNothingNow,
-    };
+    final review = state.step == ShoppingReserveStep.review;
+    final missing = state.stepMissing;
+    final note = missing == null
+        ? null
+        : reserveMissingNote(l, missing, review: review);
     // Clavier ouvert : la barre remonte au-dessus de lui.
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Material(
-        color: cs.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surface,
+          border: Border(top: BorderSide(color: cs.outlineVariant)),
+        ),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -418,38 +441,40 @@ class _BottomBar extends StatelessWidget {
                     note,
                     key: const Key('shopping-reserve-note'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: missing == null ? cs.onSurface : cs.warning,
-                    ),
+                    style: tt.titleSmall?.copyWith(color: cs.warning),
                   ),
                   const SizedBox(height: DonySpacing.sm),
                 ],
-                if (missing == null && !state.highValue) ...[
+                if (review && missing == null && !state.highValue) ...[
                   Text(
                     l.shoppingReserveCustomsLine,
                     key: const Key('shopping-reserve-customs-line'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    style: tt.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
-                      height: 1.35,
+                      height: 1.4,
                     ),
                   ),
                   const SizedBox(height: DonySpacing.sm),
                 ],
-                BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
-                  builder: (context, sending) => DonyButton(
-                    key: const Key('shopping-reserve-send'),
-                    label: reserveTitle(l, state.trip),
-                    isLoading: sending is ShoppingProposalSending,
-                    onPressed:
-                        sending is! ShoppingProposalSending &&
-                            (missing == null ||
-                                missing == ShoppingReserveMissing.recipient)
-                        ? onSend
-                        : null,
+                if (review)
+                  BlocBuilder<ShoppingProposalCubit, ShoppingProposalState>(
+                    builder: (context, sending) => DonyButton(
+                      key: const Key('shopping-reserve-send'),
+                      label: reserveSendLabel(l, state.trip),
+                      iconAsset: 'send',
+                      flat: true,
+                      isLoading: sending is ShoppingProposalSending,
+                      onPressed: missing == null ? onSend : null,
+                    ),
+                  )
+                else
+                  DonyButton(
+                    key: const Key('shopping-reserve-next'),
+                    label: l.commonContinue,
+                    flat: true,
+                    onPressed: missing == null ? onNext : null,
                   ),
-                ),
               ],
             ),
           ),

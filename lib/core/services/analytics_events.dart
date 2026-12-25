@@ -2399,6 +2399,13 @@ abstract final class AnalyticsEvents {
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';
 
+  /// Étape de « Réserver » affichée (`ShoppingReserveCubit`,
+  /// `/shopping/proposer`), à l'ouverture puis à chaque changement. Propriétés
+  /// `step` (1 colis, 2 personne, 3 paiement, 4 relecture) et `merchant` (code
+  /// d'une boutique de la vitrine, `shoppingVitrineAnalyticsCode`, absent
+  /// sinon). Jamais un article, un prix ni la personne.
+  static const shoppingReserveStepViewed = 'shopping_reserve_step_viewed';
+
   /// Demande d'un achat en ligne envoyée au voyageur, SANS AUCUN paiement
   /// (`ShoppingProposalCubit.submit`, écran « Réserver »
   /// `/shopping/proposer`, `POST

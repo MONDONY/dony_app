@@ -17041,6 +17041,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Yadony: they will follow the parcel in the app.';
 
   @override
+  String get recipientSectionBook => 'My recipients';
+
+  @override
+  String get recipientSectionYadonyAccount => 'Yadony account';
+
+  @override
   String get recipientInviteNameLabel => 'Name (optional)';
 
   @override
@@ -30175,9 +30181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingProposalWeightLabel => 'Estimated weight';
 
   @override
-  String get shoppingProposalMethodTitle => 'Transport payment';
-
-  @override
   String get shoppingCashMethodLabel => 'Cash on delivery';
 
   @override
@@ -30301,20 +30304,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingReserveTitleGeneric => 'Book this traveler';
 
   @override
-  String shoppingReserveTrip(String departure, String arrival, String date) {
-    return '$departure to $arrival, leaving $date';
+  String shoppingReserveSend(String traveler) {
+    return 'Send to $traveler';
   }
+
+  @override
+  String get shoppingReserveSendGeneric => 'Send the request';
+
+  @override
+  String shoppingReserveCount(int step, int total) {
+    return '$step of $total';
+  }
+
+  @override
+  String shoppingReserveTrip(String departure, String arrival, String date) {
+    return '$departure to $arrival, $date';
+  }
+
+  @override
+  String shoppingReserveParcelTitle(String traveler) {
+    return 'What is $traveler carrying?';
+  }
+
+  @override
+  String get shoppingReserveReviewTitle => 'Check and send';
+
+  @override
+  String get shoppingReserveReviewParcel => 'Parcel';
 
   @override
   String shoppingReserveList(String merchant) {
     return 'My list at $merchant';
   }
-
-  @override
-  String get shoppingReserveChange => 'Change';
-
-  @override
-  String get shoppingReserveSet => 'Choose';
 
   @override
   String get shoppingReserveWeightAuto => 'From your items';
@@ -30341,14 +30362,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingReserveNobody => 'Not set yet';
 
   @override
-  String shoppingReserveByCard(String traveler) {
-    return 'By card, once $traveler has accepted';
-  }
+  String get shoppingReserveByCard => 'By card, once they accept';
 
   @override
-  String shoppingReserveByMobileMoney(String traveler) {
-    return 'By Mobile Money, once $traveler has accepted';
-  }
+  String get shoppingReserveByMobileMoney =>
+      'By Mobile Money, once they accept';
 
   @override
   String get shoppingReserveByCash => 'In cash, on delivery';
@@ -30359,10 +30377,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingReserveTransport => 'Transport, paid to Yadony';
-
-  @override
-  String get shoppingReserveTransportCash => 'Transport, in cash';
+  String get shoppingReserveTransport => 'Transport';
 
   @override
   String get shoppingReserveTotal => 'Total';
@@ -30399,7 +30414,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingReserveCustomsLine =>
-      'By booking, you confirm: nothing prohibited, and customs (tax or seizure) at your own expense.';
+      'By sending, you confirm: nothing prohibited, and customs at your own expense.';
 
   @override
   String shoppingReserveCashMe(String amount, String city) {
@@ -30430,6 +30445,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'First tell us who collects the parcel.';
 
   @override
+  String get shoppingReserveMissingName => 'Enter their first and last name.';
+
+  @override
+  String get shoppingReserveMissingPhone => 'Enter their full phone number.';
+
+  @override
   String get shoppingReserveMissingCustoms => 'Tick the box to continue.';
 
   @override
@@ -30437,6 +30458,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingReserveMethodTitle => 'How will you pay for transport?';
+
+  @override
+  String shoppingReserveMethodsOf(String traveler) {
+    return 'The ones $traveler accepts on this trip.';
+  }
+
+  @override
+  String get shoppingReserveMethodCard => 'By card';
+
+  @override
+  String get shoppingReserveMethodMobileMoney => 'Mobile Money';
+
+  @override
+  String get shoppingReserveMethodCash => 'In cash';
 
   @override
   String shoppingReserveMethodCardHint(String traveler) {
@@ -30448,17 +30483,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'From your number, or someone else\'s';
 
   @override
-  String shoppingReserveMethodCashHint(String price, String city) {
-    return '$price in person, in $city';
+  String shoppingReserveMethodCashHint(String city) {
+    return 'On delivery, in $city';
   }
 
   @override
-  String shoppingReserveMethodNote(String traveler, String merchant) {
-    return '$traveler sees this choice before accepting. You still pay $merchant for your items, separately.';
+  String shoppingReserveTransportFor(String weight) {
+    return 'Transport, $weight, fees included';
   }
-
-  @override
-  String get shoppingReserveValidate => 'Confirm';
 
   @override
   String get shoppingReservePriceAsked => 'Asking price';
@@ -30484,6 +30516,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingReserveSomeoneElse => 'Someone else';
+
+  @override
+  String get shoppingReserveSomeoneElseHint =>
+      'I\'ll give their name and number';
+
+  @override
+  String get shoppingReservePickupCode =>
+      'The pickup code arrives by text on this number.';
 
   @override
   String get shoppingRequestScreenTitle => 'Your request';

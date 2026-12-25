@@ -6003,6 +6003,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidCreateRecipientPhoneInvalidError': (l) =>
       l.bidCreateRecipientPhoneInvalidError,
   'recipientSectionLinkedOnYadony': (l) => l.recipientSectionLinkedOnYadony,
+  'recipientSectionBook': (l) => l.recipientSectionBook,
+  'recipientSectionYadonyAccount': (l) => l.recipientSectionYadonyAccount,
   'recipientInviteNameLabel': (l) => l.recipientInviteNameLabel,
   'recipientInviteNameHint': (l) => l.recipientInviteNameHint,
   'recipientInviteNameTooLong': (l) => l.recipientInviteNameTooLong,
@@ -10383,7 +10385,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingTripsErrorBody': (l) => l.shoppingTripsErrorBody,
   'shoppingTripsLoadMoreFailed': (l) => l.shoppingTripsLoadMoreFailed,
   'shoppingProposalWeightLabel': (l) => l.shoppingProposalWeightLabel,
-  'shoppingProposalMethodTitle': (l) => l.shoppingProposalMethodTitle,
   'shoppingCashMethodLabel': (l) => l.shoppingCashMethodLabel,
   'shoppingProposalPriceTitle': (l) => l.shoppingProposalPriceTitle,
   'shoppingProposalNoItems': (l) => l.shoppingProposalNoItems,
@@ -10430,15 +10431,22 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReserveTitle': (l) =>
       l.shoppingReserveTitle(placeholderMarker('traveler')),
   'shoppingReserveTitleGeneric': (l) => l.shoppingReserveTitleGeneric,
+  'shoppingReserveSend': (l) =>
+      l.shoppingReserveSend(placeholderMarker('traveler')),
+  'shoppingReserveSendGeneric': (l) => l.shoppingReserveSendGeneric,
+  'shoppingReserveCount': (l) =>
+      l.shoppingReserveCount(intPlaceholderValue, intPlaceholderValue),
   'shoppingReserveTrip': (l) => l.shoppingReserveTrip(
     placeholderMarker('departure'),
     placeholderMarker('arrival'),
     placeholderMarker('date'),
   ),
+  'shoppingReserveParcelTitle': (l) =>
+      l.shoppingReserveParcelTitle(placeholderMarker('traveler')),
+  'shoppingReserveReviewTitle': (l) => l.shoppingReserveReviewTitle,
+  'shoppingReserveReviewParcel': (l) => l.shoppingReserveReviewParcel,
   'shoppingReserveList': (l) =>
       l.shoppingReserveList(placeholderMarker('merchant')),
-  'shoppingReserveChange': (l) => l.shoppingReserveChange,
-  'shoppingReserveSet': (l) => l.shoppingReserveSet,
   'shoppingReserveWeightAuto': (l) => l.shoppingReserveWeightAuto,
   'shoppingReserveWeightByHand': (l) => l.shoppingReserveWeightByHand,
   'shoppingReserveWeightMax': (l) => l.shoppingReserveWeightMax(
@@ -10449,15 +10457,12 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingReserveRecipient(placeholderMarker('city')),
   'shoppingReserveMe': (l) => l.shoppingReserveMe(placeholderMarker('name')),
   'shoppingReserveNobody': (l) => l.shoppingReserveNobody,
-  'shoppingReserveByCard': (l) =>
-      l.shoppingReserveByCard(placeholderMarker('traveler')),
-  'shoppingReserveByMobileMoney': (l) =>
-      l.shoppingReserveByMobileMoney(placeholderMarker('traveler')),
+  'shoppingReserveByCard': (l) => l.shoppingReserveByCard,
+  'shoppingReserveByMobileMoney': (l) => l.shoppingReserveByMobileMoney,
   'shoppingReserveByCash': (l) => l.shoppingReserveByCash,
   'shoppingReserveItemsTotal': (l) =>
       l.shoppingReserveItemsTotal(placeholderMarker('merchant')),
   'shoppingReserveTransport': (l) => l.shoppingReserveTransport,
-  'shoppingReserveTransportCash': (l) => l.shoppingReserveTransportCash,
   'shoppingReserveTotal': (l) => l.shoppingReserveTotal,
   'shoppingReserveApprox': (l) =>
       l.shoppingReserveApprox(placeholderMarker('amount')),
@@ -10482,22 +10487,24 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReserveMissingValue': (l) => l.shoppingReserveMissingValue,
   'shoppingReserveMissingMethod': (l) => l.shoppingReserveMissingMethod,
   'shoppingReserveMissingRecipient': (l) => l.shoppingReserveMissingRecipient,
+  'shoppingReserveMissingName': (l) => l.shoppingReserveMissingName,
+  'shoppingReserveMissingPhone': (l) => l.shoppingReserveMissingPhone,
   'shoppingReserveMissingCustoms': (l) => l.shoppingReserveMissingCustoms,
   'shoppingReserveSent': (l) => l.shoppingReserveSent,
   'shoppingReserveMethodTitle': (l) => l.shoppingReserveMethodTitle,
+  'shoppingReserveMethodsOf': (l) =>
+      l.shoppingReserveMethodsOf(placeholderMarker('traveler')),
+  'shoppingReserveMethodCard': (l) => l.shoppingReserveMethodCard,
+  'shoppingReserveMethodMobileMoney': (l) => l.shoppingReserveMethodMobileMoney,
+  'shoppingReserveMethodCash': (l) => l.shoppingReserveMethodCash,
   'shoppingReserveMethodCardHint': (l) =>
       l.shoppingReserveMethodCardHint(placeholderMarker('traveler')),
   'shoppingReserveMethodMobileMoneyHint': (l) =>
       l.shoppingReserveMethodMobileMoneyHint,
-  'shoppingReserveMethodCashHint': (l) => l.shoppingReserveMethodCashHint(
-    placeholderMarker('price'),
-    placeholderMarker('city'),
-  ),
-  'shoppingReserveMethodNote': (l) => l.shoppingReserveMethodNote(
-    placeholderMarker('traveler'),
-    placeholderMarker('merchant'),
-  ),
-  'shoppingReserveValidate': (l) => l.shoppingReserveValidate,
+  'shoppingReserveMethodCashHint': (l) =>
+      l.shoppingReserveMethodCashHint(placeholderMarker('city')),
+  'shoppingReserveTransportFor': (l) =>
+      l.shoppingReserveTransportFor(placeholderMarker('weight')),
   'shoppingReservePriceAsked': (l) => l.shoppingReservePriceAsked,
   'shoppingReservePriceHint': (l) =>
       l.shoppingReservePriceHint(placeholderMarker('traveler')),
@@ -10507,6 +10514,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingReserveWhoTitle': (l) =>
       l.shoppingReserveWhoTitle(placeholderMarker('city')),
   'shoppingReserveSomeoneElse': (l) => l.shoppingReserveSomeoneElse,
+  'shoppingReserveSomeoneElseHint': (l) => l.shoppingReserveSomeoneElseHint,
+  'shoppingReservePickupCode': (l) => l.shoppingReservePickupCode,
   'shoppingRequestScreenTitle': (l) => l.shoppingRequestScreenTitle,
   'shoppingRequestWaitingTitle': (l) =>
       l.shoppingRequestWaitingTitle(placeholderMarker('traveler')),
@@ -12270,22 +12279,23 @@ const textParameters = <String, List<String>>{
   'shoppingCashCollectHint': ['amount'],
   'shoppingCashCounterRecipientPays': ['amount'],
   'shoppingReserveTitle': ['traveler'],
+  'shoppingReserveSend': ['traveler'],
   'shoppingReserveTrip': ['departure', 'arrival', 'date'],
+  'shoppingReserveParcelTitle': ['traveler'],
   'shoppingReserveList': ['merchant'],
   'shoppingReserveWeightMax': ['traveler', 'weight'],
   'shoppingReserveRecipient': ['city'],
   'shoppingReserveMe': ['name'],
-  'shoppingReserveByCard': ['traveler'],
-  'shoppingReserveByMobileMoney': ['traveler'],
   'shoppingReserveItemsTotal': ['merchant'],
   'shoppingReserveApprox': ['amount'],
   'shoppingReserveAbout': ['amount'],
   'shoppingReserveOffered': ['price'],
   'shoppingReserveCashMe': ['amount', 'city'],
   'shoppingReserveCashOther': ['amount', 'city'],
+  'shoppingReserveMethodsOf': ['traveler'],
   'shoppingReserveMethodCardHint': ['traveler'],
-  'shoppingReserveMethodCashHint': ['price', 'city'],
-  'shoppingReserveMethodNote': ['traveler', 'merchant'],
+  'shoppingReserveMethodCashHint': ['city'],
+  'shoppingReserveTransportFor': ['weight'],
   'shoppingReservePriceHint': ['traveler'],
   'shoppingReserveWhoTitle': ['city'],
   'shoppingRequestWaitingTitle': ['traveler'],

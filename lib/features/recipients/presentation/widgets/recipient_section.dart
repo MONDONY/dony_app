@@ -1,6 +1,8 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
+    show firstNameOf;
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
 import 'package:dony/features/recipients/data/models/recipient.dart';
 import 'package:dony/features/recipients/data/phone_validation.dart';
@@ -58,6 +60,11 @@ enum RecipientSectionLayout {
   /// soit les champs (groupés par l'hôte dans `children`) et le lien
   /// « Choisir dans mes destinataires » dessous.
   wizard,
+
+  /// Étape « Qui récupère le colis ? » de « Réserver » : une rangée de puces
+  /// (proches récents du carnet, « Mon carnet », « Compte Yadony »), puis soit
+  /// le compte choisi, soit les champs de l'hôte.
+  chips,
 }
 
 /// Bloc « Destinataire » partagé par les formulaires d'envoi :
@@ -80,7 +87,7 @@ class RecipientSection extends StatefulWidget {
     @visibleForTesting this.createBloc,
     @visibleForTesting this.openDesignateSheet,
   }) : assert(
-         layout == RecipientSectionLayout.classic || yadonyAccount != null,
+         layout != RecipientSectionLayout.wizard || yadonyAccount != null,
          'RecipientSectionLayout.wizard requires yadonyAccount',
        );
 
@@ -238,12 +245,23 @@ class _RecipientSectionState extends State<RecipientSection> {
     if (recipient == null) {
       return;
     }
+    _fill(recipient);
+  }
+
+  /// [recipient] remplit les champs, et remplace le compte Yadony choisi.
+  void _fill(Recipient recipient) {
     _suppressListener = true;
+    widget.controller.designatedUsername.value = null;
     widget.nameCtrl.text = recipient.fullName;
     widget.phoneCtrl.text = recipient.phoneE164;
     widget.cityCtrl?.text = recipient.city ?? '';
     _suppressListener = false;
     setState(() => _selected = recipient);
+  }
+
+  void _pickRecent(Recipient recipient) {
+    _fill(recipient);
+    _bloc.add(const RecipientPicked('recent'));
   }
 
   /// Numéro déjà dans le carnet, quelle que soit son écriture (espaces,
@@ -285,10 +303,13 @@ class _RecipientSectionState extends State<RecipientSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.layout == RecipientSectionLayout.wizard) {
-      return _buildWizard(context);
-    }
+  Widget build(BuildContext context) => switch (widget.layout) {
+    RecipientSectionLayout.wizard => _buildWizard(context),
+    RecipientSectionLayout.chips => _buildChips(context),
+    RecipientSectionLayout.classic => _buildClassic(context),
+  };
+
+  Widget _buildClassic(BuildContext context) {
     return BlocProvider.value(
       value: _bloc,
       child: BlocBuilder<RecipientBloc, RecipientState>(
@@ -325,19 +346,120 @@ class _RecipientSectionState extends State<RecipientSection> {
               ],
               if (_toggleVisible) ...[
                 const SizedBox(height: DonySpacing.sm),
-                // Pas `.adaptive` : sa version iOS plantait au dessin pendant
-                // l'animation d'entrée (Sentry FLUTTER-A1/A2). Même interrupteur
-                // que le reste de l'app.
-                SwitchListTile(
-                  value: _save,
-                  onChanged: (v) => setState(() => _save = v),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.l10n.recipientSectionSaveToggleTitle),
-                  subtitle: Text(
-                    context.l10n.recipientSectionSaveToggleSubtitle,
-                  ),
-                ),
+                _saveToggle(context),
               ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // Pas `.adaptive` : sa version iOS plantait au dessin pendant l'animation
+  // d'entrée (Sentry FLUTTER-A1/A2). Même interrupteur que le reste de l'app.
+  Widget _saveToggle(BuildContext context) => SwitchListTile(
+    value: _save,
+    onChanged: (v) => setState(() => _save = v),
+    contentPadding: EdgeInsets.zero,
+    title: Text(context.l10n.recipientSectionSaveToggleTitle),
+    subtitle: Text(context.l10n.recipientSectionSaveToggleSubtitle),
+  );
+
+  /// Proches proposés d'un toucher : les derniers du carnet (servi du plus
+  /// récent au plus ancien) qui vivent dans le pays d'arrivée.
+  static const _maxRecent = 2;
+
+  List<Recipient> get _recent {
+    final country = widget.fallbackCountry?.toUpperCase();
+    return [
+      for (final r in _bloc.state.recipients)
+        if (country == null || r.country.toUpperCase() == country) r,
+    ].take(_maxRecent).toList();
+  }
+
+  /// Entrée du carnet que disent les champs. Relue des champs, pas de
+  /// [_selected] : l'hôte peut remonter cette section avec une personne déjà
+  /// choisie.
+  Recipient? get _shown {
+    final name = widget.nameCtrl.text.trim();
+    final phone = normalizeRecipientPhone(widget.phoneCtrl.text);
+    return _bloc.state.recipients
+        .where((r) => r.phoneE164 == phone && r.fullName == name)
+        .firstOrNull;
+  }
+
+  Widget _buildChips(BuildContext context) {
+    final l = context.l10n;
+    return BlocProvider.value(
+      value: _bloc,
+      child: BlocBuilder<RecipientBloc, RecipientState>(
+        builder: (context, state) {
+          final username = widget.controller.username;
+          final shown = username == null ? _shown : null;
+          final recent = _recent;
+          final names = {for (final r in recent) firstNameOf(r.fullName)};
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                // Les puces passent sous la marge de l'écran en glissant.
+                clipBehavior: Clip.none,
+                child: Row(
+                  spacing: DonySpacing.sm,
+                  children: [
+                    for (final r in recent)
+                      DonyReplayMask(
+                        child: DonyChip(
+                          key: Key('recipient-chip-${r.id}'),
+                          label: names.length == recent.length
+                              ? firstNameOf(r.fullName)
+                              : r.fullName,
+                          selected: shown?.id == r.id,
+                          singleLine: true,
+                          onTap: () => _pickRecent(r),
+                        ),
+                      ),
+                    DonyChip(
+                      key: const Key('recipient-chip-book'),
+                      label: l.recipientSectionBook,
+                      selected: false,
+                      singleLine: true,
+                      leading: (color) =>
+                          DonyIcon('contact', size: 16, color: color),
+                      onTap: _openPicker,
+                    ),
+                    if (_yadonyUserOffered)
+                      DonyChip(
+                        key: const Key('recipient-chip-account'),
+                        label: l.recipientSectionYadonyAccount,
+                        selected: username != null,
+                        singleLine: true,
+                        leading: (color) =>
+                            DonyIcon('at-sign', size: 16, color: color),
+                        onTap: username == null
+                            ? _openDesignate
+                            : _clearDesignated,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: DonySpacing.sm),
+              if (username != null)
+                DonyReplayMask(
+                  child: DesignatedUserCard(
+                    key: const Key('recipient-section-designated'),
+                    username: username,
+                    onChange: _clearDesignated,
+                  ),
+                )
+              else
+                ...widget.children,
+              if (shown?.linkedOnYadony ?? false) ...[
+                const SizedBox(height: DonySpacing.sm),
+                const _LinkedOnYadonyNote(),
+              ],
+              if (_toggleVisible) _saveToggle(context),
             ],
           );
         },
@@ -420,16 +542,7 @@ class _RecipientSectionState extends State<RecipientSection> {
                 ],
                 if (username == null && (_selected?.linkedOnYadony ?? false))
                   const _LinkedOnYadonyNote(),
-                if (_toggleVisible)
-                  SwitchListTile(
-                    value: _save,
-                    onChanged: (v) => setState(() => _save = v),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.l10n.recipientSectionSaveToggleTitle),
-                    subtitle: Text(
-                      context.l10n.recipientSectionSaveToggleSubtitle,
-                    ),
-                  ),
+                if (_toggleVisible) _saveToggle(context),
               ],
             );
           },

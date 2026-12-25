@@ -102,6 +102,26 @@ void main() {
       expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isTrue);
     });
 
+    testWidgets('sous-titre : sous le titre, dans la même hauteur, même en '
+        'grand texte', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        wrapAppBar(
+          const DonyAppBar(title: 'Réserver Moussa', subtitle: 'Paris'),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(AppBar)).height, 56);
+      expect(
+        tester.getTopLeft(find.text('Paris')).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.text('Réserver Moussa')).dy,
+        ),
+      );
+    });
+
     // ── Default icon: chevron_left_rounded ────────────────────────────────────
 
     testWidgets('uses Icons.chevron_left_rounded by default', (tester) async {
