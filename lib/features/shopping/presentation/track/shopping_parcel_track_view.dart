@@ -6,6 +6,38 @@ import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
+/// Où est l'achat, en quelques mots : « En route vers Moussa », « Resté à
+/// Paris »…
+String shoppingTrackTitle(
+  AppLocalizations l,
+  BidModel bid,
+  ShoppingTrack track,
+) {
+  final traveler = shoppingTravelerMid(l, bid);
+  return switch (track.place) {
+    ShoppingTrackPlace.toTraveler => l.shoppingTrackToTraveler(traveler),
+    ShoppingTrackPlace.notArrived => l.shoppingTrackNotArrived,
+    ShoppingTrackPlace.atTraveler => l.shoppingTrackAtTraveler(traveler),
+    ShoppingTrackPlace.problem => l.shoppingStampProblem,
+    ShoppingTrackPlace.leftBehind => l.shoppingTrackLeftBehind(
+      bid.departureCity ?? '',
+    ),
+    ShoppingTrackPlace.toCity => l.shoppingTrackToCity(bid.arrivalCity ?? ''),
+    ShoppingTrackPlace.atCity => l.shoppingTrackAtCity(bid.arrivalCity ?? ''),
+    ShoppingTrackPlace.delivered => l.shoppingTrackDelivered,
+  };
+}
+
+/// Orange quand l'achat manque le départ ou va le manquer, rouge pour un
+/// problème signalé.
+Color shoppingTrackColor(ColorScheme cs, ShoppingTrackPlace? place) =>
+    switch (place) {
+      ShoppingTrackPlace.leftBehind ||
+      ShoppingTrackPlace.notArrived => cs.warning,
+      ShoppingTrackPlace.problem => cs.error,
+      _ => cs.onSurface,
+    };
+
 /// Suivi d'un achat commandé, en tête de la fiche de l'expéditeur : où est le
 /// colis, en grand (« En route vers Moussa »), puis quatre dates : commandé,
 /// reçu par le voyageur, départ, à retirer. Remplace le tampon, la frise en six
@@ -48,21 +80,37 @@ class ShoppingParcelTrackView extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            _title(l, traveler),
+            shoppingTrackTitle(l, bid, track),
             key: const Key('shopping-track-title'),
             style: tt.displaySmall?.copyWith(
               fontWeight: FontWeight.w800,
               height: 1.12,
-              color: switch (track.place) {
-                ShoppingTrackPlace.leftBehind ||
-                ShoppingTrackPlace.notArrived => cs.warning,
-                ShoppingTrackPlace.problem => cs.error,
-                _ => cs.onSurface,
-              },
+              color: shoppingTrackColor(cs, track.place),
             ),
           ),
         ),
         const SizedBox(height: DonySpacing.lg),
+        ShoppingTrackLines(bid: bid, track: track),
+      ],
+    );
+  }
+}
+
+/// Les quatre dates du suivi, l'une sous l'autre.
+class ShoppingTrackLines extends StatelessWidget {
+  const ShoppingTrackLines({super.key, required this.bid, required this.track});
+
+  final BidModel bid;
+  final ShoppingTrack track;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final traveler = shoppingTravelerMid(l, bid);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
         for (final line in track.lines)
           _Line(
             key: Key('shopping-track-${line.step.name}'),
@@ -74,19 +122,6 @@ class ShoppingParcelTrackView extends StatelessWidget {
       ],
     );
   }
-
-  String _title(AppLocalizations l, String traveler) => switch (track.place) {
-    ShoppingTrackPlace.toTraveler => l.shoppingTrackToTraveler(traveler),
-    ShoppingTrackPlace.notArrived => l.shoppingTrackNotArrived,
-    ShoppingTrackPlace.atTraveler => l.shoppingTrackAtTraveler(traveler),
-    ShoppingTrackPlace.problem => l.shoppingStampProblem,
-    ShoppingTrackPlace.leftBehind => l.shoppingTrackLeftBehind(
-      bid.departureCity ?? '',
-    ),
-    ShoppingTrackPlace.toCity => l.shoppingTrackToCity(bid.arrivalCity ?? ''),
-    ShoppingTrackPlace.atCity => l.shoppingTrackAtCity(bid.arrivalCity ?? ''),
-    ShoppingTrackPlace.delivered => l.shoppingTrackDelivered,
-  };
 
   String _label(AppLocalizations l, ShoppingTrackStep step, String traveler) {
     final merchant = bid.shopping?.merchantName.trim() ?? '';

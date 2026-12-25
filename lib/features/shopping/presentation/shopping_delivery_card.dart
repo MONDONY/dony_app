@@ -53,6 +53,9 @@ enum ShoppingCopySurface {
   /// bulle de l'adresse dans la discussion.
   card('card'),
 
+  /// Feuille « Adresse de [prénom] » de la fiche du colis.
+  sheet('sheet'),
+
   /// Barre de copie au-dessus du clavier, sur le site marchand
   /// (`ShoppingCopyBar`).
   keyboardBar('keyboard_bar');
@@ -273,8 +276,14 @@ class ShoppingDeliveryCard extends StatelessWidget {
 }
 
 /// « Tout copier » : l'adresse entière de [bid], pays et numéro compris, mesurée
-/// sans sa valeur.
-void copyShoppingAddress(BuildContext context, BidModel bid) {
+/// sans sa valeur. [notify] faux : aucun message, le bouton le dit sur place
+/// (sous une feuille, un message ne se verrait pas).
+void copyShoppingAddress(
+  BuildContext context,
+  BidModel bid, {
+  ShoppingCopySurface surface = ShoppingCopySurface.card,
+  bool notify = true,
+}) {
   final address = bid.shopping?.receptionAddress;
   if (address == null) return;
   final l = context.l10n;
@@ -288,11 +297,8 @@ void copyShoppingAddress(BuildContext context, BidModel bid) {
       ),
     ),
   );
-  logShoppingAddressCopied(
-    bid,
-    ShoppingCopyField.all,
-    ShoppingCopySurface.card,
-  );
+  logShoppingAddressCopied(bid, ShoppingCopyField.all, surface);
+  if (!notify) return;
   DonySnackbar.show(
     context,
     message: l.shoppingCopyAllDone,
@@ -496,9 +502,16 @@ class _Pill extends StatelessWidget {
 /// numéro (`travelerPhoneAvailable` faux, ou refus `phone-hidden-by-user`) :
 /// un texte à la place, sans erreur.
 class ShoppingTravelerPhone extends StatelessWidget {
-  const ShoppingTravelerPhone({super.key, required this.bid});
+  const ShoppingTravelerPhone({
+    super.key,
+    required this.bid,
+    this.surface = ShoppingCopySurface.card,
+  });
 
   final BidModel bid;
+
+  /// D'où le numéro se copie, pour la mesure.
+  final ShoppingCopySurface surface;
 
   /// Masque affiché avant la demande : aucun chiffre du numéro n'est connu.
   static const _masked = '•• •• •• ••'; // i18n-ignore : masque, pas un texte
@@ -539,7 +552,7 @@ class ShoppingTravelerPhone extends StatelessWidget {
                   onCopied: () => logShoppingAddressCopied(
                     bid,
                     ShoppingCopyField.phone,
-                    ShoppingCopySurface.card,
+                    surface,
                   ),
                 ),
               ],

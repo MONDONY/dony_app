@@ -24,9 +24,17 @@ import 'package:flutter/material.dart';
 /// clé de cache stable : le lien signé change à chaque relevé de la fiche,
 /// l'image ne se recharge pas.
 class ShoppingOrdersList extends StatelessWidget {
-  const ShoppingOrdersList({super.key, required this.bid, this.launcher});
+  const ShoppingOrdersList({
+    super.key,
+    required this.bid,
+    this.launcher,
+    this.framed = true,
+  });
 
   final BidModel bid;
+
+  /// Faux : le contenu seul, dans une feuille qui porte déjà le titre.
+  final bool framed;
 
   /// Ouverture du lien de suivi (tests).
   final ExternalUrlLauncher? launcher;
@@ -49,12 +57,10 @@ class ShoppingOrdersList extends StatelessWidget {
     final title = merchant.isEmpty
         ? l.shoppingOrdersTitleBare(orders.length)
         : l.shoppingOrdersTitle(orders.length, merchant);
-    return DonyCard(
-      key: const Key('shopping-orders'),
-      padding: const EdgeInsets.all(DonySpacing.base),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (framed)
           Row(
             children: [
               Container(
@@ -76,32 +82,36 @@ class ShoppingOrdersList extends StatelessWidget {
               ),
             ],
           ),
-          for (var i = 0; i < orders.length; i++) ...[
-            const SizedBox(height: DonySpacing.sm),
-            if (i > 0) Divider(height: DonySpacing.base, color: cs.outline),
-            _OrderBlock(
-              bid: bid,
-              order: orders[i],
-              index: orders.length > 1 ? i + 1 : null,
-              editable: editable,
-              launcher: launcher,
-            ),
-          ],
-          if (editable && orders.length < kShoppingMaxOrders) ...[
-            const SizedBox(height: DonySpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('shopping-order-add'),
-                onPressed: () =>
-                    unawaited(openShoppingOrderSheet(context, bid)),
-                icon: DonyIcon('plus', size: 16, color: cs.primary),
-                label: Text(l.shoppingOrderAdd, maxLines: 1, softWrap: false),
-              ),
-            ),
-          ],
+        for (var i = 0; i < orders.length; i++) ...[
+          const SizedBox(height: DonySpacing.sm),
+          if (i > 0) Divider(height: DonySpacing.base, color: cs.outline),
+          _OrderBlock(
+            bid: bid,
+            order: orders[i],
+            index: orders.length > 1 ? i + 1 : null,
+            editable: editable,
+            launcher: launcher,
+          ),
         ],
-      ),
+        if (editable && orders.length < kShoppingMaxOrders) ...[
+          const SizedBox(height: DonySpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('shopping-order-add'),
+              onPressed: () => unawaited(openShoppingOrderSheet(context, bid)),
+              icon: DonyIcon('plus', size: 16, color: cs.primary),
+              label: Text(l.shoppingOrderAdd, maxLines: 1, softWrap: false),
+            ),
+          ),
+        ],
+      ],
+    );
+    if (!framed) return content;
+    return DonyCard(
+      key: const Key('shopping-orders'),
+      padding: const EdgeInsets.all(DonySpacing.base),
+      child: content,
     );
   }
 }
