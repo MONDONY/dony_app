@@ -996,7 +996,7 @@ class _TripNegoCard extends StatelessWidget {
     'NEGOTIATING' => ThreadStatusVariant.open,
     'AWAITING_PAYMENT' => ThreadStatusVariant.awaitingPayment,
     'PENDING' => ThreadStatusVariant.awaitingCommission,
-    'ACCEPTED' => ThreadStatusVariant.accepted,
+    _ when summary.isDealConcluded => ThreadStatusVariant.accepted,
     _ => ThreadStatusVariant.terminal,
   };
 

@@ -10644,6 +10644,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingDealRefuse': (l) => l.shoppingDealRefuse,
   'shoppingReserveWord': (l) =>
       l.shoppingReserveWord(placeholderMarker('traveler')),
+  'chatVoiceNotOpenYetTitle': (l) => l.chatVoiceNotOpenYetTitle,
   'chatVoiceBeforePaymentMessage': (l) => l.chatVoiceBeforePaymentMessage,
   'shoppingThreadPayTransport': (l) => l.shoppingThreadPayTransport,
   'shoppingChatBannerTitle': (l) => l.shoppingChatBannerTitle,

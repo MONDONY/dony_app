@@ -215,13 +215,17 @@ void main() {
       await tester.tap(k('chat-mic-button'));
       await tester.pump();
       await tester.pump(_settle);
+      // En espèces, le transport se paie à la livraison : la confirmation ouvre
+      // les vocaux, pas le paiement.
+      expect(find.text('Messages vocaux pas encore ouverts'), findsOneWidget);
       expect(
         find.text(
-          "Les messages vocaux et les appels s'ouvrent une fois le transport "
-          'payé.',
+          "Les messages vocaux et les appels s'ouvrent une fois la demande "
+          'confirmée.',
         ),
         findsOneWidget,
       );
+      expect(find.textContaining('paiement'), findsNothing);
       expect(fakes.recorder.started, 0);
     });
 
