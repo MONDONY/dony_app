@@ -32,6 +32,7 @@ void main() {
   late Map<String, Object? Function()> geoAnswers;
 
   setUp(() {
+    ScanLocator.resetPrompt();
     geocoding = _FakeGeocoding();
     GeocodingPlatform.instance = geocoding;
     geoCalls = [];
@@ -66,6 +67,51 @@ void main() {
       expect(await const ScanLocator().captureCoordinates(), isNull);
       expect(geoCalls.map((c) => c.method), ['requestPermission']);
     });
+
+    // Photo, puis envoi de l'étape, puis photo suivante : trois demandes en
+    // moins de deux minutes pour une personne qui avait déjà dit non.
+    test(
+      'refusée une fois : plus redemandée tant que l’app est ouverte',
+      () async {
+        geoAnswers['requestPermission'] = () => 0; // denied
+        geoAnswers['checkPermission'] = () => 0;
+
+        expect(await const ScanLocator().captureCoordinates(), isNull);
+        expect(await const ScanLocator().capture(), isNull);
+        expect(await const ScanLocator().captureCoordinates(), isNull);
+
+        expect(
+          geoCalls.where((c) => c.method == 'requestPermission'),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'refusée puis accordée dans les réglages : relevée sans redemander',
+      () async {
+        geoAnswers['requestPermission'] = () => 0;
+        expect(await const ScanLocator().captureCoordinates(), isNull);
+
+        geoAnswers['checkPermission'] = () => 2; // whileInUse
+        geoAnswers['getCurrentPosition'] = () => position(14.7, -17.4);
+        expect((await const ScanLocator().captureCoordinates())?.lat, 14.7);
+        expect(
+          geoCalls.where((c) => c.method == 'requestPermission'),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'un geste explicite (partage du trajet) peut toujours demander',
+      () async {
+        geoAnswers['requestPermission'] = () => 0;
+        await const ScanLocator().captureCoordinates();
+        geoAnswers['requestPermission'] = () => 2;
+        expect(await const ScanLocator().requestPermission(), isTrue);
+      },
+    );
 
     test('relevé frais quand la permission est accordée', () async {
       geoAnswers['requestPermission'] = () => 2; // whileInUse

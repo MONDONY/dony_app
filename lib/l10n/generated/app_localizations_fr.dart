@@ -10625,11 +10625,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackingStepStoreArrival => 'Arrivé au magasin';
 
   @override
-  String scanStepRecorded(String step) {
+  String scanStepToConfirm(String step) {
     String _temp0 = intl.Intl.selectLogic(step, {
-      'DEPART': 'Départ enregistrée',
-      'TRANSIT': 'Transit enregistrée',
-      'other': 'Arrivée enregistrée',
+      'DEPART': 'Récupération à valider',
+      'TRANSIT': 'Transit à valider',
+      'other': 'Arrivée à valider',
     });
     return '$_temp0';
   }

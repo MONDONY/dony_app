@@ -109,7 +109,7 @@ String shoppingRequestStateLabel(
   ShoppingRequestStage.paidToAnswer => l.shoppingDealStateToConfirm,
   ShoppingRequestStage.closed => l.shoppingDealStateClosed,
   ShoppingRequestStage.underway => switch (n.status) {
-    'HANDED_OVER' => l.shipmentBadgeHandedOver,
+    'HANDED_OVER' => l.shoppingStampReceived,
     'IN_TRANSIT' => l.ticketStatusHandedOverLabel,
     'ARRIVED' => l.shipmentBadgeArrived,
     _ => l.shipmentBadgeDelivered,

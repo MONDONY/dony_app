@@ -13,6 +13,7 @@ ConversationModel _conversation({
   String? lastMessagePreview,
   DateTime? lastMessageAt,
   String? parcelStatus,
+  String? parcelKind,
   bool returnPending = false,
   String? tripOrigin,
   String? tripDestination,
@@ -24,6 +25,7 @@ ConversationModel _conversation({
   lastMessagePreview: lastMessagePreview,
   lastMessageAt: lastMessageAt,
   parcelStatus: parcelStatus,
+  parcelKind: parcelKind,
   returnPending: returnPending,
   tripOrigin: tripOrigin,
   tripDestination: tripDestination,
@@ -52,6 +54,30 @@ void main() {
       expect(find.byKey(_parcelPill), findsOneWidget);
       expect(find.text('En transit'), findsOneWidget);
       expect(find.text('Paris → Dakar'), findsOneWidget);
+    });
+
+    // Achat en ligne : la boutique livre chez le voyageur, l'expéditeur n'a
+    // rien à remettre et rien n'a été « remis ».
+    testWidgets('achat en ligne : « Confirmé » puis « Reçu », jamais une '
+        'remise', (tester) async {
+      for (final (status, label) in [
+        ('ACCEPTED', 'Confirmé'),
+        ('HANDED_OVER', 'Reçu'),
+        ('IN_TRANSIT', 'En transit'),
+      ]) {
+        await tester.pumpWidget(
+          _wrap(
+            _conversation(
+              participantName: 'Awa',
+              parcelStatus: status,
+              parcelKind: ConversationModel.parcelKindShopping,
+            ),
+          ),
+        );
+        expect(find.text(label), findsOneWidget, reason: status);
+      }
+      expect(find.text('À remettre'), findsNothing);
+      expect(find.text('Remis'), findsNothing);
     });
 
     testWidgets('sans trajet : le badge s\'affiche seul', (tester) async {

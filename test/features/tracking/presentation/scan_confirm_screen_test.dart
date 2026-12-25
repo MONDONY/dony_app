@@ -494,6 +494,37 @@ void main() {
     expect(find.byType(Scaffold), findsOneWidget);
   });
 
+  // Le refus du premier code restait écrit sous le bouton pendant la saisie du
+  // bon : le voyageur croyait que le nouveau code était faux lui aussi.
+  testWidgets('ARRIVEE — le refus s\'efface dès que le code change', (
+    tester,
+  ) async {
+    const refused =
+        'Le code saisi est incorrect. Vérifiez auprès de '
+        'l\'expéditeur.';
+    final bloc = MockTrackingBloc();
+    final states = StreamController<TrackingState>.broadcast();
+    addTearDown(states.close);
+    when(() => bloc.state).thenReturn(TrackingInitial());
+    whenListen(bloc, states.stream, initialState: TrackingInitial());
+    await tester.pumpWidget(_wrap('ARRIVEE', bloc));
+    await tester.enterText(find.byType(TextField), '111111');
+    await tester.tap(find.byKey(const Key('scan-confirm-submit')));
+    await tester.pump();
+    states.add(
+      DeliveryConfirmError(
+        const ValidationException('x', code: 'code-incorrect'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(refused), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '11111');
+    await tester.pump();
+    expect(find.text(refused), findsNothing);
+  });
+
   // ─── GPS display ─────────────────────────────────────────────────────────
   testWidgets('affiche le nom du lieu quand gpsLabel est fourni', (
     tester,
@@ -565,7 +596,20 @@ void main() {
     whenListen(bloc, const Stream<TrackingState>.empty());
     await tester.pumpWidget(_wrap('TRANSIT', bloc));
     await tester.pump();
-    expect(find.textContaining('Transit'), findsWidgets);
+    expect(find.text('Transit à valider'), findsOneWidget);
+  });
+
+  // « Arrivée enregistrée » s'affichait avant que l'étape soit validée.
+  testWidgets('ARRIVEE — la pastille ne dit pas l\'étape déjà enregistrée', (
+    tester,
+  ) async {
+    final bloc = MockTrackingBloc();
+    when(() => bloc.state).thenReturn(TrackingInitial());
+    whenListen(bloc, const Stream<TrackingState>.empty());
+    await tester.pumpWidget(_wrap('ARRIVEE', bloc));
+    await tester.pump();
+    expect(find.text('Arrivée à valider'), findsOneWidget);
+    expect(find.textContaining('enregistré'), findsNothing);
   });
 
   // ─── anglais — titre, chip et bouton traduits ────────────────────────────
@@ -577,7 +621,7 @@ void main() {
     await tester.pumpWidget(_wrap('DEPART', bloc));
     await tester.pump();
     expect(find.text('Confirm scan'), findsOneWidget);
-    expect(find.text('Departure recorded'), findsOneWidget);
+    expect(find.text('Collection to confirm'), findsOneWidget);
     expect(find.text('Validate scan'), findsOneWidget);
   });
 

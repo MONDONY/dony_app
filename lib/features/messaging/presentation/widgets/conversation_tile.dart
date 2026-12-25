@@ -61,6 +61,8 @@ class ConversationTile extends StatelessWidget {
             l,
             conversation.parcelStatus,
             returnPending: conversation.returnPending,
+            shopping:
+                conversation.parcelKind == ConversationModel.parcelKindShopping,
           );
 
     final isSelected = selected ?? false;

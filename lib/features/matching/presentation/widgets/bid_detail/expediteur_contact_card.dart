@@ -134,7 +134,7 @@ class ExpediteurContactCard extends StatelessWidget {
                       // Nombre d'envois
                       if (bid.senderTotalShipments != null)
                         Text(
-                          '· ${senderShipmentsCount(l, bid.senderTotalShipments!)}',
+                          senderShipmentsCount(l, bid.senderTotalShipments!),
                           style: tt.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),

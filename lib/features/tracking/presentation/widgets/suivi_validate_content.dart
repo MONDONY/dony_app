@@ -229,7 +229,9 @@ class _ValidateNumberFieldState extends State<_ValidateNumberField> {
       borderSide: BorderSide(color: cs.outline),
     );
 
-    return BlocBuilder<SuiviCubit, SuiviState>(
+    return BlocConsumer<SuiviCubit, SuiviState>(
+      listenWhen: (a, b) => a.numberClearId != b.numberClearId,
+      listener: (_, _) => _controller.clear(),
       buildWhen: (a, b) =>
           a.numberStatus != b.numberStatus || a.numberError != b.numberError,
       builder: (context, state) {

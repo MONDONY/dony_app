@@ -161,7 +161,7 @@ String? _buildSubtitle(BuildContext context, BidModel bid) {
     // Transit facultatif : une fois le trajet parti, un colis récupéré est en
     // route même sans scan Transit, « Embarquement prévu » serait faux.
     case 'HANDED_OVER' when !bid.hasDeparted:
-      final dateStr = _formatDepartureDate(context, bid.departureDate);
+      final dateStr = _formatDeparture(context, bid);
       return dateStr.isNotEmpty
           ? l.bidDetailSenderHandedOverSubtitleWithDate(dateStr)
           : l.bidDetailSenderHandedOverSubtitleDefault;
@@ -218,23 +218,35 @@ String _formatDeadline(BuildContext context, DateTime? deadline) {
   }
 }
 
-String _formatDepartureDate(BuildContext context, DateTime? date) {
+/// Départ du trajet, à l'heure murale de sa ville. `departureDate` n'a pas
+/// d'heure : elle vient de `departureTime` (« HH:mm »), et sans elle la date
+/// s'écrit seule.
+String _formatDeparture(BuildContext context, BidModel bid) {
+  final date = bid.departureDate;
   if (date == null) {
     return '';
   }
   final l = context.l10n;
   final locale = l.localeName;
+  final time = _wallClock(date, bid.departureTime);
   try {
-    return l.commonDateAtTime(
-      DateFormat.MMMEd(locale).format(date),
-      DateFormat.jm(locale).format(date),
-    );
+    final day = DateFormat.MMMEd(locale).format(date);
+    return time == null
+        ? day
+        : l.commonDateAtTime(day, DateFormat.jm(locale).format(time));
   } catch (_) {
-    // Repli quand les données de locale manquent (tests isolés) : même
-    // gabarit espace (sans « à ») que l'ancien motif fixe 'dd/MM HH:mm'.
-    return '${DateFormat.Md(locale).format(date)} '
-        '${DateFormat.jm(locale).format(date)}';
+    // Repli quand les données de locale manquent (tests isolés).
+    return DateFormat.Md(locale).format(date);
   }
+}
+
+DateTime? _wallClock(DateTime date, String? time) {
+  final parts = (time ?? '').split(':');
+  if (parts.length < 2) return null;
+  final hour = int.tryParse(parts[0]);
+  final minute = int.tryParse(parts[1]);
+  if (hour == null || minute == null) return null;
+  return DateTime(date.year, date.month, date.day, hour, minute);
 }
 
 String _buildAcceptedSubtitle(BuildContext context, BidModel bid) {
@@ -274,7 +286,8 @@ String _buildInTransitSubtitle(BuildContext context, BidModel bid) {
         : l.bidDetailSenderCodeBlockedNote;
     return '$timePart $note';
   }
-  if (bid.confirmationCode != null) {
+  // Un achat en ligne n'a pas de billet : sa fiche a une ligne pour le code.
+  if (bid.confirmationCode != null && !bid.isShopping) {
     // Pas de mention « à qui » ici : l'instruction de transmission fait
     // autorité sur le talon (carte « CODE DE RETRAIT »), juste au-dessus.
     return '$timePart ${l.bidDetailSenderInTransitTicketNote}';

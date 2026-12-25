@@ -615,6 +615,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
     final SuiviValidateStep(:bid, :step, :method) = effect;
     final hub = context.read<ScanHubCubit>();
     final validations = context.read<SuiviValidationCubit>();
+    final suivi = context.read<SuiviCubit>();
     final label = suiviParcelLabel(bid);
     if (effect.confirmNumber) {
       final hubState = hub.state;
@@ -643,7 +644,9 @@ class _SuiviBodyState extends State<_SuiviBody> {
           'cashToCollect': shoppingCashToCollectLabel(bid),
         },
       );
-      if (mounted) _reloadTrips();
+      if (!mounted) return;
+      suivi.numberUsed();
+      _reloadTrips();
       return;
     }
     // Remise du colis : le voyageur scanne le QR OU saisit le numéro de suivi
@@ -652,7 +655,6 @@ class _SuiviBodyState extends State<_SuiviBody> {
     // numéro lui est demandé ici. Les étapes suivantes ne le redemandent pas.
     String? trackingNumber = step == 'DEPART' ? effect.trackingNumber : null;
     if (effect.needsTrackingNumber) {
-      final suivi = context.read<SuiviCubit>();
       trackingNumber = await showSuiviTrackingNumberSheet(
         context,
         parcelLabel: label,
@@ -682,6 +684,7 @@ class _SuiviBodyState extends State<_SuiviBody> {
       position: photo?.position,
       trackingNumber: trackingNumber,
     );
+    suivi.numberUsed();
   }
 
   /// Magasinier : cherche le colis [bidId] (QR) ou [number] (saisi) et

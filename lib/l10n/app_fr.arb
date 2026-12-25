@@ -11295,9 +11295,9 @@
   "@trackingStepStoreArrival": {
     "description": "Libellé de l'étape de suivi STORE_ARRIVAL (colis reçu au magasin d'arrivée) quand le back ne donne pas stepLabel (tracking_labels.dart)."
   },
-  "scanStepRecorded": "{step, select, DEPART{Départ enregistrée} TRANSIT{Transit enregistrée} other{Arrivée enregistrée}}",
-  "@scanStepRecorded": {
-    "description": "Chip de confirmation d'une lecture QR (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.",
+  "scanStepToConfirm": "{step, select, DEPART{Récupération à valider} TRANSIT{Transit à valider} other{Arrivée à valider}}",
+  "@scanStepToConfirm": {
+    "description": "Pastille de l'étape sur le point d'être validée (scan_confirm_screen.dart) : step reçoit le code brut (DEPART/TRANSIT/ARRIVEE), pas le libellé.",
     "placeholders": {
       "step": {
         "type": "String"
