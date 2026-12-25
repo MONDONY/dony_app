@@ -2188,9 +2188,16 @@ abstract final class AnalyticsEvents {
   /// embarquée reconnue par son nom ; absent sinon), `field`
   /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
   /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
-  /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
-  /// marchand, clavier ouvert).
+  /// carte « Livrer chez » ; `sheet` : feuille « Adresse de … » de la fiche du
+  /// colis ; `keyboard_bar` : barre de copie du site marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
+
+  /// Ligne touchée dans la fiche d'un achat en ligne, côté client
+  /// (`ShoppingParcelLines`). Propriétés `line` (nom technique de la ligne :
+  /// `order`, `order_number`, `address`, `reception`, `items`, `tracking`,
+  /// `places`, `pickup_code`, `recipient`, `transport`, `late`) et `merchant`.
+  /// Jamais un nom, une adresse, un numéro, un article ni un montant.
+  static const shoppingParcelLineOpened = 'shopping_parcel_line_opened';
 
   /// Article coché ou décoché dans « Mettez ces articles dans le panier », sur
   /// le site ouvert pour commander un colis (`ShoppingCartChecksCubit`).
@@ -2276,11 +2283,11 @@ abstract final class AnalyticsEvents {
   static const shoppingOngoingShown = 'shopping_ongoing_shown';
 
   /// Geste dans « En cours » (`ShoppingOngoingCubit.tapped`). Propriétés
-  /// `action` (`order` / `item` / `parcel` / `pay` / `thread` / `resume` /
-  /// `edit`) et `merchant` (code d'une boutique de la vitrine,
-  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Trouver un voyageur »
-  /// reste `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom
-  /// ni un identifiant.
+  /// `action` (`order` / `parcel` / `pay` / `thread` / `resume` / `edit`) et
+  /// `merchant` (code d'une boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Réserver » reste
+  /// `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom ni un
+  /// identifiant.
   static const shoppingOngoingTapped = 'shopping_ongoing_tapped';
 
   /// Lecture de « En cours » en échec, sans message : la dernière liste reste
@@ -2442,6 +2449,11 @@ abstract final class AnalyticsEvents {
   /// Phrase toute prête touchée par le client, sa demande envoyée : elle
   /// remplit la saisie. Propriété `position` (1 ou 2), jamais le texte.
   static const shoppingQuickReplyUsed = 'shopping_quick_reply_used';
+
+  /// Onglet touché dans le colis d'un achat en ligne. Propriétés `tab`
+  /// (`parcel` / `discussion`) et `role` (`sender` / `traveler`, rôle du
+  /// lecteur).
+  static const shoppingParcelTabOpened = 'shopping_parcel_tab_opened';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux

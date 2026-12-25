@@ -127,51 +127,8 @@ void main() {
   /// Étape de l'en-tête, telle que le lecteur d'écran la lit.
   void expectJourney(String text) =>
       expect(find.bySemanticsLabel(text), findsOneWidget);
-  double top(WidgetTester tester, String name) =>
-      tester.getTopLeft(section(name)).dy;
 
   group('fiche de l’expéditeur, achat en ligne', () {
-    testWidgets('à commander : en-tête en tête, rappel de commande, aide à la '
-        'copie dans « Livrer chez »', (tester) async {
-      await pump(tester, shoppingTestBid());
-
-      expectJourney('Étape 3 sur 3 : Commander');
-      expect(find.text('Commandez chez le marchand'), findsOneWidget);
-      expect(top(tester, 'shopping-progress'), lessThan(top(tester, 'billet')));
-      expect(section('shopping-reminder'), findsOneWidget);
-      expect(top(tester, 'shopping-reminder'), lessThan(top(tester, 'billet')));
-      expect(find.text('Vous avez payé chez Zara ?'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('shopping-delivery-card')),
-          matching: find.text(_copyLine),
-        ),
-        findsOneWidget,
-      );
-      expect(section('shopping-waiting'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('commandé : le suivi en quatre dates, plus de rappel', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            orders: [shoppingTestOrder(orderedAt: DateTime(2026, 12, 24))],
-          ),
-        ),
-      );
-      expectJourney('Étape 3 sur 3 : Commander');
-      expect(find.text('En route vers Moussa'), findsOneWidget);
-      // Le grand état le dit déjà : l'en-tête ne le répète pas.
-      expect(find.text('Commande enregistrée'), findsNothing);
-      expect(section('shopping-late'), findsOneWidget);
-      expect(section('shopping-reminder'), findsNothing);
-      expect(find.textContaining('Vous avez payé'), findsNothing);
-    });
-
     testWidgets('achat reçu par le voyageur : mesuré une fois, relectures '
         'comprises', (tester) async {
       final steps = recordReachedSteps();
@@ -246,34 +203,7 @@ void main() {
       },
     );
 
-    testWidgets('colis reporté : « Resté à Paris »', (tester) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.deferred,
-            orders: [shoppingTestOrder()],
-          ),
-        ),
-      );
-      expectJourney('Étape 3 sur 3 : Commander');
-      expect(find.text('Resté à Paris'), findsOneWidget);
-      expect(section('shopping-late'), findsNothing);
-    });
-
-    testWidgets('colis reporté, back du lot 5 : attendre ou annuler sous le '
-        'suivi ; sans commande, aucun « Commander chez »', (tester) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.deferred,
-            nextTrip: const ShoppingNextTrip(),
-          ),
-        ),
-      );
-      expect(section('shopping-deferred'), findsOneWidget);
-      expect(section('shopping-reminder'), findsNothing);
+    test('colis reporté sans commande : aucun « Commander chez »', () {
       expect(
         ShoppingSenderFooter.shows(
           shoppingTestBid(
@@ -323,15 +253,6 @@ void main() {
       expect(find.text('Problème signalé'), findsWidgets);
       expect(find.text('Commandez chez le marchand'), findsNothing);
       expect(section('shopping-reminder'), findsNothing);
-    });
-
-    testWidgets('en route : la ville de retrait, pas de second titre', (
-      tester,
-    ) async {
-      await pump(tester, shoppingTestBid(status: 'IN_TRANSIT'));
-      expectJourney('Les 3 étapes sont faites');
-      expect(find.text('En route vers Dakar'), findsOneWidget);
-      expect(find.text('En route vers votre destinataire'), findsNothing);
     });
 
     for (final status in ['ARRIVED', 'COMPLETED', 'DELIVERED']) {

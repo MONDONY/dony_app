@@ -59,6 +59,22 @@ class ChatDealBody extends StatelessWidget {
                         compact: keyboardOpen,
                         notices: notices,
                       ),
+                    )
+                  else
+                    // Sans résumé, les rappels sont en tête. Gardés montés :
+                    // la ligne du support ne se relit pas à chaque ouverture
+                    // du clavier.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: top.maxHeight * _headerShare,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Visibility(
+                          visible: !keyboardOpen,
+                          maintainState: true,
+                          child: notices,
+                        ),
+                      ),
                     ),
                   Expanded(child: thread),
                 ],

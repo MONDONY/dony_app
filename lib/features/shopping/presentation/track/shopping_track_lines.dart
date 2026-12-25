@@ -6,76 +6,15 @@ import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// Suivi d'un achat commandé, en tête de la fiche de l'expéditeur : où est le
-/// colis, en grand (« En route vers Moussa »), puis quatre dates : commandé,
-/// reçu par le voyageur, départ, à retirer. Remplace le tampon, la frise en six
-/// étapes et la ligne des villes du billet, qui disaient la même chose sans
-/// date.
-class ShoppingParcelTrackView extends StatelessWidget {
-  const ShoppingParcelTrackView({
-    super.key,
-    required this.bid,
-    required this.track,
-  });
-
-  final BidModel bid;
-  final ShoppingTrack track;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final traveler = shoppingTravelerMid(l, bid);
-    final days = track.daysToDeparture;
-    return Column(
-      key: const Key('shopping-track'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          track.place == ShoppingTrackPlace.problem
-              ? l.shoppingReceptionTitle(traveler)
-              : days == null
-              ? l.parcelStatusLeadSender
-              : l.shoppingTrackLeavesIn(shoppingTravelerStart(l, bid), days),
-          style: tt.bodyMedium?.copyWith(
-            color: cs.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Semantics(
-          header: true,
-          child: Text(
-            _title(l, traveler),
-            key: const Key('shopping-track-title'),
-            style: tt.displaySmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1.12,
-              color: switch (track.place) {
-                ShoppingTrackPlace.leftBehind ||
-                ShoppingTrackPlace.notArrived => cs.warning,
-                ShoppingTrackPlace.problem => cs.error,
-                _ => cs.onSurface,
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: DonySpacing.lg),
-        for (final line in track.lines)
-          _Line(
-            key: Key('shopping-track-${line.step.name}'),
-            line: line,
-            label: _label(l, line.step, traveler),
-            date: _date(l, line),
-            last: line == track.lines.last,
-          ),
-      ],
-    );
-  }
-
-  String _title(AppLocalizations l, String traveler) => switch (track.place) {
+/// Où est l'achat, en quelques mots : « En route vers Moussa », « Resté à
+/// Paris »…
+String shoppingTrackTitle(
+  AppLocalizations l,
+  BidModel bid,
+  ShoppingTrack track,
+) {
+  final traveler = shoppingTravelerMid(l, bid);
+  return switch (track.place) {
     ShoppingTrackPlace.toTraveler => l.shoppingTrackToTraveler(traveler),
     ShoppingTrackPlace.notArrived => l.shoppingTrackNotArrived,
     ShoppingTrackPlace.atTraveler => l.shoppingTrackAtTraveler(traveler),
@@ -87,6 +26,52 @@ class ShoppingParcelTrackView extends StatelessWidget {
     ShoppingTrackPlace.atCity => l.shoppingTrackAtCity(bid.arrivalCity ?? ''),
     ShoppingTrackPlace.delivered => l.shoppingTrackDelivered,
   };
+}
+
+/// Orange quand l'achat manque le départ ou va le manquer, rouge pour un
+/// problème signalé.
+Color shoppingTrackColor(ColorScheme cs, ShoppingTrackPlace? place) =>
+    switch (place) {
+      ShoppingTrackPlace.leftBehind ||
+      ShoppingTrackPlace.notArrived => cs.warning,
+      ShoppingTrackPlace.problem => cs.error,
+      _ => cs.onSurface,
+    };
+
+/// « Et si Zara livre en retard ? », « … le marchand … » sans nom connu.
+String shoppingLateQuestion(AppLocalizations l, BidModel bid) {
+  final merchant = bid.shopping?.merchantName.trim() ?? '';
+  return l.shoppingLateTitle(
+    merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
+  );
+}
+
+/// Les quatre dates du suivi, l'une sous l'autre.
+class ShoppingTrackLines extends StatelessWidget {
+  const ShoppingTrackLines({super.key, required this.bid, required this.track});
+
+  final BidModel bid;
+  final ShoppingTrack track;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final traveler = shoppingTravelerMid(l, bid);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final line in track.lines)
+          _Line(
+            key: Key('shopping-track-${line.step.name}'),
+            line: line,
+            label: _label(l, line.step, traveler),
+            date: _date(l, line),
+            last: line == track.lines.last,
+          ),
+      ],
+    );
+  }
 
   String _label(AppLocalizations l, ShoppingTrackStep step, String traveler) {
     final merchant = bid.shopping?.merchantName.trim() ?? '';
@@ -215,62 +200,6 @@ class _Line extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// « Et si Zara livre en retard ? » : la question que se pose tout le monde
-/// après avoir commandé, avec sa réponse, tant que l'achat n'est pas reçu.
-class ShoppingLateCard extends StatelessWidget {
-  const ShoppingLateCard({super.key, required this.bid});
-
-  final BidModel bid;
-
-  /// Seulement avec un back de ce lot (il sert la date d'enregistrement des
-  /// commandes) : avant lui, ni l'attente ni l'annulation sans frais n'existent.
-  static bool shows(BidModel bid, ShoppingTrack? track) =>
-      (track?.place == ShoppingTrackPlace.toTraveler ||
-          track?.place == ShoppingTrackPlace.notArrived) &&
-      (bid.shopping?.orders.any((o) => o.orderedAt != null) ?? false);
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final merchant = bid.shopping?.merchantName.trim() ?? '';
-    return DonyCard(
-      key: const Key('shopping-late-card'),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: DonyIcon('circle-help', size: 20, color: cs.primary),
-          ),
-          const SizedBox(width: DonySpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.shoppingLateTitle(
-                    merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
-                  ),
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: DonySpacing.xs),
-                Text(
-                  l.shoppingLateBody(shoppingTravelerMid(l, bid)),
-                  style: tt.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -29976,25 +29976,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String shoppingOngoingOrderLine(String traveler, String date) {
-    return 'Accepté par $traveler, départ le $date';
+    return '$traveler part le $date';
   }
 
   @override
   String shoppingOngoingOrderLineNoDate(String traveler) {
     return 'Accepté par $traveler';
   }
-
-  @override
-  String get shoppingOngoingOrderHint =>
-      'Sur le site, l\'adresse à copier s\'affiche au-dessus du clavier';
-
-  @override
-  String shoppingOngoingCash(String amount) {
-    return 'Transport : $amount en espèces à la livraison';
-  }
-
-  @override
-  String get shoppingOngoingParcel => 'Voir mon colis';
 
   @override
   String shoppingOngoingPayTitle(String merchant) {
@@ -30007,17 +29995,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String shoppingOngoingSelectionNote(String merchant) {
-    return 'Ne payez rien chez $merchant avant l\'accord d\'un voyageur';
-  }
-
-  @override
   String shoppingOngoingResume(String merchant) {
     return 'Reprendre chez $merchant';
   }
-
-  @override
-  String get shoppingOngoingEdit => 'Modifier';
 
   @override
   String shoppingOngoingTalkTitle(String traveler) {
@@ -30027,6 +30007,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String shoppingOngoingConfirming(String traveler) {
     return 'Prix accepté, $traveler doit confirmer';
+  }
+
+  @override
+  String get shoppingOngoingOrder => 'Commander';
+
+  @override
+  String get shoppingOngoingPay => 'Payer';
+
+  @override
+  String shoppingParcelTitle(String merchant) {
+    return 'Colis $merchant';
+  }
+
+  @override
+  String shoppingParcelCopyNumber(String number) {
+    return 'copier le numéro de suivi $number';
+  }
+
+  @override
+  String get shoppingParcelTabParcel => 'Colis';
+
+  @override
+  String get shoppingParcelTabDiscussion => 'Discussion';
+
+  @override
+  String shoppingParcelTabUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages non lus',
+      one: '1 message non lu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingParcelLeaves(String date) {
+    return 'Part le $date';
+  }
+
+  @override
+  String shoppingParcelYouLeave(String date) {
+    return 'Vous partez le $date';
+  }
+
+  @override
+  String shoppingParcelLeft(String date) {
+    return 'Départ le $date';
   }
 
   @override
@@ -30848,11 +30876,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shoppingAddressConfirmed => 'Colis confirmé';
 
   @override
-  String shoppingAddressOrderBefore(String date) {
-    return 'À commander jusqu\'au $date';
-  }
-
-  @override
   String get shoppingAddressSeeParcel => 'Voir mon colis';
 
   @override
@@ -31108,9 +31131,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatVoiceBeforePaymentMessage =>
       'Les messages vocaux et les appels s\'ouvrent une fois la demande confirmée.';
-
-  @override
-  String get shoppingThreadPayTransport => 'Payer le transport';
 
   @override
   String get shoppingChatBannerTitle => 'Commande en discussion';
@@ -31972,6 +31992,171 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String shoppingParcelDeparts(String traveler, String date) {
+    return '$traveler part le $date';
+  }
+
+  @override
+  String shoppingParcelExpected(String traveler, String date) {
+    return '$traveler devrait le recevoir vers le $date';
+  }
+
+  @override
+  String shoppingParcelPickupFrom(String date) {
+    return 'À retirer dès le $date';
+  }
+
+  @override
+  String shoppingParcelPickupAfter(String date) {
+    return 'À retirer après le $date';
+  }
+
+  @override
+  String shoppingParcelReady(String recipient) {
+    return '$recipient peut le retirer avec son code.';
+  }
+
+  @override
+  String get shoppingParcelReadyYou => 'Retirez-le avec votre code.';
+
+  @override
+  String get shoppingParcelCopyByLine => 'Ligne par ligne';
+
+  @override
+  String get shoppingParcelCopyHelp => 'Aide pour copier l\'adresse';
+
+  @override
+  String shoppingParcelAddressTitle(String elide, String traveler) {
+    String _temp0 = intl.Intl.selectLogic(elide, {
+      'yes': 'd\'',
+      'other': 'de ',
+    });
+    return 'Adresse $_temp0$traveler';
+  }
+
+  @override
+  String get shoppingParcelAddressTitleBare => 'Adresse du voyageur';
+
+  @override
+  String get shoppingParcelPhoneRow => 'Téléphone, pour le livreur';
+
+  @override
+  String shoppingParcelStepTraveler(String traveler) {
+    return 'Chez $traveler';
+  }
+
+  @override
+  String get shoppingParcelStepDeparture => 'Départ';
+
+  @override
+  String get shoppingParcelStepPickup => 'À retirer';
+
+  @override
+  String get shoppingParcelStepPickedUp => 'Retiré';
+
+  @override
+  String get shoppingParcelNumberMissing => 'Numéro de commande à ajouter';
+
+  @override
+  String get shoppingParcelNumberAdd => 'Ajouter';
+
+  @override
+  String shoppingParcelAtTraveler(String traveler, String city) {
+    return 'Chez $traveler, à $city';
+  }
+
+  @override
+  String get shoppingParcelAddressAgain =>
+      'Son adresse, pour une autre commande';
+
+  @override
+  String get shoppingParcelAddressOnly => 'Son adresse';
+
+  @override
+  String shoppingParcelToPay(String amount, String merchant) {
+    return '$amount à payer à $merchant';
+  }
+
+  @override
+  String get shoppingParcelTripTracking => 'Suivi du voyage';
+
+  @override
+  String get shoppingParcelCodeHint => 'À donner pour retirer le colis';
+
+  @override
+  String shoppingParcelPickedBy(String recipient, String city) {
+    return 'Retiré par $recipient, à $city';
+  }
+
+  @override
+  String shoppingParcelPickedByYou(String city) {
+    return 'Retiré par vous, à $city';
+  }
+
+  @override
+  String get shoppingParcelCodeLeaves => 'Le code part à l\'arrivée du colis';
+
+  @override
+  String get shoppingParcelYourCode => 'Avec votre code de retrait';
+
+  @override
+  String get shoppingParcelTransportPaid => 'Transport payé';
+
+  @override
+  String shoppingParcelTransportHeld(String amount) {
+    return '$amount, bloqués jusqu\'à la livraison';
+  }
+
+  @override
+  String shoppingParcelTransportReleased(String amount) {
+    return '$amount, libérés à la livraison';
+  }
+
+  @override
+  String get shoppingParcelTransportCash => 'Transport en espèces';
+
+  @override
+  String shoppingParcelTransportCashDue(String amount) {
+    return '$amount à remettre à la livraison';
+  }
+
+  @override
+  String shoppingParcelTransportCashDone(String amount) {
+    return '$amount remis à la livraison';
+  }
+
+  @override
+  String get shoppingParcelTransportToPay => 'Transport à payer';
+
+  @override
+  String get shoppingParcelLateHint => 'Attendre, ou annuler sans frais';
+
+  @override
+  String shoppingParcelOrders(int count, String merchant) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes $merchant',
+      one: 'Commande $merchant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shoppingParcelOrdersBare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: 'Votre commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingParcelRecipientHint => 'Poids, contenu, coordonnées';
+
+  @override
   String get shoppingNextTripTitle => 'Cet achat n\'est pas parti avec vous';
 
   @override
@@ -32629,16 +32814,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shoppingWaitingBackHome => 'Retour à l\'accueil';
-
-  @override
-  String shoppingReminderTitle(String merchant) {
-    return 'Vous avez payé chez $merchant ?';
-  }
-
-  @override
-  String shoppingReminderBody(String traveler) {
-    return 'Enregistrez votre commande pour que $traveler sache quoi attendre.';
-  }
 
   @override
   String get shoppingCopyHelpLine =>

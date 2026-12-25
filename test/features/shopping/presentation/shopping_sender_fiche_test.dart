@@ -142,52 +142,6 @@ void main() {
       );
     });
 
-    for (final (name, bid, title) in [
-      (
-        'avec une commande',
-        shoppingTestBid(
-          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
-        ),
-        'En route vers Moussa',
-      ),
-      (
-        'reçu après le départ',
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.receivedDeferred,
-            orders: [shoppingTestOrder()],
-          ),
-        ),
-        'Resté à Paris',
-      ),
-      (
-        'problème signalé',
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.problem,
-            orders: [shoppingTestOrder()],
-          ),
-        ),
-        'Problème signalé',
-      ),
-      (
-        'livré',
-        shoppingTestBid(
-          status: 'COMPLETED',
-          shopping: shoppingTestView(state: ShoppingState.received),
-        ),
-        'Livré',
-      ),
-    ]) {
-      testWidgets('$name : le suivi en quatre dates (« $title ») remplace la '
-          'frise en six étapes et le tampon', (tester) async {
-        await pump(tester, ColisBillet(bid: bid, isSender: true));
-        expect(find.text(title), findsOneWidget);
-        expect(find.byType(ShoppingStepper), findsNothing);
-        expect(find.byType(BilletStatusStamp), findsNothing);
-      });
-    }
-
     testWidgets('colis ordinaire accepté : frise et tampon habituels', (
       tester,
     ) async {
@@ -226,7 +180,6 @@ void main() {
       );
       expect(find.text(_l.ticketQrButtonCompact), findsNothing);
       expect(find.text(_l.ticketPickupCode), findsOneWidget);
-      expect(find.text('Bien arrivé chez Moussa'), findsOneWidget);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {

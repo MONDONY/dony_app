@@ -4,6 +4,7 @@
 // le pumper (il tirerait ses blocs de getIt).
 import 'package:dony/app/router.dart';
 import 'package:dony/features/matching/presentation/screens/bid_detail_screen.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -56,6 +57,17 @@ void main() {
     ]) {
       final screen = await _build(tester, location);
       expect(screen.focusShoppingOrder, isFalse, reason: location);
+    }
+  });
+
+  testWidgets('?tab=discussion : la conversation d abord ; sinon le colis', (
+    tester,
+  ) async {
+    final direct = await _build(tester, '/bids/$_bid?tab=discussion');
+    expect(direct.initialTab, ShoppingParcelTab.discussion);
+    for (final location in ['/bids/$_bid', '/bids/$_bid?tab=autre']) {
+      final screen = await _build(tester, location);
+      expect(screen.initialTab, ShoppingParcelTab.parcel, reason: location);
     }
   });
 }

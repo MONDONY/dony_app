@@ -9544,6 +9544,10 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardPayButton': (l) =>
       l.bidWizardPayButton(placeholderMarker('amount')),
   'bidWizardSendButton': (l) => l.bidWizardSendButton,
+  'bidPromoAppliedTitle': (l) => l.bidPromoAppliedTitle,
+  'bidPromoRemove': (l) => l.bidPromoRemove,
+  'bidPromoPriceBefore': (l) =>
+      l.bidPromoPriceBefore(placeholderMarker('price')),
   'bidWizardPromoLink': (l) => l.bidWizardPromoLink,
   'bidWizardPriceDetail': (l) => l.bidWizardPriceDetail,
   'bidWizardApplyPromo': (l) => l.bidWizardApplyPromo,
@@ -10227,23 +10231,31 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'shoppingOngoingOrderLineNoDate': (l) =>
       l.shoppingOngoingOrderLineNoDate(placeholderMarker('traveler')),
-  'shoppingOngoingOrderHint': (l) => l.shoppingOngoingOrderHint,
-  'shoppingOngoingCash': (l) =>
-      l.shoppingOngoingCash(placeholderMarker('amount')),
-  'shoppingOngoingParcel': (l) => l.shoppingOngoingParcel,
   'shoppingOngoingPayTitle': (l) =>
       l.shoppingOngoingPayTitle(placeholderMarker('merchant')),
   'shoppingOngoingSelectionTitle': (l) =>
       l.shoppingOngoingSelectionTitle(placeholderMarker('merchant')),
-  'shoppingOngoingSelectionNote': (l) =>
-      l.shoppingOngoingSelectionNote(placeholderMarker('merchant')),
   'shoppingOngoingResume': (l) =>
       l.shoppingOngoingResume(placeholderMarker('merchant')),
-  'shoppingOngoingEdit': (l) => l.shoppingOngoingEdit,
   'shoppingOngoingTalkTitle': (l) =>
       l.shoppingOngoingTalkTitle(placeholderMarker('traveler')),
   'shoppingOngoingConfirming': (l) =>
       l.shoppingOngoingConfirming(placeholderMarker('traveler')),
+  'shoppingOngoingOrder': (l) => l.shoppingOngoingOrder,
+  'shoppingOngoingPay': (l) => l.shoppingOngoingPay,
+  'shoppingParcelTitle': (l) =>
+      l.shoppingParcelTitle(placeholderMarker('merchant')),
+  'shoppingParcelCopyNumber': (l) =>
+      l.shoppingParcelCopyNumber(placeholderMarker('number')),
+  'shoppingParcelTabParcel': (l) => l.shoppingParcelTabParcel,
+  'shoppingParcelTabDiscussion': (l) => l.shoppingParcelTabDiscussion,
+  'shoppingParcelTabUnread': (l) =>
+      l.shoppingParcelTabUnread(intPlaceholderValue),
+  'shoppingParcelLeaves': (l) =>
+      l.shoppingParcelLeaves(placeholderMarker('date')),
+  'shoppingParcelYouLeave': (l) =>
+      l.shoppingParcelYouLeave(placeholderMarker('date')),
+  'shoppingParcelLeft': (l) => l.shoppingParcelLeft(placeholderMarker('date')),
   'shoppingMerchantDeliveryDays': (l) =>
       l.shoppingMerchantDeliveryDays(intPlaceholderValue),
   'shoppingOtherSiteTitle': (l) => l.shoppingOtherSiteTitle,
@@ -10553,8 +10565,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingRequestCancelConfirm': (l) => l.shoppingRequestCancelConfirm,
   'shoppingRequestCancelKeep': (l) => l.shoppingRequestCancelKeep,
   'shoppingAddressConfirmed': (l) => l.shoppingAddressConfirmed,
-  'shoppingAddressOrderBefore': (l) =>
-      l.shoppingAddressOrderBefore(placeholderMarker('date')),
   'shoppingAddressSeeParcel': (l) => l.shoppingAddressSeeParcel,
   'shoppingAddressErrorTitle': (l) => l.shoppingAddressErrorTitle,
   'shoppingReserveShop': (l) => l.shoppingReserveShop,
@@ -10646,7 +10656,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.shoppingReserveWord(placeholderMarker('traveler')),
   'chatVoiceNotOpenYetTitle': (l) => l.chatVoiceNotOpenYetTitle,
   'chatVoiceBeforePaymentMessage': (l) => l.chatVoiceBeforePaymentMessage,
-  'shoppingThreadPayTransport': (l) => l.shoppingThreadPayTransport,
   'shoppingChatBannerTitle': (l) => l.shoppingChatBannerTitle,
   'shoppingChatBannerLink': (l) => l.shoppingChatBannerLink,
   'shoppingSiteCardFindTitle': (l) => l.shoppingSiteCardFindTitle,
@@ -10937,6 +10946,75 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingDeferredLimit': (l) => l.shoppingDeferredLimit,
   'shoppingDeferredWaitSaved': (l) =>
       l.shoppingDeferredWaitSaved(placeholderMarker('traveler')),
+  'shoppingParcelDeparts': (l) => l.shoppingParcelDeparts(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingParcelExpected': (l) => l.shoppingParcelExpected(
+    placeholderMarker('traveler'),
+    placeholderMarker('date'),
+  ),
+  'shoppingParcelPickupFrom': (l) =>
+      l.shoppingParcelPickupFrom(placeholderMarker('date')),
+  'shoppingParcelPickupAfter': (l) =>
+      l.shoppingParcelPickupAfter(placeholderMarker('date')),
+  'shoppingParcelReady': (l) =>
+      l.shoppingParcelReady(placeholderMarker('recipient')),
+  'shoppingParcelReadyYou': (l) => l.shoppingParcelReadyYou,
+  'shoppingParcelCopyByLine': (l) => l.shoppingParcelCopyByLine,
+  'shoppingParcelCopyHelp': (l) => l.shoppingParcelCopyHelp,
+  'shoppingParcelAddressTitle': (l) => l.shoppingParcelAddressTitle(
+    placeholderMarker('elide'),
+    placeholderMarker('traveler'),
+  ),
+  'shoppingParcelAddressTitleBare': (l) => l.shoppingParcelAddressTitleBare,
+  'shoppingParcelPhoneRow': (l) => l.shoppingParcelPhoneRow,
+  'shoppingParcelStepTraveler': (l) =>
+      l.shoppingParcelStepTraveler(placeholderMarker('traveler')),
+  'shoppingParcelStepDeparture': (l) => l.shoppingParcelStepDeparture,
+  'shoppingParcelStepPickup': (l) => l.shoppingParcelStepPickup,
+  'shoppingParcelStepPickedUp': (l) => l.shoppingParcelStepPickedUp,
+  'shoppingParcelNumberMissing': (l) => l.shoppingParcelNumberMissing,
+  'shoppingParcelNumberAdd': (l) => l.shoppingParcelNumberAdd,
+  'shoppingParcelAtTraveler': (l) => l.shoppingParcelAtTraveler(
+    placeholderMarker('traveler'),
+    placeholderMarker('city'),
+  ),
+  'shoppingParcelAddressAgain': (l) => l.shoppingParcelAddressAgain,
+  'shoppingParcelAddressOnly': (l) => l.shoppingParcelAddressOnly,
+  'shoppingParcelToPay': (l) => l.shoppingParcelToPay(
+    placeholderMarker('amount'),
+    placeholderMarker('merchant'),
+  ),
+  'shoppingParcelTripTracking': (l) => l.shoppingParcelTripTracking,
+  'shoppingParcelCodeHint': (l) => l.shoppingParcelCodeHint,
+  'shoppingParcelPickedBy': (l) => l.shoppingParcelPickedBy(
+    placeholderMarker('recipient'),
+    placeholderMarker('city'),
+  ),
+  'shoppingParcelPickedByYou': (l) =>
+      l.shoppingParcelPickedByYou(placeholderMarker('city')),
+  'shoppingParcelCodeLeaves': (l) => l.shoppingParcelCodeLeaves,
+  'shoppingParcelYourCode': (l) => l.shoppingParcelYourCode,
+  'shoppingParcelTransportPaid': (l) => l.shoppingParcelTransportPaid,
+  'shoppingParcelTransportHeld': (l) =>
+      l.shoppingParcelTransportHeld(placeholderMarker('amount')),
+  'shoppingParcelTransportReleased': (l) =>
+      l.shoppingParcelTransportReleased(placeholderMarker('amount')),
+  'shoppingParcelTransportCash': (l) => l.shoppingParcelTransportCash,
+  'shoppingParcelTransportCashDue': (l) =>
+      l.shoppingParcelTransportCashDue(placeholderMarker('amount')),
+  'shoppingParcelTransportCashDone': (l) =>
+      l.shoppingParcelTransportCashDone(placeholderMarker('amount')),
+  'shoppingParcelTransportToPay': (l) => l.shoppingParcelTransportToPay,
+  'shoppingParcelLateHint': (l) => l.shoppingParcelLateHint,
+  'shoppingParcelOrders': (l) => l.shoppingParcelOrders(
+    intPlaceholderValue,
+    placeholderMarker('merchant'),
+  ),
+  'shoppingParcelOrdersBare': (l) =>
+      l.shoppingParcelOrdersBare(intPlaceholderValue),
+  'shoppingParcelRecipientHint': (l) => l.shoppingParcelRecipientHint,
   'shoppingNextTripTitle': (l) => l.shoppingNextTripTitle,
   'shoppingNextTripWaiting': (l) =>
       l.shoppingNextTripWaiting(placeholderMarker('sender')),
@@ -11193,10 +11271,6 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'shoppingWaitingCashBody': (l) =>
       l.shoppingWaitingCashBody(placeholderMarker('traveler')),
   'shoppingWaitingBackHome': (l) => l.shoppingWaitingBackHome,
-  'shoppingReminderTitle': (l) =>
-      l.shoppingReminderTitle(placeholderMarker('merchant')),
-  'shoppingReminderBody': (l) =>
-      l.shoppingReminderBody(placeholderMarker('traveler')),
   'shoppingCopyHelpLine': (l) => l.shoppingCopyHelpLine,
   'shoppingCopyHelpFromYadony': (l) => l.shoppingCopyHelpFromYadony,
   'shoppingCopyHelpToMerchant': (l) => l.shoppingCopyHelpToMerchant,
@@ -12199,6 +12273,7 @@ const textParameters = <String, List<String>>{
   'bidWizardYourPrice': ['symbol'],
   'bidWizardEditTile': ['label'],
   'bidWizardPayButton': ['amount'],
+  'bidPromoPriceBefore': ['price'],
   'bidWizardTileParcelValue': ['contents', 'photos'],
   'bidWizardTileCustomsSigned': ['value'],
   'pendingConfirmDeliveryAutoPaid': ['name'],
@@ -12256,13 +12331,16 @@ const textParameters = <String, List<String>>{
   'shoppingOngoingOrderTitle': ['merchant'],
   'shoppingOngoingOrderLine': ['traveler', 'date'],
   'shoppingOngoingOrderLineNoDate': ['traveler'],
-  'shoppingOngoingCash': ['amount'],
   'shoppingOngoingPayTitle': ['merchant'],
   'shoppingOngoingSelectionTitle': ['merchant'],
-  'shoppingOngoingSelectionNote': ['merchant'],
   'shoppingOngoingResume': ['merchant'],
   'shoppingOngoingTalkTitle': ['traveler'],
   'shoppingOngoingConfirming': ['traveler'],
+  'shoppingParcelTitle': ['merchant'],
+  'shoppingParcelCopyNumber': ['number'],
+  'shoppingParcelLeaves': ['date'],
+  'shoppingParcelYouLeave': ['date'],
+  'shoppingParcelLeft': ['date'],
   'shoppingSiteHostLine': ['host'],
   'shoppingSiteReminder': ['merchant'],
   'shoppingDestinationLine': ['city'],
@@ -12329,7 +12407,6 @@ const textParameters = <String, List<String>>{
   'shoppingRequestPayButton': ['price'],
   'shoppingAddressOrderLate': ['date'],
   'shoppingRequestCancelBody': ['traveler'],
-  'shoppingAddressOrderBefore': ['date'],
   'shoppingDealReplyBy': ['day', 'time', 'date'],
   'shoppingDealDeparture': ['date'],
   'shoppingDealRequestOf': ['elide', 'sender'],
@@ -12404,6 +12481,22 @@ const textParameters = <String, List<String>>{
   'shoppingDeferredWaiting': ['traveler'],
   'shoppingDeferredPickup': ['traveler'],
   'shoppingDeferredWaitSaved': ['traveler'],
+  'shoppingParcelDeparts': ['traveler', 'date'],
+  'shoppingParcelExpected': ['traveler', 'date'],
+  'shoppingParcelPickupFrom': ['date'],
+  'shoppingParcelPickupAfter': ['date'],
+  'shoppingParcelReady': ['recipient'],
+  'shoppingParcelAddressTitle': ['elide', 'traveler'],
+  'shoppingParcelStepTraveler': ['traveler'],
+  'shoppingParcelAtTraveler': ['traveler', 'city'],
+  'shoppingParcelToPay': ['amount', 'merchant'],
+  'shoppingParcelPickedBy': ['recipient', 'city'],
+  'shoppingParcelPickedByYou': ['city'],
+  'shoppingParcelTransportHeld': ['amount'],
+  'shoppingParcelTransportReleased': ['amount'],
+  'shoppingParcelTransportCashDue': ['amount'],
+  'shoppingParcelTransportCashDone': ['amount'],
+  'shoppingParcelOrders': ['merchant'],
   'shoppingNextTripWaiting': ['sender'],
   'shoppingNextTripNotChosen': ['sender'],
   'shoppingNextTripNone': ['sender', 'city'],
@@ -12454,8 +12547,6 @@ const textParameters = <String, List<String>>{
   'shoppingWaitingTitle': ['traveler'],
   'shoppingWaitingBody': ['traveler'],
   'shoppingWaitingCashBody': ['traveler'],
-  'shoppingReminderTitle': ['merchant'],
-  'shoppingReminderBody': ['traveler'],
   'shoppingSenderDeliveryLine': ['date'],
   'tripCapacityIncreaseIntro': ['requested', 'remaining'],
   'wheelSemantics': ['prizes'],

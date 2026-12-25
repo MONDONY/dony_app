@@ -32,6 +32,8 @@ import 'package:go_router/go_router.dart';
 /// 52 px. Jamais de badge, de phrase d'aide ni de bouton destructif plein :
 /// l'état du paiement est dit par la carte Paiement du corps, et « Supprimer
 /// cette demande » vit dans le menu ⋮ (`showSenderOptionsSheet`).
+/// Seule exception : un achat en ligne à commander empile « Commander chez … »
+/// et « C'est commandé » ([ShoppingSenderFooter]).
 /// Sans bouton à montrer, la barre rend [SizedBox.shrink] (aucun padding).
 class SenderStickyBar extends StatelessWidget {
   final BidModel bid;
@@ -247,8 +249,8 @@ class SenderStickyBar extends StatelessWidget {
     }
 
     // 4. By status
-    // Achat en ligne accepté : « Commander chez [marchand] » et « J'ai passé
-    // commande » tant qu'aucune commande n'est enregistrée, puis rien ; jamais
+    // Achat en ligne accepté : « Commander chez [marchand] » et « C'est
+    // commandé » tant qu'aucune commande n'est enregistrée, puis rien ; jamais
     // le QR de remise.
     if (status == 'ACCEPTED' && bid.isShopping) {
       return ShoppingSenderFooter.shows(bid)
@@ -374,6 +376,7 @@ class SenderStickyBar extends StatelessWidget {
       _SenderFooterAction.shoppingOrder => ShoppingSenderFooter(
         bid: bid,
         focus: shoppingOrderFocus,
+        showOrdered: true,
       ),
       _SenderFooterAction.sendCode ||
       _SenderFooterAction.resendCode => _sendCodeButton(context),

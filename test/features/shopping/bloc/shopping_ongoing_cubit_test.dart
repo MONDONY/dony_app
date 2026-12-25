@@ -529,7 +529,7 @@ void main() {
     test('tapped: action and shop code only', () {
       final c = cubit()
         ..tapped(ShoppingOngoingAction.order, merchantCode: 'zara')
-        ..tapped(ShoppingOngoingAction.item, merchantCode: 'decathlon')
+        ..tapped(ShoppingOngoingAction.order, merchantCode: 'decathlon')
         ..tapped(ShoppingOngoingAction.parcel)
         ..tapped(
           ShoppingOngoingAction.resume,
@@ -543,7 +543,7 @@ void main() {
       const event = AnalyticsEvents.shoppingOngoingTapped;
       expect(events, [
         {'event': event, 'action': 'order', 'merchant': 'zara'},
-        {'event': event, 'action': 'item', 'merchant': 'decathlon'},
+        {'event': event, 'action': 'order', 'merchant': 'decathlon'},
         {'event': event, 'action': 'parcel'},
         {'event': event, 'action': 'resume'},
         {'event': event, 'action': 'edit'},

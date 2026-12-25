@@ -4,18 +4,25 @@ import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/chat_deal.dart';
+import 'package:dony/features/messaging/presentation/chat_embed.dart';
 import 'package:dony/features/messaging/presentation/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// [ChatScreen] et les blocs qu'il attend, pour toutes ses entrées : la route
 /// `/conversations/:id`, une notification, la demande d'un achat en ligne
-/// ([deal]).
+/// ([deal]), l'onglet « Discussion » de son colis ([embed]).
 class ConversationPage extends StatelessWidget {
-  const ConversationPage({super.key, required this.conversation, this.deal});
+  const ConversationPage({
+    super.key,
+    required this.conversation,
+    this.deal,
+    this.embed,
+  });
 
   final ConversationModel conversation;
   final ChatDeal? deal;
+  final ChatEmbed? embed;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -28,6 +35,6 @@ class ConversationPage extends StatelessWidget {
             getIt<ConversationNotificationsCubit>(param1: conversation),
       ),
     ],
-    child: ChatScreen(conversation: conversation, deal: deal),
+    child: ChatScreen(conversation: conversation, deal: deal, embed: embed),
   );
 }

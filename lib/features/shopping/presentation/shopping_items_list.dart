@@ -50,7 +50,6 @@ class ShoppingItemsList extends StatelessWidget {
     this.merchantCode,
     this.merchantName,
     this.launcher,
-    this.onOpenItem,
     this.localImages = const {},
     this.dense = false,
   });
@@ -73,10 +72,6 @@ class ShoppingItemsList extends StatelessWidget {
 
   /// Injecté en test ; sinon celui du conteneur.
   final ExternalUrlLauncher? launcher;
-
-  /// Ouvre un article à la place du navigateur du téléphone. Depuis la liste
-  /// entière, la feuille se ferme d'abord.
-  final void Function(ShoppingItem item)? onOpenItem;
 
   @override
   Widget build(BuildContext context) {
@@ -114,43 +109,24 @@ class ShoppingItemsList extends StatelessWidget {
 
   Future<void> _showAll(BuildContext context) {
     final l = context.l10n;
-    final open = onOpenItem;
     return DonyBottomSheet.show<void>(
       context,
       title: l.shoppingItemsSheetTitle,
       maskReplay: true,
-      child: Builder(
-        builder: (sheetContext) => ShoppingItemsList(
-          items: items,
-          localImages: localImages,
-          maxRows: items.length,
-          forTraveler: forTraveler,
-          merchantCode: merchantCode,
-          merchantName: merchantName,
-          launcher: launcher,
-          onOpenItem: open == null
-              ? null
-              : (item) {
-                  // Un second appui pendant la fermeture fermerait l'écran
-                  // dessous.
-                  if (!(ModalRoute.of(sheetContext)?.isCurrent ?? false)) {
-                    return;
-                  }
-                  Navigator.of(sheetContext).pop();
-                  open(item);
-                },
-        ),
+      child: ShoppingItemsList(
+        items: items,
+        localImages: localImages,
+        maxRows: items.length,
+        forTraveler: forTraveler,
+        merchantCode: merchantCode,
+        merchantName: merchantName,
+        launcher: launcher,
       ),
     );
   }
 
   Future<void> _open(BuildContext context, ShoppingItem item) async {
     if (!_canOpen(item)) return;
-    final open = onOpenItem;
-    if (open != null) {
-      open(item);
-      return;
-    }
     final opener =
         launcher ?? getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
     final opened = await opener.open(item.productUrl);

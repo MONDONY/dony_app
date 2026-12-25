@@ -200,6 +200,7 @@ dev_dependencies:
 # échoue. stripe_android 12.1.0 est la dernière version sans ce code. On force
 # donc 12.1.0 côté Android uniquement (iOS reste sur stripe_ios 12.6). Le wallet
 # n'utilise que initPaymentSheet/presentPaymentSheet, présents en 12.1.0.
+  google_maps_flutter_platform_interface: any
 dependency_overrides:
   stripe_android: 12.1.0
 

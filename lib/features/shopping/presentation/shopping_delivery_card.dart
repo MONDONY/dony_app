@@ -53,6 +53,9 @@ enum ShoppingCopySurface {
   /// bulle de l'adresse dans la discussion.
   card('card'),
 
+  /// Feuille « Adresse de [prénom] » de la fiche du colis.
+  sheet('sheet'),
+
   /// Barre de copie au-dessus du clavier, sur le site marchand
   /// (`ShoppingCopyBar`).
   keyboardBar('keyboard_bar');
@@ -273,8 +276,14 @@ class ShoppingDeliveryCard extends StatelessWidget {
 }
 
 /// « Tout copier » : l'adresse entière de [bid], pays et numéro compris, mesurée
-/// sans sa valeur.
-void copyShoppingAddress(BuildContext context, BidModel bid) {
+/// sans sa valeur. [notify] faux : aucun message, le bouton le dit sur place
+/// (sous une feuille, un message ne se verrait pas).
+void copyShoppingAddress(
+  BuildContext context,
+  BidModel bid, {
+  ShoppingCopySurface surface = ShoppingCopySurface.card,
+  bool notify = true,
+}) {
   final address = bid.shopping?.receptionAddress;
   if (address == null) return;
   final l = context.l10n;
@@ -288,11 +297,8 @@ void copyShoppingAddress(BuildContext context, BidModel bid) {
       ),
     ),
   );
-  logShoppingAddressCopied(
-    bid,
-    ShoppingCopyField.all,
-    ShoppingCopySurface.card,
-  );
+  logShoppingAddressCopied(bid, ShoppingCopyField.all, surface);
+  if (!notify) return;
   DonySnackbar.show(
     context,
     message: l.shoppingCopyAllDone,
@@ -367,43 +373,41 @@ class _CopyRow extends StatelessWidget {
   }
 }
 
-/// Petit bouton « Copier » : copie [text] et le dit sur place (« Copié »
-/// avec une coche pendant [feedbackDuration]), sans message qui partirait
-/// sous une feuille.
-class ShoppingCopyPill extends StatefulWidget {
-  const ShoppingCopyPill({
+/// Un bouton qui copie et le dit sur place : [builder] reçoit `copied`, vrai
+/// pendant deux secondes, et le geste qui lance [onCopy]. Aucun message : il
+/// partirait sous une feuille.
+class ShoppingCopyFeedback extends StatefulWidget {
+  const ShoppingCopyFeedback({
     super.key,
-    required this.text,
-    required this.fieldLabel,
-    this.feedbackDuration = const Duration(seconds: 2),
-    this.onCopied,
+    required this.onCopy,
+    required this.builder,
   });
 
-  final String text;
-
-  /// Appelée une fois le texte copié (mesure de l'appelant).
-  final VoidCallback? onCopied;
-
-  /// Champ copié, lu par le lecteur d'écran (« Copier : Rue »).
-  final String fieldLabel;
-  final Duration feedbackDuration;
+  /// Met la valeur au presse-papiers (et la mesure).
+  final VoidCallback onCopy;
+  final Widget Function(
+    BuildContext context, {
+    required bool copied,
+    required VoidCallback copy,
+  })
+  builder;
 
   @override
-  State<ShoppingCopyPill> createState() => _ShoppingCopyPillState();
+  State<ShoppingCopyFeedback> createState() => _ShoppingCopyFeedbackState();
 }
 
-class _ShoppingCopyPillState extends State<ShoppingCopyPill> {
+class _ShoppingCopyFeedbackState extends State<ShoppingCopyFeedback> {
+  static const _duration = Duration(seconds: 2);
+
   /// État d'affichage seul : un notifier plutôt qu'un `setState`.
   final _copied = ValueNotifier<bool>(false);
   Timer? _reset;
 
   void _copy() {
-    unawaited(Clipboard.setData(ClipboardData(text: widget.text)));
-    unawaited(HapticFeedback.selectionClick());
-    widget.onCopied?.call();
+    widget.onCopy();
     _copied.value = true;
     _reset?.cancel();
-    _reset = Timer(widget.feedbackDuration, () {
+    _reset = Timer(_duration, () {
       if (mounted) _copied.value = false;
     });
   }
@@ -416,42 +420,119 @@ class _ShoppingCopyPillState extends State<ShoppingCopyPill> {
   }
 
   @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: _copied,
+    builder: (context, copied, _) =>
+        widget.builder(context, copied: copied, copy: _copy),
+  );
+}
+
+/// Petit bouton « Copier » : copie [text] et le dit sur place (« Copié »
+/// avec une coche). [round] : l'icône seule, dans un rond.
+class ShoppingCopyPill extends StatelessWidget {
+  const ShoppingCopyPill({
+    super.key,
+    required this.text,
+    required this.fieldLabel,
+    this.onCopied,
+    this.round = false,
+  });
+
+  final String text;
+
+  /// Appelée une fois le texte copié (mesure de l'appelant).
+  final VoidCallback? onCopied;
+
+  /// Champ copié, lu par le lecteur d'écran (« Copier : Rue »).
+  final String fieldLabel;
+  final bool round;
+
+  void _copy() {
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
+    unawaited(HapticFeedback.selectionClick());
+    onCopied?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return ValueListenableBuilder<bool>(
-      valueListenable: _copied,
-      builder: (context, copied, _) {
+    return ShoppingCopyFeedback(
+      onCopy: _copy,
+      builder: (context, {required copied, required copy}) {
         final color = copied ? cs.success : cs.primary;
+        final background = copied ? cs.success.withValues(alpha: 0.12) : null;
         return Semantics(
           button: true,
           liveRegion: true,
-          label: copied
-              ? l.shoppingCopied
-              : l.shoppingCopyField(widget.fieldLabel),
+          label: copied ? l.shoppingCopied : l.shoppingCopyField(fieldLabel),
           excludeSemantics: true,
-          child: _Pill(
-            onTap: _copy,
-            color: copied ? cs.success.withValues(alpha: 0.12) : null,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DonyIcon(copied ? 'check' : 'copy', size: 14, color: color),
-                const SizedBox(width: DonySpacing.xs),
-                Text(
-                  copied ? l.shoppingCopied : l.commonCopy,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: tt.labelLarge?.copyWith(color: color),
+          child: round
+              ? _Round(
+                  onTap: copy,
+                  color: background,
+                  child: DonyIcon(
+                    copied ? 'check' : 'copy',
+                    size: 19,
+                    color: color,
+                  ),
+                )
+              : _Pill(
+                  onTap: copy,
+                  color: background,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DonyIcon(
+                        copied ? 'check' : 'copy',
+                        size: 14,
+                        color: color,
+                      ),
+                      const SizedBox(width: DonySpacing.xs),
+                      Text(
+                        copied ? l.shoppingCopied : l.commonCopy,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: tt.labelLarge?.copyWith(color: color),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
         );
       },
     );
   }
+}
+
+/// Rond bleu clair cliquable : 40 de large, 44 au toucher.
+class _Round extends StatelessWidget {
+  const _Round({required this.onTap, required this.child, this.color});
+
+  final VoidCallback onTap;
+  final Widget child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: SizedBox.square(
+      dimension: kDonyMinTapTarget,
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Material(
+          color: color ?? Theme.of(context).colorScheme.primaryContainer,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox.square(dimension: 40, child: Center(child: child)),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Pastille bleu clair cliquable (« Copier », « Afficher le numéro »).
@@ -496,9 +577,16 @@ class _Pill extends StatelessWidget {
 /// numéro (`travelerPhoneAvailable` faux, ou refus `phone-hidden-by-user`) :
 /// un texte à la place, sans erreur.
 class ShoppingTravelerPhone extends StatelessWidget {
-  const ShoppingTravelerPhone({super.key, required this.bid});
+  const ShoppingTravelerPhone({
+    super.key,
+    required this.bid,
+    this.surface = ShoppingCopySurface.card,
+  });
 
   final BidModel bid;
+
+  /// D'où le numéro se copie, pour la mesure.
+  final ShoppingCopySurface surface;
 
   /// Masque affiché avant la demande : aucun chiffre du numéro n'est connu.
   static const _masked = '•• •• •• ••'; // i18n-ignore : masque, pas un texte
@@ -539,7 +627,7 @@ class ShoppingTravelerPhone extends StatelessWidget {
                   onCopied: () => logShoppingAddressCopied(
                     bid,
                     ShoppingCopyField.phone,
-                    ShoppingCopySurface.card,
+                    surface,
                   ),
                 ),
               ],

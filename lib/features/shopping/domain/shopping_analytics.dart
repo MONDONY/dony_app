@@ -53,6 +53,7 @@ Map<String, Object> shoppingEventProperties({
   String? field,
   String? role,
   String? surface,
+  String? line,
 }) => {
   'merchant': ?merchant,
   'weight': ?weight,
@@ -63,6 +64,7 @@ Map<String, Object> shoppingEventProperties({
   'field': ?field,
   'role': ?role,
   'surface': ?surface,
+  'line': ?line,
 };
 
 /// Propriétés de `shopping_parcel_created` : `merchant` (code d'une boutique

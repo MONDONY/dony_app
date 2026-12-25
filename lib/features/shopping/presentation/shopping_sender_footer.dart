@@ -74,9 +74,9 @@ class ShoppingOrderFocus {
 /// changée, la fiche est relue (une commande a pu y être enregistrée). Sans
 /// site à ouvrir, « C'est commandé » ouvre la feuille de commande.
 ///
-/// Un seul bouton : le rappel de commande de la fiche, toujours là en même
-/// temps que ce pied, porte « C'est commandé » quand le pied a un site à ouvrir
-/// (`ShoppingOrderReminderBanner.carriesOrderButton`).
+/// Un seul bouton par défaut ; [showOrdered] ajoute « C'est commandé » sous
+/// « Commander chez [marchand] », quand il y a un site à ouvrir (fiche du
+/// client).
 ///
 /// [focus] : le bouton principal est entouré d'un anneau quelques secondes
 /// (le pied est collé en bas de la fiche, toujours visible : rien à faire
@@ -88,6 +88,7 @@ class ShoppingSenderFooter extends StatelessWidget {
     this.launcher,
     this.focus,
     this.flat = false,
+    this.showOrdered = false,
   });
 
   final BidModel bid;
@@ -100,6 +101,9 @@ class ShoppingSenderFooter extends StatelessWidget {
 
   /// Sans halo, dans une barre fixe.
   final bool flat;
+
+  /// « C'est commandé », clair, sous « Commander chez [marchand] ».
+  final bool showOrdered;
 
   /// Le pied a quelque chose à proposer : colis accepté, commandes encore
   /// modifiables, aucune enregistrée. Jamais « Commander » pour un voyageur
@@ -124,17 +128,18 @@ class ShoppingSenderFooter extends StatelessWidget {
         ),
       );
     }
-    return _FocusRing(
+    return _ShopButton(
+      bid: bid,
+      uri: uri,
+      launcher: launcher,
+      flat: flat,
       focus: focus,
-      child: _ShopButton(
-        bid: bid,
-        uri: uri,
-        launcher: launcher,
-        flat: flat,
-        label: merchant.isEmpty
-            ? l.shoppingOpenShop
-            : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
-      ),
+      onOrdered: showOrdered
+          ? () => unawaited(openShoppingOrderSheet(context, bid))
+          : null,
+      label: merchant.isEmpty
+          ? l.shoppingOpenShop
+          : l.shoppingOrderAt(shoppingButtonMerchant(merchant)),
     );
   }
 }
@@ -150,6 +155,8 @@ class _ShopButton extends StatefulWidget {
     required this.uri,
     required this.label,
     required this.flat,
+    this.focus,
+    this.onOrdered,
     this.launcher,
   });
 
@@ -159,6 +166,12 @@ class _ShopButton extends StatefulWidget {
   final Uri uri;
   final String label;
   final bool flat;
+
+  /// Mise en avant du bouton, une seule fois.
+  final ShoppingOrderFocus? focus;
+
+  /// « C'est commandé », avec lui dans la barre. Nul : il est seul.
+  final VoidCallback? onOrdered;
   final ExternalUrlLauncher? launcher;
 
   @override
@@ -230,12 +243,35 @@ class _ShopButtonState extends State<_ShopButton> {
   @override
   Widget build(BuildContext context) {
     final inApp = shoppingSiteArgsForParcel(widget.bid) != null;
-    return DonyButton(
-      key: const Key('shopping-footer-shop'),
-      label: widget.label,
-      iconAsset: inApp ? 'store' : 'external-link',
-      flat: widget.flat,
-      onPressed: _open,
+    final icon = inApp ? 'store' : 'external-link';
+    Widget ring(Widget button) =>
+        _FocusRing(focus: widget.focus, child: button);
+    final onOrdered = widget.onOrdered;
+    if (onOrdered == null) {
+      return ring(
+        DonyButton(
+          key: const Key('shopping-footer-shop'),
+          label: widget.label,
+          iconAsset: icon,
+          flat: widget.flat,
+          onPressed: _open,
+        ),
+      );
+    }
+    return DonyActionRow(
+      primary: DonyBarAction(
+        key: const Key('shopping-footer-shop'),
+        label: widget.label,
+        iconAsset: icon,
+        onPressed: _open,
+        wrap: ring,
+      ),
+      secondary: DonyBarAction(
+        key: const Key('shopping-footer-ordered'),
+        label: context.l10n.shoppingOrderPlaced,
+        variant: DonyButtonVariant.secondary,
+        onPressed: onOrdered,
+      ),
     );
   }
 }

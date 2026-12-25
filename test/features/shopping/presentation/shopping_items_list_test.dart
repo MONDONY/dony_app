@@ -173,66 +173,6 @@ void main() {
     expect(platform.urls, isEmpty);
   });
 
-  group('onOpenItem', () {
-    testWidgets('replaces the browser and its measure', (tester) async {
-      final platform = RecordingUrlLauncher();
-      installUrlLauncher(platform, addTearDown);
-      final analytics = _MockAnalytics();
-      getIt.registerSingleton<AnalyticsService>(analytics);
-      final asked = <String>[];
-      await pump(
-        tester,
-        ShoppingItemsList(
-          items: five,
-          onOpenItem: (item) => asked.add(item.id),
-        ),
-      );
-
-      await tester.tap(find.byKey(const Key('shopping-items-open-item-1')));
-      await tester.pump();
-
-      expect(asked, ['item-1']);
-      expect(platform.urls, isEmpty);
-      verifyZeroInteractions(analytics);
-    });
-
-    testWidgets('from the whole list: the sheet closes first, a second tap '
-        'does nothing', (tester) async {
-      final asked = <String>[];
-      await pump(
-        tester,
-        ShoppingItemsList(
-          items: five,
-          onOpenItem: (item) => asked.add(item.id),
-        ),
-      );
-      await tester.tap(find.byKey(const Key('shopping-items-more')));
-      await tester.pumpAndSettle();
-
-      final link = find.byKey(const Key('shopping-items-open-item-4'));
-      await tester.ensureVisible(link);
-      await tester.tap(link);
-      await tester.tap(link, warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      expect(asked, ['item-4']);
-      expect(find.text('Articles demandés'), findsNothing);
-      // La page dessous est toujours là.
-      expect(find.byType(ShoppingItemsList), findsOneWidget);
-    });
-
-    testWidgets('an unsafe address still has no link', (tester) async {
-      await pump(
-        tester,
-        ShoppingItemsList(
-          items: [shoppingTestItem(productUrl: 'http://shop.example/p')],
-          onOpenItem: (_) {},
-        ),
-      );
-      expect(find.text("Voir l'article"), findsNothing);
-    });
-  });
-
   testWidgets('price is formatted, or Prix non indiqué', (tester) async {
     await pump(
       tester,

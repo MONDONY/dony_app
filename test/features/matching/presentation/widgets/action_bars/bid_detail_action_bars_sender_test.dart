@@ -21,6 +21,8 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/bid_money_breakdown.dart';
 import 'package:dony/features/matching/data/repositories/bid_amendment_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/action_bars/bid_detail_action_bars.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_details_content.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/colis_destinataire_card.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
@@ -582,6 +584,49 @@ void main() {
       expect(find.text(_l.bidDetailCancelRequestLabel), findsOneWidget);
       expect(notice, findsNothing);
       expect(find.text('Signaler un problème'), findsOneWidget);
+    });
+
+    testWidgets('« Plus de détails » et « Colis et destinataire » : à '
+        'l\'écran unique d\'un achat, le menu les porte', (tester) async {
+      for (final status in ['ACCEPTED', 'IN_TRANSIT', 'COMPLETED']) {
+        await openOptions(tester, shoppingTestBid(status: status));
+        expect(find.text(_l.bidDetailMoreDetails), findsOneWidget);
+        // Sans lien de suivi, « Retiré par … » ouvre déjà cette feuille.
+        expect(find.text(_l.senderTileColis), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+      // La ligne « Retiré par … » ouvre « Prévenir » : le menu garde l'autre.
+      final json = shoppingTestBid().toJson()..['trackingToken'] = 'jeton';
+      await openOptions(tester, BidModel.fromJson(json));
+      expect(find.text(_l.senderTileColis), findsOneWidget);
+      await tester.ensureVisible(find.text(_l.senderTileColis));
+      await tester.tap(find.text(_l.senderTileColis));
+      await tester.pumpAndSettle();
+      expect(find.byType(ColisDestinataireCard), findsOneWidget);
+    });
+
+    testWidgets('« Plus de détails » ouvre la feuille d\'aujourd\'hui', (
+      tester,
+    ) async {
+      await openOptions(tester, shoppingTestBid());
+      await tester.ensureVisible(find.text(_l.bidDetailMoreDetails));
+      await tester.tap(find.text(_l.bidDetailMoreDetails));
+      await tester.pumpAndSettle();
+      expect(find.byType(BidDetailsContent), findsOneWidget);
+    });
+
+    testWidgets('demande, annulation et colis ordinaire : pas de « Plus de '
+        'détails », la fiche a sa tuile', (tester) async {
+      for (final bid in [
+        shoppingTestBid(status: 'PENDING'),
+        shoppingTestBid(status: 'CANCELLED'),
+        _bid(status: 'ACCEPTED', trackingToken: 'jeton'),
+      ]) {
+        await openOptions(tester, bid);
+        expect(find.text(_l.bidDetailMoreDetails), findsNothing);
+        expect(find.text(_l.senderTileColis), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     testWidgets('colis ordinaire : menu inchangé', (tester) async {

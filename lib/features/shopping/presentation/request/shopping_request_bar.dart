@@ -15,7 +15,6 @@ import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart'
 import 'package:dony/features/shopping/presentation/shopping_decision_facts.dart';
 import 'package:dony/features/shopping/presentation/shopping_entry_gate.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
-import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -299,7 +298,8 @@ class _RequestBar {
     final late = before != null && shoppingOrderDayPassed(before);
     // Avec un site à ouvrir, « Commander chez Zara » d'abord et « C'est
     // commandé » dessous ; sans site, ce dernier est le seul geste.
-    final hasShop = ShoppingOrderReminderBanner.carriesOrderButton(bid);
+    final shopping = bid.shopping;
+    final hasShop = shopping != null && shoppingMerchantUri(shopping) != null;
     final ordered = DonyButton(
       key: const Key('shopping-request-ordered'),
       label: l.shoppingOrderPlaced,
