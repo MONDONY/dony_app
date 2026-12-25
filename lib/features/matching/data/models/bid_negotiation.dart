@@ -569,6 +569,10 @@ class BidNegotiationSummary {
   /// de chemin vers le paiement.
   bool get isClosed => !kBidNegotiationOpenStatuses.contains(status);
 
+  /// Accord conclu, quel que soit l'avancement du colis : payé, remis ou en
+  /// route, il ne se lit pas comme une négociation ratée.
+  bool get isDealConcluded => BidNegotiation.dealStatuses.contains(status);
+
   bool get isAwaitingCardPayment => status == 'AWAITING_PAYMENT';
 
   bool get isAwaitingCashSettlement => status == 'PENDING';

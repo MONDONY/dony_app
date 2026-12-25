@@ -31092,8 +31092,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get chatVoiceNotOpenYetTitle => 'Messages vocaux pas encore ouverts';
+
+  @override
   String get chatVoiceBeforePaymentMessage =>
-      'Les messages vocaux et les appels s\'ouvrent une fois le transport payé.';
+      'Les messages vocaux et les appels s\'ouvrent une fois la demande confirmée.';
 
   @override
   String get shoppingThreadPayTransport => 'Payer le transport';

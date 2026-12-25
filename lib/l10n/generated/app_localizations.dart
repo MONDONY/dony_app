@@ -49334,10 +49334,16 @@ abstract class AppLocalizations {
   /// **'Un mot pour {traveler} (facultatif)'**
   String shoppingReserveWord(String traveler);
 
-  /// Micro grisé d'un achat en ligne dont le transport n'est pas payé : explication.
+  /// Micro grisé d'un achat en ligne pas encore confirmé : titre de la feuille. Ne parle pas de paiement : en espèces, il se fait à la livraison.
   ///
   /// In fr, this message translates to:
-  /// **'Les messages vocaux et les appels s\'ouvrent une fois le transport payé.'**
+  /// **'Messages vocaux pas encore ouverts'**
+  String get chatVoiceNotOpenYetTitle;
+
+  /// Micro grisé d'un achat en ligne pas encore confirmé (transport payé, ou accepté en espèces) : explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages vocaux et les appels s\'ouvrent une fois la demande confirmée.'**
   String get chatVoiceBeforePaymentMessage;
 
   /// Fil de négociation d'une commande en ligne, après l'accord (AWAITING_PAYMENT), vue expéditeur : bouton qui ouvre le paiement existant (carte ou mobile money). Jamais avant l'accord. Aussi sur la vitrine Shopping (« En cours »), où il ouvre ce fil.

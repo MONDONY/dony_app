@@ -235,13 +235,16 @@ class ChatVoiceInput extends StatelessWidget {
 }
 
 /// Micro grisé : la demande n'est pas encore acceptée et payée, ou, pour un
-/// achat en ligne ([beforePayment]), le transport n'est pas encore payé.
+/// achat en ligne ([beforePayment]), pas encore confirmée : payée, ou acceptée
+/// quand le transport se règle en espèces à la livraison.
 void showVoiceLockedSheet(BuildContext context, {bool beforePayment = false}) {
   final l = context.l10n;
   unawaited(
     DonyBottomSheet.show<void>(
       context,
-      title: l.chatVoiceLockedTitle,
+      title: beforePayment
+          ? l.chatVoiceNotOpenYetTitle
+          : l.chatVoiceLockedTitle,
       stickyBottom: Builder(
         builder: (sheetContext) => DonyButton(
           key: const Key('chat-voice-locked-ok'),

@@ -333,6 +333,25 @@ void main() {
       expect(find.text('Acceptée'), findsOneWidget);
     });
 
+    // Le serveur renvoie le statut brut du colis : payé, remis ou en route, il
+    // se lisait « Terminé », comme une négociation ratée.
+    for (final status in [
+      'PAYMENT_ESCROWED',
+      'HANDED_OVER',
+      'IN_TRANSIT',
+      'ARRIVED',
+      'DELIVERED',
+      'COMPLETED',
+    ]) {
+      testWidgets('colis $status : pastille ACCEPTÉE', (tester) async {
+        loadBoth(summaries: [_summary(status: status)]);
+        await pumpBody(tester);
+
+        expect(find.text('Acceptée'), findsOneWidget);
+        expect(find.text('Terminé'), findsNothing);
+      });
+    }
+
     testWidgets('terminé : pastille TERMINÉ', (tester) async {
       loadBoth(summaries: [_summary(status: 'NEGOTIATION_CLOSED')]);
       await pumpBody(tester);
