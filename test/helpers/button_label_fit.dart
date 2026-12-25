@@ -17,13 +17,23 @@ void expectDonyButtonLabelsFit(WidgetTester tester, Finder scope) {
       matching: find.text(button.label),
     );
     expect(label, findsOneWidget, reason: button.label);
-    final fitted = find.ancestor(of: label, matching: find.byType(FittedBox));
-    expect(
-      tester.getSize(label).width,
-      lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
-      reason: 'libellé rapetissé : ${button.label}',
-    );
     final paragraph = tester.renderObject<RenderParagraph>(label);
+    if (button.fullWidth) {
+      final fitted = find.ancestor(of: label, matching: find.byType(FittedBox));
+      expect(
+        tester.getSize(label).width,
+        lessThanOrEqualTo(tester.getSize(fitted.first).width + 0.5),
+        reason: 'libellé rapetissé : ${button.label}',
+      );
+    } else {
+      // Largeur du libellé : rien ne le rapetisse, il pourrait passer à la
+      // ligne.
+      expect(
+        paragraph.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(paragraph.size.width + 0.5),
+        reason: 'libellé sur plusieurs lignes : ${button.label}',
+      );
+    }
     expect(
       paragraph.didExceedMaxLines,
       isFalse,
@@ -31,3 +41,11 @@ void expectDonyButtonLabelsFit(WidgetTester tester, Finder scope) {
     );
   }
 }
+
+/// Textes dessinés sous [scope], pour vérifier qu'aucun n'est coupé.
+Iterable<RenderParagraph> renderedParagraphs(
+  WidgetTester tester,
+  Finder scope,
+) => tester.renderObjectList<RenderParagraph>(
+  find.descendant(of: scope, matching: find.byType(RichText)),
+);

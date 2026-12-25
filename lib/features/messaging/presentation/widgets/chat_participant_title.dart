@@ -49,6 +49,7 @@ class ChatParticipantTitle extends StatelessWidget {
     this.verified = false,
     this.gpPro = false,
     this.subtitleStyle,
+    this.subtitleMaxLines = 1,
   });
 
   final String name;
@@ -62,6 +63,9 @@ class ChatParticipantTitle extends StatelessWidget {
 
   /// Style du dessous, à défaut le plus petit libellé.
   final TextStyle? subtitleStyle;
+
+  /// Une barre du haut n'a de place que pour une ligne.
+  final int subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +119,7 @@ class ChatParticipantTitle extends StatelessWidget {
                   style: (subtitleStyle ?? tt.labelSmall)?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
-                  maxLines: 1,
+                  maxLines: subtitleMaxLines,
                   overflow: TextOverflow.ellipsis,
                 ),
             ],
