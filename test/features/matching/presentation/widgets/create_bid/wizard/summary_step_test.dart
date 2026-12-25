@@ -622,6 +622,32 @@ void main() {
     expect(promoGainLabel(l, 'X1', null), 'Code appliqué');
   });
 
+  testWidgets('code appliqué, 390 dp : total calé à droite, son libellé garde '
+      'une seule ligne', (tester) async {
+    await loadAppFonts();
+    await pump(
+      tester,
+      screen(
+        promo: const SummaryPromo(
+          code: 'WELCOME10',
+          gain: '10 % de réduction',
+          originalTotal: '52,80 €',
+          saved: '−5,30 €',
+        ),
+        onRemovePromo: () {},
+      ),
+    );
+    final amount = find.byKey(const Key('summary-total-amount'));
+    expect(tester.getRect(amount).right, closeTo(370, 0.5));
+    final label = find.text('Total par carte, frais inclus');
+    expect(tester.getSize(label).height, lessThan(30));
+    // Côte à côte : l'ancien prix à gauche du nouveau.
+    expect(
+      tester.getRect(find.byKey(const Key('summary-original-total'))).right,
+      lessThan(tester.getRect(amount).left),
+    );
+  });
+
   for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 2.0)]) {
     testWidgets('code appliqué, $width dp, texte × $scale : rien ne déborde, '
         'la croix retire', (tester) async {

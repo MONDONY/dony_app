@@ -120,7 +120,6 @@ class TravelerPendingBar extends StatelessWidget {
           label: l.bidDetailAcceptRequestButton,
           iconAsset: 'check',
           variant: DonyButtonVariant.success,
-          flat: false,
           isLoading: isLoading,
           onPressed: isLoading
               ? null

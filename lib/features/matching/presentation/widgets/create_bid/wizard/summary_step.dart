@@ -253,53 +253,57 @@ class _SummaryStepState extends State<SummaryStep> {
           const SizedBox(height: DonySpacing.xs),
         ],
         if (widget.totalAmount case final amount?) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  widget.totalLabel,
-                  style: tt.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.totalLabel,
+                    style: tt.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: DonySpacing.sm),
-              // Prix d'avant et nouveau prix : l'un sous l'autre quand la ligne
-              // est trop courte.
-              Flexible(
-                flex: 2,
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: DonySpacing.sm,
-                  children: [
-                    if (promo?.originalTotal case final before?)
+                const SizedBox(width: DonySpacing.sm),
+                // Prix d'avant et nouveau prix, calés à droite : l'un sous
+                // l'autre quand la ligne est trop courte.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.65,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: DonySpacing.sm,
+                    children: [
+                      if (promo?.originalTotal case final before?)
+                        Text(
+                          before,
+                          key: const Key('summary-original-total'),
+                          semanticsLabel: l.bidPromoPriceBefore(before),
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            decoration: TextDecoration.lineThrough,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       Text(
-                        before,
-                        key: const Key('summary-original-total'),
-                        semanticsLabel: l.bidPromoPriceBefore(before),
-                        style: tt.bodyMedium?.copyWith(
-                          color: cs.onSurfaceVariant,
-                          decoration: TextDecoration.lineThrough,
+                        amount,
+                        key: const Key('summary-total-amount'),
+                        style: tt.headlineMedium?.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                    Text(
-                      amount,
-                      key: const Key('summary-total-amount'),
-                      style: tt.headlineMedium?.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (promo != null) ...[
             const SizedBox(height: DonySpacing.sm),

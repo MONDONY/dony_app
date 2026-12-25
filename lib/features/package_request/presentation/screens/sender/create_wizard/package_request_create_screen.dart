@@ -1086,7 +1086,6 @@ class _StickyCta extends StatelessWidget {
                     ? l10n.requestCreatePreviewButton
                     : l10n.commonContinue,
                 iconRightAsset: 'arrow-right',
-                flat: false,
                 onPressed: (isSubmitting || !canContinue) ? null : onPressed,
                 isLoading: isSubmitting,
                 // Première étape : pas de zone de toucher sur le bouton grisé.

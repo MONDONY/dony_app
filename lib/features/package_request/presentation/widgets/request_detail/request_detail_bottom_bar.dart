@@ -126,7 +126,6 @@ class RequestDetailBottomBar extends StatelessWidget {
         primary: DonyBarAction(
           label: primary.label,
           iconAsset: primary.icon,
-          flat: false,
           isLoading: busy && primary.enabled,
           onPressed: busy || !primary.enabled ? null : onPrimary,
         ),

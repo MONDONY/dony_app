@@ -325,7 +325,6 @@ class SenderStickyBar extends StatelessWidget {
       _SenderFooterAction.mobileMoneyPay => _cancelAndPayRow(
         context,
         pay: DonyBarAction(
-          flat: false,
           label: context.l10n.bidDetailPayByMobileMoney,
           isLoading: isLoading,
           onPressed: isLoading
@@ -343,7 +342,6 @@ class SenderStickyBar extends StatelessWidget {
       _SenderFooterAction.cardResume => _cancelAndPayRow(
         context,
         pay: DonyBarAction(
-          flat: false,
           label: context.l10n.bidDetailPayMyShipment,
           isLoading: isLoading,
           onPressed: isLoading
