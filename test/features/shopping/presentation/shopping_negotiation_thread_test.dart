@@ -28,6 +28,8 @@ import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart'
+    show ensureShoppingConsent;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -433,6 +435,72 @@ void main() {
       expect(input.pickupAddressId, 'addr-1');
       expect(input.recipientName, 'Moussa Koné');
       expect(added<BidNegotiationAcceptRequested>(), hasLength(1));
+    });
+
+    group('numéro à appeler', () {
+      TripShoppingOption option(String? phone) => TripShoppingOption(
+        enabled: true,
+        maxKg: 5,
+        pickupAddressId: 'addr-1',
+        address: readyShoppingOption.address,
+        recipientName: 'Moussa Koné',
+        phone: phone,
+      );
+
+      testWidgets('montré avec l\'adresse sous le masque du replay, il part '
+          'avec l\'accord', (tester) async {
+        when(
+          () => shopping.tripOption('ann1'),
+        ).thenAnswer((_) async => option('+33612345678'));
+        await open(tester);
+        final phone = find.text('Téléphone\u00A0: +33612345678');
+        expect(phone, findsOneWidget);
+        expect(
+          find.ancestor(of: phone, matching: find.byType(DonyReplayMask)),
+          findsWidgets,
+        );
+        await tapVisible(tester, accept);
+        final input =
+            verify(
+                  () => shopping.recordConsent('bid1', captureAny()),
+                ).captured.single
+                as ReceptionConsentInput;
+        expect(input.phone, '+33612345678');
+      });
+
+      testWidgets('sans numéro réglé : aucune ligne, rien n\'est envoyé', (
+        tester,
+      ) async {
+        await open(tester);
+        expect(find.textContaining('Téléphone'), findsNothing);
+        await tapVisible(tester, accept);
+        final input =
+            verify(
+                  () => shopping.recordConsent('bid1', captureAny()),
+                ).captured.single
+                as ReceptionConsentInput;
+        expect(input.phone, isNull);
+      });
+
+      testWidgets('changé après un premier accord : l\'accord repart avec le '
+          'nouveau numéro', (tester) async {
+        await open(tester);
+        final context = tester.element(accept);
+        Future<bool> consent(String phone) => ensureShoppingConsent(
+          context,
+          bidId: 'bid1',
+          isShopping: true,
+          consentGiven: false,
+          option: option(phone),
+        );
+        expect(await consent('+33612345678'), isTrue);
+        expect(await consent('+33612345678'), isTrue);
+        expect(await consent('+33700000000'), isTrue);
+        final sent = verify(
+          () => shopping.recordConsent('bid1', captureAny()),
+        ).captured.cast<ReceptionConsentInput>();
+        expect(sent.map((i) => i.phone), ['+33612345678', '+33700000000']);
+      });
     });
 
     testWidgets('double appui : un seul accord, une seule acceptation', (

@@ -95,6 +95,11 @@ class ShoppingReceptionAddress {
   final String country;
   final String recipientName;
 
+  /// Numéro que le voyageur donne au livreur (E.164). Nul s'il n'en donne pas,
+  /// ou avec un back qui ne le connaît pas : celui de son compte reste derrière
+  /// `GET /bids/{id}/contact`.
+  final String? phone;
+
   const ShoppingReceptionAddress({
     this.label,
     required this.street,
@@ -103,6 +108,7 @@ class ShoppingReceptionAddress {
     required this.city,
     required this.country,
     required this.recipientName,
+    this.phone,
   });
 
   static ShoppingReceptionAddress? fromJsonOrNull(Object? json) {
@@ -115,6 +121,7 @@ class ShoppingReceptionAddress {
       city: _asString(json['city']) ?? '',
       country: _asString(json['country']) ?? '',
       recipientName: _asString(json['recipientName']) ?? '',
+      phone: _asString(json['phone']),
     );
   }
 
@@ -123,7 +130,8 @@ class ShoppingReceptionAddress {
       [postalCode, city].where((p) => p.isNotEmpty).join(' ');
 
   /// Adresse complète à coller chez le marchand : nom, rue, complément,
-  /// code postal et ville, pays, une ligne chacun (champs vides sautés).
+  /// code postal et ville, pays, numéro à appeler, une ligne chacun (champs
+  /// vides sautés).
   String get copyAllText => copyAllTextWith();
 
   /// [copyAllText] avec le pays écrit [country] (nom lisible du code servi
@@ -134,6 +142,7 @@ class ShoppingReceptionAddress {
     extra ?? '',
     cityLine,
     country ?? this.country,
+    phone ?? '',
   ].where((l) => l.trim().isNotEmpty).join('\n');
 
   /// Jamais l'adresse dans un journal : seul le nom du type s'affiche.

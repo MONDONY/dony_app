@@ -1,9 +1,13 @@
 import 'package:dony/core/currency/country_picker.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/di/get_it_safe.dart';
+import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/core/widgets/address/address_country_tile.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
 import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
+import 'package:dony/features/recipients/data/phone_validation.dart';
 import 'package:dony/features/shopping/domain/reception_address_input.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -24,9 +28,23 @@ const kReceptionCityMaxLength = 100;
 const kReceptionExtraMaxLength = 200;
 const kPickupAddressExtraMaxLength = 50;
 
+/// Un numéro international écrit avec ses séparateurs tient largement dedans.
+const _kPhoneMaxLength = 24;
+
+/// Numéro proposé d'office au voyageur pour la livraison : celui de son compte,
+/// sauf s'il a choisi de le masquer (Réglages › Confidentialité).
+String suggestedDeliveryPhone(UserModel? user) {
+  final hidden = getItSafe<HiveService>()?.userPrefs.get(
+    HiveService.kHidePhoneNumber,
+    defaultValue: false,
+  );
+  return hidden == true ? '' : user?.displayPhone ?? '';
+}
+
 /// Saisie de l'endroit où un voyageur reçoit un achat : une adresse de son
-/// carnet ou une nouvelle, et le nom sur le colis. Partagée par l'accord de
-/// réception d'une demande et par l'option « Je reçois des achats en ligne ».
+/// carnet ou une nouvelle, le nom sur le colis et, s'il veut, le numéro que le
+/// livreur appelle. Partagée par l'accord de réception d'une demande et par
+/// l'option « Je reçois des achats en ligne ».
 ///
 /// Tenue et libérée par un `State`. Prévient à chaque changement qui touche
 /// [isValid].
@@ -36,10 +54,13 @@ class ReceptionAddressController extends ChangeNotifier {
   /// le carnet est illisible, plutôt qu'un formulaire vide.
   ReceptionAddressController({
     String recipientName = '',
+    String phone = '',
     this.preferredId,
     this.known,
   }) {
     name.text = recipientName;
+    this.phone.text = phone;
+    this.phone.addListener(_onPhone);
     for (final field in _texts) {
       field.addListener(notifyListeners);
     }
@@ -55,6 +76,7 @@ class ReceptionAddressController extends ChangeNotifier {
   final postal = TextEditingController();
   final city = TextEditingController();
   final name = TextEditingController();
+  final phone = TextEditingController();
 
   late final List<TextEditingController> _texts = [
     street,
@@ -62,6 +84,7 @@ class ReceptionAddressController extends ChangeNotifier {
     postal,
     city,
     name,
+    phone,
   ];
 
   String? _choice;
@@ -87,8 +110,46 @@ class ReceptionAddressController extends ChangeNotifier {
 
   String get recipientName => name.text.trim();
 
+  /// Numéro saisi, à l'international : un numéro écrit comme dans le pays de
+  /// l'adresse reçoit son indicatif.
+  String get _internationalPhone =>
+      internationalizeRecipientPhone(phone.text, selected?.country ?? _country);
+
+  /// Numéro que le livreur appelle (E.164), nul si le champ est vide.
+  String? get deliveryPhone {
+    final value = _internationalPhone;
+    return value.isEmpty ? null : value;
+  }
+
+  /// Vide (facultatif) ou complet.
+  bool get _phoneOk {
+    final value = _internationalPhone;
+    return value.isEmpty || kRecipientPhoneE164.hasMatch(value);
+  }
+
+  bool _phoneLeftIncomplete = false;
+
+  /// Champ du numéro quitté alors qu'il est incomplet. Jamais pendant la
+  /// première saisie, et effacé dès que le numéro est complet ou vide.
+  bool get phoneIncomplete => _phoneLeftIncomplete && !_phoneOk;
+
+  void _onPhone() {
+    if (_phoneOk) _phoneLeftIncomplete = false;
+  }
+
+  /// Champ du numéro quitté : complet, il s'écrit à l'international.
+  void leavePhone() {
+    final value = _internationalPhone;
+    if (!_phoneOk) {
+      _phoneLeftIncomplete = true;
+      notifyListeners();
+    } else if (value != phone.text) {
+      phone.text = value;
+    }
+  }
+
   bool get isValid {
-    if (_choice == null || recipientName.isEmpty) return false;
+    if (_choice == null || recipientName.isEmpty || !_phoneOk) return false;
     if (_choice != newAddress) return selected != null;
     return street.text.trim().isNotEmpty &&
         postal.text.trim().isNotEmpty &&
@@ -344,6 +405,97 @@ class ReceptionNameField extends StatelessWidget {
       LengthLimitingTextInputFormatter(kShoppingRecipientNameMaxLength),
     ],
   );
+}
+
+/// Numéro que le livreur appelle : facultatif, choisi par le voyageur, montré
+/// au client avec l'adresse.
+class ReceptionPhoneField extends StatefulWidget {
+  const ReceptionPhoneField({super.key, required this.controller});
+
+  final ReceptionAddressController controller;
+
+  @override
+  State<ReceptionPhoneField> createState() => _ReceptionPhoneFieldState();
+}
+
+class _ReceptionPhoneFieldState extends State<ReceptionPhoneField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_onFocus)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    if (!_focus.hasFocus) widget.controller.leavePhone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Au-dessus du champ : trop long pour tenir dedans à 360 dp.
+        ExcludeSemantics(
+          child: Text(l.shoppingConsentPhoneLabel, style: tt.titleSmall),
+        ),
+        const SizedBox(height: DonySpacing.sm),
+        ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) {
+            final incomplete = widget.controller.phoneIncomplete;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DonySpacing.xs,
+              children: [
+                Semantics(
+                  label: l.shoppingConsentPhoneLabel,
+                  child: DonyTextField(
+                    key: const Key('shopping-consent-phone'),
+                    controller: widget.controller.phone,
+                    focusNode: _focus,
+                    hint: l.shoppingConsentPhoneHint,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.done,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[0-9+\s().\-]'),
+                      ),
+                      LengthLimitingTextInputFormatter(_kPhoneMaxLength),
+                    ],
+                    errorText: incomplete
+                        ? l.shoppingConsentPhoneIncomplete
+                        : null,
+                    errorMaxLines: 3,
+                  ),
+                ),
+                // L'erreur dit déjà quoi faire.
+                if (!incomplete)
+                  Text(
+                    l.shoppingConsentPhoneHelp,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 /// Adresse du carnet choisie : libellé, « rue, code postal ville », puis le

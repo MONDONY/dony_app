@@ -367,6 +367,35 @@ void main() {
   });
 
   group('téléphone', () {
+    testWidgets('donné pour la livraison : en clair, dernière ligne, copié '
+        'sans rien demander au serveur', (tester) async {
+      await pump(
+        tester,
+        shoppingTestBid(
+          // Celui du compte est masqué : celui-ci est choisi exprès.
+          travelerPhoneAvailable: false,
+          shopping: shoppingTestView(
+            receptionAddress: shoppingTestAddressWithPhone,
+          ),
+        ),
+      );
+      expect(find.text('Numéro masqué'), findsNothing);
+      final xs = [
+        for (final field in _fields) tester.getTopLeft(_chip(field)).dx,
+      ];
+      expect(xs, [...xs]..sort());
+
+      for (var i = 0; i < 5; i++) {
+        await tapCopy(tester);
+      }
+      expectCurrent('Téléphone', '+33700000000');
+      await tapCopy(tester);
+      expect(clipboard.last, '+33700000000');
+      expect(isDone(tester, 'phone'), isTrue);
+      expectCurrent('Adresse complète', 'Vous pouvez payer la boutique');
+      verifyNever(() => bids.getCounterpartyContact(any()));
+    });
+
     testWidgets('demandé au serveur au tap sur « Copier » seulement, puis '
         'copié et affiché', (tester) async {
       when(() => bids.getCounterpartyContact(any())).thenAnswer(

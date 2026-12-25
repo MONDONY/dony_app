@@ -31,6 +31,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
+import '../../../helpers/shopping_consent_test_helpers.dart'
+    show deliveryPhoneField, deliveryPhoneText, setPhoneHidden;
 
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
@@ -70,6 +72,9 @@ const _traveler = UserModel(
   kycStatus: 'VERIFIED',
   status: 'ACTIVE',
 );
+
+/// Le même, avec un numéro vérifié.
+final _withPhone = _traveler.copyWith(phoneNumber: '+33612345678');
 
 final _confirm = find.byKey(const Key('shopping-consent-confirm'));
 final _title = find.text('Où voulez-vous recevoir ce colis ?');
@@ -380,7 +385,10 @@ void main() {
         );
         expect(_title, findsOneWidget);
         expect(
-          find.textContaining('Awa verra cette adresse', findRichText: true),
+          find.textContaining(
+            'Awa verra ces infos après votre accord',
+            findRichText: true,
+          ),
           findsOneWidget,
         );
       },
@@ -635,6 +643,120 @@ void main() {
       expect(results, [true]);
     });
 
+    group('numéro à appeler pour la livraison', () {
+      final accept = find.byKey(const Key('shopping-consent-accept'));
+      const incomplete =
+          'Numéro incomplet. Écrivez-le avec l\'indicatif, ou laissez vide.';
+
+      Future<ReceptionConsentInput> confirm(WidgetTester tester) async {
+        await tapVisible(tester, accept);
+        await tapVisible(tester, _confirm);
+        return verify(
+              () => shopping.recordConsent('bid-1', captureAny()),
+            ).captured.single
+            as ReceptionConsentInput;
+      }
+
+      testWidgets('proposé avec le numéro du compte, expliqué, envoyé', (
+        tester,
+      ) async {
+        await pump(tester, openSheet, user: _withPhone);
+        expect(find.text('Numéro à appeler pour la livraison'), findsOneWidget);
+        expect(
+          find.text(
+            'Le livreur vous appelle ici. Mettez le numéro que vous voulez, '
+            'ou laissez vide.',
+          ),
+          findsOneWidget,
+        );
+        expect(deliveryPhoneText(tester), '+33612345678');
+        expect((await confirm(tester)).phone, '+33612345678');
+      });
+
+      testWidgets('un voyageur qui masque son numéro : champ vide, rien '
+          'n’est envoyé', (tester) async {
+        setPhoneHidden(hidden: true);
+        await pump(tester, openSheet, user: _withPhone);
+        expect(deliveryPhoneText(tester), isEmpty);
+        expect((await confirm(tester)).phone, isNull);
+      });
+
+      testWidgets('réglage lu et pas masqué : numéro proposé', (tester) async {
+        setPhoneHidden(hidden: false);
+        await pump(tester, openSheet, user: _withPhone);
+        expect(deliveryPhoneText(tester), '+33612345678');
+      });
+
+      testWidgets('un autre numéro, écrit comme en France : réécrit avec '
+          'l’indicatif du pays de l’adresse', (tester) async {
+        await pump(tester, openSheet, user: _withPhone);
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, '07 00 00 00 00');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(deliveryPhoneText(tester), '+33700000000');
+        expect((await confirm(tester)).phone, '+33700000000');
+      });
+
+      testWidgets('envoyé sans avoir quitté le champ : numéro complet quand '
+          'même', (tester) async {
+        await pump(tester, openSheet);
+        await tapVisible(tester, accept);
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, '0700000000');
+        await tester.pumpAndSettle();
+        await tester.tap(_confirm);
+        await tester.pumpAndSettle();
+        final input =
+            verify(
+                  () => shopping.recordConsent('bid-1', captureAny()),
+                ).captured.single
+                as ReceptionConsentInput;
+        expect(input.phone, '+33700000000');
+      });
+
+      testWidgets('effacé : accepté, aucun numéro envoyé', (tester) async {
+        await pump(tester, openSheet, user: _withPhone);
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, ' ');
+        await tester.pumpAndSettle();
+        expect((await confirm(tester)).phone, isNull);
+      });
+
+      testWidgets('incomplet : « Confirmer » attend ; l’erreur ne sort qu’en '
+          'quittant le champ, et part dès qu’on corrige', (tester) async {
+        await pump(tester, openSheet);
+        await tapVisible(tester, accept);
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, '+33 6');
+        await tester.pumpAndSettle();
+        expect(confirmEnabled(tester), isFalse);
+        expect(find.text(incomplete), findsNothing);
+
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(find.text(incomplete), findsOneWidget);
+
+        await tester.enterText(deliveryPhoneField, '+33 6 12 34 56 78');
+        await tester.pumpAndSettle();
+        expect(find.text(incomplete), findsNothing);
+        expect(confirmEnabled(tester), isTrue);
+      });
+
+      testWidgets('refusé par le back : message du catalogue, la feuille '
+          'reste', (tester) async {
+        when(() => shopping.recordConsent(any(), any())).thenThrow(
+          const ValidationException('phone', code: 'shopping-invalid-phone'),
+        );
+        await pump(tester, openSheet, user: _withPhone);
+        await tapVisible(tester, accept);
+        await tapVisible(tester, _confirm);
+        expect(find.byKey(const Key('shopping-consent-error')), findsOneWidget);
+        expect(find.text('Numéro incomplet'), findsOneWidget);
+        expect(_title, findsOneWidget);
+      });
+    });
+
     testWidgets('« Nouvelle adresse » avec un carnet rempli : les champs '
         'remplacent l’adresse choisie', (tester) async {
       await pump(tester, openSheet);
@@ -845,8 +967,8 @@ void main() {
 
       expect(
         find.text(
-          "L'expéditeur verra cette adresse dès que vous aurez accepté, et la "
-          'mettra sur sa commande chez Zara.',
+          "L'expéditeur verra ces infos après votre accord et le paiement, et "
+          'les mettra sur sa commande chez Zara.',
         ),
         findsOneWidget,
       );
@@ -870,6 +992,7 @@ void main() {
           await pump(
             tester,
             openSheet,
+            user: _withPhone,
             locale: locale,
             size: const Size(360, 780),
           );

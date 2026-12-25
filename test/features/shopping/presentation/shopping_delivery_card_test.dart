@@ -330,6 +330,50 @@ void main() {
   });
 
   group('téléphone', () {
+    testWidgets('numéro donné pour la livraison : affiché avec l’adresse, '
+        'copié d’un geste, sans rien demander au serveur', (tester) async {
+      await pump(
+        tester,
+        card(
+          () => shoppingTestBid(
+            // Il a pu masquer celui de son compte : celui-ci est choisi exprès.
+            travelerPhoneAvailable: false,
+            shopping: shoppingTestView(
+              receptionAddress: shoppingTestAddressWithPhone,
+            ),
+          ),
+        ),
+      );
+      for (final text in ['Téléphone', '+33700000000']) {
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('shopping-delivery-row-phone')),
+            matching: find.text(text),
+          ),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      expect(find.byKey(const Key('shopping-phone-reveal')), findsNothing);
+      expect(find.byKey(const Key('shopping-phone-hidden')), findsNothing);
+      // Avec les lignes de l'adresse, donc au-dessus de « Tout copier ».
+      expect(
+        tester.getTopLeft(find.byKey(const Key('shopping-copy-phone'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('shopping-copy-all'))).dy,
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('shopping-copy-phone')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('shopping-copy-all')));
+      await tester.pump();
+      expect(clipboard.first, '+33700000000');
+      expect(clipboard.last.split('\n').last, '+33700000000');
+      verifyNever(() => bids.getCounterpartyContact(any()));
+      await tester.pump(const Duration(seconds: 3));
+    });
+
     testWidgets('jamais demandé à l’affichage : aucun appel sans tap', (
       tester,
     ) async {
@@ -406,6 +450,7 @@ void main() {
                 city: 'Paris',
                 country: 'FR',
                 recipientName: 'Mamadou-Abdoulaye Traoré Diakité',
+                phone: '+33700000000',
               ),
             ),
           ),

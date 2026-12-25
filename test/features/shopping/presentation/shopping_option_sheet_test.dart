@@ -2,11 +2,16 @@
 // l'écran du trajet, carte du récapitulatif de publication.
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/auth/bloc/auth_bloc.dart';
+import 'package:dony/features/auth/bloc/auth_event.dart';
+import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/company_stores/data/models/store_model.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
@@ -28,6 +33,20 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/shopping_option_test_helpers.dart';
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
+
+/// Compte du voyageur, avec son numéro vérifié.
+const _account = UserModel(
+  id: 'trav-1',
+  firstName: 'Moussa',
+  lastName: 'Koné',
+  phoneNumber: '+33612345678',
+  roles: ['TRAVELER'],
+  kycStatus: 'VERIFIED',
+  status: 'ACTIVE',
+);
 
 final _save = find.byKey(const Key('shopping-option-save'));
 final _disable = find.byKey(const Key('shopping-option-disable'));
@@ -89,6 +108,7 @@ void main() {
     Widget child, {
     Locale locale = AppL10n.fr,
     Size size = const Size(400, 1000),
+    UserModel? user,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -100,6 +120,12 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SingleChildScrollView(child: child)),
+        builder: (context, child) {
+          if (user == null) return child!;
+          final auth = _MockAuthBloc();
+          when(() => auth.state).thenReturn(AuthAuthenticated(user));
+          return BlocProvider<AuthBloc>.value(value: auth, child: child);
+        },
       ),
     );
     await tester.pumpAndSettle();
@@ -125,10 +151,12 @@ void main() {
       List<String> refused = const [],
       Locale locale = AppL10n.fr,
       Size size = const Size(400, 1000),
+      UserModel? user,
     }) async {
       results = [];
       await pump(
         tester,
+        user: user,
         Builder(
           builder: (context) => TextButton(
             onPressed: () async => results.add(
@@ -157,7 +185,7 @@ void main() {
       expect(find.text('Où recevoir les colis ?'), findsOneWidget);
       expect(
         find.text(
-          'Montrée seulement au client dont vous acceptez la commande.',
+          'Seul le client dont vous acceptez la commande voit ces infos.',
         ),
         findsOneWidget,
       );
@@ -209,6 +237,60 @@ void main() {
       await touch(tester, _save);
       expect(results.single?.maxKg, 8.5);
       expect(results.single?.pickupAddressId, 'addr-2');
+    });
+
+    group('numéro à appeler pour la livraison', () {
+      TripShoppingOption setting({String? phone}) => TripShoppingOption(
+        enabled: true,
+        maxKg: 5,
+        pickupAddressId: 'addr-1',
+        address: readyShoppingOption.address,
+        recipientName: 'Moussa Koné',
+        phone: phone,
+      );
+
+      testWidgets('jamais réglée : numéro du compte proposé, enregistré', (
+        tester,
+      ) async {
+        await open(tester, user: _account);
+        expect(deliveryPhoneText(tester), '+33612345678');
+        await touch(tester, _save);
+        expect(results.single?.phone, '+33612345678');
+      });
+
+      testWidgets('jamais réglée, numéro masqué : champ vide', (tester) async {
+        setPhoneHidden(hidden: true);
+        await open(tester, user: _account);
+        expect(deliveryPhoneText(tester), isEmpty);
+        await touch(tester, _save);
+        expect(results.single, readyShoppingOption);
+      });
+
+      testWidgets('déjà réglée : son numéro repris ; laissé vide, il le '
+          'reste', (tester) async {
+        await open(
+          tester,
+          current: setting(phone: '+33700000000'),
+          user: _account,
+        );
+        expect(deliveryPhoneText(tester), '+33700000000');
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, '');
+        await tester.pumpAndSettle();
+        await touch(tester, _save);
+        expect(results.single?.phone, isNull);
+
+        await open(tester, current: setting(), user: _account);
+        expect(deliveryPhoneText(tester), isEmpty);
+      });
+
+      testWidgets('incomplet : rien ne s’enregistre', (tester) async {
+        await open(tester, current: setting(), user: _account);
+        await tester.ensureVisible(deliveryPhoneField);
+        await tester.enterText(deliveryPhoneField, '12');
+        await tester.pumpAndSettle();
+        expect(enabled(tester, _save), isFalse);
+      });
     });
 
     testWidgets('« Désactiver » : éteinte, réglage gardé', (tester) async {

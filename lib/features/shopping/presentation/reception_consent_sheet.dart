@@ -22,9 +22,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Feuille d'accord de réception du voyageur pour un achat en ligne :
 /// l'adresse où le marchand le livrera (carnet d'adresses, ou nouvelle
-/// adresse), le nom sur le colis et la case « J'accepte de recevoir ce
-/// colis… ». « Confirmer » (pied collant) ne s'allume qu'avec une adresse
-/// choisie, un nom et la case cochée ; l'accord part par
+/// adresse), le nom sur le colis, le numéro que le livreur appelle (facultatif)
+/// et la case « J'accepte de recevoir ce colis… ». « Confirmer » (pied collant)
+/// ne s'allume qu'avec une adresse choisie, un nom, un numéro complet ou vide
+/// et la case cochée ; l'accord part par
 /// [ShoppingConsentCubit] (`PUT /bids/{id}/shopping/reception-consent`).
 ///
 /// Transport payé en espèces à la livraison ([cashLabel], montant brut
@@ -33,7 +34,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Rend `true` seulement si le back a enregistré l'accord ; fermée, `false`.
 ///
 /// Vie privée : la feuille est masquée en entier dans le replay
-/// (`maskReplay`), et ni l'adresse ni le nom ne sont logués ou mesurés.
+/// (`maskReplay`), et ni l'adresse, ni le nom, ni le numéro ne sont logués ou
+/// mesurés.
 abstract final class ReceptionConsentSheet {
   /// Nom de la feuille dans les mesures d'écran (`/sheet/...`).
   static const analyticsName = 'shopping/reception-consent';
@@ -102,7 +104,6 @@ abstract final class ReceptionConsentSheet {
       ),
       child: _ReceptionConsentForm(
         bidId: bidId,
-        sender: sender,
         senderMid: senderMid,
         merchant: merchant.isEmpty ? l.shoppingMerchantFallback : merchant,
         recapMerchant: merchant,
@@ -121,7 +122,6 @@ abstract final class ReceptionConsentSheet {
 class _ReceptionConsentForm extends StatefulWidget {
   const _ReceptionConsentForm({
     required this.bidId,
-    required this.sender,
     required this.senderMid,
     required this.merchant,
     required this.recapMerchant,
@@ -134,9 +134,6 @@ class _ReceptionConsentForm extends StatefulWidget {
   });
 
   final String bidId;
-
-  /// Prénom de l'expéditeur, ou « L'expéditeur » (début de phrase).
-  final String sender;
 
   /// Prénom de l'expéditeur, ou « l'expéditeur » (milieu de phrase).
   final String senderMid;
@@ -162,6 +159,7 @@ class _ReceptionConsentForm extends StatefulWidget {
 class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
   late final ReceptionAddressController _address = ReceptionAddressController(
     recipientName: _travelerName(),
+    phone: suggestedDeliveryPhone(context.read<AuthBloc?>()?.state.currentUser),
   );
   final _accepted = ValueNotifier<bool>(false);
 
@@ -199,10 +197,12 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
   void _submit() {
     if (!_valid) return;
     final name = _address.recipientName;
+    final phone = _address.deliveryPhone;
     final input = switch (_address.input(newLabel: '')) {
       SavedReceptionAddress(:final address) => ReceptionConsentInput(
         pickupAddressId: address.id,
         recipientName: name,
+        phone: phone,
       ),
       final NewReceptionAddress a => ReceptionConsentInput(
         street: a.street,
@@ -211,6 +211,7 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
         city: a.city,
         country: a.country,
         recipientName: name,
+        phone: phone,
       ),
       null => null,
     };
@@ -295,9 +296,11 @@ class _ReceptionConsentFormState extends State<_ReceptionConsentForm> {
         ReceptionNameField(controller: _address),
         const SizedBox(height: DonySpacing.xs),
         Text(
-          l.shoppingConsentNameHelp(widget.sender),
+          l.shoppingConsentNameHelp,
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
+        const SizedBox(height: DonySpacing.base),
+        ReceptionPhoneField(controller: _address),
         const SizedBox(height: DonySpacing.base),
         DonyCheckbox(
           key: const Key('shopping-consent-accept'),

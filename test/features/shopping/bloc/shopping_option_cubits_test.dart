@@ -143,6 +143,27 @@ void main() {
       await cubit.close();
     });
 
+    test(
+      'numéro à appeler : enregistré avec le réglage, jamais mesuré',
+      () async {
+        final cubit = getIt<ShoppingOptionFormCubit>();
+        await cubit.enable(
+          tripId: 't1',
+          address: const SavedReceptionAddress(consentHomeAddress),
+          recipientName: 'Moussa Koné',
+          phone: '+33612345678',
+          maxKg: 5,
+        );
+        final option = (cubit.state as ShoppingOptionFormSaved).option;
+        expect(option.phone, '+33612345678');
+        expect(
+          '${logged(AnalyticsEvents.shoppingTripOptionSaved)}',
+          isNot(contains('612345678')),
+        );
+        await cubit.close();
+      },
+    );
+
     test('nouvelle adresse : ajoutée au carnet une seule fois, même après un '
         'premier échec', () async {
       var calls = 0;

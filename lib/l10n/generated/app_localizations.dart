@@ -47386,6 +47386,18 @@ abstract class AppLocalizations {
   /// **'Cette adresse enregistrée est introuvable. Choisissez-en une autre ou saisissez-la de nouveau.'**
   String get errorShoppingPickupAddressNotFoundMessage;
 
+  /// Titre de l'erreur shopping-invalid-phone (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro incomplet'**
+  String get errorShoppingInvalidPhoneTitle;
+
+  /// Message de l'erreur shopping-invalid-phone (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez le numéro avec l\'indicatif du pays, par exemple +33 6 12 34 56 78, ou laissez vide.'**
+  String get errorShoppingInvalidPhoneMessage;
+
   /// Titre de l'erreur shopping-cart-proof-required (error_catalog.dart).
   ///
   /// In fr, this message translates to:
@@ -48578,7 +48590,7 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get shoppingReserveTotal;
 
-  /// Réserver : montant dont une partie a été convertie.
+  /// Réserver : montant dont une partie a été convertie, ou prix d'un article dans la devise du lecteur.
   ///
   /// In fr, this message translates to:
   /// **'≈ {amount}'**
@@ -49655,7 +49667,7 @@ abstract class AppLocalizations {
   /// Feuille d'accord de réception : sous-titre. {sender} = prénom de l'expéditeur (ou « L'expéditeur »), {merchant} = boutique (ou « le marchand »).
   ///
   /// In fr, this message translates to:
-  /// **'{sender} verra cette adresse dès que vous aurez accepté, et la mettra sur sa commande chez {merchant}.'**
+  /// **'{sender} verra ces infos après votre accord et le paiement, et les mettra sur sa commande chez {merchant}.'**
   String shoppingConsentSubtitle(String sender, String merchant);
 
   /// Feuille d'accord de réception : puce pour saisir une adresse hors du carnet.
@@ -49694,11 +49706,47 @@ abstract class AppLocalizations {
   /// **'Nom sur le colis'**
   String get shoppingConsentNameLabel;
 
-  /// Feuille d'accord de réception : aide sous le nom. {sender} = prénom de l'expéditeur (ou « L'expéditeur »).
+  /// Feuille d'accord de réception : aide sous le nom.
   ///
   /// In fr, this message translates to:
-  /// **'Le livreur demande ce nom. Vous pouvez le modifier. {sender} le voit dès que vous avez accepté.'**
-  String shoppingConsentNameHelp(String sender);
+  /// **'Le livreur demande ce nom. Vous pouvez le modifier.'**
+  String get shoppingConsentNameHelp;
+
+  /// Adresse de réception d'un achat en ligne, côté voyageur : numéro que le livreur appelle, facultatif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro à appeler pour la livraison'**
+  String get shoppingConsentPhoneLabel;
+
+  /// Exemple dans le champ vide du numéro à appeler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : +33 6 12 34 56 78'**
+  String get shoppingConsentPhoneHint;
+
+  /// Aide sous le numéro à appeler pour la livraison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le livreur vous appelle ici. Mettez le numéro que vous voulez, ou laissez vide.'**
+  String get shoppingConsentPhoneHelp;
+
+  /// Erreur sous le numéro à appeler, une fois le champ quitté.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro incomplet. Écrivez-le avec l\'indicatif, ou laissez vide.'**
+  String get shoppingConsentPhoneIncomplete;
+
+  /// Demande d'achat reçue par le voyageur : numéro réglé sur le trajet. {phone} = numéro international.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone : {phone}'**
+  String shoppingDecisionPhone(String phone);
+
+  /// Sous l'adresse et le numéro de réception du voyageur : quand le client les voit. {sender} = prénom de l'expéditeur (ou « L'expéditeur »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{sender} les verra après votre accord et le paiement'**
+  String shoppingDecisionContactHint(String sender);
 
   /// Feuille d'accord de réception : case à cocher (engagement du voyageur, à la première personne).
   ///
@@ -50864,10 +50912,10 @@ abstract class AppLocalizations {
   /// **'Où recevoir les colis ?'**
   String get shoppingOptionAddressTitle;
 
-  /// Feuille de l'option du voyageur : à qui l'adresse se montre.
+  /// Feuille de l'option du voyageur : à qui l'adresse, le nom et le numéro se montrent.
   ///
   /// In fr, this message translates to:
-  /// **'Montrée seulement au client dont vous acceptez la commande.'**
+  /// **'Seul le client dont vous acceptez la commande voit ces infos.'**
   String get shoppingOptionAddressPrivate;
 
   /// Nom donné dans le carnet à une adresse ajoutée depuis la feuille de l'option du voyageur.

@@ -33,17 +33,22 @@ BidModel? shoppingCopyBarBid(ShoppingSiteCardState state) {
 
 /// Lignes de la barre de copie : celles de la carte « Livrer chez »
 /// ([shoppingCopyLines]), mais le code postal et la ville en deux puces,
-/// comme les demandent presque tous les formulaires des marchands. Une
-/// ligne vide est sautée.
+/// comme les demandent presque tous les formulaires des marchands. Le numéro à
+/// appeler, s'il est donné, reste en dernier. Une ligne vide est sautée.
 List<ShoppingCopyLine> shoppingCopyBarLines(ShoppingReceptionAddress address) {
   final postalCode = address.postalCode.trim();
   final city = address.city.trim();
+  final lines = shoppingCopyLines(address);
   return [
-    for (final line in shoppingCopyLines(address))
-      if (line.field != ShoppingCopyField.city) line,
+    for (final line in lines)
+      if (line.field != ShoppingCopyField.city &&
+          line.field != ShoppingCopyField.phone)
+        line,
     if (postalCode.isNotEmpty)
       ShoppingCopyLine(ShoppingCopyField.postalCode, postalCode),
     if (city.isNotEmpty) ShoppingCopyLine(ShoppingCopyField.city, city),
+    for (final line in lines)
+      if (line.field == ShoppingCopyField.phone) line,
   ];
 }
 
@@ -64,7 +69,9 @@ List<ShoppingCopyLine> shoppingCopyBarLines(ShoppingReceptionAddress address) {
 /// repartir de la première ligne. Il la clé par l'identifiant du colis : un
 /// autre colis repart d'une barre neuve (numéro du bon colis).
 ///
-/// Téléphone : demandé au serveur au tap sur « Copier » seulement
+/// Téléphone : le numéro que le voyageur donne pour la livraison est une ligne
+/// comme les autres. Sans lui, celui de son compte, demandé au serveur au tap
+/// sur « Copier » seulement
 /// (`ContactRevealBloc`, `GET /bids/{id}/contact`, journalisé par le back),
 /// jamais au rendu, puis copié, sauf si une autre ligne a été copiée entre le
 /// tap et la réponse (la copie la plus récente reste). Un voyageur qui masque
@@ -117,10 +124,15 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
     return address == null ? const [] : shoppingCopyBarLines(address);
   }
 
+  /// Le voyageur a donné un numéro pour la livraison : celui de son compte
+  /// n'est plus demandé.
+  bool get _phoneGiven =>
+      _lines.any((line) => line.field == ShoppingCopyField.phone);
+
   /// Lignes de la barre dans l'ordre, téléphone compris s'il peut être donné.
   List<ShoppingCopyField> _fields({required bool phoneHidden}) => [
     for (final line in _lines) line.field,
-    if (!phoneHidden && widget.bid.travelerPhoneAvailable)
+    if (!_phoneGiven && !phoneHidden && widget.bid.travelerPhoneAvailable)
       ShoppingCopyField.phone,
   ];
 
@@ -291,7 +303,8 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
     final h = DonyLayout.hPadding(context);
     final lines = _lines;
     final phoneHidden =
-        !widget.bid.travelerPhoneAvailable || _isHidden(contact);
+        !_phoneGiven &&
+        (!widget.bid.travelerPhoneAvailable || _isHidden(contact));
     final fields = _fields(phoneHidden: phoneHidden);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -327,9 +340,9 @@ class _ShoppingCopyBarState extends State<ShoppingCopyBar> {
           field: progress.current,
           value: switch (progress.current) {
             null => null,
-            ShoppingCopyField.phone => _phone(contact),
             final field =>
-              lines.where((line) => line.field == field).firstOrNull?.value,
+              lines.where((line) => line.field == field).firstOrNull?.value ??
+                  (field == ShoppingCopyField.phone ? _phone(contact) : null),
           },
           loading:
               contact is ContactRevealLoading &&

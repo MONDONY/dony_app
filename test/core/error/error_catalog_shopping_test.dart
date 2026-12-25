@@ -45,6 +45,7 @@ const _expectedTitles = <(String, String, String)>[
     'Adresse introuvable',
     'Address not found',
   ),
+  ('shopping-invalid-phone', 'Numéro incomplet', 'Incomplete number'),
   ('shopping-cart-proof-required', 'Panier à joindre', 'Cart required'),
   ('shopping-invalid-cart-url', 'Lien du panier invalide', 'Invalid cart link'),
   ('invalid-photo-key', 'Photo non reconnue', 'Photo not recognized'),

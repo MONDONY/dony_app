@@ -1,6 +1,7 @@
 // Feuille d'accord de réception d'un achat en ligne dans les tests d'écran :
 // dépôts simulés enregistrés dans `getIt`, et gestes pour la remplir.
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/pickup_addresses/bloc/pickup_address_bloc.dart';
 import 'package:dony/features/pickup_addresses/data/models/pickup_address.dart';
@@ -11,12 +12,42 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/presentation/shopping_consent_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 class MockPickupAddressRepository extends Mock
     implements PickupAddressRepository {}
+
+class _MockHiveService extends Mock implements HiveService {}
+
+class _MockBox extends Mock implements Box<dynamic> {}
+
+/// Règle « Masquer mon numéro » (Réglages › Confidentialité) sur l'appareil.
+void setPhoneHidden({required bool hidden}) {
+  final hive = _MockHiveService();
+  final box = _MockBox();
+  when(() => hive.userPrefs).thenReturn(box);
+  when(
+    () => box.get(
+      HiveService.kHidePhoneNumber,
+      defaultValue: any(named: 'defaultValue'),
+    ),
+  ).thenReturn(hidden);
+  if (getIt.isRegistered<HiveService>()) getIt.unregister<HiveService>();
+  getIt.registerSingleton<HiveService>(hive);
+}
+
+/// Champ « Numéro à appeler pour la livraison ».
+final deliveryPhoneField = find.descendant(
+  of: find.byKey(const Key('shopping-consent-phone')),
+  matching: find.byType(EditableText),
+);
+
+/// Ce que contient [deliveryPhoneField].
+String deliveryPhoneText(WidgetTester tester) =>
+    tester.widget<EditableText>(deliveryPhoneField).controller.text;
 
 /// Titre de la feuille d'accord (français).
 final consentSheetTitle = find.text('Où voulez-vous recevoir ce colis ?');
