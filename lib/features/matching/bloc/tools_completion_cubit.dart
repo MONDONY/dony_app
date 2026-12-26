@@ -50,8 +50,11 @@ class ToolsCompletionCubit extends Cubit<ToolsCompletionState> {
         ),
       );
       if (previous != null) _trackProgress(previous, model);
+      // Écran quitté pendant la requête : le cubit est déjà fermé.
+      if (isClosed) return;
       emit(ToolsCompletionState.loaded(model));
     } catch (_) {
+      if (isClosed) return;
       emit(const ToolsCompletionState.hidden());
     }
   }

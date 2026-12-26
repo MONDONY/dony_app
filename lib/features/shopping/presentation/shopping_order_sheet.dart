@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/error/error_presenter.dart';
+import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/services/media_service.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/bloc/bid_bloc.dart';
@@ -28,8 +30,9 @@ const int kShoppingOrderNumberMaxLength = 80;
 
 /// Ouvre la feuille de commande depuis la fiche du colis, puis remplace la
 /// fiche de l'écran par celle rendue par le back ([BidDetailReplaced]) : la
-/// commande apparaît tout de suite, sans attendre le relevé suivant.
-Future<void> openShoppingOrderSheet(
+/// commande apparaît tout de suite, sans attendre le relevé suivant. Rend cette
+/// fiche, nulle si rien n'a été enregistré.
+Future<BidModel?> openShoppingOrderSheet(
   BuildContext context,
   BidModel bid, {
   ShoppingOrder? editing,
@@ -43,23 +46,25 @@ Future<void> openShoppingOrderSheet(
     editing: editing,
   );
   if (updated != null) bids?.add(BidDetailReplaced(updated));
+  return updated;
 }
 
-/// Feuille « Votre commande [marchand] » : l'expéditeur enregistre la
-/// commande passée chez le marchand, la corrige ou la retire.
+/// Feuille « C'est commandé ? » : l'expéditeur dit en un geste qu'il a passé
+/// commande chez le marchand. La capture de la confirmation et le numéro sont
+/// facultatifs : ils s'ajoutent plus tard, sur la même commande.
 ///
-/// Version minimale : le numéro de commande est le seul champ visible et
-/// obligatoire. « Plus de détails (facultatif) », replié, porte le montant
-/// (prérempli avec la valeur du colis, dans sa devise, sinon celle du
-/// trajet), la date annoncée par la boutique dans sa confirmation (vide tant
-/// qu'elle n'en a pas donné : l'app garde alors son estimation), le lien de
-/// suivi (`https` seulement) et la capture de la confirmation. L'envoi transmet
-/// toujours un montant > 0 et une devise : sans valeur connue, les détails
-/// s'ouvrent et le montant devient nécessaire. Une commande existante
-/// s'ouvre dépliée.
+/// Le montant part toujours avec la commande (le back l'exige) : repris de la
+/// valeur du colis et montré sur une ligne, « Modifier » le corrige. Sans
+/// valeur connue, son champ s'ouvre et devient nécessaire. « Plus de détails
+/// (facultatif) », replié, porte la date annoncée par la boutique dans sa
+/// confirmation (vide tant qu'elle n'en a pas donné : l'app garde alors son
+/// estimation) et le lien de suivi (`https` seulement).
 ///
-/// « Enregistrer » (et « Supprimer la commande » en modification) sont dans
-/// le pied collant ; les contrôleurs de texte vivent dans le `State` du
+/// Une commande existante ([editing]) s'ouvre dépliée, sous le titre « Votre
+/// commande [marchand] », pour la compléter, la corriger ou la retirer.
+///
+/// « Oui, c'est commandé » et « Pas encore » (« Enregistrer » et « Supprimer
+/// la commande » en modification) sont dans le pied collant ; les contrôleurs de texte vivent dans le `State` du
 /// contenu. Rend la fiche du colis à jour, ou `null` si la feuille est
 /// fermée sans rien enregistrer. Feuille masquée dans le replay, aucune
 /// mesure du numéro ni du montant.
@@ -84,10 +89,19 @@ abstract final class ShoppingOrderSheet {
       context,
       maskReplay: true,
       analyticsName: analyticsName,
-      title: merchant.isEmpty
+      title: editing == null
+          ? l.shoppingOrderConfirmTitle
+          : merchant.isEmpty
           ? l.shoppingOrderSheetTitleBare
           : l.shoppingOrderSheetTitle(merchant),
-      subtitle: l.shoppingOrderSheetSubtitle(shoppingTravelerStart(l, bid)),
+      subtitle: editing != null
+          ? l.shoppingOrderSheetSubtitle(shoppingTravelerStart(l, bid))
+          : merchant.isEmpty
+          ? l.shoppingOrderConfirmSubtitleBare(shoppingTravelerMid(l, bid))
+          : l.shoppingOrderConfirmSubtitle(
+              shoppingTravelerMid(l, bid),
+              merchant,
+            ),
       wrapper: (child) => BlocProvider<ShoppingOrderCubit>(
         create: (_) => getIt<ShoppingOrderCubit>(),
         child: child,
@@ -96,7 +110,7 @@ abstract final class ShoppingOrderSheet {
         valueListenable: canSubmit,
         builder: (_, enabled, _) =>
             BlocBuilder<ShoppingOrderCubit, ShoppingOrderState>(
-              builder: (_, state) {
+              builder: (footerContext, state) {
                 final busy =
                     state is ShoppingOrderUploading ||
                     state is ShoppingOrderSubmitting ||
@@ -107,11 +121,23 @@ abstract final class ShoppingOrderSheet {
                   children: [
                     DonyButton(
                       key: const Key('shopping-order-save'),
-                      label: l.commonSave,
+                      label: editing == null
+                          ? l.shoppingOrderConfirmYes
+                          : l.commonSave,
                       isLoading: busy,
                       onPressed: busy || !enabled ? null : () => submit?.call(),
                     ),
-                    if (editing != null) ...[
+                    if (editing == null) ...[
+                      const SizedBox(height: DonySpacing.xs),
+                      DonyButton(
+                        key: const Key('shopping-order-not-yet'),
+                        label: l.shoppingOrderConfirmNo,
+                        variant: DonyButtonVariant.ghost,
+                        onPressed: busy
+                            ? null
+                            : () => Navigator.of(footerContext).pop(),
+                      ),
+                    ] else ...[
                       const SizedBox(height: DonySpacing.sm),
                       DonyButton(
                         key: const Key('shopping-order-delete'),
@@ -163,6 +189,9 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
   final _amount = TextEditingController();
   final _tracking = TextEditingController();
   final _expanded = ValueNotifier<bool>(false);
+
+  /// Le montant s'écrit dans son champ (sinon : une ligne et « Modifier »).
+  final _amountOpen = ValueNotifier<bool>(false);
   final _date = ValueNotifier<DateTime?>(null);
 
   /// Capture jointe à envoyer (chemin local), ou `null`.
@@ -200,9 +229,9 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     // préremplie, elle passerait pour une date annoncée par la boutique.
     final prefill = editing != null ? editing.amount : (value ?? 0);
     _prefillAmount = prefill > 0 ? prefill : null;
-    // Commande existante, ou aucune valeur à préremplir : les détails
-    // s'ouvrent (le montant est alors à saisir).
-    _expanded.value = editing != null || _prefillAmount == null;
+    // Commande existante : ses détails sont ouverts, on vient les compléter.
+    _expanded.value = editing != null;
+    _amountOpen.value = editing != null || _prefillAmount == null;
     _form.addListener(_revalidate);
     widget.onSubmitReady(_submit);
     widget.onDeleteReady(_delete);
@@ -235,6 +264,7 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     _amount.dispose();
     _tracking.dispose();
     _expanded.dispose();
+    _amountOpen.dispose();
     _date.dispose();
     _capturePath.dispose();
     _keptCaptureKey.dispose();
@@ -255,6 +285,9 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
   /// ou nul. Même lecture que le prix d'un article
   /// ([readShoppingPriceInput]) : « 1.299,00 », « 1,299.00 » et
   /// « 1 299,00 » valent 1299.
+  /// Dernier envoi sans numéro : un refus de ce champ se dit alors sous lui.
+  bool _sentWithoutNumber = false;
+
   double? get _parsedAmount => readShoppingPriceInput(_amount.text).amount;
 
   bool get _trackingInvalid {
@@ -262,10 +295,7 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     return url.isNotEmpty && !isValidShoppingCartUrl(url);
   }
 
-  bool get _valid =>
-      _number.text.trim().isNotEmpty &&
-      _parsedAmount != null &&
-      !_trackingInvalid;
+  bool get _valid => _parsedAmount != null && !_trackingInvalid;
 
   void _revalidate() => widget.canSubmit.value = _valid;
 
@@ -288,6 +318,7 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
       trackingUrl: tracking.isEmpty ? null : tracking,
       captureKey: _capturePath.value == null ? _keptCaptureKey.value : null,
     );
+    _sentWithoutNumber = input.orderNumber.isEmpty;
     FocusScope.of(context).unfocus();
     final cubit = context.read<ShoppingOrderCubit>();
     final editing = widget.editing;
@@ -405,6 +436,7 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
           child: ListenableBuilder(
             listenable: Listenable.merge([
               _expanded,
+              _amountOpen,
               _date,
               _capturePath,
               _keptCaptureKey,
@@ -424,39 +456,69 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final expanded = _expanded.value;
+    final isNew = widget.editing == null;
+    // Back d'avant ce lot : le numéro y est encore obligatoire.
+    final error = failure?.error;
+    final numberMissing =
+        _sentWithoutNumber &&
+        error is ValidationException &&
+        (error.errors?.containsKey('orderNumber') ?? false);
+    final capture = _CaptureRow(
+      path: _capturePath.value,
+      kept: _keptCaptureKey.value != null,
+      compact: !isNew,
+      onAttach: _attachCapture,
+      onRemove: _removeCapture,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Modification : le numéro ouvre la feuille ; sans cette place, son
+        // libellé flottant est rogné par l'en-tête.
+        if (isNew) ...[
+          capture,
+          const SizedBox(height: DonySpacing.base),
+        ] else
+          const SizedBox(height: DonySpacing.sm),
         DonyTextField(
           key: const Key('shopping-order-number'),
           controller: _number,
-          label: l.shoppingOrderNumberLabel,
+          label: isNew ? l.shoppingOrderNumberOr : l.shoppingOrderNumberLabel,
           hint: l.shoppingOrderNumberHint,
-          requiredLabel: true,
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.done,
           inputFormatters: [
             LengthLimitingTextInputFormatter(kShoppingOrderNumberMaxLength),
           ],
+          errorText: numberMissing ? l.shoppingOrderNumberRequired : null,
         ),
-        const SizedBox(height: DonySpacing.base),
-        _MoreDetailsHeader(
-          expanded: expanded,
-          onTap: () => _expanded.value = !expanded,
-        ),
-        if (!expanded) ...[
-          const SizedBox(height: DonySpacing.sm),
-          Text(
-            l.shoppingOrderMoreHelp,
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        if (isNew && !numberMissing) ...[
+          const SizedBox(height: DonySpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+            child: Text(
+              l.shoppingOrderAddLater,
+              key: const Key('shopping-order-later'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ),
-        ] else ...[
-          const SizedBox(height: DonySpacing.base),
+        ],
+        const SizedBox(height: DonySpacing.base),
+        // Envoyé avec la commande et montré ensuite comme « Montant payé » :
+        // toujours sous les yeux, jamais replié avec les détails.
+        if (!_amountOpen.value)
+          _AmountRow(
+            amount: _parsedAmount ?? 0,
+            currency: _currency,
+            onEdit: () => _amountOpen.value = true,
+          )
+        else
           DonyTextField(
             key: const Key('shopping-order-amount'),
             controller: _amount,
             label: l.shoppingOrderAmountLabel,
+            requiredLabel: true,
             suffixIcon: SizedBox(
               width: 56,
               child: Center(
@@ -471,11 +533,34 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
               LengthLimitingTextInputFormatter(14),
             ],
-            textInputAction: TextInputAction.next,
+            textInputAction: TextInputAction.done,
             errorText: _amount.text.trim().isNotEmpty && _parsedAmount == null
                 ? l.shoppingOrderAmountInvalid
                 : null,
           ),
+        if (isNew && _prefillAmount != null) ...[
+          const SizedBox(height: DonySpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+            child: Text(
+              l.shoppingOrderAmountPrefilled,
+              key: const Key('shopping-order-amount-help'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+        ],
+        const SizedBox(height: DonySpacing.base),
+        _MoreDetailsHeader(
+          expanded: expanded,
+          onTap: () => _expanded.value = !expanded,
+        ),
+        if (!expanded) ...[
+          const SizedBox(height: DonySpacing.sm),
+          Text(
+            l.shoppingOrderMoreHelp,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ] else ...[
           const SizedBox(height: DonySpacing.base),
           _DateRow(
             date: _date.value,
@@ -496,15 +581,9 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
             ],
             errorText: _trackingInvalid ? l.shoppingOrderTrackingInvalid : null,
           ),
-          const SizedBox(height: DonySpacing.base),
-          _CaptureRow(
-            path: _capturePath.value,
-            kept: _keptCaptureKey.value != null,
-            onAttach: _attachCapture,
-            onRemove: _removeCapture,
-          ),
+          if (!isNew) ...[const SizedBox(height: DonySpacing.base), capture],
         ],
-        if (failure != null) ...[
+        if (failure != null && !numberMissing) ...[
           const SizedBox(height: DonySpacing.md),
           Builder(
             builder: (context) {
@@ -520,6 +599,59 @@ class _ShoppingOrderFormState extends State<_ShoppingOrderForm> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Montant repris de la demande, sur une ligne : « Montant payé », la valeur
+/// et « Modifier ». Il part avec la commande et se verra ensuite sur la fiche :
+/// jamais caché.
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({
+    required this.amount,
+    required this.currency,
+    required this.onEdit,
+  });
+
+  final double amount;
+  final String currency;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      key: const Key('shopping-order-amount-row'),
+      padding: const EdgeInsetsDirectional.only(start: DonySpacing.base),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.shoppingOrderAmountLabel,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                Text(
+                  formatPriceIn(amount, currency),
+                  style: tt.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: const Key('shopping-order-amount-edit'),
+            onPressed: onEdit,
+            child: Text(l.commonEdit, maxLines: 1, softWrap: false),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -699,16 +831,20 @@ class _DateRow extends StatelessWidget {
 
 /// Capture de la confirmation : jointe (nom du fichier, ou « Capture jointe »
 /// pour celle déjà enregistrée) avec une croix, ou bouton pour en joindre une.
+/// En tête de « C'est commandé ? », le bouton dit quelle page capturer ; en
+/// modification ([compact]), une ligne sous son libellé.
 class _CaptureRow extends StatelessWidget {
   const _CaptureRow({
     required this.path,
     required this.kept,
+    required this.compact,
     required this.onAttach,
     required this.onRemove,
   });
 
   final String? path;
   final bool kept;
+  final bool compact;
   final VoidCallback onAttach;
   final VoidCallback onRemove;
 
@@ -722,14 +858,17 @@ class _CaptureRow extends StatelessWidget {
     final name = local == null
         ? l.shoppingOrderCaptureAttached
         : local.split(RegExp(r'[\\/]')).last;
+    final help = !compact && !attached;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l.shoppingOrderCaptureLabel,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: DonySpacing.xs),
+        if (compact) ...[
+          Text(
+            l.shoppingOrderCaptureLabel,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DonySpacing.xs),
+        ],
         Material(
           color: donyInsetCardColor(context),
           borderRadius: BorderRadius.circular(DonyRadius.field),
@@ -738,29 +877,48 @@ class _CaptureRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(DonyRadius.field),
             onTap: onAttach,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
+              constraints: BoxConstraints(minHeight: compact ? 52 : 72),
               child: Padding(
-                padding: const EdgeInsets.only(
-                  left: DonySpacing.base,
-                  right: DonySpacing.xs,
+                padding: EdgeInsetsDirectional.only(
+                  start: DonySpacing.base,
+                  end: DonySpacing.xs,
+                  top: compact ? 0 : DonySpacing.md,
+                  bottom: compact ? 0 : DonySpacing.md,
                 ),
                 child: Row(
                   children: [
                     DonyIcon(
                       attached ? 'image' : 'image-plus',
-                      size: 20,
+                      size: compact ? 20 : 24,
                       color: cs.primary,
                     ),
                     const SizedBox(width: DonySpacing.md),
                     Expanded(
-                      child: Text(
-                        attached ? name : l.shoppingOrderCaptureAdd,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.titleSmall?.copyWith(
-                          color: attached ? cs.onSurface : cs.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            attached
+                                ? name
+                                : compact
+                                ? l.shoppingOrderCaptureAdd
+                                : l.shoppingOrderCaptureAddShort,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleSmall?.copyWith(
+                              color: attached ? cs.onSurface : cs.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (help)
+                            Text(
+                              l.shoppingOrderCaptureHelp,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     if (attached)
@@ -775,7 +933,7 @@ class _CaptureRow extends StatelessWidget {
                         ),
                       )
                     else
-                      const SizedBox(height: 44),
+                      const SizedBox(width: DonySpacing.md, height: 44),
                   ],
                 ),
               ),

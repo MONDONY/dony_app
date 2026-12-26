@@ -110,7 +110,7 @@ class _ReceptionConfirmScreenState extends State<ReceptionConfirmScreen> {
                   // ── Mascotte ─────────────────────────────────────────────────
                   const Center(
                     child: DonyMascotteAnimated(
-                      type: DonyMascotteType.confiant,
+                      type: DonyMascotteType.colisLivre,
                     ),
                   ),
                   const SizedBox(height: DonySpacing.base),

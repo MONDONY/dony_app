@@ -493,6 +493,17 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
   /// Écran de succès « Trajet publié » (brouillon publié depuis le pied).
   void _showPublished(BuildContext context, AnnouncementModel published) {
     final l = context.l10n;
+    void share(BuildContext routeContext) => unawaited(
+      Share.share(
+        l.tripOwnerShareMessage(
+          published.departureCity,
+          published.arrivalCity,
+          DateFormat.MMMMd(l.localeName).format(published.departureDate),
+          '$posterShareBaseUrl/annonce/${published.id}',
+        ),
+        sharePositionOrigin: sharePositionOriginFor(routeContext),
+      ),
+    );
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (routeContext) => DonySuccessScreen(
@@ -512,18 +523,9 @@ class _TripOwnerDetailScreenState extends State<TripOwnerDetailScreen> {
             VideoModalTrigger.tripPublished,
             corridor: tripMomentCorridor(published),
           ),
+          momentShare: () => share(routeContext),
           secondaryLabel: l.tripOwnerShareMyTrip,
-          onSecondary: () => unawaited(
-            Share.share(
-              l.tripOwnerShareMessage(
-                published.departureCity,
-                published.arrivalCity,
-                DateFormat.MMMMd(l.localeName).format(published.departureDate),
-                '$posterShareBaseUrl/annonce/${published.id}',
-              ),
-              sharePositionOrigin: sharePositionOriginFor(routeContext),
-            ),
-          ),
+          onSecondary: () => share(routeContext),
         ),
       ),
     );

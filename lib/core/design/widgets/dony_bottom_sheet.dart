@@ -326,15 +326,18 @@ class DonyBottomSheetFooter extends StatelessWidget {
           ),
         ],
       ),
-      // bottomInset gère le padding vertical (viewInsets + viewPadding).
+      // Marge du bas : le clavier, sinon la règle commune des barres d'actions
+      // ([DonyLayout.actionBarGap]).
       // SafeArea(top:false, bottom:false) protège uniquement les encoches
       // latérales/découpes (left/right par défaut) sur foldables et certains
       // Android ; les insets haut/bas sont gérés manuellement ci-dessus.
       padding: EdgeInsets.fromLTRB(
         0,
-        DonySpacing.md,
+        DonyActionBar.topPadding,
         0,
-        bottomInset + DonySpacing.base,
+        mq.viewInsets.bottom > mq.viewPadding.bottom
+            ? mq.viewInsets.bottom + DonySpacing.md
+            : DonyLayout.actionBarGap(mq.viewPadding.bottom),
       ),
       child: SafeArea(
         top: false,

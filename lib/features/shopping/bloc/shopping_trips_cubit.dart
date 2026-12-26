@@ -10,6 +10,7 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart'
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// sans lui (le back retombe sur le pays du profil).
 const Duration kShoppingTripsProfileTimeout = Duration(seconds: 4);
 
-/// État de « Voyageurs pour votre commande ».
+/// État de « Choisir un voyageur ».
 sealed class ShoppingTripsState extends Equatable {
   const ShoppingTripsState();
 }
@@ -109,7 +110,7 @@ final class ShoppingTripsError extends ShoppingTripsState {
   List<Object?> get props => [code];
 }
 
-/// Pilote « Voyageurs pour votre commande » (`/shopping/voyageurs`) : les
+/// Pilote « Choisir un voyageur » (`/shopping/voyageurs`) : les
 /// trajets en avion compatibles avec la livraison d'UNE boutique
 /// ([ShoppingCartDraft.merchantCodes]), lus par
 /// [ShoppingRepository.shoppingTrips] (repli local sur un ancien back).
@@ -141,6 +142,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
 
   ShoppingCartDraft? _draft;
   String? _arrivalCountry;
+  String? _arrivalCity;
 
   /// La vue vient d'être relue parce que sa date était refusée par la page
   /// suivante : un second refus ne la relit plus tout seul (pas de boucle).
@@ -152,12 +154,32 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
   /// Pays d'arrivée envoyé au back, nul s'il le choisit lui-même.
   String? get arrivalCountry => _arrivalCountry;
 
+  /// Ville d'arrivée demandée, nulle sans choix sur l'accueil Shopping.
+  String? get arrivalCity => _arrivalCity;
+
+  /// Aucune lecture demandée : la proposition s'est ouverte sans passer par
+  /// la liste (voyageur déjà choisi).
+  bool get neverLoaded => _draft == null;
+
   /// Première lecture pour [draft]. [readerCountry] : pays du lecteur déjà
   /// connu de l'écran (session), sinon lu sur le profil.
-  Future<void> load(ShoppingCartDraft draft, {String? readerCountry}) async {
+  ///
+  /// [destination] : ville choisie sur l'accueil Shopping. Elle fixe alors
+  /// l'arrivée, le pays du lecteur ne compte plus.
+  Future<void> load(
+    ShoppingCartDraft draft, {
+    String? readerCountry,
+    ShoppingDestination? destination,
+  }) async {
     _draft = draft;
     _reloadedForDate = false;
     emit(const ShoppingTripsLoading());
+    if (destination != null) {
+      _arrivalCity = destination.city;
+      _arrivalCountry = destination.countryCode;
+      await _fetch();
+      return;
+    }
     final country = _isoCountry(readerCountry) ?? await _profileCountry();
     if (isClosed) return;
     // Lecteur résident du pays de départ (diaspora en France) : le back
@@ -192,6 +214,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
         merchantCodes: draft.merchantCodes,
         deliveryDate: current.selectedDate,
         arrivalCountry: _arrivalCountry,
+        arrivalCity: _arrivalCity,
         page: current.page.page + 1,
       );
       if (isClosed || generation != _generation) return;
@@ -211,6 +234,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
               ...current.page.trips,
               ...next.trips.where((t) => seen.add(t.id)),
             ],
+            maxKgByTrip: {...current.page.maxKgByTrip, ...next.maxKgByTrip},
             hasMore: next.hasMore,
             page: next.page,
           ),
@@ -278,6 +302,7 @@ class ShoppingTripsCubit extends Cubit<ShoppingTripsState> {
       page = await _shopping.shoppingTrips(
         merchantCodes: draft.merchantCodes,
         arrivalCountry: _arrivalCountry,
+        arrivalCity: _arrivalCity,
       );
     } on Object catch (e) {
       if (isClosed || generation != _generation) return;

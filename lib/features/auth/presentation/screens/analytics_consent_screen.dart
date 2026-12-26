@@ -71,7 +71,7 @@ class _AnalyticsConsentScreenState extends State<AnalyticsConsentScreen> {
           context.go(analyticsConsentDestination(widget.next)),
       builder: (context, state) {
         final h = DonyLayout.hPadding(context);
-        final bottom = MediaQuery.paddingOf(context).bottom;
+        final bottom = DonyLayout.actionBarBottom(context);
         final l = context.l10n;
 
         return Scaffold(
@@ -90,7 +90,7 @@ class _AnalyticsConsentScreenState extends State<AnalyticsConsentScreen> {
                         h,
                         DonySpacing.base,
                         h,
-                        DonySpacing.base + bottom,
+                        bottom,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

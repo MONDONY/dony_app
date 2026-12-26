@@ -95,6 +95,11 @@ class ShoppingReceptionAddress {
   final String country;
   final String recipientName;
 
+  /// Numéro que le voyageur donne au livreur (E.164). Nul s'il n'en donne pas,
+  /// ou avec un back qui ne le connaît pas : celui de son compte reste derrière
+  /// `GET /bids/{id}/contact`.
+  final String? phone;
+
   const ShoppingReceptionAddress({
     this.label,
     required this.street,
@@ -103,6 +108,7 @@ class ShoppingReceptionAddress {
     required this.city,
     required this.country,
     required this.recipientName,
+    this.phone,
   });
 
   static ShoppingReceptionAddress? fromJsonOrNull(Object? json) {
@@ -115,6 +121,7 @@ class ShoppingReceptionAddress {
       city: _asString(json['city']) ?? '',
       country: _asString(json['country']) ?? '',
       recipientName: _asString(json['recipientName']) ?? '',
+      phone: _asString(json['phone']),
     );
   }
 
@@ -123,7 +130,8 @@ class ShoppingReceptionAddress {
       [postalCode, city].where((p) => p.isNotEmpty).join(' ');
 
   /// Adresse complète à coller chez le marchand : nom, rue, complément,
-  /// code postal et ville, pays, une ligne chacun (champs vides sautés).
+  /// code postal et ville, pays, numéro à appeler, une ligne chacun (champs
+  /// vides sautés).
   String get copyAllText => copyAllTextWith();
 
   /// [copyAllText] avec le pays écrit [country] (nom lisible du code servi
@@ -134,6 +142,7 @@ class ShoppingReceptionAddress {
     extra ?? '',
     cityLine,
     country ?? this.country,
+    phone ?? '',
   ].where((l) => l.trim().isNotEmpty).join('\n');
 
   /// Jamais l'adresse dans un journal : seul le nom du type s'affiche.
@@ -144,12 +153,19 @@ class ShoppingReceptionAddress {
 /// Commande passée par l'expéditeur chez le marchand.
 class ShoppingOrder {
   final String id;
+
+  /// Vide tant que l'expéditeur ne l'a pas donné (lot 5) : jamais une ligne
+  /// « Numéro » sans rien en face ([hasNumber]).
   final String orderNumber;
   final double amount;
   final String currency;
   final DateTime? expectedDeliveryDate;
   final String? trackingUrl;
   final String? captureUrl;
+
+  /// Moment où l'expéditeur a dit « C'est commandé », nul avec un back
+  /// antérieur au lot 5.
+  final DateTime? orderedAt;
 
   const ShoppingOrder({
     required this.id,
@@ -159,7 +175,10 @@ class ShoppingOrder {
     this.expectedDeliveryDate,
     this.trackingUrl,
     this.captureUrl,
+    this.orderedAt,
   });
+
+  bool get hasNumber => orderNumber.trim().isNotEmpty;
 
   static ShoppingOrder? fromJsonOrNull(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -171,6 +190,7 @@ class ShoppingOrder {
       expectedDeliveryDate: _asDate(json['expectedDeliveryDate']),
       trackingUrl: _asString(json['trackingUrl']),
       captureUrl: _asString(json['captureUrl']),
+      orderedAt: _asInstant(json['orderedAt']),
     );
   }
 
@@ -182,6 +202,36 @@ class ShoppingOrder {
     'expectedDeliveryDate': ?_dateOnly(expectedDeliveryDate),
     'trackingUrl': ?trackingUrl,
     'captureUrl': ?captureUrl,
+    'orderedAt': ?orderedAt?.toUtc().toIso8601String(),
+  };
+}
+
+/// Colis resté à quai (lot 5) : ce que l'expéditeur a choisi, et le prochain
+/// voyage publié du même voyageur. Nul dès que le colis n'est plus reporté, et
+/// avec un back antérieur : aucun des deux choix n'est alors proposé.
+class ShoppingNextTrip {
+  /// Moment où l'expéditeur a choisi d'attendre, nul sans choix.
+  final DateTime? waitChosenAt;
+
+  /// Départ du prochain voyage où le colis tient, nul si aucun n'est publié :
+  /// l'app dit alors « pas encore de date », jamais une date inventée.
+  final DateTime? departureDate;
+
+  const ShoppingNextTrip({this.waitChosenAt, this.departureDate});
+
+  bool get waiting => waitChosenAt != null;
+
+  static ShoppingNextTrip? fromJsonOrNull(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    return ShoppingNextTrip(
+      waitChosenAt: _asInstant(json['waitChosenAt']),
+      departureDate: _asDate(json['departureDate']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'waitChosenAt': ?waitChosenAt?.toUtc().toIso8601String(),
+    'departureDate': ?_dateOnly(departureDate),
   };
 }
 
@@ -416,6 +466,14 @@ class ShoppingView {
   /// L'app lit cette valeur, jamais « l'expéditeur achète » en dur.
   final String purchaser;
 
+  /// Dernier jour pour commander chez le marchand (lot 4), servi à
+  /// l'expéditeur sur la fiche d'un colis isolé. Nul sinon, et avec un back
+  /// antérieur : la ligne « À commander jusqu'au… » n'existe pas.
+  final DateTime? orderBefore;
+
+  /// Choix et date d'un colis resté à quai (lot 5), nul sinon.
+  final ShoppingNextTrip? nextTrip;
+
   const ShoppingView({
     required this.state,
     this.merchantCode,
@@ -432,6 +490,8 @@ class ShoppingView {
     this.strayArrivalAt,
     this.strayDeclarable = false,
     this.purchaser = kShoppingPurchaserSender,
+    this.orderBefore,
+    this.nextTrip,
   });
 
   /// Faux quand le back n'a pas envoyé la date de livraison attendue (la date
@@ -466,6 +526,8 @@ class ShoppingView {
       purchaser:
           _nonBlank(json['purchaser'])?.toUpperCase() ??
           kShoppingPurchaserSender,
+      orderBefore: _asDate(json['orderBefore']),
+      nextTrip: ShoppingNextTrip.fromJsonOrNull(json['nextTrip']),
     );
   }
 
@@ -487,6 +549,8 @@ class ShoppingView {
     'strayArrivalAt': ?strayArrivalAt?.toUtc().toIso8601String(),
     'strayDeclarable': strayDeclarable,
     'purchaser': purchaser,
+    if (orderBefore case final day?) 'orderBefore': ?_dateOnly(day),
+    'nextTrip': ?nextTrip?.toJson(),
   };
 }
 

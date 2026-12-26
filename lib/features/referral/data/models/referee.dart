@@ -56,10 +56,18 @@ class RefereeDiscountCode {
     this.expiresAt,
     this.used = false,
     this.expired = false,
+    this.feePercent,
   });
 
   final String code;
+
+  /// Remise en pourcentage du prix (équivalent indicatif pour un code en
+  /// remise sur les frais).
   final int percent;
+
+  /// Part des frais Yadony offerte (80 = « jusqu'à -80 % sur vos frais »),
+  /// seulement pour un code en remise sur les frais.
+  final int? feePercent;
   final DateTime? expiresAt;
   final bool used;
   final bool expired;
@@ -76,6 +84,7 @@ class RefereeDiscountCode {
       expiresAt: _parseDate(json['expiresAt']),
       used: json['used'] as bool? ?? false,
       expired: json['expired'] as bool? ?? false,
+      feePercent: (json['feePercent'] as num?)?.round(),
     );
   }
 }
@@ -94,6 +103,11 @@ class Referee {
     this.walletAmount,
     this.walletCurrency,
     this.discountCode,
+    this.offeredFeeDiscountPercent,
+    this.offeredWalletAmount,
+    this.capped = false,
+    this.offeredDiscountPercent,
+    this.offeredValidityMonths,
   });
 
   final String invitationId;
@@ -111,6 +125,29 @@ class Referee {
   final double? walletAmount;
   final String? walletCurrency;
   final RefereeDiscountCode? discountCode;
+
+  /// Conditions figées de la récompense promise (seulement `AVAILABLE`) : le
+  /// barème a pu changer depuis, la feuille de choix montre celles-ci.
+  /// Part des frais offerte par le code, en remise sur les frais.
+  final int? offeredFeeDiscountPercent;
+
+  /// Montant promis pour le crédit de solde (devise : celle du barème).
+  final double? offeredWalletAmount;
+
+  /// Remise du code promis en pourcentage du prix (équivalent indicatif en
+  /// remise sur les frais).
+  final int? offeredDiscountPercent;
+  final int? offeredValidityMonths;
+
+  /// Premier envoi livré mais plafond de filleuls atteint : aucune
+  /// récompense (le back garde alors `rewardStatus` à `NONE`).
+  final bool capped;
+
+  /// Plafond atteint : `FIRST_DELIVERY`, aucune récompense et `capped`.
+  bool get isCapped =>
+      capped &&
+      status == RefereeStatus.firstDelivery &&
+      rewardStatus == RewardStatus.none;
 
   bool get isRewardAvailable => rewardStatus == RewardStatus.available;
 
@@ -146,6 +183,12 @@ class Referee {
     walletAmount: (json['walletAmount'] as num?)?.toDouble(),
     walletCurrency: json['walletCurrency'] as String?,
     discountCode: RefereeDiscountCode.tryParse(json['discountCode']),
+    offeredFeeDiscountPercent: (json['offeredFeeDiscountPercent'] as num?)
+        ?.round(),
+    offeredWalletAmount: (json['offeredWalletAmount'] as num?)?.toDouble(),
+    capped: json['capped'] as bool? ?? false,
+    offeredDiscountPercent: (json['offeredDiscountPercent'] as num?)?.round(),
+    offeredValidityMonths: (json['offeredValidityMonths'] as num?)?.toInt(),
   );
 }
 

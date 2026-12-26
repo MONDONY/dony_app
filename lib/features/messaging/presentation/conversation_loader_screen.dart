@@ -1,16 +1,13 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
-import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.dart';
-import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
-import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
 import 'package:dony/features/messaging/data/conversation_repository.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
-import 'package:dony/features/messaging/presentation/chat_screen.dart';
+import 'package:dony/features/messaging/presentation/conversation_entry.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Charge une [ConversationModel] par son id avant d'ouvrir [ChatScreen].
+/// Charge une [ConversationModel] par son id avant d'ouvrir la discussion
+/// ([ConversationEntry]).
 ///
 /// `/conversations/:id` s'appuie normalement sur un [ConversationModel]
 /// complet passé en `extra` (navigation interne, depuis la liste ou une fiche
@@ -87,18 +84,7 @@ class _ConversationLoaderScreenState extends State<ConversationLoaderScreen> {
           );
         }
 
-        final conversation = snapshot.data!;
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => getIt<ChatBloc>()),
-            BlocProvider(create: (_) => getIt<ContactRevealBloc>()),
-            BlocProvider(
-              create: (_) =>
-                  getIt<ConversationNotificationsCubit>(param1: conversation),
-            ),
-          ],
-          child: ChatScreen(conversation: conversation),
-        );
+        return ConversationEntry(conversation: snapshot.data!);
       },
     );
   }

@@ -198,9 +198,6 @@ void main() {
       ...tester.widgetList<DonyButton>(
         find.byKey(const Key('summary-pay-button')),
       ),
-      ...tester.widgetList<DonyButton>(
-        find.byKey(const Key('summary-previous-button')),
-      ),
     ];
   }
 
@@ -267,7 +264,9 @@ void main() {
           case CreateBidStep.parcel:
             expect(labels, [l.bidWizardPrevious, l.bidWizardNext]);
           case CreateBidStep.summary:
-            expect(labels.last, l.bidWizardPrevious);
+            // « Précédent » : flèche ronde, sur la même ligne.
+            expect(labels, hasLength(1));
+            expect(find.byTooltip(l.bidWizardPrevious), findsOneWidget);
             if (method == 'cash') {
               expect(labels.first, l.bidWizardSendButton);
             } else {

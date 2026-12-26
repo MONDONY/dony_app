@@ -20,10 +20,14 @@ class MoneyBreakdownCard extends StatelessWidget {
     super.key,
     required this.bid,
     required this.isSender,
+    this.framed = true,
   });
 
   final BidModel bid;
   final bool isSender;
+
+  /// Faux : le contenu seul, dans une feuille qui porte déjà le titre.
+  final bool framed;
 
   /// Colis pas encore remis au voyageur : les espèces sont à récupérer avant
   /// de scanner la remise.
@@ -40,27 +44,29 @@ class MoneyBreakdownCard extends StatelessWidget {
         ? _senderDestinations(context, breakdown)
         : _travelerDestinations(context, breakdown);
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final line in breakdown.lines)
+          _LineRow(
+            icon: _iconOf(line),
+            label: _labelOf(l, line),
+            amount: _fmt(line.amount),
+            pending: !line.isSecured,
+          ),
+        const _Separator(),
+        _TotalRow(
+          label: isSender ? l.amendmentPaymentTotal : l.amendmentGainTotal,
+          amount: _fmt(breakdown.total),
+          color: isSender ? cs.onSurface : cs.success,
+        ),
+        if (destinations.isNotEmpty) ...[const _Separator(), ...destinations],
+      ],
+    );
+    if (!framed) return content;
     return DetailCard(
       title: isSender ? l.amendmentPaymentTitle : l.amendmentGainTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final line in breakdown.lines)
-            _LineRow(
-              icon: _iconOf(line),
-              label: _labelOf(l, line),
-              amount: _fmt(line.amount),
-              pending: !line.isSecured,
-            ),
-          const _Separator(),
-          _TotalRow(
-            label: isSender ? l.amendmentPaymentTotal : l.amendmentGainTotal,
-            amount: _fmt(breakdown.total),
-            color: isSender ? cs.onSurface : cs.success,
-          ),
-          if (destinations.isNotEmpty) ...[const _Separator(), ...destinations],
-        ],
-      ),
+      child: content,
     );
   }
 

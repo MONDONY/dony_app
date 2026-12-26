@@ -41,6 +41,27 @@ abstract final class DonyLayout {
     return MediaQuery.paddingOf(context).bottom;
   }
 
+  /// Barre de gestes la plus haute (iPhone : 34). Au-delà, le téléphone affiche
+  /// ses boutons retour, accueil et applications.
+  static const double _gestureInsetMax = 34;
+
+  /// Distance entre le bas de l'écran et les boutons d'une barre d'actions,
+  /// pour une marge système [safeBottom].
+  ///
+  /// La marge système n'est plus additionnée à celle de l'app (50 px de vide
+  /// sur un iPhone) : au-dessus d'une barre de gestes, 24 suffisent à ne pas
+  /// la toucher. Les boutons du système, eux, sont opaques : on reste
+  /// au-dessus.
+  static double actionBarGap(double safeBottom) {
+    if (safeBottom > _gestureInsetMax) return safeBottom + DonySpacing.sm;
+    return safeBottom == 0 ? DonySpacing.md : DonySpacing.xl;
+  }
+
+  /// [actionBarGap] pour cet écran. Clavier ouvert, la zone sûre est déjà
+  /// couverte : il ne reste que la petite marge.
+  static double actionBarBottom(BuildContext context) =>
+      actionBarGap(MediaQuery.paddingOf(context).bottom);
+
   /// Returns the current screen width.
   static double screenWidth(BuildContext context) {
     return MediaQuery.sizeOf(context).width;

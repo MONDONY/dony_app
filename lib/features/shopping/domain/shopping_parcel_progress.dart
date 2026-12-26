@@ -118,12 +118,22 @@ bool shoppingReceptionOpen(BidModel bid) {
       _receptionOpen.contains(state);
 }
 
+/// Refus du back quand le client annule sans frais un achat que le voyageur
+/// vient d'ajouter à un autre voyage : la fiche se relit, rien n'est annulé.
+const kShoppingMovedToNextTripCode = 'shopping-moved-to-next-trip';
+
 /// Achat en ligne reçu conforme par le voyageur : l'expéditeur n'annule plus
 /// depuis l'app (409 `shopping-cancel-after-reception`), il passe par
-/// « Signaler un problème ». Miroir de `ShoppingGate.isReceivedConform`.
+/// « Signaler un problème ». Miroir de `CancellationGuard` : un achat reçu
+/// après le départ s'annule sans frais tant qu'il n'est ajouté à aucun voyage
+/// (lot 5 ; `nextTrip` absent d'un back antérieur, qui refuse encore).
 bool shoppingCancelLocked(BidModel bid) {
   final shopping = bid.shopping;
   if (!bid.isShopping || shopping == null) return false;
+  if (shopping.state == ShoppingState.receivedDeferred &&
+      shopping.nextTrip != null) {
+    return false;
+  }
   return shopping.reception?.conform == true ||
       shopping.state == ShoppingState.received ||
       shopping.state == ShoppingState.receivedDeferred;
@@ -172,6 +182,17 @@ DateTime? shoppingExpectedArrival(ShoppingView shopping) {
   return shopping.hasExpectedDeliveryDate
       ? shopping.expectedDeliveryDate
       : null;
+}
+
+/// Le dernier jour pour commander, [day] compris, est passé : l'achat risque
+/// d'arriver après le départ du voyageur.
+bool shoppingOrderDayPassed(DateTime day, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  return DateTime(
+    day.year,
+    day.month,
+    day.day,
+  ).isBefore(DateTime(today.year, today.month, today.day));
 }
 
 /// Lien de suivi d'une commande s'il est en `https`, sinon `null`.

@@ -2,9 +2,9 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/bid_labels.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/open_bid_conversation.dart';
 import 'package:dony/features/matching/presentation/widgets/profil_card_widgets.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
-import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -40,15 +40,11 @@ class ExpediteurContactCard extends StatelessWidget {
           iconAsset: 'messages-square',
           semanticLabel: context.l10n.bidDetailContactSenderLabel,
           isLoading: busy,
-          onTap: busy ? null : () => _openChat(context),
+          onTap: busy ? null : () => openBidConversation(context, bid),
         );
       },
     );
   }
-
-  void _openChat(BuildContext context) => context
-      .read<ConversationOpenBloc>()
-      .add(ConversationOpenRequested(bid.id));
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +134,7 @@ class ExpediteurContactCard extends StatelessWidget {
                       // Nombre d'envois
                       if (bid.senderTotalShipments != null)
                         Text(
-                          '· ${senderShipmentsCount(l, bid.senderTotalShipments!)}',
+                          senderShipmentsCount(l, bid.senderTotalShipments!),
                           style: tt.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),

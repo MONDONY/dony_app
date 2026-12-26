@@ -1,3 +1,4 @@
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -22,6 +23,7 @@ import 'package:dony/features/matching/presentation/screens/create_trip_wizard/t
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/payments/data/models/mobile_money_payout_account.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
 import 'package:dony/features/traveler_status/data/traveler_status.dart';
@@ -35,6 +37,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/form_draft_test_doubles.dart'
     show registerTestPublishKycGateCubit;
+import '../../../../../helpers/shopping_option_test_helpers.dart';
 import '../../widgets/trip_owner/trip_card_harness.dart' show loadAppFonts;
 import 'summary_harness.dart';
 
@@ -81,20 +84,23 @@ TripWizardData _farData() => completeWizardData().copyWith(
   handoverDeadline: null,
 );
 
-AnnouncementModel _announcement({String status = 'ACTIVE'}) =>
-    AnnouncementModel(
-      id: 'a1',
-      travelerId: 't1',
-      departureCity: 'Paris',
-      arrivalCity: 'Dakar',
-      departureDate: DateTime(2030, 6, 19),
-      availableKg: 23,
-      totalKg: 23,
-      pricePerKg: 8,
-      status: status,
-      createdAt: DateTime(2030),
-      updatedAt: DateTime(2030),
-    );
+AnnouncementModel _announcement({
+  String status = 'ACTIVE',
+  TransportMode? transportMode,
+}) => AnnouncementModel(
+  id: 'a1',
+  travelerId: 't1',
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  departureDate: DateTime(2030, 6, 19),
+  availableKg: 23,
+  totalKg: 23,
+  pricePerKg: 8,
+  status: status,
+  transportMode: transportMode,
+  createdAt: DateTime(2030),
+  updatedAt: DateTime(2030),
+);
 
 UserModel _user({String kycStatus = 'VERIFIED'}) => UserModel(
   id: 'u1',
@@ -322,6 +328,129 @@ void main() {
     await h.settle(tester);
 
     expect(find.byType(DonySuccessScreen), findsOneWidget);
+  });
+
+  group('« Je reçois des achats en ligne »', () {
+    late ShoppingOptionFakes fakes;
+    late ShoppingOptionDraftCubit option;
+
+    setUp(() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+      fakes = registerShoppingOptionFakes();
+      option = ShoppingOptionDraftCubit(fakes.shopping, fakes.analytics)
+        ..changed(readyShoppingOption);
+      addTearDown(option.close);
+      addTearDown(resetShoppingFlagForTest);
+    });
+
+    Future<void> publish(WidgetTester tester, AnnouncementCreated state) async {
+      await h.pump(
+        tester,
+        stripeState: _ready,
+        data: _farData(),
+        shoppingOption: option,
+      );
+      h.annStates.add(state);
+      await h.settle(tester);
+    }
+
+    testWidgets('proposée au récapitulatif, et part avec le trajet avant '
+        'l\'écran de succès', (tester) async {
+      await h.pump(
+        tester,
+        stripeState: _ready,
+        data: _farData(),
+        shoppingOption: option,
+      );
+      expect(
+        find.byKey(const Key('shopping-option-publish-card')),
+        findsOneWidget,
+      );
+      h.annStates.add(
+        AnnouncementCreated(_announcement(transportMode: TransportMode.plane)),
+      );
+      await h.settle(tester);
+      verify(
+        () => fakes.shopping.saveTripOption('a1', readyShoppingOption),
+      ).called(1);
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
+    });
+
+    testWidgets('refusée : le trajet est publié, et on dit où la régler', (
+      tester,
+    ) async {
+      when(
+        () => fakes.shopping.saveTripOption(any(), any()),
+      ).thenThrow(const OfflineException());
+      await publish(
+        tester,
+        AnnouncementCreated(_announcement(transportMode: TransportMode.plane)),
+      );
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
+      expect(
+        find.textContaining('mais pas l\'option « Achats en ligne »'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Vérifiez votre trajet » rappelle l\'option allumée, hors '
+        'replay ; rien éteinte ou à plusieurs étapes', (tester) async {
+      final tile = find.byKey(const Key('summary-tile-shopping'));
+      await h.pump(
+        tester,
+        stripeState: _ready,
+        data: _farData(),
+        shoppingOption: option,
+      );
+      await h.openConfirmSheet(tester);
+      expect(tile, findsOneWidget);
+      final line = find.descendant(
+        of: tile,
+        matching: find.text('Maison, 5 kg maximum'),
+      );
+      expect(line, findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.text('Achats en ligne')),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: line, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+      // Le crayon ramène au récapitulatif, où se trouve l'interrupteur.
+      final edit = find.descendant(of: tile, matching: find.byType(IconButton));
+      await tester.ensureVisible(edit);
+      await tester.tap(edit);
+      await h.settle(tester);
+      expect(tile, findsNothing);
+      expect(
+        find.byKey(const Key('shopping-option-publish-card')),
+        findsOneWidget,
+      );
+
+      option.changed(readyShoppingOption.withEnabled(enabled: false));
+      await h.openConfirmSheet(tester);
+      expect(tile, findsNothing);
+      await h.tapKey(tester, 'summary-save-draft');
+
+      option.changed(readyShoppingOption);
+      h.legs.restore([_leg()]);
+      await h.settle(tester);
+      await h.openConfirmSheet(tester);
+      expect(tile, findsNothing);
+    });
+
+    testWidgets('trajet qui n\'est pas en avion : rien ne part', (
+      tester,
+    ) async {
+      await publish(
+        tester,
+        AnnouncementCreated(_announcement(transportMode: TransportMode.car)),
+      );
+      verifyNever(() => fakes.shopping.saveTripOption(any(), any()));
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
+    });
   });
 
   testWidgets('a draft resumed from the kyc gate logs its publication', (

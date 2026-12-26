@@ -7,6 +7,7 @@ import 'package:dony/core/di/amendment_injection.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
 import 'package:dony/core/di/payer_account_injection.dart';
 import 'package:dony/core/di/pending_search_notifier.dart';
+import 'package:dony/core/di/rewards_injection.dart';
 import 'package:dony/core/di/supplement_injection.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/core/network/maintenance_signal.dart';
@@ -375,23 +376,37 @@ import 'package:dony/features/settings/data/repositories/notification_prefs_repo
 import 'package:dony/features/settings/data/repositories/privacy_settings_repository.dart';
 import 'package:dony/features/settings/data/repositories/user_language_repository.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_address_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_cart_checks_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_consent_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_form_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_tab_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_parcel_unread_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_proposal_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_reception_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_check_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_trip_option_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_trips_cubit.dart';
 import 'package:dony/features/shopping/bloc/stray_arrival_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
 import 'package:dony/features/store_work/bloc/carrier_trip_detail_cubit.dart';
 import 'package:dony/features/store_work/bloc/carrier_trips_cubit.dart';
 import 'package:dony/features/store_work/bloc/memberships_cubit.dart';
@@ -992,6 +1007,20 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       refreshSignal: getIt<EnvoisRefreshNotifier>(),
     ),
   );
+  // Accueil Shopping : ville de livraison (gardée sur le téléphone), prochains
+  // départs et voyageur choisi.
+  getIt.registerLazySingleton<ShoppingDestinationMemory>(
+    () => ShoppingDestinationMemory(
+      hive: getIt.isRegistered<HiveService>() ? getIt<HiveService>() : null,
+    ),
+  );
+  getIt.registerFactory<ShoppingDeparturesCubit>(
+    () => ShoppingDeparturesCubit(
+      getIt<ShoppingRepository>(),
+      getIt<ShoppingDestinationMemory>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
   // Site d'un marchand dans l'app (`/shopping/site`) : état de la page,
   // rappel de paiement (montré une seule fois, mémorisé dans Hive) et
   // mesures.
@@ -1018,18 +1047,55 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
     ),
   );
   // Images des articles de la sélection : un Dio nu (sans jeton ni
-  // intercepteur de l'app), borné, fichiers dans le dossier temporaire
+  // intercepteur de l'app), borné, fichiers dans le dossier de l'app,
   // `shopping_selection`.
   getIt.registerLazySingleton<ShoppingImageFetcher>(ShoppingImageFetcher.new);
-  // « Ajouter à ma sélection » du site marchand : sélection de la session
-  // (`ShoppingSelectionStore`, en mémoire), images et mesures.
+  // Liste d'articles gardée 7 jours sur le téléphone, chiffrée, par compte
+  // (jamais pour un visiteur).
+  getIt.registerLazySingleton<ShoppingSelectionVault>(
+    () => ShoppingSelectionVault(
+      storage: SecureFormDraftStorage(),
+      currentUid: () {
+        final user = FirebaseAuth.instance.currentUser;
+        return user == null || user.isAnonymous ? null : user.uid;
+      },
+      imageDirectory: shoppingSelectionDirectory,
+    ),
+  );
+  // Articles déjà mis dans le panier, cochés pendant la commande d'un colis :
+  // gardés 7 jours par colis, chiffrés, par compte.
+  getIt.registerLazySingleton<ShoppingCartChecksVault>(
+    () => ShoppingCartChecksVault(
+      storage: SecureFormDraftStorage(),
+      currentUid: () {
+        final user = FirebaseAuth.instance.currentUser;
+        return user == null || user.isAnonymous ? null : user.uid;
+      },
+    ),
+  );
+  getIt.registerFactory<ShoppingCartChecksCubit>(
+    () => ShoppingCartChecksCubit(
+      getIt<ShoppingCartChecksVault>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Achat arrivé après le départ du voyageur : attendre, ou l'emporter au
+  // voyage suivant.
+  getIt.registerFactory<ShoppingNextTripCubit>(
+    () => ShoppingNextTripCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // « Ajouter » du site marchand : sélection de la session
+  // (`ShoppingSelectionStore`), images et mesures.
   getIt.registerFactory<ShoppingSelectionCubit>(
     () => ShoppingSelectionCubit(
       getIt<AnalyticsService>(),
       getIt<ShoppingImageFetcher>(),
     ),
   );
-  // « Voyageurs pour votre commande » (`/shopping/voyageurs`) : trajets en
+  // « Choisir un voyageur » (`/shopping/voyageurs`) : trajets en
   // avion compatibles avec la livraison d'une boutique, pays du lecteur et
   // mesures.
   getIt.registerFactory<ShoppingTripsCubit>(
@@ -1039,14 +1105,56 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
-  // « Proposer ma commande » (`/shopping/proposer`) : proposition SANS
-  // paiement (négociation), images des articles, mesures.
+  // Voyageur choisi sur l'accueil Shopping, revérifié au moment de réserver.
+  getIt.registerFactory<ShoppingTripCheckCubit>(
+    () => ShoppingTripCheckCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  // Adresse du voyageur, dans la discussion d'un achat réservé.
+  getIt.registerFactory<ShoppingAddressCubit>(
+    () => ShoppingAddressCubit(getIt<BidRepository>()),
+  );
+  // Colis d'un achat en ligne en deux onglets : l'onglet ouvert, et les
+  // messages non lus de sa conversation.
+  getIt.registerFactoryParam<ShoppingParcelTabCubit, ShoppingParcelTab, void>(
+    (initial, _) =>
+        ShoppingParcelTabCubit(getIt<AnalyticsService>(), initial: initial),
+  );
+  getIt.registerFactory<ShoppingParcelUnreadCubit>(
+    () => ShoppingParcelUnreadCubit(
+      getIt<ConversationRepository>(),
+      getIt<FirestoreChatRepository>(),
+      currentUid: () => FirebaseAuth.instance.currentUser?.uid ?? '',
+    ),
+  );
+  // « Réserver » (`/shopping/proposer`) : demande SANS paiement
+  // (négociation), images des articles, mesures.
   getIt.registerFactory<ShoppingProposalCubit>(
     () => ShoppingProposalCubit(
       getIt<BidNegotiationRepository>(),
       getIt<ShoppingRepository>(),
       getIt<AnalyticsService>(),
       images: getIt<ShoppingImageFetcher>(),
+    ),
+  );
+  // « Je reçois des achats en ligne » : option d'un trajet (lecture), sa
+  // feuille, et celle du trajet en cours de publication.
+  getIt.registerFactory<ShoppingTripOptionCubit>(
+    () => ShoppingTripOptionCubit(getIt<ShoppingRepository>()),
+  );
+  getIt.registerFactory<ShoppingOptionFormCubit>(
+    () => ShoppingOptionFormCubit(
+      getIt<ShoppingRepository>(),
+      getIt<PickupAddressRepository>(),
+      getIt<AnalyticsService>(),
+    ),
+  );
+  getIt.registerFactory<ShoppingOptionDraftCubit>(
+    () => ShoppingOptionDraftCubit(
+      getIt<ShoppingRepository>(),
+      getIt<AnalyticsService>(),
     ),
   );
   getIt.registerFactory<ShoppingConsentCubit>(
@@ -1653,6 +1761,7 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<ConversationRepository>(),
       getIt<FirestoreChatRepository>(),
       blockEvents: getIt<BlockEventsService>(),
+      newMessages: getIt<NotificationService>().newMessageStream,
       analytics: getIt<AnalyticsService>(),
     ),
     dispose: (b) => b.close(),
@@ -2433,6 +2542,8 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       getIt<AnalyticsService>(),
     ),
   );
+
+  registerRewardsDependencies(getIt);
 
   // Package request marketplace
   getIt.registerLazySingleton<PackageRequestRepository>(

@@ -10,8 +10,8 @@ import 'package:go_router/go_router.dart';
 
 /// « Trouver un autre voyageur » d'un colis achat en ligne : le brouillon est
 /// refait à partir de ses articles ([shoppingDraftFromParcel]) et
-/// « Voyageurs pour votre commande » s'ouvre par-dessus (le retour revient
-/// ici). Sans article exploitable : « Refaire ma sélection », vers la vitrine
+/// « Choisir un voyageur » s'ouvre par-dessus (le retour revient
+/// ici). Sans article exploitable : « Refaire ma liste », vers la vitrine
 /// Shopping.
 ///
 /// Point d'entrée d'un nouvel achat : toujours posé sous un
@@ -26,6 +26,7 @@ class ShoppingFindAnotherButton extends StatelessWidget {
     this.merchantName,
     this.iconAsset,
     this.variant = DonyButtonVariant.primary,
+    this.flat = false,
   });
 
   final String parcelId;
@@ -34,6 +35,9 @@ class ShoppingFindAnotherButton extends StatelessWidget {
   final String? merchantName;
   final String? iconAsset;
   final DonyButtonVariant variant;
+
+  /// Sans halo, dans une barre fixe.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,7 @@ class ShoppingFindAnotherButton extends StatelessWidget {
       label: draft == null ? l.shoppingRedoSelection : l.shoppingFindAnother,
       iconAsset: iconAsset,
       variant: variant,
+      flat: flat,
       onPressed: draft == null
           ? () => context.go(kShoppingHomeRoute)
           : () => unawaited(

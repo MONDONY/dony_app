@@ -14,6 +14,11 @@ class ReferralInfo {
     this.rewardWalletAmount,
     this.rewardWalletCurrency,
     this.rewardDiscountPercent,
+    this.rewardFeeDiscountPercent,
+    this.welcomeFeeDiscountPercent,
+    this.welcomeDiscountPercent,
+    this.maxRewardedReferees,
+    this.codeValidityMonths,
   });
 
   /// Barème de repli quand le back ne publie pas encore la récompense au
@@ -21,6 +26,9 @@ class ReferralInfo {
   static const defaultRewardWalletAmount = 5.0;
   static const defaultRewardWalletCurrency = 'EUR';
   static const defaultRewardDiscountPercent = 5;
+
+  /// Validité des codes quand le back ne la publie pas (« valable 6 mois »).
+  static const defaultCodeValidityMonths = 6;
 
   final String code;
   final String shareUrl;
@@ -55,6 +63,35 @@ class ReferralInfo {
 
   /// Pourcentage de la récompense « code de réduction » (5).
   final int? rewardDiscountPercent;
+
+  /// Part des frais Yadony offerte par le code du parrain (80 = « jusqu'à
+  /// -80 % sur vos frais »). Absent en mode prix : [rewardDiscountPercent]
+  /// reste alors le pourcentage du prix, affichage d'avant. Présent, il
+  /// prime sur [rewardDiscountPercent] (équivalent en prix, indicatif).
+  final int? rewardFeeDiscountPercent;
+
+  /// Part des frais offerte par le code de bienvenue du filleul (mode frais).
+  final int? welcomeFeeDiscountPercent;
+
+  /// Remise du code de bienvenue du filleul en pourcentage du prix (mode
+  /// prix, ou équivalent indicatif en mode frais).
+  final int? welcomeDiscountPercent;
+
+  /// Nombre maximal de filleuls récompensés par parrain (réglage admin).
+  final int? maxRewardedReferees;
+
+  /// Validité, en mois, des codes du barème courant.
+  final int? codeValidityMonths;
+
+  /// La récompense « code » est une remise sur les frais Yadony.
+  bool get discountsFees => rewardFeeDiscountPercent != null;
+
+  /// Le filleul reçoit un code de bienvenue annoncé par le back.
+  bool get hasWelcomeOffer =>
+      welcomeFeeDiscountPercent != null || welcomeDiscountPercent != null;
+
+  int get effectiveCodeValidityMonths =>
+      codeValidityMonths ?? defaultCodeValidityMonths;
 
   /// Barème effectif, avec repli sur 5 € / 5 % : la promesse de l'écran ne
   /// disparaît jamais, même sur un back qui ne la publie pas encore.
@@ -91,5 +128,12 @@ class ReferralInfo {
     rewardWalletAmount: (json['rewardWalletAmount'] as num?)?.toDouble(),
     rewardWalletCurrency: json['rewardWalletCurrency'] as String?,
     rewardDiscountPercent: (json['rewardDiscountPercent'] as num?)?.round(),
+    rewardFeeDiscountPercent: (json['rewardFeeDiscountPercent'] as num?)
+        ?.round(),
+    welcomeFeeDiscountPercent: (json['welcomeFeeDiscountPercent'] as num?)
+        ?.round(),
+    welcomeDiscountPercent: (json['welcomeDiscountPercent'] as num?)?.round(),
+    maxRewardedReferees: (json['maxRewardedReferees'] as num?)?.toInt(),
+    codeValidityMonths: (json['codeValidityMonths'] as num?)?.toInt(),
   );
 }

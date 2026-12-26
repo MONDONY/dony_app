@@ -447,6 +447,27 @@ void main() {
       ]);
     });
 
+    test('numéro à appeler : lu, dernière ligne de « Tout copier », jamais '
+        'dans un journal', () {
+      final json = _fullJson();
+      (json['receptionAddress'] as Map)['phone'] = '+33612345678';
+      final a = ShoppingView.fromJsonOrNull(json)!.receptionAddress!;
+      expect(a.phone, '+33612345678');
+      expect(a.copyAllText.split('\n').last, '+33612345678');
+      expect(
+        a.copyAllTextWith(country: 'France').split('\n').reversed.take(2),
+        ['+33612345678', 'France'],
+      );
+      expect('$a', isNot(contains('612345678')));
+    });
+
+    test('sans numéro (ancien back, ou voyageur qui n\'en donne pas) : rien '
+        'de plus à copier', () {
+      final a = ShoppingView.fromJsonOrNull(_fullJson())!.receptionAddress!;
+      expect(a.phone, isNull);
+      expect(a.copyAllText, isNot(contains('+')));
+    });
+
     test('copyAllText saute le complément absent ou vide', () {
       final a = ShoppingView.fromJsonOrNull({
         'state': 'CONSENTED',

@@ -35,8 +35,8 @@ import 'package:mocktail/mocktail.dart';
 import 'create_bid_wizard_test_helpers.dart';
 
 // Formulaire « Faire une demande » (CreateBidScreen) depuis le lot 3
-// Shopping : l'achat en ligne n'y passe plus (« Ma sélection » →
-// « Voyageurs pour votre commande » → « Proposer ma commande »). Même
+// Shopping : l'achat en ligne n'y passe plus (« Ma liste » →
+// « Choisir un voyageur » → « Réserver »). Même
 // drapeau allumé, sur un trajet en avion qui recevait un achat en ligne,
 // l'écran 2 est celui du colis ordinaire, et aucun chemin (carte, espèces,
 // mobile money, proposition de prix) n'envoie de bloc `shopping`.

@@ -16,6 +16,8 @@ const _expectedTitles = <(String, String, String)>[
     'Trajet non compatible',
     'Trip not compatible',
   ),
+  ('shopping-too-heavy', 'Commande trop lourde', 'Order too heavy'),
+  ('shopping-option-locked', 'Réglage impossible', 'Setting unavailable'),
   (
     'shopping-value-required',
     'Valeur des achats requise',
@@ -43,6 +45,7 @@ const _expectedTitles = <(String, String, String)>[
     'Adresse introuvable',
     'Address not found',
   ),
+  ('shopping-invalid-phone', 'Numéro incomplet', 'Incomplete number'),
   ('shopping-cart-proof-required', 'Panier à joindre', 'Cart required'),
   ('shopping-invalid-cart-url', 'Lien du panier invalide', 'Invalid cart link'),
   ('invalid-photo-key', 'Photo non reconnue', 'Photo not recognized'),
@@ -125,10 +128,15 @@ void main() {
   for (final (code, titleFr, titleEn) in _expectedTitles) {
     test('$code : titre exact et message dédié en FR et EN', () {
       expect(ErrorCatalog.debugCodes, contains(code));
-      // `shopping-delivery-too-late` relaie le detail du back : on le teste à
-      // part, ici le message est vide pour lire le texte fixe.
+      // Ces deux-là relaient le detail du back : testés à part, ici le message
+      // est vide pour lire le texte fixe.
       final error = ValidationException(
-        code == 'shopping-delivery-too-late' ? '' : 'brut',
+        const {
+              'shopping-delivery-too-late',
+              'shopping-too-heavy',
+            }.contains(code)
+            ? ''
+            : 'brut',
         code: code,
       );
 
@@ -230,6 +238,35 @@ void main() {
     );
 
     expect(ErrorCatalog.lookup(error, l10n: _fr).title, 'Adresse introuvable');
+  });
+
+  group('messaging-muted : messagerie coupée par l équipe', () {
+    test('sans détail : envoyer le prix sans message, en FR et en EN', () {
+      const error = ForbiddenException('', 'messaging-muted');
+      final fr = ErrorCatalog.lookup(error, l10n: _fr);
+      expect(fr.title, 'Messagerie suspendue');
+      expect(
+        fr.message,
+        'Votre messagerie est temporairement suspendue. Envoyez votre prix '
+        'sans message.',
+      );
+      final en = ErrorCatalog.lookup(error, l10n: _en);
+      expect(en.title, 'Messages suspended');
+      expect(en.message, contains('without a message'));
+    });
+
+    test('même code pour un appel ou une question : le détail du serveur dit '
+        'lequel, jamais « votre prix »', () {
+      const error = ForbiddenException(
+        'Votre messagerie est temporairement suspendue : vous ne pouvez pas '
+            'appeler.',
+        'messaging-muted',
+      );
+      expect(
+        ErrorCatalog.lookup(error, l10n: _fr).message,
+        endsWith('vous ne pouvez pas appeler.'),
+      );
+    });
   });
 
   test('feature-disabled : toujours « Fonction indisponible »', () {

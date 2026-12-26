@@ -32,6 +32,8 @@ import 'package:go_router/go_router.dart';
 /// 52 px. Jamais de badge, de phrase d'aide ni de bouton destructif plein :
 /// l'état du paiement est dit par la carte Paiement du corps, et « Supprimer
 /// cette demande » vit dans le menu ⋮ (`showSenderOptionsSheet`).
+/// Seule exception : un achat en ligne à commander empile « Commander chez … »
+/// et « C'est commandé » ([ShoppingSenderFooter]).
 /// Sans bouton à montrer, la barre rend [SizedBox.shrink] (aucun padding).
 class SenderStickyBar extends StatelessWidget {
   final BidModel bid;
@@ -127,24 +129,12 @@ class SenderStickyBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-
     final action = _buildAction(context);
     if (action == null) {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
-      child: action,
-    );
+    return DonyActionBar(child: action);
   }
 
   // ── Action resolver ──────────────────────────────────────────────────────────
@@ -259,8 +249,8 @@ class SenderStickyBar extends StatelessWidget {
     }
 
     // 4. By status
-    // Achat en ligne accepté : « Commander chez [marchand] » et « J'ai passé
-    // commande » tant qu'aucune commande n'est enregistrée, puis rien ; jamais
+    // Achat en ligne accepté : « Commander chez [marchand] » et « C'est
+    // commandé » tant qu'aucune commande n'est enregistrée, puis rien ; jamais
     // le QR de remise.
     if (status == 'ACCEPTED' && bid.isShopping) {
       return ShoppingSenderFooter.shows(bid)
@@ -336,7 +326,7 @@ class SenderStickyBar extends StatelessWidget {
       // peut aussi signifier que le bid a expiré ou a été annulé entre-temps.
       _SenderFooterAction.mobileMoneyPay => _cancelAndPayRow(
         context,
-        pay: DonyButton(
+        pay: DonyBarAction(
           label: context.l10n.bidDetailPayByMobileMoney,
           isLoading: isLoading,
           onPressed: isLoading
@@ -353,7 +343,7 @@ class SenderStickyBar extends StatelessWidget {
       ),
       _SenderFooterAction.cardResume => _cancelAndPayRow(
         context,
-        pay: DonyButton(
+        pay: DonyBarAction(
           label: context.l10n.bidDetailPayMyShipment,
           isLoading: isLoading,
           onPressed: isLoading
@@ -386,6 +376,7 @@ class SenderStickyBar extends StatelessWidget {
       _SenderFooterAction.shoppingOrder => ShoppingSenderFooter(
         bid: bid,
         focus: shoppingOrderFocus,
+        showOrdered: true,
       ),
       _SenderFooterAction.sendCode ||
       _SenderFooterAction.resendCode => _sendCodeButton(context),
@@ -499,22 +490,17 @@ class SenderStickyBar extends StatelessWidget {
   /// Le bouton principal de la ligne n'a pas d'icône : sans elle, « Payer par
   /// mobile money » tient à taille nominale dans 2/3 de 360 dp. Les boutons
   /// seuls (E1 à E4, E8…) gardent la leur.
-  Widget _cancelAndPayRow(BuildContext context, {required Widget pay}) {
-    return Row(
-      children: [
-        Expanded(
-          child: DonyButton(
-            key: const Key('sender-cancel-before-payment'),
-            label: context.l10n.commonCancel,
-            variant: DonyButtonVariant.secondary,
-            onPressed: isLoading
-                ? null
-                : () => _confirmCancelBeforePayment(context),
-          ),
-        ),
-        const SizedBox(width: DonySpacing.md),
-        Expanded(flex: 2, child: pay),
-      ],
+  Widget _cancelAndPayRow(BuildContext context, {required DonyBarAction pay}) {
+    return DonyActionRow(
+      secondary: DonyBarAction(
+        key: const Key('sender-cancel-before-payment'),
+        label: context.l10n.commonCancel,
+        variant: DonyButtonVariant.secondary,
+        onPressed: isLoading
+            ? null
+            : () => _confirmCancelBeforePayment(context),
+      ),
+      primary: pay,
     );
   }
 
@@ -553,7 +539,7 @@ enum _SenderFooterAction {
   showQr,
 
   /// Achat en ligne accepté sans commande : « Commander chez [marchand] »
-  /// et « J'ai passé commande », empilés.
+  /// et « C'est commandé », empilés.
   shoppingOrder,
 
   /// Colis remis ou en route : « Envoyer le code à {destinataire} ».

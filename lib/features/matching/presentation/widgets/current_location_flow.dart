@@ -82,7 +82,7 @@ class _PermissionSheet extends StatelessWidget {
         DonySpacing.lg,
         DonySpacing.lg,
         DonySpacing.lg,
-        MediaQuery.of(context).padding.bottom + DonySpacing.lg,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -142,7 +142,7 @@ class _GpsDisabledSheet extends StatelessWidget {
         DonySpacing.lg,
         DonySpacing.lg,
         DonySpacing.lg,
-        MediaQuery.of(context).padding.bottom + DonySpacing.lg,
+        DonyLayout.actionBarBottom(context),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

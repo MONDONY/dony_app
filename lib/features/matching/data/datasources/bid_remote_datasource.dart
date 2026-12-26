@@ -34,6 +34,7 @@ class BidRemoteDatasource {
     List<Map<String, dynamic>>? gridItems,
     required double parcelValue,
     required bool customsRiskAcknowledged,
+    String? promoCode,
   }) async {
     final body = <String, dynamic>{
       'announcementId': announcementId,
@@ -48,6 +49,11 @@ class BidRemoteDatasource {
     };
     // Poids omis en mode GRID pur (le backend exige ≥ 0.1 kg s'il est présent).
     if (weightKg > 0) body['weightKg'] = weightKg;
+    // Relu strictement par le back : un code devenu invalide est refusé (422
+    // `promo-*`) au lieu de débiter le prix plein. Un back plus ancien l'ignore.
+    if (promoCode != null && promoCode.isNotEmpty) {
+      body['promoCode'] = promoCode.trim().toUpperCase();
+    }
     if (photoKeys != null && photoKeys.isNotEmpty) {
       body['photoKeys'] = photoKeys;
     }
@@ -263,9 +269,21 @@ class BidRemoteDatasource {
     return BidModel.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<BidModel> cancelBid(String bidId, {String? reason}) async {
+  /// [shownTripId] : trajet que l'écran montrait, envoyé seulement par
+  /// « Annuler sans frais » d'un achat resté à quai. Le voyageur a pu l'ajouter
+  /// à un autre voyage entre-temps : le back refuse alors
+  /// (`shopping-moved-to-next-trip`) au lieu d'annuler avec les règles
+  /// ordinaires. Un ancien back ignore ce paramètre.
+  Future<BidModel> cancelBid(
+    String bidId, {
+    String? reason,
+    String? shownTripId,
+  }) async {
     final response = await _apiClient.dio.put(
       '/bids/$bidId/cancel',
+      queryParameters: shownTripId != null
+          ? {'announcementId': shownTripId}
+          : null,
       data: reason != null ? {'reason': reason} : null,
     );
     return BidModel.fromJson(response.data as Map<String, dynamic>);

@@ -58,7 +58,7 @@ ShoppingSelectionItem _item(
   options: options,
 );
 
-/// Feuille « Ma sélection » : articles de la boutique choisie, retrait,
+/// Feuille « Ma liste » : articles de la boutique choisie, retrait,
 /// « Trouver un voyageur » dans le pied collant.
 void main() {
   late _MockAnalytics analytics;
@@ -98,6 +98,7 @@ void main() {
     Locale locale = AppL10n.fr,
     double width = 400,
     List<ShoppingMerchant> merchants = const [],
+    ValueChanged<List<ShoppingSelectionItem>>? onResume,
   }) async {
     tester.view.physicalSize = Size(width * 3, 2400);
     tester.view.devicePixelRatio = 3;
@@ -117,6 +118,7 @@ void main() {
                     initialMerchantKey: initial,
                     site: site,
                     merchants: merchants,
+                    onResume: onResume,
                   ),
                 ),
                 child: const Text('ouvrir'),
@@ -175,7 +177,7 @@ void main() {
     );
     await pump(tester);
 
-    expect(find.text('Ma sélection'), findsOneWidget);
+    expect(find.text('Ma liste'), findsOneWidget);
     // Une puce par boutique, la boutique du site choisie.
     expect(
       find.byKey(const Key('shopping-selection-merchant-zara')),
@@ -272,8 +274,8 @@ void main() {
     await pump(tester);
     expect(
       find.text(
-        "Votre sélection est vide. Ouvrez la page d'un article et touchez "
-        'Ajouter à ma sélection.',
+        "Votre liste est vide. Ouvrez la page d'un article et touchez "
+        'Ajouter.',
       ),
       findsOneWidget,
     );
@@ -295,7 +297,7 @@ void main() {
     expect(draft.merchantKey, 'zara');
     expect(draft.items.map((i) => i.localId), ['z1']);
     expect(location, kShoppingTripsRoute);
-    expect(find.text('Ma sélection'), findsNothing);
+    expect(find.text('Ma liste'), findsNothing);
     expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped).single, {
       'merchant': 'zara',
       'items': 1,
@@ -418,9 +420,83 @@ void main() {
     },
   );
 
+  group('« Reprendre chez » (ouverte depuis « En cours »)', () {
+    final resume = find.byKey(const Key('shopping-selection-resume'));
+
+    testWidgets('closes the sheet and hands the items of the shown shop', (
+      tester,
+    ) async {
+      final resumed = <List<String>>[];
+      ShoppingSelectionStore.add(_item('z1'));
+      ShoppingSelectionStore.add(_item('a1', key: 'amazon', shop: 'Amazon'));
+      ShoppingSelectionStore.add(_item('z2', name: 'Jupe'));
+      await pump(
+        tester,
+        onResume: (items) => resumed.add([for (final i in items) i.localId]),
+      );
+      expect(find.text('Reprendre chez Zara'), findsOneWidget);
+      // Le choix d'un voyageur reste le premier bouton.
+      expect(
+        tester.getTopLeft(_findTraveler).dy,
+        lessThan(tester.getTopLeft(resume).dy),
+      );
+
+      await tester.tap(
+        find.byKey(const Key('shopping-selection-merchant-amazon')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Reprendre chez Amazon'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const Key('shopping-selection-merchant-zara')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(resume);
+      await tester.tap(resume, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(resumed, [
+        ['z1', 'z2'],
+      ]);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(const Key('open-selection')), findsOneWidget);
+    });
+
+    testWidgets('absent from a site and without items', (tester) async {
+      ShoppingSelectionStore.add(_item('z1'));
+      await pump(tester);
+      expect(resume, findsNothing);
+
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      ShoppingSelectionStore.clear();
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, onResume: (_) {});
+      expect(resume, findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('fits on one line at 360 dp ${locale.languageCode}', (
+        tester,
+      ) async {
+        ShoppingSelectionStore.add(
+          _item('x1', key: 'x', shop: 'Une boutique au nom vraiment long'),
+        );
+        await pump(
+          tester,
+          initial: 'x',
+          width: 360,
+          locale: locale,
+          onResume: (_) {},
+        );
+        expect(tester.takeException(), isNull);
+        expectDonyButtonLabelsFit(tester, find.byType(BottomSheet));
+      });
+    }
+  });
+
   group('lot 2c : changer de boutique', () {
     Key chip(String code) => Key('shopping-selection-switch-$code');
-    const switchHintFr = 'Changez de boutique sans perdre votre sélection';
+    const switchHintFr = 'Changez de boutique sans perdre votre liste';
 
     testWidgets('switch row lists the vitrine shops except the open one', (
       tester,
@@ -496,7 +572,7 @@ void main() {
       await tester.tap(find.byKey(chip('shein')), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      expect(find.text('Ma sélection'), findsNothing);
+      expect(find.text('Ma liste'), findsNothing);
       expect(
         siteArgs,
         ShoppingSiteArgs(merchantCode: 'shein', startUrl: shein.startUrl),

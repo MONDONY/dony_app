@@ -1383,7 +1383,6 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
     final reception = state.reception;
     // Après le refus, l'écran se ferme : plus aucun geste possible.
     final locked =
@@ -1391,98 +1390,79 @@ class _BottomBar extends StatelessWidget {
         state.action == ReceptionAction.declined ||
         state.action == ReceptionAction.withdrawn;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-        ),
-        boxShadow: DonyShadow.sticky,
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DonySpacing.lg,
-            DonySpacing.md,
-            DonySpacing.lg,
-            DonySpacing.md,
-          ),
-          child: reception.isConfirmed
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Le colis est encore en route : le destinataire écrit
-                    // au voyageur dans une conversation à part, que
-                    // l'expéditeur ne voit pas (lot 3C).
-                    if (reception.canMessageTraveler) ...[
-                      RecipientConversationLauncher(
-                        bidId: reception.bidId,
-                        role: RecipientConversationRole.recipient,
-                        builder: (context, onPressed, isLoading) => DonyButton(
-                          key: const Key('reception-message-traveler'),
-                          label: l.receptionMessageTraveler,
-                          iconAsset: 'message-circle',
-                          flat: true,
-                          isLoading: isLoading,
-                          onPressed: onPressed,
-                        ),
-                      ),
-                      const SizedBox(height: DonySpacing.sm),
-                    ],
-                    DonyButton(
-                      key: const Key('reception-view-tracking'),
-                      label: l.receptionViewTracking,
-                      iconAsset: 'route',
-                      variant: DonyButtonVariant.secondary,
-                      onPressed: () => openTimeline(context, reception),
-                    ),
-                    if (reception.canWithdraw) ...[
-                      const SizedBox(height: DonySpacing.xs),
-                      DonyButton(
-                        key: const Key('reception-withdraw'),
-                        label: l.receptionWithdrawButton,
-                        // Rouge, icône comprise (FLUTTER-C9) : le geste
-                        // prévient l'expéditeur et le voyageur, il ne se
-                        // lit pas comme une simple navigation.
-                        iconAsset: 'user-x',
-                        variant: DonyButtonVariant.destructiveGhost,
-                        isLoading: state.action == ReceptionAction.declining,
-                        onPressed: locked
-                            ? null
-                            : () =>
-                                  _leave(context, ReceptionLeaveKind.withdraw),
-                      ),
-                    ],
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DonyButton(
-                      key: const Key('reception-confirm'),
-                      label: l.receptionConfirmButton,
+    return DonyActionBar(
+      boxShadow: DonyShadow.sticky,
+      child: reception.isConfirmed
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Le colis est encore en route : le destinataire écrit
+                // au voyageur dans une conversation à part, que
+                // l'expéditeur ne voit pas (lot 3C).
+                if (reception.canMessageTraveler) ...[
+                  RecipientConversationLauncher(
+                    bidId: reception.bidId,
+                    role: RecipientConversationRole.recipient,
+                    builder: (context, onPressed, isLoading) => DonyButton(
+                      key: const Key('reception-message-traveler'),
+                      label: l.receptionMessageTraveler,
+                      iconAsset: 'message-circle',
                       flat: true,
-                      isLoading: state.action == ReceptionAction.confirming,
-                      onPressed: locked
-                          ? null
-                          : () =>
-                                context.read<ReceptionDetailCubit>().confirm(),
+                      isLoading: isLoading,
+                      onPressed: onPressed,
                     ),
-                    const SizedBox(height: DonySpacing.sm),
-                    DonyButton(
-                      key: const Key('reception-decline'),
-                      label: l.receptionDeclineButton,
-                      variant: DonyButtonVariant.ghost,
-                      isLoading: state.action == ReceptionAction.declining,
-                      onPressed: locked
-                          ? null
-                          : () => _leave(context, ReceptionLeaveKind.decline),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: DonySpacing.sm),
+                ],
+                DonyButton(
+                  key: const Key('reception-view-tracking'),
+                  label: l.receptionViewTracking,
+                  iconAsset: 'route',
+                  variant: DonyButtonVariant.secondary,
+                  onPressed: () => openTimeline(context, reception),
                 ),
-        ),
-      ),
+                if (reception.canWithdraw) ...[
+                  const SizedBox(height: DonySpacing.xs),
+                  DonyButton(
+                    key: const Key('reception-withdraw'),
+                    label: l.receptionWithdrawButton,
+                    // Rouge, icône comprise (FLUTTER-C9) : le geste
+                    // prévient l'expéditeur et le voyageur, il ne se
+                    // lit pas comme une simple navigation.
+                    iconAsset: 'user-x',
+                    variant: DonyButtonVariant.destructiveGhost,
+                    isLoading: state.action == ReceptionAction.declining,
+                    onPressed: locked
+                        ? null
+                        : () => _leave(context, ReceptionLeaveKind.withdraw),
+                  ),
+                ],
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DonyButton(
+                  key: const Key('reception-confirm'),
+                  label: l.receptionConfirmButton,
+                  flat: true,
+                  isLoading: state.action == ReceptionAction.confirming,
+                  onPressed: locked
+                      ? null
+                      : () => context.read<ReceptionDetailCubit>().confirm(),
+                ),
+                const SizedBox(height: DonySpacing.sm),
+                DonyButton(
+                  key: const Key('reception-decline'),
+                  label: l.receptionDeclineButton,
+                  variant: DonyButtonVariant.ghost,
+                  isLoading: state.action == ReceptionAction.declining,
+                  onPressed: locked
+                      ? null
+                      : () => _leave(context, ReceptionLeaveKind.decline),
+                ),
+              ],
+            ),
     );
   }
 }

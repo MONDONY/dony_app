@@ -96,6 +96,10 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
   /// Case « J'ai reçu … en espèces » : locale seulement, jamais envoyée.
   final ValueNotifier<bool> _cashReceived = ValueNotifier(false);
 
+  /// Dernier code envoyé : le refus ne parle que de lui, il s'efface dès que la
+  /// saisie change.
+  String? _submittedCode;
+
   bool get _isArrivee => widget.etape == 'ARRIVEE';
 
   /// Espèces à encaisser avant de remettre le colis.
@@ -122,6 +126,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
         );
         return;
       }
+      _submittedCode = code;
       context.read<TrackingBloc>().add(
         ConfirmDeliveryRequested(
           bidId: widget.bidId,
@@ -196,134 +201,130 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           // numérique ouvert, il restait sous la fiche du colis, hors d'écran
           // (FLUTTER-BN, BF). Le Scaffold ne remonte pas cette barre avec le
           // clavier : on la décale de sa hauteur.
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                DonySpacing.lg,
-                DonySpacing.sm,
-                DonySpacing.lg,
-                DonySpacing.base + MediaQuery.viewInsetsOf(context).bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Bouton principal, verrouillé avant le départ du trajet
-                  // pour une remise (ARRIVEE).
-                  DeliveryDepartureGate(
-                    window: _isArrivee ? widget.deliveryWindow : null,
-                    builder: (context, lockedHint) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Espèces à la livraison : la case « J'ai reçu… »
-                        // d'abord, en plus des conditions habituelles. Le
-                        // bouton éteint le dit dessous : clavier ouvert, la
-                        // case est hors écran, pas cette barre (FLUTTER-BA :
-                        // jamais un bouton qui ne réagit pas sans un mot).
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _cashReceived,
-                          builder: (context, cashReceived, _) {
-                            final cash = _cashToCollect;
-                            final awaitsCash = cash != null && !cashReceived;
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                DonyButton(
-                                  key: const Key('scan-confirm-submit'),
-                                  label: _isArrivee
-                                      ? l.scanConfirmDeliveryButton
-                                      : l.scanValidateReadingButton,
-                                  iconAsset: _isArrivee
-                                      ? 'badge-check'
-                                      : 'check',
-                                  onPressed:
-                                      isSubmitting ||
-                                          lockedHint != null ||
-                                          awaitsCash
-                                      ? null
-                                      : () => _submit(context),
-                                  isLoading: isSubmitting,
-                                ),
-                                if (awaitsCash && lockedHint == null) ...[
-                                  const SizedBox(height: DonySpacing.xs),
-                                  DonyReplayMask(
-                                    child: Text(
-                                      l.shoppingCashCollectHint(cash),
-                                      key: const Key('scan-confirm-cash-hint'),
-                                      textAlign: TextAlign.center,
-                                      style: tt.bodySmall?.copyWith(
-                                        color: cs.onSurfaceVariant,
-                                      ),
+          bottomNavigationBar: DonyActionBar(
+            aboveKeyboard: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Bouton principal, verrouillé avant le départ du trajet
+                // pour une remise (ARRIVEE).
+                DeliveryDepartureGate(
+                  window: _isArrivee ? widget.deliveryWindow : null,
+                  builder: (context, lockedHint) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Espèces à la livraison : la case « J'ai reçu… »
+                      // d'abord, en plus des conditions habituelles. Le
+                      // bouton éteint le dit dessous : clavier ouvert, la
+                      // case est hors écran, pas cette barre (FLUTTER-BA :
+                      // jamais un bouton qui ne réagit pas sans un mot).
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _cashReceived,
+                        builder: (context, cashReceived, _) {
+                          final cash = _cashToCollect;
+                          final awaitsCash = cash != null && !cashReceived;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DonyButton(
+                                key: const Key('scan-confirm-submit'),
+                                label: _isArrivee
+                                    ? l.scanConfirmDeliveryButton
+                                    : l.scanValidateReadingButton,
+                                iconAsset: _isArrivee ? 'badge-check' : 'check',
+                                onPressed:
+                                    isSubmitting ||
+                                        lockedHint != null ||
+                                        awaitsCash
+                                    ? null
+                                    : () => _submit(context),
+                                isLoading: isSubmitting,
+                              ),
+                              if (awaitsCash && lockedHint == null) ...[
+                                const SizedBox(height: DonySpacing.xs),
+                                DonyReplayMask(
+                                  child: Text(
+                                    l.shoppingCashCollectHint(cash),
+                                    key: const Key('scan-confirm-cash-hint'),
+                                    textAlign: TextAlign.center,
+                                    style: tt.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
                                     ),
                                   ),
-                                ],
+                                ),
                               ],
-                            );
-                          },
-                        ),
-                        if (lockedHint != null) ...[
-                          const SizedBox(height: DonySpacing.xs),
-                          DeliveryLockedHint(lockedHint),
-                        ],
+                            ],
+                          );
+                        },
+                      ),
+                      if (lockedHint != null) ...[
+                        const SizedBox(height: DonySpacing.xs),
+                        DeliveryLockedHint(lockedHint),
                       ],
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: DonySpacing.sm),
+
+                // Reprendre photo
+                if (widget.photoPath != null)
+                  TextButton.icon(
+                    onPressed: isSubmitting ? null : () => context.pop(),
+                    icon: DonyIcon(
+                      'refresh-cw',
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    label: Text(l.scanRetakePhotoButton),
+                    style: TextButton.styleFrom(
+                      foregroundColor: cs.onSurfaceVariant,
                     ),
                   ),
 
+                // Message d'erreur
+                if (state is QrScanError || state is DeliveryConfirmError)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _codeCtrl,
+                    builder: (context, typed, message) =>
+                        _submittedCode == null ||
+                            typed.text.trim() == _submittedCode
+                        ? message!
+                        : const SizedBox.shrink(),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: DonySpacing.md),
+                      child: Text(
+                        ErrorPresenter.resolve(
+                          state is QrScanError
+                              ? state.error
+                              : (state as DeliveryConfirmError).error,
+                          l10n: context.l10n,
+                        ).message,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.error,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+
+                // Code bloqué ou expiré (FLUTTER-G2) : seul l'expéditeur
+                // peut en générer un nouveau, le voyageur le lui demande
+                // d'ici au lieu de quitter l'écran pour le joindre.
+                if (state is DeliveryConfirmError &&
+                    needsPickupCodeRequest(state.error.code)) ...[
                   const SizedBox(height: DonySpacing.sm),
-
-                  // Reprendre photo
-                  if (widget.photoPath != null)
-                    TextButton.icon(
-                      onPressed: isSubmitting ? null : () => context.pop(),
-                      icon: DonyIcon(
-                        'refresh-cw',
-                        size: 16,
-                        color: cs.onSurfaceVariant,
-                      ),
-                      label: Text(l.scanRetakePhotoButton),
-                      style: TextButton.styleFrom(
-                        foregroundColor: cs.onSurfaceVariant,
-                      ),
-                    ),
-
-                  // Message d'erreur
-                  if (state is QrScanError ||
-                      state is DeliveryConfirmError) ...[
-                    const SizedBox(height: DonySpacing.md),
-                    Text(
-                      state is QrScanError
-                          ? ErrorPresenter.resolve(
-                              state.error,
-                              l10n: context.l10n,
-                            ).message
-                          : ErrorPresenter.resolve(
-                              (state as DeliveryConfirmError).error,
-                              l10n: context.l10n,
-                            ).message,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.error,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-
-                  // Code bloqué ou expiré (FLUTTER-G2) : seul l'expéditeur
-                  // peut en générer un nouveau, le voyageur le lui demande
-                  // d'ici au lieu de quitter l'écran pour le joindre.
-                  if (state is DeliveryConfirmError &&
-                      needsPickupCodeRequest(state.error.code)) ...[
-                    const SizedBox(height: DonySpacing.sm),
-                    PickupCodeRequestPanel(
-                      key: const Key('scan-confirm-code-request'),
-                      bidId: widget.bidId,
-                      source: 'scan_confirm',
-                    ),
-                  ],
+                  PickupCodeRequestPanel(
+                    key: const Key('scan-confirm-code-request'),
+                    bidId: widget.bidId,
+                    source: 'scan_confirm',
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           body: SingleChildScrollView(
@@ -355,7 +356,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
                           color: cs.primary,
                         ),
                       },
-                      label: Text(l.scanStepRecorded(widget.etape)),
+                      label: Text(l.scanStepToConfirm(widget.etape)),
                       labelStyle: tt.labelSmall?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,
@@ -577,7 +578,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const DonyMascotteAnimated(
-              type: DonyMascotteType.confiant,
+              type: DonyMascotteType.colisScanne,
               size: DonyMascotteSize.lg,
             ),
             const SizedBox(height: DonySpacing.base),
@@ -627,7 +628,7 @@ class _ScanConfirmScreenState extends State<ScanConfirmScreen> {
           buildWhen: (a, b) => a.busy != b.busy,
           builder: (_, ratingState) => DonySuccessScreen(
             ctaLoading: ratingState.busy,
-            mascotteType: DonyMascotteType.succes,
+            mascotteType: DonyMascotteType.colisLivre,
             title: l.scanParcelDeliveredTitle,
             subtitle: label,
             ctaLabel: l.scanTerminateButton,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
@@ -75,6 +76,8 @@ import 'package:dony/features/payments/cash/bloc/commission_method_bloc.dart';
 import 'package:dony/features/payments/cash/bloc/commission_method_event.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
 import 'package:dony/features/publish_gate/presentation/publish_kyc_gate_sheet.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/traveler_status/data/publishing_eligibility.dart';
 import 'package:dony/features/traveler_status/presentation/publish_blocked_screen.dart';
@@ -150,6 +153,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   /// Moyens de paiement tels qu'ils partiront au submit (FLUTTER-GJ) : l'aperçu
   /// les affiche au lieu de les recalculer.
   List<String> Function()? _paymentMethods;
+  String? Function()? _shoppingSummary;
 
   /// Vérification « au moins un moyen de paiement » du formulaire
   /// (cf. `_TripFormContent.onPaymentGuardReady`).
@@ -326,7 +330,15 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
   ///
   /// Sans saisie en cours on sort directement : imposer une confirmation à
   /// quelqu'un qui n'a fait qu'ouvrir l'écran serait une nuisance.
+  /// « Je reçois des achats en ligne » du trajet en cours de publication.
+  ShoppingOptionDraftCubit? _shoppingOption;
+
+  /// Le trajet est créé et son option part encore : quitter ou garder la saisie
+  /// en brouillon publierait le même trajet une deuxième fois.
+  bool get _finishingPublication => _shoppingOption?.applying ?? false;
+
   Future<void> _handleExitRequest() async {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       _leave();
       return;
@@ -382,6 +394,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
 
   /// Bouton « Brouillon » de la barre, disponible à chaque étape.
   void _onSaveDraftPressed() {
+    if (_finishingPublication) return;
     if (!_isDirtyNotifier.value) {
       DonySnackbar.show(
         context,
@@ -523,6 +536,17 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
       BlocProvider<StripeAccountBloc>.value(value: getIt<StripeAccountBloc>()),
       if (args?.negotiationBloc != null)
         BlocProvider<NegotiationBloc>.value(value: args!.negotiationBloc!),
+      // Dernière étape : « Je reçois des achats en ligne », dernier réglage
+      // repris.
+      if (!isLocked &&
+          !isEdit &&
+          shoppingVisible() &&
+          getIt.isRegistered<ShoppingOptionDraftCubit>())
+        BlocProvider<ShoppingOptionDraftCubit>(
+          lazy: false,
+          create: (_) =>
+              _shoppingOption = getIt<ShoppingOptionDraftCubit>()..load(),
+        ),
     ];
 
     // Trajet de société (hors trajet dédié) : « Mes magasins » dans les
@@ -643,6 +667,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                           onSubmitReady: (fn) => _submit = fn,
                           onContinueReady: (fn) => _tryContinue = fn,
                           onPaymentMethodsReady: (fn) => _paymentMethods = fn,
+                          onShoppingSummaryReady: (fn) => _shoppingSummary = fn,
                           onPaymentGuardReady: (fn) =>
                               _ensurePaymentMethod = fn,
                           onDraftHandlersReady: (snapshot, restore) {
@@ -837,7 +862,7 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                         label:
                                             ctx2.l10n.tripPublishPreviewButton,
                                         iconRight: DonyIcons.arrowRight,
-                                        isLoading: isLoading,
+                                        isLoading: isSubmitLocked,
                                         onPressed:
                                             (canSubmit && !isSubmitLocked)
                                             ? () {
@@ -883,6 +908,8 @@ class _CreateTripScreenState extends State<CreateTripScreen> {
                                                       _currencyNotifier.value,
                                                   paymentMethods:
                                                       _paymentMethods?.call(),
+                                                  shoppingOption:
+                                                      _shoppingSummary?.call(),
                                                   // « Modifier » : en création, ou
                                                   // en modification d'un trajet
                                                   // encore sans demande (FLUTTER-KV).
@@ -963,6 +990,10 @@ class _TripFormContent extends StatefulWidget {
   final void Function(bool Function(int step))? onContinueReady;
   final void Function(List<String> Function())? onPaymentMethodsReady;
 
+  /// Résumé de « Je reçois des achats en ligne » pour l'aperçu, nul si elle ne
+  /// part pas avec le trajet.
+  final void Function(String? Function())? onShoppingSummaryReady;
+
   /// Remet au parent la vérification « au moins un moyen de paiement »,
   /// appelée avant l'aperçu (création) ou l'enregistrement (modification).
   final void Function(bool Function(String action))? onPaymentGuardReady;
@@ -998,6 +1029,7 @@ class _TripFormContent extends StatefulWidget {
     this.onSubmitReady,
     this.onContinueReady,
     this.onPaymentMethodsReady,
+    this.onShoppingSummaryReady,
     this.onPaymentGuardReady,
     this.onDraftHandlersReady,
     this.resumedFromKycGate = false,
@@ -1345,6 +1377,7 @@ class _TripFormContentState extends State<_TripFormContent> {
     widget.onSubmitReady?.call(_submit);
     widget.onContinueReady?.call(_tryContinue);
     widget.onPaymentMethodsReady?.call(_paymentMethods);
+    widget.onShoppingSummaryReady?.call(_shoppingSummary);
     widget.onPaymentGuardReady?.call(_ensurePaymentMethod);
     widget.onDraftHandlersReady?.call(_draftSnapshot, _restoreDraft);
     final initialTemplate = widget.initialTemplate;
@@ -2126,6 +2159,14 @@ class _TripFormContentState extends State<_TripFormContent> {
   /// façon. Chaque moyen se décoche (carte : FLUTTER-FT) : la liste peut donc
   /// être vide, et [_ensurePaymentMethod] arrête alors la publication au lieu
   /// d'ajouter les espèces en silence.
+  String? _shoppingSummary() => _isEdit || _isLocked
+      ? null
+      : pendingShoppingOptionSummary(
+          context,
+          transportMode: _transportModeNotifier.value,
+          hasDepartureStore: storeIdOf(_pickupAddress) != null,
+        );
+
   List<String> _paymentMethods() {
     return acceptedPaymentMethods(
       cash: _cashEnabledNotifier.value,
@@ -2869,6 +2910,12 @@ class _TripFormContentState extends State<_TripFormContent> {
                 ? state.announcement
                 : (state as AnnouncementUpdated).announcement;
             final isEdit = state is AnnouncementUpdated;
+            // Avant l'écran de succès : les dates d'une série reprennent
+            // l'option « Je reçois des achats en ligne ».
+            if (state is AnnouncementCreated) {
+              await applyShoppingOptionDraft(context, state);
+              if (!context.mounted) return;
+            }
             // Brouillon (FLUTTER-FW) : « Trajet publié ! … est en ligne » était
             // faux, le trajet n'est visible de personne. Le statut renvoyé par
             // le serveur fait foi, pas l'intention du bouton.
@@ -3587,6 +3634,26 @@ class _TripFormContentState extends State<_TripFormContent> {
           );
         },
       ),
+      if (!_isEdit && !_isLocked)
+        ListenableBuilder(
+          listenable: Listenable.merge([
+            _transportModeNotifier,
+            _pickupAddressNotifier,
+            _refusedTypesNotifier,
+            widget.currencyNotifier,
+          ]),
+          builder: (context, _) =>
+              BlocBuilder<AnnouncementFormBloc, AnnouncementFormState>(
+                buildWhen: (a, b) => a.pricePerKg != b.pricePerKg,
+                builder: (context, form) => ShoppingOptionPublishCard(
+                  transportMode: _transportModeNotifier.value,
+                  hasDepartureStore: storeIdOf(_pickupAddress) != null,
+                  netPricePerKg: form.pricePerKg,
+                  currency: _currency,
+                  refusedTypes: _refusedTypesNotifier.value.toList(),
+                ),
+              ),
+        ),
       // Voyage à plusieurs étapes (FLUTTER-4D) : création seulement. Une
       // modification touche une seule étape, un trajet dédié reste unique.
       if (!_isEdit && !_isLocked)

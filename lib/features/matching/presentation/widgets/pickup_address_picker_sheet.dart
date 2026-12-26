@@ -355,7 +355,7 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
           DonySpacing.lg,
           DonySpacing.lg,
           DonySpacing.lg,
-          MediaQuery.of(ctx).padding.bottom + DonySpacing.lg,
+          DonyLayout.actionBarBottom(ctx),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -574,12 +574,13 @@ class _PickupAddressPickerSheetState extends State<PickupAddressPickerSheet> {
                       if (!_isSearchMode)
                         SafeArea(
                           top: false,
+                          bottom: false,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
+                            padding: EdgeInsets.fromLTRB(
                               DonySpacing.lg,
                               DonySpacing.sm,
                               DonySpacing.lg,
-                              DonySpacing.md,
+                              DonyLayout.actionBarBottom(context),
                             ),
                             child: DonyButton(
                               label: l10n.addressConfirmButton,

@@ -1390,14 +1390,10 @@ void main() {
       await tester.pump(_kSettle);
       await tester.pump(_kSettle);
 
-      expect(find.text('Accord conclu'), findsOneWidget);
-      expect(
-        find.textContaining(
-          'en espèces à la livraison. Ne commandez pas encore : le voyageur '
-          'doit d\'abord confirmer le colis.',
-        ),
-        findsOneWidget,
-      );
+      // L'écran reste, et dit lui-même d'attendre.
+      expect(find.byType(BidNegotiationThreadScreen), findsOneWidget);
+      expect(find.text('Accord conclu'), findsNothing);
+      expect(find.textContaining('Ne commandez rien avant'), findsOneWidget);
       expect(find.textContaining('à la remise'), findsNothing);
     });
 
@@ -1417,16 +1413,12 @@ void main() {
 
       expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
       expect(find.byKey(const Key('nego-pay-mobile-money-btn')), findsNothing);
-      expect(find.text('Payer le transport'), findsNothing);
+      expect(find.textContaining('doit confirmer le colis'), findsOneWidget);
+      // Combien, et quand.
       expect(
-        find.text(
-          'Prix accepté. Le voyageur doit confirmer le colis : ne commandez '
-          'rien avant. Vous n\'avez rien à payer ici.',
-        ),
+        find.textContaining('en espèces, à remettre à la livraison'),
         findsOneWidget,
       );
-      // Le bandeau du haut le dit aussi, avec le montant.
-      expect(find.byKey(const Key('shopping-cash-notice')), findsOneWidget);
     });
 
     testWidgets('accord en especes : attente du voyageur, aucun paiement', (
@@ -1828,14 +1820,14 @@ void main() {
         find.byKey(const Key('nego-cash-commission-amount')),
       );
       expect(amount.data, startsWith('Frais de service Yadony : 5'));
-      final hint = tester.widget<DonyNegoStateBanner>(
-        find.byKey(const Key('nego-awaiting-traveler-hint')),
-      );
-      expect(hint.message, startsWith('Prix accepté. Avancez les frais'));
-      expect(hint.message, contains('42'));
-      expect(hint.message, contains('à la livraison'));
-      expect(hint.message, isNot(contains('expéditeur')));
-      expect(find.textContaining('Payer le transport'), findsNothing);
+      final hint = tester
+          .widget<Text>(find.byKey(const Key('nego-awaiting-traveler-hint')))
+          .data;
+      expect(hint, startsWith('Prix accepté. Avancez les frais'));
+      expect(hint, contains('42'));
+      expect(hint, contains('à la livraison'));
+      expect(hint, isNot(contains('expéditeur')));
+      expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
 
       await tester.tap(find.byKey(const Key('nego-settle-commission-btn')));
       await tester.pump(_kSettle);
@@ -1908,12 +1900,6 @@ void main() {
                     const BidNegotiationThreadScreen(bidId: 'bid1'),
               ),
               GoRoute(
-                path: '/bids/:bidId',
-                builder: (_, state) => Scaffold(
-                  body: Text('fiche:${state.pathParameters['bidId']}'),
-                ),
-              ),
-              GoRoute(
                 path: '/bids/:bidId/mobile-money/awaiting',
                 builder: (_, state) => Scaffold(
                   body: Builder(
@@ -1953,7 +1939,10 @@ void main() {
       );
       await tester.pumpWidget(wrapWithMobileMoney(paid: paid));
       await tester.tap(find.text('Ouvrir'));
-      await tester.pumpAndSettle();
+      // Pas de `pumpAndSettle` : le squelette d'une conversation en cours de
+      // lecture (achat en ligne) est animé.
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
     }
 
     testWidgets('cote expediteur : payer par mobile money, pas par carte', (
@@ -2015,18 +2004,19 @@ void main() {
       expect(find.text('Ouvrir'), findsOneWidget);
     });
 
-    testWidgets('commande en ligne payee : la fiche du colis prend la place '
-        'du fil', (tester) async {
+    testWidgets('achat en ligne paye : la discussion reste ouverte, l adresse '
+        'y arrive', (tester) async {
       await openThread(tester, paid: true, parcelKind: 'SHOPPING');
-      await tester.tap(find.byKey(const Key('nego-pay-mobile-money-btn')));
-      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nego-pay-btn')));
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
       await tester.tap(find.byKey(const Key('fake-mm-done')));
-      await tester.pumpAndSettle();
+      await tester.pump(_kSettle);
+      await tester.pump(_kSettle);
 
-      expect(find.text('fiche:bid1'), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Ouvrir'), findsOneWidget);
+      expect(find.byType(BidNegotiationThreadScreen), findsOneWidget);
+      expect(find.text('Paiement reçu'), findsOneWidget);
+      expect(find.byKey(const Key('nego-pay-btn')), findsNothing);
     });
 
     testWidgets('paiement abandonne : le fil est relu', (tester) async {
@@ -2161,9 +2151,15 @@ void main() {
           // en AWAITING_PAYMENT côté serveur alors que l'escrow était actif.
           verify(() => bidRepository.confirmPayment('bid1')).called(1);
           await tester.pump(_kSettle);
-          // Commande en ligne : la fiche porte l'étape suivante (commander).
-          expect(find.byType(BidNegotiationThreadScreen), findsNothing);
-          expect(find.text(shopping ? 'fiche:bid1' : 'Ouvrir'), findsOneWidget);
+          // Achat en ligne : la discussion porte l'étape suivante (commander).
+          expect(
+            find.byType(BidNegotiationThreadScreen),
+            shopping ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.text(shopping ? 'Paiement reçu' : 'Ouvrir'),
+            findsOneWidget,
+          );
         },
       );
     }

@@ -57,6 +57,7 @@ class BidWeightField extends StatelessWidget {
                 style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
+            const SizedBox(width: DonySpacing.sm),
             RoundStepButton(
               key: const Key('bid-weight-decrement'),
               iconAsset: 'minus',

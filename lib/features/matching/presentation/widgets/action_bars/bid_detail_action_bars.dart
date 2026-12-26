@@ -16,12 +16,17 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_accept_dispatch.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_entry.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/confirm_delete_bid.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/open_bid_conversation.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/recipient_change_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tile_sheets.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/tracking_actions.dart';
 import 'package:dony/features/matching/presentation/widgets/reject_reason_sheet.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_tabs.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_track.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,9 +38,9 @@ void showSenderOptionsSheet(BuildContext context, BidModel bid) {
   showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
-    // Jusqu'à six entrées (signaler, contacter, partager, modifier le
-    // destinataire, annuler, supprimer) : la hauteur par défaut (9/16 de
-    // l'écran) ne suffit plus sur un petit téléphone, le contenu défile.
+    // Jusqu'à huit entrées (signaler, contacter, partager, détails d'un achat,
+    // modifier le destinataire, annuler, supprimer) : la hauteur par défaut
+    // (9/16 de l'écran) ne suffit plus sur un petit téléphone, le contenu défile.
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
@@ -57,8 +62,16 @@ void showSenderCancelBidDialog(BuildContext context, BidModel bid) {
       bid: bid,
       title: l.bidDetailCancelRequestLabel,
       body: l.bidDetailCancelConfirmBody,
-      onConfirmed: () =>
-          bidBloc.add(BidCancelRequested(bid.id, actor: 'sender')),
+      onConfirmed: () => bidBloc.add(
+        BidCancelRequested(
+          bid.id,
+          actor: 'sender',
+          // Achat resté à quai : « sans frais » ne vaut que sur ce trajet.
+          shownTripId: bid.shopping?.nextTrip == null
+              ? null
+              : bid.announcementId,
+        ),
+      ),
     ),
   );
 }
@@ -82,71 +95,43 @@ class TravelerPendingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
-      // Refuser (1/3) | Accepter (2/3), deux DonyButton de 52 px sur une ligne,
-      // puis « Poser une question » pleine largeur dessous : trois libellés ne
-      // tiennent pas côte à côte à 360 dp, on les empile (principal en haut).
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: DonyButton(
-                  label: l.bidDetailDeclineRequestButton,
-                  // Sans icône : à 360 dp, 1/3 de la ligne laisse 70 px au contenu
-                  // du bouton ; l'icône (22 px) forcerait « Refuser » / « Decline »
-                  // à rétrécir dans le FittedBox du DonyButton.
-                  variant: DonyButtonVariant.destructiveGhost,
-                  onPressed: isLoading
-                      ? null
-                      : () => _showRejectDialog(context),
-                ),
-              ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                flex: 2,
-                child: DonyButton(
-                  label: l.bidDetailAcceptRequestButton,
-                  iconAsset: 'check',
-                  variant: DonyButtonVariant.success,
-                  isLoading: isLoading,
-                  onPressed: isLoading
-                      ? null
-                      : () async {
-                          if (!await confirmBidAccept(context, bid)) {
-                            return;
-                          }
-                          if (context.mounted) dispatchBidAccept(context, bid);
-                        },
-                ),
-              ),
-            ],
-          ),
-          if (showAskQuestion) ...[
-            const SizedBox(height: DonySpacing.sm),
-            DonyButton(
-              label: l.bidDetailAskQuestionButton,
-              iconAsset: 'message-circle',
-              variant: DonyButtonVariant.secondary,
-              onPressed: isLoading
-                  ? null
-                  : () => context.read<ConversationOpenBloc>().add(
-                      PendingBidQuestionOpenRequested(bid.id),
-                    ),
-            ),
-          ],
-        ],
+    return DonyActionBar(
+      // « Poser une question » en rond, puis Refuser | Accepter, sur une ligne.
+      // Libellés trop longs pour l'écran ou texte agrandi : la question passe
+      // dessous avec son texte ([DonyActionRow]).
+      child: DonyActionRow(
+        secondaryFlex: 2,
+        primaryFlex: 3,
+        lead: showAskQuestion
+            ? DonyBarAction(
+                key: const Key('traveler-pending-ask'),
+                label: l.bidDetailAskQuestionButton,
+                iconAsset: 'message-circle',
+                onPressed: isLoading
+                    ? null
+                    : () => context.read<ConversationOpenBloc>().add(
+                        PendingBidQuestionOpenRequested(bid.id),
+                      ),
+              )
+            : null,
+        secondary: DonyBarAction(
+          label: l.bidDetailDeclineRequestButton,
+          variant: DonyButtonVariant.destructiveGhost,
+          onPressed: isLoading ? null : () => _showRejectDialog(context),
+        ),
+        primary: DonyBarAction(
+          label: l.bidDetailAcceptRequestButton,
+          iconAsset: 'check',
+          variant: DonyButtonVariant.success,
+          isLoading: isLoading,
+          onPressed: isLoading
+              ? null
+              : () async {
+                  if (!await confirmBidAccept(context, bid)) return;
+                  if (context.mounted) dispatchBidAccept(context, bid);
+                },
+        ),
       ),
     );
   }
@@ -176,16 +161,7 @@ class ConfirmPresenceBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-    return Container(
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
-      ),
+    return DonyActionBar(
       child: DonyButton(
         label: context.l10n.bidDetailConfirmPresence,
         iconAsset: 'map-pin',
@@ -274,9 +250,7 @@ class _SenderOptionsSheet extends StatelessWidget {
               subtitle: l.bidDetailContactTravelerSubtitle,
               onTap: () {
                 context.pop();
-                outerContext.read<ConversationOpenBloc>().add(
-                  ConversationOpenRequested(bid.id),
-                );
+                openBidConversation(outerContext, bid);
               },
             ),
             const SizedBox(height: DonySpacing.sm),
@@ -292,6 +266,32 @@ class _SenderOptionsSheet extends StatelessWidget {
                   context.pop();
                   shareTrackingLink(bid, sharePositionOrigin: origin);
                 },
+              ),
+              const SizedBox(height: DonySpacing.sm),
+            ],
+            // Achat en ligne sur un seul écran : il n'a plus la grille « Votre
+            // envoi », ces deux feuilles s'ouvrent d'ici. « Colis et
+            // destinataire » seulement quand la ligne « Retiré par … » ouvre
+            // « Prévenir » à sa place.
+            if (shoppingParcelHasTabs(bid)) ...[
+              if (senderTilesFor(bid).contains(SenderTile.prevenir)) ...[
+                _OptionTile(
+                  iconAsset: 'package',
+                  iconColor: cs.primary,
+                  iconBg: cs.primaryContainer,
+                  label: l.senderTileColis,
+                  subtitle: l.shoppingParcelRecipientHint,
+                  onTap: () => _openTile(context, SenderTile.colis),
+                ),
+                const SizedBox(height: DonySpacing.sm),
+              ],
+              _OptionTile(
+                iconAsset: 'file-text',
+                iconColor: cs.primary,
+                iconBg: cs.primaryContainer,
+                label: l.bidDetailMoreDetails,
+                subtitle: l.senderTileDetailsSubtitle,
+                onTap: () => _openTile(context, SenderTile.details),
               ),
               const SizedBox(height: DonySpacing.sm),
             ],
@@ -330,8 +330,12 @@ class _SenderOptionsSheet extends StatelessWidget {
                 iconBg: cs.errorLight,
                 label: l.bidDetailCancelRequestLabel,
                 // Avant l'acceptation (PENDING, PAYMENT_ESCROWED), aucun
-                // frais n'est possible : le texte d'avant reste vrai.
-                subtitle: covered && bid.status == 'ACCEPTED'
+                // frais n'est possible : le texte d'avant reste vrai. Achat
+                // resté à quai : il s'annule sans frais.
+                subtitle:
+                    covered &&
+                        bid.status == 'ACCEPTED' &&
+                        !shoppingIsDeferred(bid)
                     ? l.bidDetailCancelRefundAutoSubtitleWithFee
                     : l.bidDetailCancelRefundAutoSubtitle,
                 onTap: () {
@@ -396,6 +400,13 @@ class _SenderOptionsSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Ferme le menu, puis ouvre la feuille de [tile] avec le contexte de
+  /// l'écran.
+  void _openTile(BuildContext context, SenderTile tile) {
+    context.pop();
+    unawaited(openSenderTileSheet(outerContext, bid, tile, source: 'menu'));
   }
 
   /// Signalement réel du trajet (bid) — délègue au flux existant

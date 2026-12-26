@@ -275,7 +275,7 @@ void main() {
         find.byKey(const Key('donyBottomSheetFooter')),
       );
       final padding = footer.padding!.resolve(TextDirection.ltr);
-      expect(padding.bottom, 300 + DonySpacing.base);
+      expect(padding.bottom, 300 + DonySpacing.md);
     });
   });
 

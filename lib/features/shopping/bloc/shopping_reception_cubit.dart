@@ -25,6 +25,9 @@ const double kShoppingReceptionMinWeightKg = kWeightStep;
 /// Poids réel le plus grand : sous la colonne du back (`NUMERIC(6,2)`).
 const double kShoppingReceptionMaxWeightKg = 999.5;
 
+/// Case unique d'un achat sans liste d'articles (capture du panier seule).
+const String kShoppingReceptionContent = 'content'; // i18n-ignore
+
 /// Longueur du mot laissé à l'expéditeur (règle du back : 500 caractères).
 const int kShoppingProblemCommentMax = 500;
 
@@ -61,10 +64,12 @@ class ShoppingReceptionState {
     this.uploadingPath,
     this.weightKg = kShoppingReceptionMinWeightKg,
     this.plannedWeightKg = 0,
-    this.conform,
+    this.weighed = false,
+    this.checklist = const [],
+    this.checked = const {},
+    this.problem = false,
     this.reason,
     this.comment = '',
-    this.checkedOrderIds = const {},
     this.submitting = false,
     this.result,
     this.error,
@@ -80,15 +85,19 @@ class ShoppingReceptionState {
   /// Poids prévu du colis, affiché sous le compteur.
   final double plannedWeightKg;
 
-  /// `null` tant que « Oui, conforme » ou « Il y a un problème » n'est pas
-  /// choisi.
-  final bool? conform;
+  /// Le voyageur a pesé le colis. Avant : rien n'est affirmé, [weightKg] n'est
+  /// que le poids prévu.
+  final bool weighed;
+
+  /// Ce qu'il doit cocher en ouvrant le colis : un identifiant par article, ou
+  /// [kShoppingReceptionContent] sans liste d'articles.
+  final List<String> checklist;
+  final Set<String> checked;
+
+  /// « Il y a un problème » touché : motif et mot, au lieu de la vérification.
+  final bool problem;
   final ShoppingProblemReason? reason;
   final String comment;
-
-  /// Commandes cochées par le voyageur en ouvrant le colis : information
-  /// pour lui seul, jamais envoyée ni exigée.
-  final Set<String> checkedOrderIds;
   final bool submitting;
 
   /// Fiche du colis rendue par le back après la réception.
@@ -108,26 +117,27 @@ class ShoppingReceptionState {
   bool get canAddPhoto =>
       editable && !uploading && photos.length < kShoppingReceptionMaxPhotos;
 
-  /// Au moins une photo, aucun envoi de photo en cours, conformité choisie,
-  /// motif présent si le colis n'est pas conforme.
-  bool get canSubmit {
-    final choice = conform;
-    return editable &&
-        photos.isNotEmpty &&
-        !uploading &&
-        choice != null &&
-        (choice || reason != null);
-  }
+  bool get itemsDone => checklist.every(checked.contains);
+  bool get photosDone => photos.isNotEmpty && !uploading;
+
+  /// Vérification : tout coché, une photo au moins, colis pesé. Problème : une
+  /// photo au moins et un motif.
+  bool get canSubmit =>
+      editable &&
+      photosDone &&
+      (problem ? reason != null : itemsDone && weighed);
 
   ShoppingReceptionState copyWith({
     List<ShoppingReceptionPhoto>? photos,
     String? Function()? uploadingPath,
     double? weightKg,
     double? plannedWeightKg,
-    bool? Function()? conform,
+    bool? weighed,
+    List<String>? checklist,
+    Set<String>? checked,
+    bool? problem,
     ShoppingProblemReason? Function()? reason,
     String? comment,
-    Set<String>? checkedOrderIds,
     bool? submitting,
     BidModel? Function()? result,
     Object? Function()? error,
@@ -136,10 +146,12 @@ class ShoppingReceptionState {
     uploadingPath: uploadingPath != null ? uploadingPath() : this.uploadingPath,
     weightKg: weightKg ?? this.weightKg,
     plannedWeightKg: plannedWeightKg ?? this.plannedWeightKg,
-    conform: conform != null ? conform() : this.conform,
+    weighed: weighed ?? this.weighed,
+    checklist: checklist ?? this.checklist,
+    checked: checked ?? this.checked,
+    problem: problem ?? this.problem,
     reason: reason != null ? reason() : this.reason,
     comment: comment ?? this.comment,
-    checkedOrderIds: checkedOrderIds ?? this.checkedOrderIds,
     submitting: submitting ?? this.submitting,
     result: result != null ? result() : this.result,
     error: error != null ? error() : this.error,
@@ -148,19 +160,25 @@ class ShoppingReceptionState {
 
 /// Réception d'un achat en ligne par le voyageur
 /// (`POST /bids/{id}/shopping/reception`) : une à quatre photos, poids réel
-/// au pas de 0,5 kg (prérempli avec le poids prévu), conforme ou problème
-/// (motif obligatoire, mot facultatif).
+/// au pas de 0,5 kg, conforme ou problème (motif obligatoire, mot facultatif).
+///
+/// Trois gestes, rien n'est fait d'avance : cocher ce qui est dans le colis,
+/// une photo, le peser. Le contenu coché reste sur le téléphone : le back
+/// reçoit la conformité, comme avant.
 ///
 /// Le colis est posé une fois par [init] : photos et réception partent
 /// pour lui seul. Chaque photo est envoyée dès qu'elle est prise
 /// (`uploadReceptionPhoto`, clé `tracking/{bidId}/…`) ; l'envoi de la
-/// réception attend la fin des envois. Un second envoi pendant le premier, ou après une réception
-/// enregistrée, est ignoré (double tap).
+/// réception attend la fin des envois. Un second envoi pendant le premier, ou
+/// après une réception enregistrée, est ignoré (double tap).
+///
+/// Un problème se signale sans peser : le poids prévu part alors marqué « pas
+/// pesé », et aucun poids réel n'est enregistré.
 ///
 /// Mesures à l'envoi : `shoppingReceptionConfirmed` (conforme),
 /// `shoppingReceptionProblem` (avec le motif en énumération) ou
 /// `shoppingReceptionFailed` (`error_code`), avec `merchant` (code de
-/// boutique, voir [init]), `weight` et `conform`. Jamais ni photo, ni adresse,
+/// boutique, voir [init]), `weight` (seulement s'il a pesé) et `conform`. Jamais ni photo, ni adresse,
 /// ni commentaire dans un journal ou une mesure.
 class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
   ShoppingReceptionCubit(
@@ -178,16 +196,25 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
   String? _merchant;
   bool _picking = false;
 
-  /// Colis [bidId], poids prévu [plannedWeightKg] : le compteur part de ce
-  /// poids, au pas de 0,5 kg, 0,5 kg au moins. [merchant] : code de boutique
-  /// à mesurer (`shoppingMerchantAnalyticsCode`), nul pour une boutique libre.
-  void init(double plannedWeightKg, {required String bidId, String? merchant}) {
+  /// Colis [bidId], poids prévu [plannedWeightKg] : le compteur partira de ce
+  /// poids, au pas de 0,5 kg, 0,5 kg au moins. [itemIds] : articles à cocher.
+  /// [merchant] : code de boutique à mesurer (`shoppingMerchantAnalyticsCode`),
+  /// nul pour une boutique libre.
+  void init(
+    double plannedWeightKg, {
+    required String bidId,
+    List<String> itemIds = const [],
+    String? merchant,
+  }) {
     _bidId = bidId;
     _merchant = merchant;
     emit(
       state.copyWith(
         plannedWeightKg: plannedWeightKg,
         weightKg: shoppingReceptionWeight(plannedWeightKg),
+        checklist: itemIds.isEmpty
+            ? const [kShoppingReceptionContent]
+            : itemIds,
       ),
     );
   }
@@ -244,15 +271,17 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
     emit(state.copyWith(photos: [...state.photos]..removeAt(index)));
   }
 
-  /// Poids réel, ramené au pas de 0,5 kg et à 0,5 kg au moins.
+  /// Poids réel, ramené au pas de 0,5 kg et à 0,5 kg au moins : le colis est
+  /// pesé.
   void setWeight(double kg) {
     if (!state.editable) return;
-    emit(state.copyWith(weightKg: shoppingReceptionWeight(kg)));
+    emit(state.copyWith(weightKg: shoppingReceptionWeight(kg), weighed: true));
   }
 
-  void setConform(bool conform) {
+  /// « Il y a un problème », ou retour à la vérification. La saisie reste.
+  void setProblem({required bool problem}) {
     if (!state.editable) return;
-    emit(state.copyWith(conform: () => conform));
+    emit(state.copyWith(problem: problem));
   }
 
   void setReason(ShoppingProblemReason reason) {
@@ -265,11 +294,12 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
     emit(state.copyWith(comment: comment));
   }
 
-  /// Coche ou décoche une commande (information seulement).
-  void toggleOrder(String orderId) {
-    final checked = {...state.checkedOrderIds};
-    if (!checked.remove(orderId)) checked.add(orderId);
-    emit(state.copyWith(checkedOrderIds: checked));
+  /// Coche ou décoche ce qui est dans le colis.
+  void toggle(String id) {
+    if (!state.editable) return;
+    final checked = {...state.checked};
+    if (!checked.remove(id)) checked.add(id);
+    emit(state.copyWith(checked: checked));
   }
 
   /// Envoie la réception du colis posé par [init]. Conforme : ni motif ni
@@ -277,12 +307,13 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
   /// caractères au plus, absent s'il est vide).
   Future<void> submit() async {
     if (!state.canSubmit) return;
-    final conform = state.conform!;
+    final conform = !state.problem;
     final comment = state.comment.trim();
     final input = ShoppingReceptionInput(
       photoKeys: state.photoKeys,
       weightKg: state.weightKg,
       conform: conform,
+      weighed: state.weighed,
       problemReason: conform ? null : state.reason,
       problemComment: conform || comment.isEmpty
           ? null
@@ -303,7 +334,7 @@ class ShoppingReceptionCubit extends Cubit<ShoppingReceptionState> {
               : AnalyticsEvents.shoppingReceptionProblem,
           properties: shoppingEventProperties(
             merchant: _merchant,
-            weight: input.weightKg,
+            weight: state.weighed ? input.weightKg : null,
             conform: conform,
             reason: input.problemReason,
           ),

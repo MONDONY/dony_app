@@ -33,6 +33,20 @@ DateTime? _asDate(Object? value) {
   return DateTime.tryParse(value);
 }
 
+/// Instant du serveur, en UTC même quand il part sans fuseau.
+DateTime? _asUtc(Object? value) {
+  final date = _asDate(value);
+  if (date == null || date.isUtc) return date;
+  return DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+    date.hour,
+    date.minute,
+    date.second,
+  );
+}
+
 /// Article hors grille : décrit ET chiffré par l'expéditeur. C'est ce que le
 /// voyageur n'a jamais tarifé, donc ce qui justifie la négociation.
 class BidCustomItem {
@@ -232,6 +246,15 @@ class BidNegotiation {
   /// (mode 2, préparé). Absent (fil ordinaire, serveur antérieur) : `SENDER`.
   final String shoppingPurchaser;
 
+  /// Achat en ligne, client seul : heure (UTC) à laquelle il sera invité à
+  /// choisir un autre voyageur, tant que celui-ci n'a pas répondu. Nulle dès
+  /// sa première réponse, pour le voyageur, et avec un serveur antérieur.
+  final DateTime? shoppingReplyDueAt;
+
+  /// Achat en ligne : dernier jour pour commander chez le marchand (date
+  /// seule). Nul avec un serveur antérieur.
+  final DateTime? shoppingOrderBefore;
+
   const BidNegotiation({
     required this.bidId,
     required this.announcementId,
@@ -278,6 +301,8 @@ class BidNegotiation {
     this.shoppingConsentGiven = false,
     this.roundsLimited = true,
     this.shoppingPurchaser = 'SENDER',
+    this.shoppingReplyDueAt,
+    this.shoppingOrderBefore,
   });
 
   factory BidNegotiation.fromJson(Map<String, dynamic> json) => BidNegotiation(
@@ -336,6 +361,8 @@ class BidNegotiation {
     shoppingConsentGiven: json['shoppingConsentGiven'] as bool? ?? false,
     roundsLimited: json['roundsLimited'] as bool? ?? true,
     shoppingPurchaser: _purchaser(json['shoppingPurchaser']),
+    shoppingReplyDueAt: _asUtc(json['shoppingReplyDueAt']),
+    shoppingOrderBefore: _asDate(json['shoppingOrderBefore']),
   );
 
   static String _purchaser(Object? raw) {
@@ -444,6 +471,10 @@ class BidNegotiation {
   /// Faux pendant une saisie ou un paiement possibles du lecteur, et pour un
   /// fil terminé. L'écran du fil se relit alors seul (recette du 17/12, F1).
   bool get awaitsOtherParty {
+    // Achat en ligne payé que le voyageur doit encore confirmer.
+    if (isShopping && !isTravelerView && status == 'PAYMENT_ESCROWED') {
+      return true;
+    }
     if (isFinished) return false;
     if (status == 'NEGOTIATING') return !myTurn;
     return !needsMyPayment && !needsMyCommissionSettlement;
@@ -537,6 +568,10 @@ class BidNegotiationSummary {
   /// « Discussions de prix » dès l'acceptation, sans laisser à l'expéditeur
   /// de chemin vers le paiement.
   bool get isClosed => !kBidNegotiationOpenStatuses.contains(status);
+
+  /// Accord conclu, quel que soit l'avancement du colis : payé, remis ou en
+  /// route, il ne se lit pas comme une négociation ratée.
+  bool get isDealConcluded => BidNegotiation.dealStatuses.contains(status);
 
   bool get isAwaitingCardPayment => status == 'AWAITING_PAYMENT';
 

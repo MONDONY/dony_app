@@ -79,6 +79,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
+  /// Chaque texte de la frise tient sur une ligne, sans mot coupé ni points de
+  /// suspension.
+  void expectWholeWords(WidgetTester tester) {
+    final texts = find.descendant(
+      of: find.byType(ShoppingStepper),
+      matching: find.byType(RichText),
+    );
+    expect(texts, findsWidgets);
+    for (final element in texts.evaluate()) {
+      final paragraph = element.renderObject! as RenderParagraph;
+      final text = paragraph.text.toPlainText();
+      expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+      final lines = paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length),
+          )
+          .map((box) => box.top.round())
+          .toSet();
+      expect(lines, hasLength(1), reason: text);
+    }
+  }
+
   group('carte d’état et frise', () {
     testWidgets('sans commande : « À commander », six étapes, la première en '
         'cours', (tester) async {
@@ -100,81 +122,23 @@ void main() {
         'Livraison',
       ]);
       expect(find.byType(ShipmentStepper), findsNothing);
+      // Six colonnes sont trop étroites pour six mots en français : la frise
+      // dit où l'on en est et ce qui suit, en entier.
+      expect(find.text('Étape 1 sur 6'), findsOneWidget);
+      expect(find.text('Ensuite : Commandé'), findsOneWidget);
+      expect(find.text('Livraison'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.label ==
+                  'Étape 1 sur 6 : À commander. Ensuite : Commandé',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Moussa a accepté : commandez chez Zara.'),
         findsOneWidget,
-      );
-    });
-
-    testWidgets('avec une commande : « Commandé », date attendue', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(orders: [shoppingTestOrder()]),
-          ),
-          isSender: true,
-        ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Commandé',
-      );
-      expect(
-        tester
-            .widget<ShoppingStepper>(find.byType(ShoppingStepper))
-            .currentStep,
-        2,
-      );
-      expect(find.text('Attendu chez Moussa vers le 15 déc.'), findsOneWidget);
-    });
-
-    testWidgets('reçu après le départ : « Reporté », « Reçu » pas validé', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(
-              state: ShoppingState.receivedDeferred,
-              orders: [shoppingTestOrder()],
-            ),
-          ),
-          isSender: true,
-        ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Reporté',
-      );
-      final stepper = tester.widget<ShoppingStepper>(
-        find.byType(ShoppingStepper),
-      );
-      // L'étape « Reçu » est en cours, jamais cochée.
-      expect(stepper.currentStep, 3);
-      expect(stepper.isDone(3), isFalse);
-      expect(find.text('Remis'), findsNothing);
-    });
-
-    testWidgets('problème signalé : « Problème signalé »', (tester) async {
-      await pump(
-        tester,
-        ColisBillet(
-          bid: shoppingTestBid(
-            shopping: shoppingTestView(
-              state: ShoppingState.problem,
-              orders: [shoppingTestOrder()],
-            ),
-          ),
-          isSender: true,
-        ),
-      );
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Problème signalé',
       );
     });
 
@@ -216,10 +180,6 @@ void main() {
       );
       expect(find.text(_l.ticketQrButtonCompact), findsNothing);
       expect(find.text(_l.ticketPickupCode), findsOneWidget);
-      expect(
-        tester.widget<BilletStatusStamp>(find.byType(BilletStatusStamp)).label,
-        'Reçu',
-      );
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {
@@ -233,13 +193,61 @@ void main() {
               travelerName: 'Mamadou-Abdoulaye Traoré',
               shopping: shoppingTestView(orders: [shoppingTestOrder()]),
             ),
-            isSender: true,
+            // Le voyageur garde la frise ; l'expéditeur a le suivi en dates.
+            isSender: false,
           ),
           locale: locale,
           size: const Size(360, 780),
         );
         expect(tester.takeException(), isNull);
+        expectWholeWords(tester);
       });
+
+      for (final (i, step) in [
+        (1, shoppingTestBid()),
+        (
+          2,
+          shoppingTestBid(
+            shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+          ),
+        ),
+        (
+          3,
+          shoppingTestBid(
+            status: 'HANDED_OVER',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+        (
+          4,
+          shoppingTestBid(
+            status: 'IN_TRANSIT',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+        (
+          5,
+          shoppingTestBid(
+            status: 'ARRIVED',
+            shopping: shoppingTestView(state: ShoppingState.received),
+          ),
+        ),
+      ]) {
+        testWidgets('« Mes colis » à 360 dp ${locale.languageCode}, étape $i : '
+            'aucun mot coupé', (tester) async {
+          await pump(
+            tester,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ShipmentCard(bid: step, onTap: () {}, index: 0),
+            ),
+            locale: locale,
+            size: const Size(360, 780),
+          );
+          expect(tester.takeException(), isNull);
+          expectWholeWords(tester);
+        });
+      }
     }
   });
 
@@ -503,6 +511,9 @@ void main() {
       expect(find.text('Problème signalé'), findsOneWidget);
       expect(find.text('Colis abîmé'), findsOneWidget);
       expect(find.text('Carton ouvert'), findsOneWidget);
+      // Signalé sans peser : la date seule.
+      expect(find.textContaining('14 déc.'), findsOneWidget);
+      expect(find.textContaining('kg'), findsNothing);
     });
 
     for (final locale in [AppL10n.fr, AppL10n.en]) {

@@ -230,92 +230,28 @@ class TripOwnerStickyBar extends StatelessWidget {
     );
     void act(TripFooterButton button) =>
         _act(context, button, live: live, todo: first);
-    final cs = Theme.of(context).colorScheme;
-    final h = DonyLayout.hPadding(context);
-    final primary = _button(
-      footer.primary,
-      label: label(footer.primary),
-      primary: true,
-      todo: first,
-      onPressed: () => act(footer.primary),
-    );
     final secondaryButton = footer.secondary;
-    return Container(
+    return DonyActionBar(
       key: const Key('trip-owner-sticky-bar'),
-      color: cs.surface,
-      padding: EdgeInsets.fromLTRB(
-        h,
-        DonySpacing.base,
-        h,
-        MediaQuery.of(context).padding.bottom + DonySpacing.base,
+      child: DonyActionRow(
+        primary: _button(
+          footer.primary,
+          label: label(footer.primary),
+          primary: true,
+          todo: first,
+          onPressed: () => act(footer.primary),
+        ),
+        secondary: secondaryButton == null
+            ? null
+            : _button(
+                secondaryButton,
+                label: label(secondaryButton),
+                primary: false,
+                todo: first,
+                onPressed: () => act(secondaryButton),
+              ),
       ),
-      child: secondaryButton == null
-          ? primary
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final secondary = _button(
-                  secondaryButton,
-                  label: label(secondaryButton),
-                  primary: false,
-                  todo: first,
-                  onPressed: () => act(secondaryButton),
-                );
-                if (_fitSideBySide(
-                  context,
-                  constraints.maxWidth,
-                  primary: label(footer.primary),
-                  secondary: label(secondaryButton),
-                )) {
-                  return Row(
-                    children: [
-                      Expanded(child: secondary),
-                      const SizedBox(width: DonySpacing.md),
-                      Expanded(flex: 2, child: primary),
-                    ],
-                  );
-                }
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    primary,
-                    const SizedBox(height: DonySpacing.sm),
-                    secondary,
-                  ],
-                );
-              },
-            ),
     );
-  }
-
-  /// Les deux libellés (sans icône) tiennent-ils, à la taille du thème
-  /// (`labelLarge`) et à l'échelle de texte de l'appareil, dans le contenu de
-  /// leur bouton (1/3 et 2/3 de [width], moins la marge intérieure) ?
-  static bool _fitSideBySide(
-    BuildContext context,
-    double width, {
-    required String primary,
-    required String secondary,
-  }) {
-    final style = Theme.of(context).textTheme.labelLarge;
-    final scaler = MediaQuery.textScalerOf(context);
-    double measure(String label) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final w = painter.width;
-      painter.dispose();
-      return w;
-    }
-
-    final row = width - DonySpacing.md;
-    // Marge intérieure du bouton, plus 2 px pour la bordure du contour.
-    const inner = 2 * DonySpacing.base + 2;
-    return measure(secondary) <= row / 3 - inner &&
-        measure(primary) <= row * 2 / 3 - inner;
   }
 
   /// Libellé de [button] ; [pending] : demandes à traiter affichées ;
@@ -334,13 +270,13 @@ class TripOwnerStickyBar extends StatelessWidget {
     TripFooterButton.addExternalParcel => l.tripFooterAddExternalParcel,
   };
 
-  Widget _button(
+  DonyBarAction _button(
     TripFooterButton button, {
     required String label,
     required bool primary,
     required TripTodoItem? todo,
     required VoidCallback onPressed,
-  }) => DonyButton(
+  }) => DonyBarAction(
     key: Key(
       button == TripFooterButton.todo
           ? 'trip-footer-todo-${todo!.kind.name}'
@@ -357,7 +293,6 @@ class TripOwnerStickyBar extends StatelessWidget {
       _ => null,
     },
     variant: primary ? DonyButtonVariant.primary : DonyButtonVariant.secondary,
-    flat: true,
     onPressed: onPressed,
   );
 

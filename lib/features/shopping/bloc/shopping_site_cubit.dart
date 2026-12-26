@@ -63,6 +63,23 @@ class ShoppingSiteBannerMemory {
   }
 }
 
+/// Réponse à la feuille « Attendez avant de payer ».
+enum ShoppingPayGuardChoice {
+  /// « Trouver un voyageur ».
+  findTraveler('find_traveler'),
+
+  /// « Faire ma liste » (aucun article de cette boutique).
+  makeList('make_list'),
+
+  /// « Payer sans Yadony ».
+  payAnyway('pay_anyway');
+
+  const ShoppingPayGuardChoice(this.wire);
+
+  /// Valeur mesurée.
+  final String wire;
+}
+
 /// État de l'écran du site marchand (`/shopping/site`).
 class ShoppingSiteState extends Equatable {
   const ShoppingSiteState({
@@ -71,6 +88,7 @@ class ShoppingSiteState extends Equatable {
     this.failed = false,
     this.reminderVisible = false,
     this.productPage = false,
+    this.paymentPage = false,
     this.pageSerial = 0,
   });
 
@@ -89,12 +107,16 @@ class ShoppingSiteState extends Equatable {
   /// fermeture.
   final bool reminderVisible;
 
-  /// La page affichée peut être lue par « Ajouter à ma sélection »
+  /// La page affichée peut être lue par « Ajouter »
   /// ([isShoppingProductPageReadable] : ni panier, ni caisse, ni paiement,
   /// ni connexion, ni compte). Faux : le bouton est grisé, avec l'indice ;
   /// son appui relit quand même la page (cet état peut avoir un temps de
   /// retard sur la WebView).
   final bool productPage;
+
+  /// La page affichée est la caisse du marchand ([isShoppingPaymentPage]) :
+  /// sans l'adresse d'un voyageur, l'écran prévient avant le paiement.
+  final bool paymentPage;
 
   /// Numéro de la page affichée, augmenté à chaque [ShoppingSiteCubit.pageShown]
   /// (et à l'ouverture) : la barre de sélection relit alors
@@ -107,6 +129,7 @@ class ShoppingSiteState extends Equatable {
     bool? failed,
     bool? reminderVisible,
     bool? productPage,
+    bool? paymentPage,
     int? pageSerial,
   }) => ShoppingSiteState(
     host: host ?? this.host,
@@ -114,6 +137,7 @@ class ShoppingSiteState extends Equatable {
     failed: failed ?? this.failed,
     reminderVisible: reminderVisible ?? this.reminderVisible,
     productPage: productPage ?? this.productPage,
+    paymentPage: paymentPage ?? this.paymentPage,
     pageSerial: pageSerial ?? this.pageSerial,
   );
 
@@ -124,6 +148,7 @@ class ShoppingSiteState extends Equatable {
     failed,
     reminderVisible,
     productPage,
+    paymentPage,
     pageSerial,
   ];
 }
@@ -136,7 +161,8 @@ class ShoppingSiteState extends Equatable {
 /// ignorés.
 ///
 /// Mesures : `shopping_site_opened`, `shopping_site_help_opened`,
-/// `shopping_site_browser_opened`, `shopping_site_load_failed`. Seul le
+/// `shopping_site_browser_opened`, `shopping_site_load_failed`,
+/// `shopping_pay_guard_shown`, `shopping_pay_guard_choice`. Seul le
 /// code d'une boutique de la vitrine ([shoppingVitrineAnalyticsCode]) y
 /// figure, jamais une adresse ni un hôte.
 class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
@@ -182,6 +208,7 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
         host: startUrl.host,
         reminderVisible: showReminder,
         productPage: isShoppingProductPageReadable(startUrl),
+        paymentPage: isShoppingPaymentPage(startUrl),
         pageSerial: state.pageSerial + 1,
       ),
     );
@@ -203,7 +230,7 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
 
   /// Adresse `https` de la page affichée (changement d'adresse de la
   /// WebView, fin de chargement) : l'hôte de la ligne au cadenas la suit, et
-  /// le bouton « Ajouter à ma sélection » se grise hors d'une page lisible
+  /// le bouton « Ajouter » se grise hors d'une page lisible
   /// ([ShoppingSiteState.productPage]) ; l'adresse est gardée en privé
   /// ([shownPage]) et [ShoppingSiteState.pageSerial] avance.
   void pageShown(Uri page) {
@@ -213,6 +240,7 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
       state.copyWith(
         host: page.host,
         productPage: isShoppingProductPageReadable(page),
+        paymentPage: isShoppingPaymentPage(page),
         pageSerial: state.pageSerial + 1,
       ),
     );
@@ -252,6 +280,36 @@ class ShoppingSiteCubit extends Cubit<ShoppingSiteState> {
   void dismissReminder() {
     if (isClosed || !state.reminderVisible) return;
     emit(state.copyWith(reminderVisible: false));
+  }
+
+  bool _payGuardTaken = false;
+
+  /// Vrai une seule fois par ouverture du site : l'écran ouvre alors la
+  /// feuille « Attendez avant de payer », mesurée ici.
+  bool takePayGuard() {
+    if (isClosed || _payGuardTaken) return false;
+    _payGuardTaken = true;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingPayGuardShown,
+        properties: {'merchant': ?_merchant},
+      ),
+    );
+    return true;
+  }
+
+  /// Réponse à la feuille, nulle si elle a été fermée au geste.
+  void payGuardAnswered(ShoppingPayGuardChoice? choice) {
+    if (isClosed) return;
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.shoppingPayGuardChoice,
+        properties: {
+          'merchant': ?_merchant,
+          'choice': choice?.wire ?? 'dismissed',
+        },
+      ),
+    );
   }
 
   /// « Aide » touché : la feuille « carte refusée » s'ouvre.

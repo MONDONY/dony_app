@@ -24,7 +24,9 @@ import 'package:dony/features/shopping/domain/shopping_eligibility.dart'
     show shoppingTransportMethods;
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
 import 'package:dony/features/shopping/domain/shopping_request_items.dart';
+import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -35,10 +37,9 @@ const String kContactKycRequiredCode = 'contact-kyc-required';
 /// lot 2b).
 const int kShoppingProposalUploadConcurrency = 3;
 
-/// Saisie de « Proposer ma commande », lue par [ShoppingProposalCubit.submit].
+/// Saisie de « Réserver », lue par [ShoppingProposalCubit.submit].
 ///
-/// Le destinataire est soit un compte Yadony ([recipientUsername]), soit un
-/// nom et un téléphone. [method] vient de [ShoppingProposalCubit.methodsFor].
+/// [method] vient de [ShoppingProposalCubit.methodsFor].
 @immutable
 class ShoppingProposalForm {
   const ShoppingProposalForm({
@@ -50,9 +51,10 @@ class ShoppingProposalForm {
     required this.parcelValue,
     required this.customsAccepted,
     required this.method,
-    this.recipientName,
-    this.recipientPhone,
-    this.recipientUsername,
+    required this.recipient,
+    this.weightByHand = false,
+    this.priceOffered = false,
+    this.message,
   });
 
   final ShoppingCartDraft draft;
@@ -68,11 +70,20 @@ class ShoppingProposalForm {
   final double parcelValue;
   final bool customsAccepted;
   final BidPaymentMethod method;
-  final String? recipientName;
-  final String? recipientPhone;
-  final String? recipientUsername;
 
-  /// Jamais un nom, un téléphone ni un prix.
+  /// Un compte Yadony, ou un nom et un téléphone.
+  final ShoppingRecipient recipient;
+
+  /// Ce que le client a changé de lui-même, pour les mesures : le poids
+  /// proposé, et le prix du voyageur.
+  final bool weightByHand;
+  final bool priceOffered;
+
+  /// Mot du client pour le voyageur, nul s'il n'a rien écrit : il ouvre la
+  /// discussion. Jamais mesuré.
+  final String? message;
+
+  /// Jamais un nom, un téléphone, un prix ni le mot du client.
   @override
   String toString() =>
       'ShoppingProposalForm(${draft.merchantCode ?? 'other'}, '
@@ -133,9 +144,9 @@ const Set<String> kShoppingProposalOutdatedDateCodes = {
   'shopping-delivery-in-past',
 };
 
-/// Envoie « Proposer ma commande » : une proposition de prix au voyageur
+/// Envoie la demande de « Réserver » : une proposition de prix au voyageur
 /// SANS AUCUN paiement (`POST /announcements/{id}/bids/negotiation` avec le
-/// bloc `shopping`). Le transport se paie après l'accord du voyageur, depuis
+/// bloc `shopping`, et le mot du client s'il en a écrit un). Le transport se paie après l'accord du voyageur, depuis
 /// le fil (carte ou mobile money), ou en espèces à la livraison, par la
 /// personne qui reçoit le colis. Jamais `/bids/checkout`, jamais la feuille
 /// Stripe, jamais un dépôt mobile money ici.
@@ -214,18 +225,15 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
         contentCategory: joinBidContentCategories({
           for (final d in details) d.name.replaceAll(',', ' ').trim(),
         }),
-        recipientName: form.recipientUsername == null
-            ? form.recipientName?.trim()
-            : null,
-        recipientPhone: form.recipientUsername == null
-            ? form.recipientPhone?.trim()
-            : null,
-        recipientUsername: form.recipientUsername,
+        recipientName: form.recipient.name,
+        recipientPhone: form.recipient.phone,
+        recipientUsername: form.recipient.username,
         proposedTotalEur: form.proposedTotal,
         paymentMethod: form.method,
         parcelValue: form.parcelValue,
         customsRiskAcknowledged: form.customsAccepted,
         shopping: shopping,
+        message: form.message,
       );
       // La proposition existe côté serveur, même si l'écran a été quitté
       // pendant l'envoi : sélection et mesures suivent toujours.
@@ -235,8 +243,19 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           ?_downloadedPaths[i.localId],
         ],
       ]);
+      _forgetChoice(form.trip.id);
+      ShoppingReservationMemory.forget(
+        ShoppingReservationMemory.keyOf(form.draft),
+      );
       _logSent(form, shopping, negotiation.bidId);
       if (isClosed) return;
+      // Écran encore ouvert seulement : fermé par une déconnexion, il écrirait
+      // une personne du compte parti dans la mémoire du suivant.
+      ShoppingReservationMemory.rememberSent(
+        form.trip.arrivalCountryCode,
+        recipient: form.recipient,
+        method: form.method,
+      );
       emit(ShoppingProposalSent(negotiation.bidId));
     } on Object catch (e) {
       if (isClosed) return;
@@ -254,6 +273,11 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
               ? ShoppingProposalRefusal.deliveryOutdated
               : null);
       final alreadyBid = refusal == null && code == kAlreadyBidCode;
+      // Une demande existe déjà sur ce trajet (envoi réussi mais mal reçu,
+      // accord à payer) : le voyageur choisi a servi.
+      if (alreadyBid || refusal == ShoppingProposalRefusal.agreementPending) {
+        _forgetChoice(form.trip.id);
+      }
       String? existing;
       if (refusal == ShoppingProposalRefusal.agreementPending) {
         existing = await _existingThread(form.trip.id, const {
@@ -276,6 +300,14 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           alreadyBid: alreadyBid,
         ),
       );
+    }
+  }
+
+  /// Le voyageur choisi a sa demande : l'accueil Shopping en propose un autre,
+  /// sans dire que celui-ci « n'est plus disponible ».
+  static void _forgetChoice(String tripId) {
+    if (ShoppingTripChoiceStore.value?.tripId == tripId) {
+      ShoppingTripChoiceStore.clear();
     }
   }
 
@@ -314,6 +346,8 @@ class ShoppingProposalCubit extends Cubit<ShoppingProposalState> {
           'items': shopping.items.length,
           'merchants': 1,
           'method': _methodCode(form.method),
+          'weight_by_hand': form.weightByHand,
+          'price_offered': form.priceOffered,
           'bid_id': bidId,
         },
       ),

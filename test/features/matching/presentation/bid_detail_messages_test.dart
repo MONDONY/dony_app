@@ -33,6 +33,7 @@ BidModel _bid({
   String? handoverLocation,
   String? travelerName,
   DateTime? departureDate,
+  String? departureTime,
   bool voyageurConfirmed = false,
   BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
 }) => BidModel(
@@ -46,6 +47,7 @@ BidModel _bid({
   handoverLocation: handoverLocation,
   travelerName: travelerName,
   departureDate: departureDate,
+  departureTime: departureTime,
   voyageurConfirmed: voyageurConfirmed,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
@@ -128,7 +130,9 @@ void main() {
           _bid(
             status: 'HANDED_OVER',
             travelerName: 'Mamadou',
-            departureDate: fixedDate,
+            // Le back envoie la date sans heure, et l'heure à part.
+            departureDate: DateUtils.dateOnly(fixedDate),
+            departureTime: '14:05',
           ),
         );
 

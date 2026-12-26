@@ -386,7 +386,7 @@ class _KycStatusScreenState extends State<KycStatusScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const DonyMascotteAnimated(
-          type: DonyMascotteType.securise,
+          type: DonyMascotteType.identite,
           size: DonyMascotteSize.lg,
           withGlow: true,
         ),

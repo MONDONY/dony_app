@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
@@ -52,6 +53,8 @@ import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/pickup_addresses/data/repositories/pickup_address_repository.dart';
 import 'package:dony/features/price_grid/data/repositories/price_grid_repository.dart';
 import 'package:dony/features/publish_gate/bloc/publish_kyc_gate_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_option_draft_cubit.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/trip_templates/data/models/trip_template.dart';
 import 'package:dony/features/trip_templates/data/repositories/trip_template_repository.dart';
@@ -71,6 +74,8 @@ import '../../../../../features/video_modal/moment_test_support.dart';
 import '../../../../../helpers/ai_form_draft_test_doubles.dart';
 import '../../../../../helpers/form_draft_test_doubles.dart';
 import '../../../../../helpers/mock_recent_city_store.dart';
+import '../../../../../helpers/shopping_option_test_helpers.dart'
+    show readyShoppingOption, registerShoppingOptionFakes;
 import '../../../../../helpers/stripe_account_test_doubles.dart';
 import 'summary_harness.dart'
     show
@@ -739,7 +744,11 @@ void main() {
       await pumpScreen(
         tester,
         args: CreateTripArgs(
-          resumeDraft: wizardDraft(completeWizardData(), TripWizardStep.kilos),
+          // Départ loin devant : passé, l'écran rouvrirait sur la date.
+          resumeDraft: wizardDraft(
+            completeWizardData().copyWith(departureDate: DateTime(2030, 6, 19)),
+            TripWizardStep.kilos,
+          ),
           fromKycGate: true,
         ),
       );
@@ -780,7 +789,7 @@ void main() {
         'departureCountryCode': 'FR',
         'arrivalCity': 'Abidjan',
         'arrivalCountryCode': 'CI',
-        'departureDate': '2026-12-19',
+        'departureDate': '2030-06-19',
         'departureTime': '15:00',
         'transportMode': 'BOAT',
         'availableKg': 23,
@@ -1082,6 +1091,81 @@ void main() {
       await settle(tester);
 
       expect(await store.read(FormDraftKind.trip), isNull);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('trajet créé, option « achats en ligne » en route : la croix '
+        'n\'offre pas de garder un brouillon déjà publié', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      setShoppingAccountFlag(true);
+      addTearDown(resetShoppingFlagForTest);
+      final fakes = registerShoppingOptionFakes();
+      addTearDown(() => getIt.unregister<ShoppingOptionDraftCubit>());
+      when(
+        () => fakes.shopping.lastTripOption(),
+      ).thenAnswer((_) async => readyShoppingOption);
+      final answer = Completer<TripShoppingOption>();
+      when(
+        () => fakes.shopping.saveTripOption(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      final states = StreamController<AnnouncementState>.broadcast();
+      addTearDown(states.close);
+      getIt.unregister<AnnouncementBloc>();
+      final bloc = MockAnnouncementBloc();
+      whenListen(bloc, states.stream, initialState: AnnouncementInitial());
+      getIt
+        ..registerFactory<AnnouncementBloc>(() => bloc)
+        ..registerFactoryParam<TripSeriesCubit, AnnouncementModel, void>(
+          (a, _) => TripSeriesCubit(
+            a,
+            _MockAnnouncements(),
+            _MockTemplates(),
+            analytics,
+          ),
+        );
+      addTearDown(() => getIt.unregister<TripSeriesCubit>());
+
+      await pumpScreen(tester);
+      cubitOf(tester)
+        ..restore(completeWizardData(), TripWizardStep.summary)
+        // Saisie modifiée : la croix demanderait quoi en faire.
+        ..update((d) => d.copyWith(pricePerKg: 9.5));
+      await settle(tester);
+      states.add(
+        AnnouncementCreated(
+          AnnouncementModel(
+            id: 'a1',
+            travelerId: 't1',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            departureDate: DateTime(2030, 6, 19),
+            availableKg: 23,
+            totalKg: 23,
+            pricePerKg: 8,
+            status: 'ACTIVE',
+            transportMode: TransportMode.plane,
+            createdAt: DateTime(2030),
+            updatedAt: DateTime(2030),
+          ),
+        ),
+      );
+      await settle(tester);
+      final publish = tester.widget<DonyButton>(
+        find.byKey(const Key('summary-publish-open')),
+      );
+      expect(publish.isLoading, isTrue);
+      expect(find.byType(DonySuccessScreen), findsNothing);
+
+      await tester.tap(find.byTooltip('Fermer'));
+      await settle(tester);
+      await settle(tester);
+      expect(find.byType(CreateTripWizardScreen), findsOneWidget);
+      expect(find.text('Continuer la saisie'), findsNothing);
+
+      answer.complete(readyShoppingOption);
+      await settle(tester);
+      await settle(tester);
+      expect(find.byType(DonySuccessScreen), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
 

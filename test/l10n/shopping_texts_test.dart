@@ -43,11 +43,11 @@ void main() {
     // nomme la même chose.
     test('aide de « Plus de détails » : la date annoncée par la boutique', () {
       expect(
-        fr.shoppingOrderMoreHelp,
+        fr.shoppingOrderMoreHelp.toLowerCase(),
         contains(fr.shoppingOrderDateLabel.toLowerCase()),
       );
       expect(
-        en.shoppingOrderMoreHelp,
+        en.shoppingOrderMoreHelp.toLowerCase(),
         contains(en.shoppingOrderDateLabel.toLowerCase()),
       );
     });

@@ -189,6 +189,8 @@ class BidLabeledInput extends StatelessWidget {
     required this.focusNode,
     required this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
+    this.maxLines = 1,
+    this.maxLength,
   });
 
   final Key fieldKey;
@@ -198,6 +200,33 @@ class BidLabeledInput extends StatelessWidget {
   final FocusNode focusNode;
   final TextInputType keyboardType;
   final TextCapitalization textCapitalization;
+
+  /// Le champ commence sur une ligne et grandit jusque-là.
+  final int maxLines;
+
+  /// Nombre de caractères au plus ; le compteur n'apparaît que près de la fin.
+  final int? maxLength;
+
+  /// Part de [maxLength] à partir de laquelle le compteur s'affiche.
+  static const double _counterFrom = 0.85;
+
+  static Widget? _counter(
+    BuildContext context, {
+    required int currentLength,
+    required int? maxLength,
+    required bool isFocused,
+  }) {
+    if (maxLength == null || currentLength < maxLength * _counterFrom) {
+      return null;
+    }
+    return Text(
+      '$currentLength/$maxLength',
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +275,13 @@ class BidLabeledInput extends StatelessWidget {
                     focusNode: focusNode,
                     keyboardType: keyboardType,
                     textCapitalization: textCapitalization,
-                    textInputAction: TextInputAction.next,
+                    textInputAction: maxLines == 1
+                        ? TextInputAction.next
+                        : TextInputAction.newline,
+                    minLines: 1,
+                    maxLines: maxLines,
+                    maxLength: maxLength,
+                    buildCounter: maxLength == null ? null : _counter,
                     style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                     decoration: InputDecoration(
                       isDense: true,

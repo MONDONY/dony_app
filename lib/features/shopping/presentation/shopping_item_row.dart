@@ -13,11 +13,11 @@ import 'package:flutter/material.dart';
 /// absente pour 1 sans précisions), prix dans la devise du lecteur
 /// (`shoppingPriceLabel`, deux lignes au plus ; « Prix non lu » sans prix),
 /// « Voir l'article » avec [onOpen] et « Retirer » avec [onRemove]. Sert à
-/// « Ma sélection », à « Dans votre sélection » (on y retire) et à « En
+/// « Ma liste », à « Dans votre liste » (on y retire) et à « En
 /// cours » de la vitrine (on y ouvre l'article).
 ///
 /// Avec [onEdit], toute la ligne hors « Retirer » est touchable (feuille de
-/// précisions de « Ma sélection »), annoncée comme un bouton « Modifier les
+/// précisions de « Ma liste »), annoncée comme un bouton « Modifier les
 /// précisions » au lecteur d'écran.
 ///
 /// Clés : `[keyPrefix]-item-<localId>` pour la ligne,
@@ -74,7 +74,7 @@ class ShoppingItemRow extends StatelessWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        _Thumbnail(path: item.localImagePath, size: _thumb),
+        ShoppingLocalThumbnail(path: item.localImagePath, size: _thumb),
         const SizedBox(width: DonySpacing.md),
         Expanded(
           child: Column(
@@ -269,8 +269,12 @@ class ShoppingMoreItemsLink extends StatelessWidget {
 
 /// Vignette de l'image gardée sur le téléphone, ou une icône sans image
 /// (jamais téléchargée, ou déjà effacée).
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.path, required this.size});
+class ShoppingLocalThumbnail extends StatelessWidget {
+  const ShoppingLocalThumbnail({
+    super.key,
+    required this.path,
+    required this.size,
+  });
 
   final String? path;
   final double size;

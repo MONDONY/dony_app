@@ -131,7 +131,7 @@ void main() {
 
     test(
       'productPage : faux avant l ouverture, suit la page affichée (accueil, '
-      'panier et caisse grisent « Ajouter à ma sélection »)',
+      'panier et caisse grisent « Ajouter »)',
       () {
         final c = cubit();
         expect(c.state.productPage, isFalse);
@@ -372,5 +372,46 @@ void main() {
         ..helpOpened(),
       returnsNormally,
     );
+  });
+
+  group('page de paiement', () {
+    final checkout = Uri.parse('https://www.zara.com/fr/checkout?s=secret');
+    final article = Uri.parse('https://www.zara.com/fr/robe-p1.html');
+
+    ShoppingSiteCubit opened() =>
+        cubit()
+          ..opened(merchantCode: 'zara', startUrl: _zara, withParcel: false);
+
+    test('suit l’adresse affichée, même sans nouveau chargement', () {
+      final c = opened();
+      expect(c.state.paymentPage, isFalse);
+      c.pageShown(checkout);
+      expect(c.state.paymentPage, isTrue);
+      c.pageShown(article);
+      expect(c.state.paymentPage, isFalse);
+    });
+
+    test('alerte une seule fois par ouverture du site, mesurée', () {
+      final c = opened()..pageShown(checkout);
+      expect(c.takePayGuard(), isTrue);
+      expect(c.takePayGuard(), isFalse);
+      final events = emitted(AnalyticsEvents.shoppingPayGuardShown);
+      expect(events, [
+        {'merchant': 'zara'},
+      ]);
+      expectNoUrl(events.single);
+    });
+
+    test('le choix est mesuré, fermeture au geste comprise', () {
+      opened()
+        ..payGuardAnswered(ShoppingPayGuardChoice.findTraveler)
+        ..payGuardAnswered(ShoppingPayGuardChoice.makeList)
+        ..payGuardAnswered(ShoppingPayGuardChoice.payAnyway)
+        ..payGuardAnswered(null);
+      expect(
+        emitted(AnalyticsEvents.shoppingPayGuardChoice).map((e) => e['choice']),
+        ['find_traveler', 'make_list', 'pay_anyway', 'dismissed'],
+      );
+    });
   });
 }

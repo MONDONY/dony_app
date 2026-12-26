@@ -7,6 +7,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_analytics.dart';
+import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,7 @@ class ShoppingSiteCardState extends Equatable {
     this.expectParcel = false,
     this.collapsed = true,
     this.ordering = false,
+    this.noParcelToOrder = false,
   });
 
   final ShoppingSiteCardView view;
@@ -65,8 +67,15 @@ class ShoppingSiteCardState extends Equatable {
   final bool collapsed;
 
   /// Feuille de commande ouverte (ou son résultat en cours de traitement) :
-  /// un second appui sur « J'ai passé commande » n'ouvre rien.
+  /// un second appui sur « C'est commandé » n'ouvre rien.
   final bool ordering;
+
+  /// Les colis ont bien été lus et aucun ne peut recevoir une commande de
+  /// cette boutique : aucun voyageur n'a donné son adresse pour elle. Faux
+  /// quand on ne sait pas (lecture en échec), et quand un colis déjà commandé
+  /// accepte encore une commande (l'adresse est alors connue) : l'alerte
+  /// « Attendez avant de payer » ne s'ouvre jamais sur un doute.
+  final bool noParcelToOrder;
 
   /// Numéro de l'état (1, 2, 3), `null` pendant la lecture.
   int? get number => switch (view) {
@@ -89,6 +98,7 @@ class ShoppingSiteCardState extends Equatable {
     BidModel? Function()? selected,
     bool? collapsed,
     bool? ordering,
+    bool? noParcelToOrder,
   }) => ShoppingSiteCardState(
     view: view ?? this.view,
     parcels: parcels ?? this.parcels,
@@ -97,6 +107,7 @@ class ShoppingSiteCardState extends Equatable {
     expectParcel: expectParcel,
     collapsed: collapsed ?? this.collapsed,
     ordering: ordering ?? this.ordering,
+    noParcelToOrder: noParcelToOrder ?? this.noParcelToOrder,
   );
 
   @override
@@ -108,6 +119,7 @@ class ShoppingSiteCardState extends Equatable {
     expectParcel,
     collapsed,
     ordering,
+    noParcelToOrder,
   ];
 
   /// Jamais la fiche : elle porte l'adresse et le nom sur le colis.
@@ -122,7 +134,7 @@ class ShoppingSiteCardState extends Equatable {
 /// « achat en ligne » de l'expéditeur qui attendent leur commande, état 1
 /// (aucun : rien sous la page, « Trouver un voyageur » est dans « Ma
 /// sélection »), état 2 (un seul : son adresse de
-/// livraison et « J'ai passé commande ») ou état 3 (plusieurs : choix du
+/// livraison et « C'est commandé ») ou état 3 (plusieurs : choix du
 /// colis).
 ///
 /// Sur le site d'une boutique de la vitrine, seuls les colis de cette
@@ -152,7 +164,9 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
     this._bids,
     this._analytics, {
     required bool Function() hasRealSession,
+    DateTime Function()? clock,
   }) : _hasRealSession = hasRealSession,
+       _clock = clock ?? DateTime.now,
        super(const ShoppingSiteCardState());
 
   final BidRepository _bids;
@@ -162,7 +176,20 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
   /// chargement (`FirebaseSessionProbe.hasRealSession`).
   final bool Function() _hasRealSession;
 
+  final DateTime Function() _clock;
+
   bool _loadStarted = false;
+
+  /// Colis demandé et boutique du site, donnés à [load].
+  String? _bidId;
+  String? _site;
+
+  /// Heure de la dernière liste lue.
+  DateTime? _listedAt;
+
+  /// Une liste plus vieille se relit avant d'affirmer qu'aucun voyageur n'a
+  /// donné son adresse.
+  static const _listFreshFor = Duration(seconds: 20);
 
   /// Dernier état mesuré : un même état n'est pas mesuré deux fois de suite.
   int? _loggedNumber;
@@ -181,27 +208,17 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
       _settle(const ShoppingSiteCardState(view: ShoppingSiteCardView.none));
       return;
     }
+    _bidId = bidId;
+    _site = _merchantKey(merchantCode);
     emit(ShoppingSiteCardState(expectParcel: bidId != null));
-    final List<BidModel> listed;
-    try {
-      listed = await _bids.getMyBidsFiltered(statuses: const {'ACCEPTED'});
-    } catch (e) {
-      _logFailure('list', e);
-      if (isClosed) return;
+    final listed = await _readList();
+    if (isClosed) return;
+    if (listed == null) {
       _settle(state.copyWith(view: ShoppingSiteCardView.none, parcels: []));
       return;
     }
-    if (isClosed) return;
-    final site = _merchantKey(merchantCode);
-    final parcels = listed
-        .where(
-          (b) =>
-              shoppingAwaitsOrder(b) &&
-              (b.id == bidId ||
-                  site == null ||
-                  _merchantKey(b.shopping?.merchantCode) == site),
-        )
-        .toList();
+    final parcels = _awaiting(listed);
+    if (!_hasOpenParcel(listed)) emit(state.copyWith(noParcelToOrder: true));
     await _show(
       parcels,
       preferred: bidId,
@@ -210,6 +227,53 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
       autoSingle: bidId == null || parcels.any((b) => b.id == bidId),
     );
   }
+
+  /// Avant l'alerte « Attendez avant de payer » : aucun voyageur n'a-t-il
+  /// vraiment donné son adresse pour cette boutique ? Une liste de plus de
+  /// 20 secondes est relue, un voyageur a pu accepter pendant la visite : son
+  /// colis s'affiche alors dans la carte. Faux aussi quand la relecture
+  /// échoue.
+  Future<bool> confirmNoParcelToOrder() async {
+    if (isClosed || !state.noParcelToOrder) return false;
+    final readAt = _listedAt;
+    if (readAt != null && _clock().difference(readAt) < _listFreshFor) {
+      return true;
+    }
+    final listed = await _readList();
+    if (isClosed || listed == null) return false;
+    if (!_hasOpenParcel(listed)) return true;
+    emit(state.copyWith(noParcelToOrder: false));
+    await _show(_awaiting(listed));
+    return false;
+  }
+
+  /// Colis acceptés de l'expéditeur, `null` si la lecture échoue (mesurée).
+  Future<List<BidModel>?> _readList() async {
+    try {
+      final listed = await _bids.getMyBidsFiltered(
+        statuses: const {'ACCEPTED'},
+      );
+      _listedAt = _clock();
+      return listed;
+    } catch (e) {
+      _logFailure('list', e);
+      return null;
+    }
+  }
+
+  /// Colis qui attendent leur commande sur ce site, plus celui demandé.
+  List<BidModel> _awaiting(List<BidModel> listed) => [
+    for (final b in listed)
+      if (shoppingAwaitsOrder(b) && (b.id == _bidId || _isOfSite(b))) b,
+  ];
+
+  /// Un colis de ce site accepte encore une commande, déjà commandé ou non :
+  /// le voyageur a donné son adresse.
+  bool _hasOpenParcel(List<BidModel> listed) =>
+      listed.any((b) => shoppingOrdersEditable(b) && _isOfSite(b));
+
+  bool _isOfSite(BidModel bid) =>
+      _site == null || _merchantKey(bid.shopping?.merchantCode) == _site;
 
   /// État 3 : le colis [bidId] est choisi, sa fiche est relue pour son
   /// adresse. Un colis dont la fiche ne se lit pas, ou qui n'attend plus sa
@@ -232,7 +296,7 @@ class ShoppingSiteCardCubit extends Cubit<ShoppingSiteCardState> {
     await _show(_without(bidId), autoSingle: false);
   }
 
-  /// « J'ai passé commande » : rend la fiche du colis choisi à passer à la
+  /// « C'est commandé » : rend la fiche du colis choisi à passer à la
   /// feuille de commande, ou `null` (feuille déjà ouverte, aucun colis
   /// choisi). La feuille ouverte est mesurée.
   BidModel? beginOrder() {

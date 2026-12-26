@@ -27,6 +27,7 @@ class ShoppingConfig {
     this.deferralMaxDays = 60,
     this.strayPickupDays = 30,
     this.cashAllowed = false,
+    this.logosEnabled = false,
   });
 
   const ShoppingConfig.off() : this(enabled: false);
@@ -47,6 +48,10 @@ class ShoppingConfig {
   /// proposée.
   final bool cashAllowed;
 
+  /// Logos des boutiques permis. Faux tant que le back ne l'annonce pas :
+  /// l'app écrit alors le nom seul. Se coupe côté back, sans nouvelle version.
+  final bool logosEnabled;
+
   @override
   bool operator ==(Object other) =>
       other is ShoppingConfig &&
@@ -54,7 +59,8 @@ class ShoppingConfig {
       other.minDaysBeforeDeparture == minDaysBeforeDeparture &&
       other.deferralMaxDays == deferralMaxDays &&
       other.strayPickupDays == strayPickupDays &&
-      other.cashAllowed == cashAllowed;
+      other.cashAllowed == cashAllowed &&
+      other.logosEnabled == logosEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -63,6 +69,7 @@ class ShoppingConfig {
     deferralMaxDays,
     strayPickupDays,
     cashAllowed,
+    logosEnabled,
   );
 }
 

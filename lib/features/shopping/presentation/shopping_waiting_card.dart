@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// Carte d'attente de la fiche d'un achat en ligne (étape 2) : « [Prénom]
-/// regarde votre panier », ce qui se passe ensuite (une notification à sa
+/// regarde votre liste », ce qui se passe ensuite (une notification à sa
 /// réponse), le rappel qu'aucun article n'est payé en attendant, le panier
 /// envoyé (vignette de la capture sur une clé de cache stable, lien du
 /// panier), puis deux sorties : « Trouver un autre voyageur » (mêmes

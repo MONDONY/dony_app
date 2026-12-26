@@ -52,6 +52,8 @@ const kReplaySensitivePathPrefixes = <String>[
   // carte bancaire saisie à la caisse. La vitrine (`/shopping`) reste
   // enregistrée.
   '/shopping/site',
+  // Réserver (nom et téléphone de qui récupère le colis, prix des articles).
+  '/shopping/proposer',
   // Invitation d'équipe (lien à usage unique, société, magasin) et
   // invitations reçues.
   '/invite',

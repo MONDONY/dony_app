@@ -104,8 +104,16 @@ int _matchingBrace(String text, int openIndex) {
 /// Clés dont l'anglais est volontairement identique au français.
 /// Toute nouvelle entrée doit être justifiée en commentaire.
 const _sameInBothLanguages = <String>{
+  'shoppingReserveTotal', // « Total » : même mot dans les deux langues
+  'shoppingParcelTabDiscussion', // « Discussion » : même mot dans les deux langues
+  'shoppingReserveTransport', // « Transport » : idem
+  'shoppingReserveMethodMobileMoney', // « Mobile Money » : nom du moyen
+  'shoppingReserveApprox', // « ≈ {amount} » : aucun mot
+  'shoppingRequestPayTotal', // « Transport » : même mot dans les deux langues
+  'wheelDurationMinutes', // « 45 minutes » : même mot dans les deux langues
   'shoppingStrayPhotosLabel', // « Photos » : même mot dans les deux langues
   'shoppingPriceApprox', // « ≈ {converted} ({original}) » : aucun mot
+  'shoppingDateFrom', // « {date}, {city} » : aucun mot
   'homeHubServiceShopping', // « Shopping » : le mot s'emploie tel quel en français
   'homeHubServiceAssistant', // « Assistant » : même mot dans les deux langues
   'tripPublishItemPriceExample', // « {label} · {price} » : article et montant seuls
@@ -194,6 +202,7 @@ const _sameInBothLanguages = <String>{
   'requestDescriptionLabel', // « Description » se dit pareil
   'requestPublicBudget', // « Budget » se dit pareil
   'requestCreatePriceUnitPerKilo', // « {symbol} / kg » : symbole et unité
+  'bidWizardKgPrice', // « {price} / kg » : montant et unité
   'requestPosterTileBudget', // « Budget » se dit pareil
   'requestPosterCaptionBudget', // gabarit identique, seuls {price} et {terms} varient
   'requestPublicZonesLabel', // « Zones » se dit pareil

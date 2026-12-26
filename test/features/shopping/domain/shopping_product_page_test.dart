@@ -436,7 +436,7 @@ void main() {
     ]);
   });
 
-  // Recette du 17/12 (FICHE-09) : « Ajouter à ma sélection » sur l'accueil de
+  // Recette du 17/12 (FICHE-09) : « Ajouter » sur l'accueil de
   // Zara ajoutait un article « ZARA France | Nouvelle Collection en ligne ».
   group('home page of a shop', () {
     const homes = [
@@ -520,6 +520,44 @@ void main() {
     });
   });
 
+  // Une page qui déclenche « Attendez avant de payer » ne doit jamais être lue
+  // par « Ajouter » (décision D1) : les deux règles ne peuvent pas diverger.
+  test('toute page de paiement est aussi une page jamais lue', () {
+    for (final u in [
+      'https://www.zara.com/fr/fr/shop/54613460109/shipping',
+      'https://www.zara.com/fr/fr/shop/54613460109/user/personal-data',
+      'https://www.amazon.fr/checkout/entry/cart',
+      'https://www.amazon.fr/checkout/p/p-403-1234567-1234567/address',
+      'https://www2.hm.com/fr_fr/checkout',
+      'https://boutique.exemple.fr/fr/commander/',
+      'https://boutique.exemple.fr/caisse.html',
+    ]) {
+      final page = Uri.parse(u);
+      expect(isShoppingPaymentPage(page), isTrue, reason: u);
+      expect(
+        shoppingPageRefusal(page),
+        ShoppingPageRefusal.sensitive,
+        reason: u,
+      );
+    }
+  });
+
+  test('panier mobile d’Amazon : jamais lu, sa fiche mobile si', () {
+    expect(
+      shoppingPageRefusal(
+        Uri.parse('https://www.amazon.fr/gp/aw/c?ref_=navm_hdr_cart'),
+      ),
+      ShoppingPageRefusal.sensitive,
+    );
+    for (final u in [
+      'https://www.amazon.fr/gp/aw/d/B0C1ABCD23',
+      // Un segment `c` ailleurs ne dit rien.
+      'https://boutique.exemple.fr/gp/aw/c/robe-fleurie-p-123456.html',
+    ]) {
+      expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
   test('allows product pages without a sensitive word', () {
     for (final u in [
       'https://www.zalando.fr/levis-501-original-jean-droit-le221n0ok-k11.html',
@@ -527,6 +565,63 @@ void main() {
       'https://fr.shein.com/Robe-a-fleurs-p-12345678.html',
     ]) {
       expect(isShoppingProductPageReadable(Uri.parse(u)), isTrue, reason: u);
+    }
+  });
+
+  test('page de paiement : oui pour la caisse, non pour le panier, la '
+      'connexion et le compte', () {
+    for (final url in [
+      'https://www.zalando.fr/checkout/confirm',
+      'https://www2.hm.com/fr_fr/checkout',
+      'https://www.amazon.fr/gp/buy/spc/handlers/display.html',
+      // Relevé dans l'app le 23/12 : entrée de la caisse, puis ses étapes.
+      'https://www.amazon.fr/checkout/entry/cart?proceedToCheckout=1',
+      'https://www.amazon.fr/checkout/p/p-403-1234567-1234567/address',
+      // Relevé dans l'app le 23/12 : « Indiquez les détails de livraison »,
+      // atteint sans compte. Ni « checkout » ni « paiement » dans l'adresse.
+      'https://www.zara.com/fr/fr/shop/54613460109/user/personal-data',
+      'https://www.zara.com/fr/fr/shop/54613460109/shipping',
+      'https://secure.asos.com/',
+      'https://CHECKOUT.shopify.com/c/123',
+      'https://boutique.exemple.fr/checkouts/cn/abc',
+      'https://boutique.exemple.fr/caisse.html',
+      'https://boutique.exemple.fr/paiement',
+      'https://boutique.exemple.fr/fr/commande',
+      'https://boutique.exemple.fr/commander/',
+      // Le panier est derrière, la caisse est ouverte.
+      'https://boutique.exemple.fr/cart/checkout',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isTrue, reason: url);
+    }
+    for (final url in [
+      'https://www.zara.com/fr/fr/shop/cart',
+      'https://www.zara.com/fr/fr/user/order',
+      'https://account.zara.com/login/two-step',
+      // `/shop/<nombre>` n'est la caisse que chez Zara.
+      'https://boutique.exemple.fr/shop/54613460109/robe-fleurie',
+      'https://www.asos.com/fr/bag',
+      'https://www.amazon.fr/ap/signin',
+      'https://www.amazon.fr/gp/aw/c?ref_=navm_hdr_cart',
+      'https://www.amazon.fr/dp/B0C1ABCD23',
+      'https://secure.asos.com/fr/identity/login',
+      // Panier de Magento, ou panier et connexion sur un hôte sécurisé.
+      'https://boutique.exemple.fr/checkout/cart/',
+      'https://boutique.exemple.fr/checkout/cart/index.html',
+      'https://secure.exemple.com/panier',
+      'https://secure.exemple.com/authentification',
+      'https://secure.exemple.com/fr/logon',
+      'https://secure.exemple.com/user/password',
+      'https://secure.exemple.com/mot-de-passe-oublie',
+      'https://www.zalando.fr/myaccount',
+      'https://boutique.exemple.fr/mon-compte/commande/123',
+      'https://www.zara.com/fr/fr/robe-p07827777.html',
+      'https://www.exemple.fr/checkout-shirt-p-12345.html',
+      'https://www.exemple.fr/buy-one-get-one',
+      'https://www.exemple.fr/suivi-commande',
+      'http://boutique.exemple.fr/checkout',
+      'about:blank',
+    ]) {
+      expect(isShoppingPaymentPage(Uri.parse(url)), isFalse, reason: url);
     }
   });
 }

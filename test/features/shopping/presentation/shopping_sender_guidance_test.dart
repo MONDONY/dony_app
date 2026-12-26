@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
+import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_bloc.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_event.dart';
 import 'package:dony/features/cancellation/bloc/cancellation_state.dart';
@@ -15,7 +16,10 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_he
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_event.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_state.dart';
+import 'package:dony/features/shopping/bloc/shopping_next_trip_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart';
 import 'package:dony/features/tracking/bloc/tracking_bloc.dart';
 import 'package:dony/features/tracking/bloc/tracking_event.dart';
 import 'package:dony/features/tracking/bloc/tracking_state.dart';
@@ -26,6 +30,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/reached_steps_recorder.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 
 class _MockTrackingBloc extends MockBloc<TrackingEvent, TrackingState>
@@ -43,6 +48,10 @@ class _MockConversationOpenBloc
 
 class _MockBidRepository extends Mock implements BidRepository {}
 
+class _MockShoppingRepository extends Mock implements ShoppingRepository {}
+
+class _MockAnalytics extends Mock implements AnalyticsService {}
+
 const _copyLine =
     'Collez chaque ligne dans le champ de même nom chez le marchand.';
 
@@ -53,6 +62,9 @@ void main() {
     await getIt.reset();
     getIt.registerFactory<ContactRevealBloc>(
       () => ContactRevealBloc(_MockBidRepository()),
+    );
+    getIt.registerFactory<ShoppingNextTripCubit>(
+      () => ShoppingNextTripCubit(_MockShoppingRepository(), _MockAnalytics()),
     );
   });
 
@@ -111,47 +123,28 @@ void main() {
   }
 
   Finder section(String name) => find.byKey(ValueKey<String>(name));
-  double top(WidgetTester tester, String name) =>
-      tester.getTopLeft(section(name)).dy;
+
+  /// Étape de l'en-tête, telle que le lecteur d'écran la lit.
+  void expectJourney(String text) =>
+      expect(find.bySemanticsLabel(text), findsOneWidget);
 
   group('fiche de l’expéditeur, achat en ligne', () {
-    testWidgets('étape 3 : en-tête en tête, rappel de commande, aide à la '
-        'copie dans « Livrer chez »', (tester) async {
-      await pump(tester, shoppingTestBid());
-
-      expect(find.text('Étape 3 sur 6'), findsOneWidget);
-      expect(find.text('Commandez chez le marchand'), findsOneWidget);
-      expect(top(tester, 'shopping-progress'), lessThan(top(tester, 'billet')));
-      expect(section('shopping-reminder'), findsOneWidget);
-      expect(top(tester, 'shopping-reminder'), lessThan(top(tester, 'billet')));
-      expect(find.text('Vous avez payé chez Zara ?'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('shopping-delivery-card')),
-          matching: find.text(_copyLine),
-        ),
-        findsOneWidget,
-      );
-      expect(section('shopping-waiting'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('étape 4 : « Commande enregistrée », plus de rappel', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+    testWidgets('achat reçu par le voyageur : mesuré une fois, relectures '
+        'comprises', (tester) async {
+      final steps = recordReachedSteps();
+      final bid = shoppingTestBid(
+        status: 'HANDED_OVER',
+        shopping: shoppingTestView(
+          state: ShoppingState.received,
+          orders: [shoppingTestOrder()],
         ),
       );
-      expect(find.text('Étape 4 sur 6'), findsOneWidget);
-      expect(find.text('Commande enregistrée'), findsOneWidget);
-      expect(section('shopping-reminder'), findsNothing);
-      expect(find.textContaining('Vous avez payé'), findsNothing);
+      await pump(tester, bid);
+      await pump(tester, bid);
+      expect(steps, ['agreed', 'booked', 'received']);
     });
 
-    testWidgets('étape 2 : carte d’attente, ni rappel ni adresse', (
+    testWidgets('en attente : carte d’attente, ni rappel ni adresse', (
       tester,
     ) async {
       await pump(
@@ -164,14 +157,14 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Étape 2 sur 6'), findsOneWidget);
+      expectJourney('Étape 2 sur 3 : Réserver');
       expect(section('shopping-waiting'), findsOneWidget);
       expect(find.text('En attente de Moussa'), findsOneWidget);
       expect(section('shopping-reminder'), findsNothing);
       expect(find.textContaining('Livrer chez'), findsNothing);
     });
 
-    testWidgets('mobile money accepté, à payer : étape 2 sans carte '
+    testWidgets('mobile money accepté, à payer : Réserver sans carte '
         'd’attente', (tester) async {
       await pump(
         tester,
@@ -181,55 +174,47 @@ void main() {
           shopping: shoppingTestView(receptionAddress: null),
         ),
       );
-      expect(find.text('Étape 2 sur 6'), findsOneWidget);
+      expectJourney('Étape 2 sur 3 : Réserver');
       // Le voyageur a déjà répondu : c'est à l'expéditeur de payer.
       expect(find.text('À vous de régler le transport'), findsOneWidget);
       expect(find.text('Le voyageur répond'), findsNothing);
       expect(section('shopping-waiting'), findsNothing);
     });
 
-    testWidgets('reçu par le voyageur : étape 5, plus d’aide à la copie', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.received,
-            orders: [shoppingTestOrder()],
-            reception: ShoppingReception(
-              receivedAt: DateTime(2026, 12, 14),
-              weightKg: 2,
-              conform: true,
+    testWidgets(
+      'reçu par le voyageur : étapes faites, plus d’aide à la copie',
+      (tester) async {
+        await pump(
+          tester,
+          shoppingTestBid(
+            shopping: shoppingTestView(
+              state: ShoppingState.received,
+              orders: [shoppingTestOrder()],
+              reception: ShoppingReception(
+                receivedAt: DateTime(2026, 12, 14),
+                weightKg: 2,
+                conform: true,
+              ),
             ),
           ),
-        ),
-      );
-      expect(find.text('Étape 5 sur 6'), findsOneWidget);
-      expect(find.text(_copyLine), findsNothing);
-    });
+        );
+        expectJourney('Les 3 étapes sont faites');
+        expect(find.text(_copyLine), findsNothing);
+      },
+    );
 
-    testWidgets('colis reporté : « Reporté » dans l’en-tête', (tester) async {
-      await pump(
-        tester,
-        shoppingTestBid(
-          shopping: shoppingTestView(
-            state: ShoppingState.deferred,
-            orders: [shoppingTestOrder()],
+    test('colis reporté sans commande : aucun « Commander chez »', () {
+      expect(
+        ShoppingSenderFooter.shows(
+          shoppingTestBid(
+            shopping: shoppingTestView(state: ShoppingState.deferred),
           ),
         ),
-      );
-      expect(find.text('Étape 4 sur 6'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: section('shopping-progress'),
-          matching: find.text('Reporté'),
-        ),
-        findsOneWidget,
+        isFalse,
       );
     });
 
-    testWidgets('colis reporté sans commande : étape 3 comme la frise, '
+    testWidgets('colis reporté sans commande : Commander, '
         '« Reporté », pas de rappel', (tester) async {
       await pump(
         tester,
@@ -237,7 +222,7 @@ void main() {
           shopping: shoppingTestView(state: ShoppingState.deferred),
         ),
       );
-      expect(find.text('Étape 3 sur 6'), findsOneWidget);
+      expectJourney('Étape 3 sur 3 : Commander');
       expect(
         find.descendant(
           of: section('shopping-progress'),
@@ -248,7 +233,7 @@ void main() {
       expect(section('shopping-reminder'), findsNothing);
     });
 
-    testWidgets('problème signalé sans commande : étape 4, jamais « Commandez '
+    testWidgets('problème signalé sans commande : jamais « Commandez '
         'chez le marchand »', (tester) async {
       await pump(
         tester,
@@ -264,30 +249,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Étape 4 sur 6'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: section('shopping-progress'),
-          matching: find.text('Problème signalé'),
-        ),
-        findsOneWidget,
-      );
+      expectJourney('Étape 3 sur 3 : Commander');
+      expect(find.text('Problème signalé'), findsWidgets);
       expect(find.text('Commandez chez le marchand'), findsNothing);
       expect(section('shopping-reminder'), findsNothing);
-    });
-
-    testWidgets('en route : « vers votre destinataire », « vers vous » si '
-        'l’expéditeur reçoit lui-même', (tester) async {
-      await pump(tester, shoppingTestBid(status: 'IN_TRANSIT'));
-      expect(find.text('Étape 6 sur 6'), findsOneWidget);
-      expect(find.text('En route vers votre destinataire'), findsOneWidget);
-      expect(find.text('En route vers vous'), findsNothing);
-
-      await pump(
-        tester,
-        shoppingTestBid(status: 'IN_TRANSIT', recipientIsSender: true),
-      );
-      expect(find.text('En route vers vous'), findsOneWidget);
     });
 
     for (final status in ['ARRIVED', 'COMPLETED', 'DELIVERED']) {
@@ -295,7 +260,6 @@ void main() {
         tester,
       ) async {
         await pump(tester, shoppingTestBid(status: status));
-        expect(find.textContaining('Étape'), findsNothing);
         expect(section('shopping-progress'), findsNothing);
         expect(find.text('En route vers vous'), findsNothing);
       });
@@ -303,7 +267,6 @@ void main() {
 
     testWidgets('annulé : aucun en-tête', (tester) async {
       await pump(tester, shoppingTestBid(status: 'CANCELLED'));
-      expect(find.textContaining('Étape'), findsNothing);
       expect(section('shopping-progress'), findsNothing);
     });
   });
@@ -321,7 +284,6 @@ void main() {
             withShopping: false,
           ),
         );
-        expect(find.textContaining('Étape'), findsNothing);
         expect(section('shopping-progress'), findsNothing);
         expect(section('shopping-waiting'), findsNothing);
         expect(section('shopping-reminder'), findsNothing);

@@ -3,7 +3,6 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show firstNameOf;
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/presentation/shopping_entry_gate.dart';
 import 'package:dony/features/shopping/presentation/shopping_find_another_button.dart';
@@ -12,12 +11,11 @@ import 'package:flutter/material.dart';
 
 /// Achat en ligne que le voyageur n'a pas pris, vu par l'expéditeur : rien n'a
 /// été payé chez le marchand ni commandé, et « Trouver un autre voyageur »
-/// rouvre « Voyageurs pour votre commande » avec les mêmes articles
+/// rouvre « Choisir un voyageur » avec les mêmes articles
 /// ([ShoppingFindAnotherButton]).
 ///
-/// Fiche du colis refusé ([ofBid], avec le titre « Moussa ne peut pas
-/// recevoir votre colis. ») ; discussion fermée ([showTitle] faux : le
-/// bandeau de clôture du fil dit déjà ce qui s'est passé).
+/// Fiche du colis refusé ([ofBid]). Une demande fermée pendant la discussion a
+/// son propre écran (`ShoppingRequestView`).
 ///
 /// L'avis s'affiche toujours (données de l'achat) ; seul le bouton, point
 /// d'entrée d'un nouvel achat, suit la visibilité du Shopping pour ce compte
@@ -30,7 +28,6 @@ class ShoppingRefusedNotice extends StatelessWidget {
     this.merchantCode,
     this.merchantName,
     this.travelerName,
-    this.showTitle = true,
   });
 
   factory ShoppingRefusedNotice.ofBid(BidModel bid, {Key? key}) =>
@@ -43,18 +40,6 @@ class ShoppingRefusedNotice extends StatelessWidget {
         travelerName: bid.travelerName,
       );
 
-  /// Discussion fermée : sans titre, le bandeau du fil dit déjà l'issue.
-  factory ShoppingRefusedNotice.ofNegotiation(
-    BidNegotiation negotiation, {
-    Key? key,
-  }) => ShoppingRefusedNotice(
-    key: key,
-    parcelId: negotiation.bidId,
-    items: negotiation.shoppingItems,
-    merchantName: negotiation.shoppingMerchantName,
-    showTitle: false,
-  );
-
   /// Statuts sûrs : le voyageur n'a jamais accepté, l'expéditeur n'a donc pas
   /// vu l'adresse et n'a rien pu commander. Jamais après un accord
   /// (`CANCELLED`, `DISPUTED`, `PARCEL_REFUSED`…) : depuis la règle du 12/12,
@@ -65,20 +50,12 @@ class ShoppingRefusedNotice extends StatelessWidget {
   static bool showsFor(BidModel bid) =>
       bid.isShopping && refusedBeforeAgreement.contains(bid.status);
 
-  /// Discussion d'un achat en ligne fermée avant tout accord (refus,
-  /// annulation ou expiration de la négociation), vue par l'expéditeur.
-  static bool showsForNegotiation(BidNegotiation negotiation) =>
-      negotiation.isShopping &&
-      !negotiation.isTravelerView &&
-      refusedBeforeAgreement.contains(negotiation.status);
-
   /// Colis refusé et ses articles, repris par « Trouver un autre voyageur ».
   final String parcelId;
   final List<ShoppingItem> items;
   final String? merchantCode;
   final String? merchantName;
   final String? travelerName;
-  final bool showTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -116,14 +93,6 @@ class ShoppingRefusedNotice extends StatelessWidget {
         ],
       ),
     );
-    if (!showTitle) {
-      return Column(
-        key: const Key('shopping-refused-notice'),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [nothingPaid, findAnother(DonySpacing.md)],
-      );
-    }
     final name = firstNameOf(travelerName);
     return Container(
       key: const Key('shopping-refused-notice'),

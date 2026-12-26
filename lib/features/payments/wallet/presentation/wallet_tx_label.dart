@@ -24,6 +24,7 @@ String walletTxLabel(AppLocalizations l, WalletTransactionModel tx) =>
       l.walletTxTypeSupplementCommissionRefund,
       'REFUND' || 'SELF_REFUND_OUT' => l.walletTxTypeRefund, // i18n-ignore
       'REFERRAL_REWARD' => l.walletTxTypeReferral, // i18n-ignore
+      'WHEEL_REWARD' => l.walletTxTypeWheel, // i18n-ignore
       'TOP_UP_CODE' => l.walletTxTypeTopUpCode, // i18n-ignore
       'ADMIN_CREDIT' => l.walletTxTypeAdminCredit, // i18n-ignore
       'ADMIN_DEBIT' => l.walletTxTypeAdminDebit, // i18n-ignore

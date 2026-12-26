@@ -97,6 +97,44 @@ void main() {
       ],
     );
 
+    for (final code in ['promo-expired', 'promo-not-owner']) {
+      blocTest<BidBloc, BidState>(
+        'checkout refusé sur $code → BidPromoError, le code envoyé est celui '
+        'du devis',
+        build: () {
+          when(
+            () => mockRepo.checkoutBid(
+              parcelValue: any(named: 'parcelValue'),
+              customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+              announcementId: any(named: 'announcementId'),
+              weightKg: any(named: 'weightKg'),
+              description: any(named: 'description'),
+              contentCategory: any(named: 'contentCategory'),
+              promoCode: 'WELCOME10',
+            ),
+          ).thenThrow(ServerException('refus', code));
+          return buildBloc();
+        },
+        act: (bloc) => bloc.add(
+          BidCheckoutRequested(
+            parcelValue: 120,
+            customsRiskAcknowledged: false,
+            announcementId: 'ann-001',
+            weightKg: 5.0,
+            description: 'Vêtements',
+            contentCategory: 'CLOTHING',
+            promoCode: 'WELCOME10',
+          ),
+        ),
+        expect: () => [
+          isA<BidLoading>(),
+          predicate<BidState>(
+            (s) => s is BidPromoError && s.error.code == code,
+          ),
+        ],
+      );
+    }
+
     blocTest<BidBloc, BidState>(
       'checkout avec gridItems → [Loading, BidCheckoutReady]',
       build: () {
@@ -1184,6 +1222,30 @@ void main() {
         isA<BidLoading>(),
         predicate<BidState>(
           (s) => s is BidCancelled && s.bid.status == 'CANCELLED',
+        ),
+      ],
+    );
+
+    blocTest<BidBloc, BidState>(
+      'annulation sans frais : le trajet montré part avec la demande',
+      build: () {
+        when(
+          () => mockRepo.cancelBid('bid-001', shownTripId: 'ann-1'),
+        ).thenThrow(
+          const ConflictException(
+            'déplacé',
+            code: 'shopping-moved-to-next-trip',
+          ),
+        );
+        return buildBloc();
+      },
+      act: (bloc) => bloc.add(
+        BidCancelRequested('bid-001', actor: 'sender', shownTripId: 'ann-1'),
+      ),
+      expect: () => [
+        isA<BidLoading>(),
+        predicate<BidState>(
+          (s) => s is BidError && s.error.code == 'shopping-moved-to-next-trip',
         ),
       ],
     );

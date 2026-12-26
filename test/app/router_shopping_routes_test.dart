@@ -6,9 +6,12 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
+import 'package:dony/features/matching/bloc/trip_mobile_money_networks_cubit.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_negotiation_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_departures_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_home_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
@@ -24,7 +27,7 @@ import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_home_screen.dart';
-import 'package:dony/features/shopping/presentation/shopping_proposal_screen.dart';
+import 'package:dony/features/shopping/presentation/shopping_reserve_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_site_screen.dart';
 import 'package:dony/features/shopping/presentation/shopping_trips_screen.dart';
@@ -36,6 +39,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../helpers/fake_web_view_platform.dart';
+import '../helpers/shopping_departures_test_helpers.dart';
 import '../helpers/shopping_selection_test_doubles.dart';
 
 class _MockAnalytics extends Mock implements AnalyticsService {}
@@ -47,6 +51,9 @@ class _MockBidRepository extends Mock implements BidRepository {}
 class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockAnnouncementRepository extends Mock
+    implements AnnouncementRepository {}
 
 class _MockNegotiationRepository extends Mock
     implements BidNegotiationRepository {}
@@ -251,6 +258,9 @@ void main() {
         ..registerFactory<ShoppingMerchantsCubit>(
           () => ShoppingMerchantsCubit(repository),
         )
+        ..registerFactory<ShoppingDeparturesCubit>(
+          () => SeededDeparturesCubit(_MockShoppingRepository(), analytics),
+        )
         ..registerFactory<ShoppingHomeCubit>(() => ShoppingHomeCubit(analytics))
         ..registerFactory<ShoppingSiteCubit>(
           () => ShoppingSiteCubit(analytics, ShoppingSiteBannerMemory()),
@@ -262,15 +272,19 @@ void main() {
             hasRealSession: () => true,
           ),
         )
-        // Drapeau allumé : la barre « Ajouter à ma sélection » lit ce cubit.
+        // Drapeau allumé : la barre « Ajouter » lit ce cubit.
         ..registerFactory<ShoppingSelectionCubit>(
           () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
         )
-        // « Voyageurs pour votre commande » : aucun trajet, pays du profil.
+        // « Choisir un voyageur » : aucun trajet, pays du profil.
         ..registerFactory<ShoppingTripsCubit>(
           () => ShoppingTripsCubit(shopping, auth, analytics),
         )
-        // « Proposer ma commande » : rien n'est envoyé dans ces tests.
+        // « Réserver » : rien n'est envoyé dans ces tests.
+        ..registerSingleton<AnalyticsService>(analytics)
+        ..registerFactory<TripMobileMoneyNetworksCubit>(
+          () => TripMobileMoneyNetworksCubit(_MockAnnouncementRepository()),
+        )
         ..registerFactory<ShoppingProposalCubit>(
           () => ShoppingProposalCubit(
             _MockNegotiationRepository(),
@@ -382,11 +396,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('En cours'), findsOneWidget);
 
-      final resume = find.byKey(const Key('shopping-ongoing-resume-zara'));
-      await tester.ensureVisible(resume);
-      await tester.tap(resume);
-      await settleSite(tester);
+      // La boutique se rouvre depuis « Ma liste », que la ligne ouvre.
+      Future<void> resume() async {
+        final list = find.byKey(const Key('shopping-ongoing-selection-zara'));
+        await tester.ensureVisible(list);
+        await tester.tap(list);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('shopping-selection-resume')));
+        await settleSite(tester);
+      }
 
+      await resume();
       expect(find.byType(ShoppingSiteScreen), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
@@ -396,10 +416,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('En cours'), findsOneWidget);
 
-      // Le retour est vu : le bouton sert encore.
-      await tester.ensureVisible(resume);
-      await tester.tap(resume);
-      await settleSite(tester);
+      // Le retour est vu : la ligne sert encore.
+      await resume();
       expect(find.byType(ShoppingSiteScreen), findsOneWidget);
     });
 
@@ -496,7 +514,7 @@ void main() {
             .merchantCode,
         'shein',
       );
-      expect(find.text('Ma sélection'), findsNothing);
+      expect(find.text('Ma liste'), findsNothing);
       expect(depth(), before);
       expect(ShoppingSelectionStore.items.map((i) => i.localId), ['z1']);
       expect(FakeWebViewPlatform.loadedUrls.last.host, 'fr.shein.com');
@@ -560,7 +578,7 @@ void main() {
       }
 
       expect(find.byType(ShoppingTripsScreen), findsOneWidget);
-      expect(find.text('Voyageurs pour votre commande'), findsOneWidget);
+      expect(find.text('Choisir un voyageur'), findsOneWidget);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingTripsRoute,
@@ -575,7 +593,7 @@ void main() {
       router.go(kShoppingProposalRoute);
       await tester.pumpAndSettle();
 
-      expect(find.byType(ShoppingProposalScreen), findsNothing);
+      expect(find.byType(ShoppingReserveScreen), findsNothing);
       expect(find.byType(ShoppingHomeScreen), findsOneWidget);
     });
 
@@ -586,7 +604,7 @@ void main() {
       router.go(kShoppingProposalRoute, extra: _proposalArgs());
       await tester.pumpAndSettle();
 
-      expect(find.byType(ShoppingProposalScreen), findsNothing);
+      expect(find.byType(ShoppingReserveScreen), findsNothing);
       expect(visited, ['/home']);
     });
 
@@ -597,8 +615,8 @@ void main() {
       router.go(kShoppingProposalRoute, extra: _proposalArgs());
       await tester.pumpAndSettle();
 
-      expect(find.byType(ShoppingProposalScreen), findsOneWidget);
-      expect(find.text('Proposer ma commande'), findsOneWidget);
+      expect(find.byType(ShoppingReserveScreen), findsOneWidget);
+      expect(find.text('Réserver ce voyageur'), findsWidgets);
       expect(
         router.routerDelegate.currentConfiguration.uri.toString(),
         kShoppingProposalRoute,
@@ -661,12 +679,12 @@ void main() {
         router.go(kShoppingProposalRoute, extra: _proposalArgs());
         await tester.pumpAndSettle();
 
-        expect(find.byType(ShoppingProposalScreen), findsNothing);
+        expect(find.byType(ShoppingReserveScreen), findsNothing);
         expect(visited, ['/home']);
       });
 
       testWidgets('« Commander chez » d un colis déjà créé : le site s ouvre '
-          'quand même, sans « Ma sélection »', (tester) async {
+          'quand même, sans « Ma liste »', (tester) async {
         final router = await pump(tester, '/host');
         router.go(
           kShoppingSiteRoute,

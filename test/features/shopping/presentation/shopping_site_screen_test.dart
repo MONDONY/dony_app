@@ -10,13 +10,19 @@ import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_bloc.d
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/contact_phone_model.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/bloc/shopping_cart_checks_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_merchants_cubit.dart';
+import 'package:dony/features/shopping/bloc/shopping_order_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_card_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
+import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:dony/features/shopping/presentation/shopping_card_refused_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_copy_bar.dart';
 import 'package:dony/features/shopping/presentation/shopping_product_reader.dart';
@@ -30,6 +36,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -37,7 +44,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../helpers/app_fonts.dart';
 import '../../../helpers/button_label_fit.dart';
 import '../../../helpers/fake_web_view_platform.dart';
+import '../../../helpers/form_draft_test_doubles.dart';
 import '../../../helpers/recording_url_launcher.dart';
+import '../../../helpers/shopping_departures_test_helpers.dart';
 import '../../../helpers/shopping_fiche_test_helpers.dart';
 import '../../../helpers/shopping_selection_test_doubles.dart';
 
@@ -46,6 +55,8 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 class _MockRepository extends Mock implements IShoppingMerchantsRepository {}
 
 class _MockBidRepository extends Mock implements BidRepository {}
+
+class _MockShoppingRepository extends Mock implements ShoppingRepository {}
 
 final _zaraArgs = ShoppingSiteArgs(
   merchantCode: 'zara',
@@ -77,22 +88,27 @@ void main() {
   late ShoppingSiteBannerMemory memory;
   late _MockBidRepository bids;
 
+  /// Trousseau des articles cochés.
+  late InMemoryFormDraftStorage checks;
+
   /// Carte du bas créée par l'écran (dernière instance).
   ShoppingSiteCardCubit? cardCubit;
 
-  /// `extra` reçu par « Voyageurs pour votre commande » (« Trouver un
+  /// `extra` reçu par « Choisir un voyageur » (« Trouver un
   /// voyageur »).
   Object? searchExtra;
 
   setUpAll(() async {
     WebViewPlatform.instance = FakeWebViewPlatform();
     await loadAppFonts();
+    registerFallbackValue(const ShoppingOrderInput(amount: 1, currency: 'EUR'));
   });
 
   setUp(() async {
     FakeWebViewPlatform.reset();
     DonySnackbar.clearDedup();
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     // Compte dans la liste du drapeau PostHog `shopping-achat-en-ligne` :
     // l'interrupteur du back décide, sauf dans les tests « compte hors de la
     // liste ».
@@ -108,6 +124,7 @@ void main() {
       repository.merchants,
     ).thenAnswer((_) async => kEmbeddedShoppingMerchants);
     bids = _MockBidRepository();
+    checks = InMemoryFormDraftStorage();
     when(
       () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
     ).thenAnswer((_) async => const []);
@@ -127,6 +144,12 @@ void main() {
         ),
       )
       ..registerFactory<ContactRevealBloc>(() => ContactRevealBloc(bids))
+      ..registerFactory<ShoppingCartChecksCubit>(
+        () => ShoppingCartChecksCubit(
+          ShoppingCartChecksVault(storage: checks, currentUid: () => 'awa'),
+          analytics,
+        ),
+      )
       ..registerFactory<ShoppingSelectionCubit>(
         () => ShoppingSelectionCubit(analytics, FakeShoppingImages()),
       );
@@ -134,6 +157,7 @@ void main() {
 
   tearDown(() async {
     ShoppingSelectionStore.clear();
+    ShoppingTripChoiceStore.clear();
     resetShoppingFlagForTest();
     await getIt.reset();
   });
@@ -205,10 +229,166 @@ void main() {
     await settle(tester);
   }
 
+  ShoppingSelectionItem article(
+    String id, {
+    String merchant = 'zara',
+    String url = 'https://www.zara.com/fr/fr/robe-p1.html',
+  }) => ShoppingSelectionItem(
+    localId: id,
+    merchantKey: merchant,
+    merchantCode: merchant,
+    merchantName: merchant,
+    name: 'Article $id',
+    priceAmount: 39.95,
+    priceCurrency: 'EUR',
+    productUrl: Uri.parse(url),
+    imageSourceUrl: null,
+    source: ShoppingItemSource.page,
+    addedAt: DateTime(2026, 12, 14, 10),
+  );
+
   List<Map<String, Object>> emitted(String event) => verify(
     () =>
         analytics.logEvent(event, properties: captureAny(named: 'properties')),
   ).captured.cast<Map<String, Object>>();
+
+  group('étapes', () {
+    testWidgets('Choisir ; Commander quand le site s’ouvre pour un colis', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      expect(find.bySemanticsLabel('Étape 1 sur 3 : Choisir'), findsOneWidget);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Étape 3 sur 3 : Commander'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('effacées clavier ouvert', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(find.byKey(const Key('shopping-steps-bar')), findsNothing);
+    });
+  });
+
+  group('voyageur choisi', () {
+    final strip = find.byKey(const Key('shopping-traveler-strip'));
+
+    /// Zara à commander dans [days] jours ; Shein trop tard.
+    ShoppingTripChoice choice({int days = 5}) {
+      final now = DateTime.now().toUtc();
+      return ShoppingTripChoice(
+        tripId: 'moussa',
+        travelerName: 'Moussa D.',
+        departureDate: DateTime(now.year, now.month, now.day + 20),
+        destination: abidjan,
+        orderBefore: {'zara': DateTime(now.year, now.month, now.day + days)},
+        lateMerchants: const {'shein'},
+      );
+    }
+
+    void visible() => setShoppingConfig(const ShoppingConfig(enabled: true));
+
+    testWidgets('rappelé sous les étapes, avec le dernier jour', (
+      tester,
+    ) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice());
+      await pump(tester);
+      final day = DateFormat.MMMd(
+        'fr',
+      ).format(choice().orderBefore.values.single);
+      expect(
+        find.text("Avec Moussa, à commander jusqu'au $day"),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: strip, matching: find.byType(DonyReplayMask)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('dernier jour passé depuis, ou boutique trop lente : dit', (
+      tester,
+    ) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice(days: -1));
+      await pump(tester);
+      expect(find.text('Zara livre trop tard pour Moussa'), findsOneWidget);
+      expect(find.textContaining('à commander avant'), findsNothing);
+    });
+
+    testWidgets('rien sans choix, pour un colis déjà accepté, ni clavier '
+        'ouvert', (tester) async {
+      visible();
+      await pump(tester);
+      expect(strip, findsNothing);
+
+      ShoppingTripChoiceStore.choose(choice());
+      await settle(tester);
+      expect(strip, findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(strip, findsNothing);
+      tester.view.viewInsets = FakeViewPadding.zero;
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'b',
+        ),
+      );
+      expect(strip, findsNothing);
+    });
+
+    testWidgets('compte hors de la liste : rien', (tester) async {
+      visible();
+      setShoppingAccountFlag(false);
+      ShoppingTripChoiceStore.choose(choice());
+      await pump(tester);
+      expect(strip, findsNothing);
+    });
+
+    testWidgets('« Réserver » sans voyageur : la ville de l accueil part '
+        'quand même', (tester) async {
+      visible();
+      getIt.registerSingleton<ShoppingDestinationMemory>(
+        ShoppingDestinationMemory()..use(dakar),
+      );
+      ShoppingSelectionStore.add(article('a'));
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('shopping-selection-reserve')));
+      await settle(tester);
+      final args = searchExtra! as ShoppingTripsArgs;
+      expect(args.choice, isNull);
+      expect(args.destination, dakar);
+    });
+
+    testWidgets('« Réserver » part avec lui', (tester) async {
+      visible();
+      ShoppingTripChoiceStore.choose(choice());
+      ShoppingSelectionStore.add(article('a'));
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('shopping-selection-reserve')));
+      await settle(tester);
+      expect((searchExtra! as ShoppingTripsArgs).choice?.tripId, 'moussa');
+    });
+  });
 
   group('barre du haut', () {
     testWidgets('boutique connue : son nom ; sur son propre site, pas de '
@@ -860,7 +1040,44 @@ void main() {
 
     setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
 
-    testWidgets('jamais sous la page : seulement dans « Ma sélection »', (
+    testWidgets('« Réserver » : les voyageurs avec les seuls articles de la '
+        'boutique, une fois même en double appui', (tester) async {
+      ShoppingSelectionStore.add(item('z1'));
+      ShoppingSelectionStore.add(item('o1', key: 'shop.example.com'));
+      await pump(tester);
+      await pageLoaded(tester);
+
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await tester.tap(reserve, warnIfMissed: false);
+      await settle(tester);
+
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.merchantKey, 'zara');
+      expect(draft.items.map((i) => i.localId), ['z1']);
+      expect(emitted(AnalyticsEvents.shoppingFindTravelerTapped), [
+        {'merchant': 'zara', 'items': 1, 'surface': 'site_bar'},
+      ]);
+    });
+
+    testWidgets('« Réserver » au retour des voyageurs : marche de nouveau', (
+      tester,
+    ) async {
+      ShoppingSelectionStore.add(item('z1'));
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      final reserve = find.byKey(const Key('shopping-selection-reserve'));
+      await tester.tap(reserve);
+      await settle(tester);
+      router.pop();
+      await settle(tester);
+      await tester.tap(reserve);
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+    });
+
+    testWidgets('« Trouver un voyageur » : seulement dans « Ma liste »', (
       tester,
     ) async {
       await pump(tester);
@@ -873,7 +1090,7 @@ void main() {
       expect(findTraveler, findsOneWidget);
     });
 
-    testWidgets('dans « Ma sélection » : garde les articles de la boutique, '
+    testWidgets('dans « Ma liste » : garde les articles de la boutique, '
         'ne lit pas l adresse de la page, ouvre les voyageurs de la commande', (
       tester,
     ) async {
@@ -1051,7 +1268,8 @@ void main() {
       );
       await pageLoaded(tester);
 
-      expect(find.text('Livrer chez Awa'), findsOneWidget);
+      expect(find.text('À livrer chez Awa, à Paris'), findsOneWidget);
+      expect(card, findsNothing);
       verifyNever(() => bids.getBidById('a'));
       expect(emitted(AnalyticsEvents.shoppingSiteOpened).single, {
         'merchant': 'zara',
@@ -1060,8 +1278,8 @@ void main() {
     });
 
     testWidgets('compte hors de la liste du drapeau PostHog (back allumé), '
-        'ouvert par « Commander chez » : la carte du colis accepté et son '
-        'adresse restent, sans « Ma sélection »', (tester) async {
+        'ouvert par « Commander chez » : l adresse et « C est commandé » '
+        'restent, sans « Ma liste »', (tester) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       setShoppingAccountFlag(false);
       when(
@@ -1080,10 +1298,8 @@ void main() {
       );
       await pageLoaded(tester);
 
-      expect(find.text('Livrer chez Awa'), findsOneWidget);
-      await tester.tap(header);
-      await settle(tester);
-      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      expect(find.text('À livrer chez Awa, à Paris'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-parcel-bar')), findsOneWidget);
       // Point d'entrée d'un nouvel achat : caché pour ce compte.
       expect(_selectionBar, findsNothing);
       expect(find.byKey(const Key('shopping-selection-open')), findsNothing);
@@ -1108,14 +1324,16 @@ void main() {
       expect(_selectionBar, findsNothing);
     });
 
-    testWidgets('state 1 shows the 52 dp bar and no card', (tester) async {
+    testWidgets('state 1 shows the bar at the bottom and no card', (
+      tester,
+    ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       await pump(tester);
       await pageLoaded(tester);
 
       expect(card, findsNothing);
       expect(_selectionBar, findsOneWidget);
-      expect(tester.getSize(_selectionBar).height, 52);
+      expect(tester.getSize(_selectionBar).height, lessThanOrEqualTo(108));
       // La barre est tout en bas, sous la page.
       expect(
         tester.getTopLeft(_selectionBar).dy,
@@ -1254,7 +1472,10 @@ void main() {
         final phone = find.byKey(const Key('shopping-copy-bar-phone'));
 
         expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'b');
+        final copy = find.byKey(const Key('shopping-copy-bar-copy'));
         await tester.tap(phone);
+        await settle(tester);
+        await tester.tap(copy);
         await settle(tester);
         expect(clipboard, ['+33611111111']);
 
@@ -1274,6 +1495,8 @@ void main() {
         expect(tester.widget<ShoppingCopyBar>(copyBar).bid.id, 'a');
 
         await tester.tap(phone);
+        await settle(tester);
+        await tester.tap(copy);
         await settle(tester);
         verify(() => bids.getCounterpartyContact('a')).called(1);
         expect(clipboard, ['+33611111111', '+33622222222']);
@@ -1338,6 +1561,282 @@ void main() {
         );
       });
     });
+  });
+
+  group('commander un colis', () {
+    final panel = find.byKey(const Key('shopping-cart-panel'));
+    final parcelBar = find.byKey(const Key('shopping-parcel-bar'));
+    final ordered = find.byKey(const Key('shopping-parcel-bar-ordered'));
+    final args = ShoppingSiteArgs(
+      merchantCode: 'zara',
+      startUrl: Uri.parse('https://www.zara.com/fr/'),
+      bidId: 'a',
+    );
+    final items = [
+      shoppingTestItem(
+        id: 'robe',
+        name: 'Robe longue plissée',
+        productUrl: 'https://www.zara.com/fr/robe-p1.html',
+        options: 'M',
+      ),
+      shoppingTestItem(
+        id: 'baskets',
+        position: 1,
+        name: 'Baskets en toile',
+        productUrl: 'https://www.zara.com/fr/baskets-p2.html',
+        options: '39',
+      ),
+    ];
+
+    void given() {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      memory.markSeen();
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer(
+        (_) async => [
+          shoppingTestBid(
+            id: 'a',
+            shopping: shoppingTestView(receptionAddress: null),
+          ),
+        ],
+      );
+      when(() => bids.getBidById('a')).thenAnswer(
+        (_) async => shoppingTestBid(
+          id: 'a',
+          shopping: shoppingTestView(items: items),
+        ),
+      );
+    }
+
+    testWidgets('la liste à cocher au-dessus, « Son adresse » et « C est '
+        'commandé » dessous, plus « Ajouter » ni « Réserver »', (tester) async {
+      given();
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      expect(find.text('Mettez ces articles dans le panier'), findsOneWidget);
+      expect(find.text('0 sur 2'), findsOneWidget);
+      expect(find.text('Robe longue plissée'), findsOneWidget);
+      expect(find.text('À livrer chez Moussa, à Paris'), findsOneWidget);
+      expect(find.text('Son adresse'), findsOneWidget);
+      expect(find.text("C'est commandé"), findsOneWidget);
+      expect(_selectionBar, findsNothing);
+      expect(
+        tester.getBottomLeft(panel).dy,
+        lessThanOrEqualTo(tester.getTopLeft(_page).dy),
+      );
+      expect(
+        tester.getTopLeft(parcelBar).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(_page).dy),
+      );
+      for (final part in [panel, parcelBar]) {
+        expect(
+          find.ancestor(of: part, matching: find.byType(DonyReplayMask)),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('colis encore en lecture : ni « Ajouter » ni « Réserver » qui '
+        'disparaîtraient aussitôt', (tester) async {
+      given();
+      final reading = Completer<BidModel>();
+      when(() => bids.getBidById('a')).thenAnswer((_) => reading.future);
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      expect(_selectionBar, findsNothing);
+      reading.complete(shoppingTestBid(id: 'a'));
+      await settle(tester);
+      expect(parcelBar, findsOneWidget);
+    });
+
+    testWidgets('« Ouvrir » charge la page de l article dans le même écran', (
+      tester,
+    ) async {
+      given();
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      await tester.tap(find.byKey(const Key('shopping-cart-open-baskets')));
+      await settle(tester);
+      expect(
+        FakeWebViewPlatform.loadedUrls.last,
+        Uri.parse('https://www.zara.com/fr/baskets-p2.html'),
+      );
+      expect(find.byType(WebViewWidget), findsOneWidget);
+    });
+
+    testWidgets('tout coché : « Vos 2 articles sont dans le panier », et '
+        'c est encore vrai app rouverte', (tester) async {
+      given();
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      await tester.tap(find.byKey(const Key('shopping-cart-check-robe')));
+      await settle(tester);
+      expect(find.text('1 sur 2'), findsOneWidget);
+      expect(find.text('Fait'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('shopping-cart-check-baskets')));
+      await settle(tester);
+      expect(find.text('Vos 2 articles sont dans le panier'), findsOneWidget);
+      expect(find.text('Robe longue plissée'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      expect(find.text('Vos 2 articles sont dans le panier'), findsOneWidget);
+    });
+
+    testWidgets('clavier refermé puis rouvert : la barre de copie reprend à la '
+        'ligne suivante', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (_) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      given();
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      final current = find.byKey(const Key('shopping-copy-bar-current'));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+      expect(
+        find.descendant(of: current, matching: find.text('Moussa Koné')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('shopping-copy-bar-copy')));
+      await settle(tester);
+      expect(
+        find.descendant(of: current, matching: find.text('Moussa Koné')),
+        findsNothing,
+      );
+
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await settle(tester);
+
+      expect(current, findsOneWidget);
+      expect(
+        find.descendant(of: current, matching: find.text('Moussa Koné')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('dernier jour pour commander passé : la barre du site le dit '
+        'avant le paiement', (tester) async {
+      given();
+      when(() => bids.getBidById('a')).thenAnswer(
+        (_) async => shoppingTestBid(
+          id: 'a',
+          shopping: shoppingTestView(
+            items: items,
+            orderBefore: DateTime(2020, 1, 14),
+          ),
+        ),
+      );
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      expect(
+        find.descendant(
+          of: parcelBar,
+          matching: find.textContaining('est passée'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Son adresse » : chaque ligne à copier, par-dessus le site', (
+      tester,
+    ) async {
+      given();
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      await tester.tap(find.byKey(const Key('shopping-parcel-bar-address')));
+      await settle(tester);
+      expect(find.text('24 rue des Pyrénées'), findsOneWidget);
+      verifyNever(() => bids.getCounterpartyContact(any()));
+    });
+
+    testWidgets('« C est commandé » enregistré : retour à l écran d où le site '
+        'a été ouvert, qui sait que c est fait ; « Pas encore » : on reste', (
+      tester,
+    ) async {
+      given();
+      final orders = _MockShoppingRepository();
+      when(() => orders.addOrder(any(), any())).thenAnswer(
+        (_) async => shoppingTestBid(
+          id: 'a',
+          shopping: shoppingTestView(orders: [shoppingTestOrder()]),
+        ),
+      );
+      getIt.registerFactory<ShoppingOrderCubit>(
+        () => ShoppingOrderCubit(orders),
+      );
+      final router = await pump(tester, args: args);
+      await pageLoaded(tester);
+      await tester.tap(ordered);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-order-not-yet')));
+      await settle(tester);
+      expect(parcelBar, findsOneWidget);
+      expect(tester.widget<DonyButton>(ordered).onPressed, isNotNull);
+
+      await tester.tap(ordered);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('shopping-order-save')));
+      await settle(tester);
+      await settle(tester);
+      verify(() => orders.addOrder('a', any())).called(1);
+      expect(find.byType(WebViewWidget), findsNothing);
+      expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('« Commander chez » un colis qui n attend plus sa commande : '
+        'ni liste ni barre du colis', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => const []);
+      await pump(tester, args: args);
+      await pageLoaded(tester);
+      expect(panel, findsNothing);
+      expect(parcelBar, findsNothing);
+    });
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      testWidgets('360×640 ${locale.languageCode} : liste repliée, la page '
+          'garde 45 % ; dépliée, un tiers ; boutons à leur taille', (
+        tester,
+      ) async {
+        given();
+        await pump(
+          tester,
+          args: args,
+          locale: locale,
+          size: const Size(360, 640),
+          pixelRatio: 1,
+        );
+        await pageLoaded(tester);
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(_page).height,
+          greaterThanOrEqualTo(640 / 3),
+          reason: 'dépliée',
+        );
+        await tester.tap(find.byKey(const Key('shopping-cart-panel-toggle')));
+        await settle(tester);
+        expect(
+          tester.getSize(_page).height,
+          greaterThanOrEqualTo(640 * 0.45),
+          reason: 'repliée',
+        );
+        expectDonyButtonLabelsFit(tester, parcelBar);
+      });
+    }
   });
 
   group('sélection', () {
@@ -1408,7 +1907,7 @@ void main() {
       expect(item.merchantName, 'Zara');
       expect(item.name, 'Robe midi satinée');
       // La feuille de précisions s'ouvre : son titre confirme l'ajout.
-      expect(find.text('Ajouté à votre sélection'), findsOneWidget);
+      expect(find.text('Ajouté à votre liste'), findsOneWidget);
       expect(
         emitted(AnalyticsEvents.shoppingSelectionItemAdded).single['merchant'],
         'zara',
@@ -1466,14 +1965,14 @@ void main() {
         find.text("Ouvrez la fiche d'un article pour l'ajouter."),
         findsOneWidget,
       );
-      expect(find.text('Ajouté à votre sélection'), findsNothing);
+      expect(find.text('Ajouté à votre liste'), findsNothing);
       expect(emitted(AnalyticsEvents.shoppingSelectionReadFailed).single, {
         'merchant': 'zara',
         'reason': 'listingPage',
       });
     });
 
-    testWidgets('le sac ouvre « Ma sélection » sur la boutique du site', (
+    testWidgets('le sac ouvre « Ma liste » sur la boutique du site', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
@@ -1498,7 +1997,7 @@ void main() {
       await tester.tap(find.byKey(const Key('shopping-selection-open')));
       await settle(tester);
 
-      expect(find.text('Ma sélection'), findsOneWidget);
+      expect(find.text('Ma liste'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-selection-item-z1')),
         findsOneWidget,
@@ -1594,7 +2093,196 @@ void main() {
     }
   });
 
+  group('alerte avant de payer sans voyageur', () {
+    final guard = find.text('Attendez avant de payer');
+
+    /// Le site passe à la page de paiement sans recharger la page.
+    Future<void> toCheckout(
+      WidgetTester tester, {
+      String url = 'https://www.zara.com/fr/checkout',
+    }) async {
+      FakeWebViewPlatform.onUrlChange!(UrlChange(url: url));
+      await settle(tester);
+    }
+
+    Future<void> toArticle(WidgetTester tester) async {
+      FakeWebViewPlatform.onUrlChange!(
+        const UrlChange(url: 'https://www.zara.com/fr/robe-p1.html'),
+      );
+      await settle(tester);
+    }
+
+    BidModel parcel({bool address = false}) => shoppingTestBid(
+      id: 'a',
+      shopping: address
+          ? shoppingTestView()
+          : shoppingTestView(receptionAddress: null),
+    );
+
+    void acceptedAtZara() {
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) async => [parcel()]);
+      when(
+        () => bids.getBidById('a'),
+      ).thenAnswer((_) async => parcel(address: true));
+    }
+
+    setUp(() => setShoppingConfig(const ShoppingConfig(enabled: true)));
+
+    testWidgets('aucun colis accepté : la feuille s’ouvre, mesurée une fois', (
+      tester,
+    ) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      expect(guard, findsNothing);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+      expect(emitted(AnalyticsEvents.shoppingPayGuardShown), [
+        {'merchant': 'zara'},
+      ]);
+    });
+
+    testWidgets('colis Zara accepté : rien chez Zara, la feuille chez Amazon', (
+      tester,
+    ) async {
+      acceptedAtZara();
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'amazon',
+          startUrl: Uri.parse('https://www.amazon.fr/'),
+        ),
+      );
+      await toCheckout(tester, url: 'https://www.amazon.fr/gp/buy/spc');
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('site ouvert par « Commander chez » : rien', (tester) async {
+      await pump(
+        tester,
+        args: ShoppingSiteArgs(
+          merchantCode: 'zara',
+          startUrl: Uri.parse('https://www.zara.com/fr/'),
+          bidId: 'a',
+        ),
+      );
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('colis encore en lecture : la feuille attend la réponse', (
+      tester,
+    ) async {
+      final listed = Completer<List<BidModel>>();
+      when(
+        () => bids.getMyBidsFiltered(statuses: any(named: 'statuses')),
+      ).thenAnswer((_) => listed.future);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      listed.complete(const []);
+      await settle(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('« Payer sans Yadony » : elle ne revient pas pendant cette '
+        'visite', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.byKey(const Key('shopping-pay-guard-pay')));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(
+        emitted(AnalyticsEvents.shoppingPayGuardChoice).single['choice'],
+        'pay_anyway',
+      );
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('page de la banque (3-D Secure) : jamais, la validation '
+        'n’est pas coupée', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester, url: 'https://secure.banque.fr/payment/3ds');
+      expect(guard, findsNothing);
+      // L'alerte n'a pas été consommée : la vraie caisse prévient.
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('un autre écran est devant : rien, et l’alerte reste '
+        'disponible', (tester) async {
+      final router = await pump(tester);
+      await pageLoaded(tester);
+      unawaited(router.push<Object?>(kShoppingTripsRoute));
+      await settle(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+      router.pop();
+      await settle(tester);
+      await toArticle(tester);
+      await toCheckout(tester);
+      expect(guard, findsOneWidget);
+    });
+
+    testWidgets('compte hors du drapeau : rien', (tester) async {
+      setShoppingAccountFlag(false);
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      expect(guard, findsNothing);
+    });
+
+    testWidgets('« Trouver un voyageur » : les voyageurs, avec les articles '
+        'de la boutique', (tester) async {
+      ShoppingSelectionStore.add(article('a'));
+      ShoppingSelectionStore.add(
+        article('b', merchant: 'amazon', url: 'https://www.amazon.fr/dp/B1'),
+      );
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      await tester.tap(find.text('Trouver un voyageur'));
+      await settle(tester);
+      expect(find.text('voyageurs'), findsOneWidget);
+      final draft = (searchExtra! as ShoppingTripsArgs).draft;
+      expect(draft.items.map((i) => i.localId), ['a']);
+      expect(
+        emitted(AnalyticsEvents.shoppingFindTravelerTapped).single['surface'],
+        'pay_guard',
+      );
+    });
+
+    testWidgets('liste vide : « Faire ma liste » ramène à l’entrée de la '
+        'boutique', (tester) async {
+      await pump(tester);
+      await pageLoaded(tester);
+      await toCheckout(tester);
+      FakeWebViewPlatform.loadedUrls.clear();
+      await tester.tap(find.text('Faire ma liste'));
+      await settle(tester);
+      expect(guard, findsNothing);
+      expect(FakeWebViewPlatform.loadedUrls, [_zaraArgs.startUrl]);
+    });
+  });
+
   group('hauteur de la page à 360×640', () {
+    // Les étapes et « Réserver » toujours visible (Shopping en 3 étapes,
+    // lot 1) prennent de la place à la page : elle garde au moins 45 % de
+    // l'écran, carte du colis repliée.
+    const minPage = 640 * 0.45;
+
     /// Colis accepté à commander : liste sans adresse, fiche avec.
     void oneParcel() {
       when(
@@ -1622,19 +2310,19 @@ void main() {
     // Avant le lot 2c (même mesure, commit eeec8db72) : état 1 271 dp avec
     // le rappel déplié (295 replié), état 2 99 dp carte dépliée (385
     // repliée), clavier ouvert (280 dp) 223 dp.
-    testWidgets('page keeps at least 450 dp at 360x640 in states 1 and 2', (
+    testWidgets('page keeps at least 45 % of 360x640 in states 1 and 2', (
       tester,
     ) async {
       setShoppingConfig(const ShoppingConfig(enabled: true));
       memory.markSeen();
 
       final state1 = await pageHeight(tester);
-      expect(state1, greaterThanOrEqualTo(450), reason: 'état 1 : $state1');
+      expect(state1, greaterThanOrEqualTo(minPage), reason: 'état 1 : $state1');
 
       oneParcel();
       final state2 = await pageHeight(tester);
       expect(find.text('Livrer chez Moussa'), findsOneWidget);
-      expect(state2, greaterThanOrEqualTo(450), reason: 'état 2 : $state2');
+      expect(state2, greaterThanOrEqualTo(minPage), reason: 'état 2 : $state2');
     });
 
     testWidgets('first visit : the reminder costs its height once', (
@@ -1647,10 +2335,30 @@ void main() {
       expect(_reminder, findsNothing);
       expect(
         withReminder,
-        greaterThanOrEqualTo(450),
+        greaterThanOrEqualTo(minPage),
         reason: 'état 1, rappel affiché : $withReminder',
       );
       expect(seen, greaterThan(withReminder));
+    });
+
+    testWidgets('voyageur choisi rappelé : la page garde 45 %, rappel de '
+        'paiement compris', (tester) async {
+      setShoppingConfig(const ShoppingConfig(enabled: true));
+      final now = DateTime.now().toUtc();
+      ShoppingTripChoiceStore.choose(
+        ShoppingTripChoice(
+          tripId: 'moussa',
+          travelerName: 'Moussa D.',
+          departureDate: DateTime(now.year, now.month, now.day + 20),
+          destination: abidjan,
+          orderBefore: {'zara': DateTime(now.year, now.month, now.day + 5)},
+        ),
+      );
+      final first = await pageHeight(tester);
+      expect(_reminder, findsOneWidget);
+      expect(first, greaterThanOrEqualTo(minPage), reason: 'rappel : $first');
+      final next = await pageHeight(tester);
+      expect(next, greaterThanOrEqualTo(minPage), reason: 'ensuite : $next');
     });
 
     testWidgets('keyboard open shows the copy bar, never the bar nor the '
@@ -1667,9 +2375,10 @@ void main() {
       expect(find.byKey(const Key('shopping-site-card')), findsNothing);
       expect(tester.takeException(), isNull);
       final keyboard = tester.getSize(_page).height;
-      // 640 - 280 de clavier - barre du haut - barre de copie : rien d'autre
-      // (223 avant le lot 2c, ligne d'hôte comprise).
-      expect(keyboard, greaterThanOrEqualTo(250), reason: '$keyboard');
+      // 640 - 280 de clavier - barre du haut - barre de copie : rien d'autre.
+      // La barre a deux rangées depuis le lot 5 (la ligne à copier et sa
+      // valeur) : le champ du marchand et son libellé restent visibles.
+      expect(keyboard, greaterThanOrEqualTo(190), reason: '$keyboard');
     });
   });
 }

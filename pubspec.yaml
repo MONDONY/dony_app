@@ -1,7 +1,7 @@
 name: dony
 description: "P2P marketplace connecting travelers and senders for package delivery to Africa."
 publish_to: 'none'
-version: 1.0.15+89
+version: 1.0.16+89
 
 environment:
   sdk: ^3.11.5
@@ -200,6 +200,7 @@ dev_dependencies:
 # échoue. stripe_android 12.1.0 est la dernière version sans ce code. On force
 # donc 12.1.0 côté Android uniquement (iOS reste sur stripe_ios 12.6). Le wallet
 # n'utilise que initPaymentSheet/presentPaymentSheet, présents en 12.1.0.
+  google_maps_flutter_platform_interface: any
 dependency_overrides:
   stripe_android: 12.1.0
 
@@ -235,6 +236,7 @@ flutter:
     - assets/logos/
     - assets/logos/store/
     - assets/logos/payment/
+    - assets/logos/shops/
     - assets/logos/social/
     - assets/mascotte/
     - assets/splash/

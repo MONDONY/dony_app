@@ -77,6 +77,7 @@ void main() {
     String? countryCode,
     double parcelValue = 120,
     bool customsRiskAcknowledged = false,
+    String? message,
   }) {
     when(
       () => dio.post(
@@ -104,6 +105,7 @@ void main() {
       countryCode: countryCode,
       parcelValue: parcelValue,
       customsRiskAcknowledged: customsRiskAcknowledged,
+      message: message,
     );
   }
 
@@ -142,6 +144,19 @@ void main() {
       expect(body['parcelValue'], 820);
       expect(body['customsRiskAcknowledged'], isTrue);
     });
+
+    test(
+      'le mot du client : envoyé sans blancs autour, omis s il est vide',
+      () async {
+        await propose(message: ' Petit carton. ');
+        expect(capturedBody()['message'], 'Petit carton.');
+        for (final empty in [null, '', '  ']) {
+          clearInteractions(dio);
+          await propose(message: empty);
+          expect(capturedBody().containsKey('message'), isFalse);
+        }
+      },
+    );
 
     test('le poids est omis quand il est nul', () async {
       await propose(weightKg: null);

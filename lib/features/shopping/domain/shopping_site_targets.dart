@@ -10,8 +10,6 @@ library;
 import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
-import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart'
-    show shoppingIsSameSite;
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
 import 'package:dony/features/shopping/domain/shopping_site_url.dart';
@@ -51,32 +49,6 @@ ShoppingSiteArgs? shoppingSiteArgsForSelection(
   return _shopOrOrigin(_shopOf(items.first.merchantCode, merchants), [
     for (final item in items) item.productUrl,
   ]);
-}
-
-/// Page d'un article à ouvrir dans l'app (« Voir l'article »), avec le colis
-/// [bidId] quand il attend sa commande ; `null` si son adresse est refusée.
-///
-/// [merchantCode] n'est gardé que si la page est bien sur le site de cette
-/// boutique ([merchants], sinon catalogue embarqué) : le bandeau du site
-/// écrit le nom de la boutique au-dessus de la page, il ne doit jamais couvrir
-/// un autre site. Sans lui, la page s'ouvre comme un « Autre site », sous son
-/// propre hôte.
-ShoppingSiteArgs? shoppingSiteArgsForItem(
-  Uri productUrl, {
-  String? merchantCode,
-  String? bidId,
-  List<ShoppingMerchant> merchants = const [],
-}) {
-  final page = parseShoppingSiteUrl(productUrl.toString());
-  if (page == null) return null;
-  final shop = _shopOf(merchantCode, merchants);
-  final onShopSite =
-      shop != null && shoppingIsSameSite(page.host, shop.startUrl.host);
-  return ShoppingSiteArgs(
-    merchantCode: onShopSite ? shop.code : null,
-    startUrl: page,
-    bidId: bidId,
-  );
 }
 
 /// Boutique de code [code] dans [merchants], à défaut dans le catalogue

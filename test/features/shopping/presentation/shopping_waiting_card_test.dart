@@ -123,7 +123,7 @@ void main() {
     expect(find.text('En attente de Moussa'), findsOneWidget);
     expect(
       find.text(
-        'Moussa regarde votre panier. Vous serez prévenu dès sa réponse. '
+        'Moussa regarde votre liste. Vous serez prévenu dès sa réponse. '
         'Vous ne payez pas vos articles en attendant.',
       ),
       findsOneWidget,
@@ -133,7 +133,7 @@ void main() {
       find.byType(CachedNetworkImage),
     );
     expect(image.cacheKey, 'https://cdn.test/bids/sender-1/panier.jpg');
-    expect(find.text('Refaire ma sélection'), findsOneWidget);
+    expect(find.text('Refaire ma liste'), findsOneWidget);
     expect(find.text("Retour à l'accueil"), findsOneWidget);
     // Aucun bouton de paiement.
     expect(find.textContaining('Payer'), findsNothing);
@@ -147,7 +147,7 @@ void main() {
     await pump(tester, _waiting(travelerName: null));
     expect(find.text('En attente du voyageur'), findsOneWidget);
     expect(
-      find.textContaining('Le voyageur regarde votre panier.'),
+      find.textContaining('Le voyageur regarde votre liste.'),
       findsOneWidget,
     );
   });
@@ -164,11 +164,11 @@ void main() {
     expect(draft.items.single.name, 'Robe en lin');
   });
 
-  testWidgets('sans article (capture seule) : « Refaire ma sélection » vers '
+  testWidgets('sans article (capture seule) : « Refaire ma liste » vers '
       'la vitrine', (tester) async {
     await pump(tester, _waiting(withItems: false));
     expect(find.text('Trouver un autre voyageur'), findsNothing);
-    await tester.tap(find.text('Refaire ma sélection'));
+    await tester.tap(find.text('Refaire ma liste'));
     await tester.pumpAndSettle();
 
     expect(location, kShoppingHomeRoute);

@@ -30,6 +30,7 @@ import 'package:dony/features/profile/presentation/widgets/profile_sections.dart
 import 'package:dony/features/profile/presentation/widgets/profile_skeleton.dart';
 import 'package:dony/features/profile/presentation/widgets/wallet_balance_card.dart';
 import 'package:dony/features/referral/bloc/referral_bloc.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/settings/bloc/account_deletion_bloc.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
 import 'package:dony/features/settings/data/account_deletion_repository.dart';
@@ -42,6 +43,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/currency_test_doubles.dart';
 import '../../../helpers/l10n_test_helpers.dart';
+import '../../rewards/rewards_test_doubles.dart';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -143,6 +145,7 @@ Widget _buildTestHarness({
   required MockWalletBloc walletBloc,
   required MockStripeAccountBloc stripeAccountBloc,
   required MockBusinessPrefsBloc businessPrefsBloc,
+  WheelsCubit? wheels,
 }) {
   Widget stub(String label) => Scaffold(body: Text(label));
 
@@ -159,6 +162,7 @@ Widget _buildTestHarness({
           BlocProvider<WalletBloc>.value(value: walletBloc),
           BlocProvider<StripeAccountBloc>.value(value: stripeAccountBloc),
           BlocProvider<BusinessPrefsBloc>.value(value: businessPrefsBloc),
+          if (wheels != null) BlocProvider<WheelsCubit>.value(value: wheels),
         ],
         child: const ProfileScreen(),
       ),
@@ -398,6 +402,7 @@ void main() {
     WidgetTester tester,
     UserModel user, {
     bool settle = true,
+    WheelsCubit? wheels,
   }) async {
     whenListen<AuthState>(
       authBloc,
@@ -420,6 +425,7 @@ void main() {
         walletBloc: walletBloc,
         stripeAccountBloc: stripeAccountBloc,
         businessPrefsBloc: businessPrefsBloc,
+        wheels: wheels,
       ),
     );
     if (settle) {
@@ -1340,6 +1346,40 @@ void main() {
 
       expect(find.byKey(const Key('profile-menu-logout')), findsOneWidget);
       expect(find.byKey(const Key('profile-menu-delete')), findsNothing);
+    });
+  });
+
+  group('roue des récompenses', () {
+    late MockRewardsRepository rewards;
+    late WheelsCubit wheels;
+
+    setUp(() {
+      rewards = MockRewardsRepository();
+      wheels = WheelsCubit(rewards, RecordingAnalytics());
+      addTearDown(wheels.close);
+    });
+
+    testWidgets('ouverte : ses deux lignes dans « Mes avantages »', (
+      tester,
+    ) async {
+      when(rewards.getWheels).thenAnswer((_) async => overviewOf());
+      await pumpWith(tester, _dualRoleUser, wheels: wheels);
+      await _scrollTo(tester, find.byKey(const Key('profile-rewards')));
+      expect(
+        find.descendant(
+          of: find.byType(ProfileAdvantagesSection),
+          matching: find.byKey(const Key('profile-wheel')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('back ancien : le profil s\'affiche sans elle', (tester) async {
+      when(rewards.getWheels).thenThrow(const NotFoundException());
+      await pumpWith(tester, _dualRoleUser, wheels: wheels);
+      await _scrollTo(tester, find.text('Parrainages'));
+      expect(find.byKey(const Key('profile-wheel')), findsNothing);
+      expect(find.byKey(const Key('profile-rewards')), findsNothing);
     });
   });
 }

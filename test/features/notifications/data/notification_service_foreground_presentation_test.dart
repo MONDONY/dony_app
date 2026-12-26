@@ -140,6 +140,47 @@ void main() {
     expect(received.single['type'], 'NEW_MESSAGE');
   });
 
+  group('newMessageStream (liste des conversations à relire)', () {
+    late int signals;
+    late StreamSubscription<void> sub;
+
+    setUp(() {
+      signals = 0;
+      sub = service.newMessageStream.listen((_) => signals++);
+    });
+
+    tearDown(() => sub.cancel());
+
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      test('message reçu application ouverte (${platform.name})', () async {
+        debugDefaultTargetPlatformOverride = platform;
+
+        service.testHandleForegroundMessage(message());
+        await pumpEventQueue();
+
+        expect(signals, 1);
+      });
+    }
+
+    test('notification de message touchée', () async {
+      service.testHandleNotificationTap(message());
+      await pumpEventQueue();
+
+      expect(signals, 1);
+    });
+
+    test('une autre notification ne relit pas la liste', () async {
+      const other = RemoteMessage(data: {'type': 'WHEEL_READY'});
+
+      service
+        ..testHandleForegroundMessage(other)
+        ..testHandleNotificationTap(other);
+      await pumpEventQueue();
+
+      expect(signals, 0);
+    });
+  });
+
   test('Android : notification locale toujours affichée', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
 

@@ -14,8 +14,11 @@ import 'package:dony/features/shopping/data/models/shopping_details.dart';
 import 'package:dony/features/shopping/data/shopping_image_fetcher.dart';
 import 'package:dony/features/shopping/data/shopping_repository.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
 import 'package:dony/features/shopping/domain/shopping_proposal_refusal.dart';
+import 'package:dony/features/shopping/domain/shopping_reservation_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -51,11 +54,13 @@ AnnouncementModel _trip({
     BidPaymentMethod.stripe,
     BidPaymentMethod.cash,
   },
+  String? country,
 }) => AnnouncementModel(
   id: 'trip-1',
   travelerId: 't-1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
+  arrivalCountryCode: country,
   departureDate: DateTime(2026, 12, 30),
   availableKg: 10,
   totalKg: 20,
@@ -79,6 +84,7 @@ ShoppingProposalForm _form(
   ShoppingCartDraft draft, {
   BidPaymentMethod method = BidPaymentMethod.stripe,
   AnnouncementModel? trip,
+  String? message,
 }) => ShoppingProposalForm(
   draft: draft,
   trip: trip ?? _trip(),
@@ -88,9 +94,11 @@ ShoppingProposalForm _form(
   parcelValue: 39.95,
   customsAccepted: true,
   method: method,
-  recipientName: 'Awa Diop',
-  recipientPhone: '+221771234567',
+  recipient: _awa,
+  message: message,
 );
+
+const _awa = ShoppingRecipient.person(name: 'Awa Diop', phone: '+221771234567');
 
 BidNegotiation _negotiation() => BidNegotiation.fromJson(const {
   'bidId': 'bid-1',
@@ -145,12 +153,99 @@ void main() {
         parcelValue: any(named: 'parcelValue'),
         customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
         shopping: any(named: 'shopping'),
+        message: any(named: 'message'),
       ),
     ).thenAnswer((_) => answer());
   }
 
   ShoppingProposalCubit build({ShoppingImageFetcher? images}) =>
       ShoppingProposalCubit(negotiations, shopping, analytics, images: images);
+
+  test('proposition partie : le voyageur choisi est oublié ; celui d un autre '
+      'trajet, ou un refus, le garde', () async {
+    ShoppingTripChoice choice(String id) => ShoppingTripChoice(
+      tripId: id,
+      travelerName: 'Moussa D.',
+      departureDate: DateTime(2027, 1, 5),
+      destination: const ShoppingDestination(city: 'Abidjan'),
+    );
+    addTearDown(ShoppingTripChoiceStore.clear);
+
+    stubPropose(() async => throw Exception('coupure'));
+    ShoppingTripChoiceStore.choose(choice('trip-1'));
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value?.tripId, 'trip-1');
+
+    // Envoi reçu par le back, réponse perdue : le nouvel essai est refusé, la
+    // demande existe déjà sur ce trajet.
+    stubPropose(() async => throw const ServerException('x', kAlreadyBidCode));
+    when(() => negotiations.myNegotiations()).thenAnswer((_) async => []);
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value, isNull);
+
+    ShoppingTripChoiceStore.choose(choice('trip-1'));
+    stubPropose(() async => _negotiation());
+    await build().submit(_form(_draft([_item('a')])));
+    expect(ShoppingTripChoiceStore.value, isNull);
+
+    ShoppingTripChoiceStore.choose(choice('trip-2'));
+    await build().submit(_form(_draft([_item('b')])));
+    expect(ShoppingTripChoiceStore.value?.tripId, 'trip-2');
+  });
+
+  test('le mot du client part avec la demande, jamais dans une mesure ni un '
+      'journal', () async {
+    stubPropose(() async => _negotiation());
+    final form = _form(_draft([_item('a')]), message: 'Petit carton');
+    await build().submit(form);
+    final sent = verify(
+      () => negotiations.propose(
+        announcementId: any(named: 'announcementId'),
+        weightKg: any(named: 'weightKg'),
+        description: any(named: 'description'),
+        contentCategory: any(named: 'contentCategory'),
+        recipientName: any(named: 'recipientName'),
+        recipientPhone: any(named: 'recipientPhone'),
+        recipientUsername: any(named: 'recipientUsername'),
+        proposedTotalEur: any(named: 'proposedTotalEur'),
+        paymentMethod: any(named: 'paymentMethod'),
+        parcelValue: any(named: 'parcelValue'),
+        customsRiskAcknowledged: any(named: 'customsRiskAcknowledged'),
+        shopping: any(named: 'shopping'),
+        message: captureAny(named: 'message'),
+      ),
+    ).captured;
+    expect(sent, ['Petit carton']);
+    expect('$events', isNot(contains('Petit carton')));
+    expect('$form', isNot(contains('Petit carton')));
+  });
+
+  test('proposition partie : la personne et le moyen servent à la suivante, '
+      'jamais après un refus ni un écran fermé', () async {
+    addTearDown(ShoppingReservationMemory.clear);
+    final trip = _trip(country: 'SN');
+    ShoppingProposalForm form() => _form(_draft([_item('a')]), trip: trip);
+
+    stubPropose(() async => throw Exception('coupure'));
+    await build().submit(form());
+    expect(ShoppingReservationMemory.sentTo('SN'), isNull);
+
+    // Écran quitté, peut-être par une déconnexion : rien du compte parti ne
+    // doit être écrit après elle.
+    final answer = Completer<BidNegotiation>();
+    stubPropose(() => answer.future);
+    final left = build();
+    final sending = left.submit(form());
+    await left.close();
+    answer.complete(_negotiation());
+    await sending;
+    expect(ShoppingReservationMemory.sentTo('SN'), isNull);
+
+    stubPropose(() async => _negotiation());
+    await build().submit(form());
+    final sent = ShoppingReservationMemory.sentTo('SN');
+    expect((sent?.recipient, sent?.method), (_awa, BidPaymentMethod.stripe));
+  });
 
   test('submit never calls checkout nor Stripe : seule la proposition part, '
       'bloc shopping SENDER', () async {
@@ -321,6 +416,8 @@ void main() {
       'items': 2,
       'merchants': 1,
       'method': 'card',
+      'weight_by_hand': false,
+      'price_offered': false,
       'bid_id': 'bid-1',
     });
     for (final e in events) {

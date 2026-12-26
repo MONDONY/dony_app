@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 /// écrans ouverts par-dessus lui.
 ///
 /// Attendre la fin d'un `push` ne suffit pas : go_router ne la signale jamais
-/// quand l'écran ouvert est remplacé (`pushReplacement` de « Ma sélection »
+/// quand l'écran ouvert est remplacé (`pushReplacement` de « Ma liste »
 /// du site, autre boutique) ou que la pile est refaite (`go`). Ce suivi
 /// regarde la pile elle-même.
 ///

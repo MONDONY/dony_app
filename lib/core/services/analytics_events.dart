@@ -2155,8 +2155,8 @@ abstract final class AnalyticsEvents {
   // `weight` (kg), `conform`, `reason` (motif de problème) et `error_code`
   // (`shoppingEventProperties`, `features/shopping/domain/shopping_analytics.dart`).
 
-  /// Demande de colis achat en ligne créée avec succès : « Proposer ma
-  /// commande » (`ShoppingProposalCubit.submit`), seul chemin depuis le
+  /// Demande de colis achat en ligne créée avec succès : « Réserver »
+  /// (`ShoppingProposalCubit.submit`), seul chemin depuis le
   /// lot 3 (le formulaire « Faire une demande » n'achète plus en ligne).
   /// Propriétés `merchant`, `weight`, `items` (articles de la sélection
   /// envoyés, 0 possible) et `proof` (`items`, `capture` ou `both` : ce qui
@@ -2167,6 +2167,12 @@ abstract final class AnalyticsEvents {
   /// Accord de réception donné par le voyageur (`PUT …/reception-consent`
   /// accepté). Propriété `merchant`. Jamais l'adresse ni le nom sur le colis.
   static const shoppingConsentGiven = 'shopping_consent_given';
+
+  /// Option « Je reçois des achats en ligne » enregistrée sur un trajet.
+  static const shoppingTripOptionSaved = 'shopping_trip_option_saved';
+
+  /// Option refusée par le back, ou adresse impossible à enregistrer.
+  static const shoppingTripOptionFailed = 'shopping_trip_option_failed';
 
   /// Accord de réception refusé par le back ou impossible
   /// (`shopping-consent-locked`, adresse incomplète, réseau…). Propriétés
@@ -2182,9 +2188,46 @@ abstract final class AnalyticsEvents {
   /// embarquée reconnue par son nom ; absent sinon), `field`
   /// (`all`, `name`, `street`, `extra`, `postal_code` (barre seulement),
   /// `city`, `phone` : le champ, jamais sa valeur), `surface` (`card` :
-  /// carte « Livrer chez » ; `keyboard_bar` : barre de copie du site
-  /// marchand, clavier ouvert).
+  /// carte « Livrer chez » ; `sheet` : feuille « Adresse de … » de la fiche du
+  /// colis ; `keyboard_bar` : barre de copie du site marchand, clavier ouvert).
   static const shoppingAddressCopied = 'shopping_address_copied';
+
+  /// Ligne touchée dans la fiche d'un achat en ligne, côté client
+  /// (`ShoppingParcelLines`). Propriétés `line` (nom technique de la ligne :
+  /// `order`, `order_number`, `address`, `reception`, `items`, `tracking`,
+  /// `places`, `pickup_code`, `recipient`, `transport`, `late`) et `merchant`.
+  /// Jamais un nom, une adresse, un numéro, un article ni un montant.
+  static const shoppingParcelLineOpened = 'shopping_parcel_line_opened';
+
+  /// Article coché ou décoché dans « Mettez ces articles dans le panier », sur
+  /// le site ouvert pour commander un colis (`ShoppingCartChecksCubit`).
+  /// Propriétés `merchant`, `checked`, `done`, `total` (des nombres). Jamais un
+  /// nom ni un lien d'article.
+  static const shoppingCartItemChecked = 'shopping_cart_item_checked';
+
+  /// « Ouvrir » d'un article de cette liste : sa page se charge dans le même
+  /// écran. Propriété `merchant`.
+  static const shoppingCartItemOpened = 'shopping_cart_item_opened';
+
+  /// Colis resté à quai : le client attend le prochain voyage
+  /// (`ShoppingNextTripCubit`). Propriétés `merchant`, `has_date` (un prochain
+  /// voyage est déjà publié).
+  static const shoppingWaitChosen = 'shopping_wait_chosen';
+
+  /// Colis resté à quai : le voyageur l'a ajouté à l'un de ses trajets
+  /// (`ShoppingNextTripCubit`). Propriétés `merchant`, `trips` (trajets
+  /// proposés).
+  static const shoppingNextTripAdded = 'shopping_next_trip_added';
+
+  /// Colis resté à quai : geste refusé par le back ou impossible. Propriétés
+  /// `merchant`, `action` (`wait` / `read` / `add`), `error_code`.
+  static const shoppingNextTripFailed = 'shopping_next_trip_failed';
+
+  /// Étape d'un achat en ligne franchie sans geste du client, mesurée quand
+  /// son écran la montre (`ShoppingReachedLog`). Propriétés `step` (`agreed` /
+  /// `booked` / `received` / `delivered`), `merchant`. Une fois par colis et
+  /// par étape sur le téléphone, les étapes sautées comprises.
+  static const shoppingStepReached = 'shopping_step_reached';
 
   /// Commande enregistrée par l'expéditeur (`POST …/shopping/orders`).
   /// Propriété `merchant`. Jamais le numéro, le montant ni le lien de suivi.
@@ -2240,11 +2283,11 @@ abstract final class AnalyticsEvents {
   static const shoppingOngoingShown = 'shopping_ongoing_shown';
 
   /// Geste dans « En cours » (`ShoppingOngoingCubit.tapped`). Propriétés
-  /// `action` (`order` / `item` / `parcel` / `pay` / `thread` / `resume` /
-  /// `edit`) et `merchant` (code d'une boutique de la vitrine,
-  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Trouver un voyageur »
-  /// reste `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom
-  /// ni un identifiant.
+  /// `action` (`order` / `parcel` / `pay` / `thread` / `resume` / `edit`) et
+  /// `merchant` (code d'une boutique de la vitrine,
+  /// `shoppingVitrineAnalyticsCode`, absent sinon). « Réserver » reste
+  /// `shopping_find_traveler_tapped`. Jamais l'adresse du site, un nom ni un
+  /// identifiant.
   static const shoppingOngoingTapped = 'shopping_ongoing_tapped';
 
   /// Lecture de « En cours » en échec, sans message : la dernière liste reste
@@ -2283,19 +2326,61 @@ abstract final class AnalyticsEvents {
   /// de l'erreur, qui peut la contenir.
   static const shoppingSiteLoadFailed = 'shopping_site_load_failed';
 
-  /// « Trouver un voyageur » touché dans « Ma sélection » ou dans « En
+  /// Page de paiement d'un marchand affichée sans l'adresse d'un voyageur :
+  /// feuille « Attendez avant de payer » ouverte, une fois par ouverture du
+  /// site (`ShoppingSiteCubit.takePayGuard`). Propriété `merchant` (même
+  /// règle que `shopping_site_opened`). Jamais l'adresse de la page.
+  static const shoppingPayGuardShown = 'shopping_pay_guard_shown';
+
+  /// Réponse à cette feuille (`ShoppingSiteCubit.payGuardAnswered`).
+  /// Propriétés `merchant` et `choice` : `find_traveler`, `make_list`,
+  /// `pay_anyway` ou `dismissed` (fermée au geste).
+  static const shoppingPayGuardChoice = 'shopping_pay_guard_choice';
+
+  /// « Trouver un voyageur » touché dans « Ma liste » ou dans « En
   /// cours » de la vitrine (`ShoppingSelectionCubit.findTraveler`) : l'achat est gardé en
   /// brouillon (boutique et articles de cette boutique dans la sélection,
-  /// jamais de lien de panier) et « Voyageurs pour votre commande »
+  /// jamais de lien de panier) et « Choisir un voyageur »
   /// (`/shopping/voyageurs`) s'ouvre.
   /// Propriétés `merchant` (même code que `shopping_site_opened`, absent
   /// pour un autre site), `items` (articles de la boutique dans le
   /// brouillon, 0 possible pour la boutique du site) et `surface` (`sheet` :
-  /// « Ma sélection », `home` : « En cours »). Jamais l'adresse de la page
-  /// ni l'hôte.
+  /// « Ma liste », `home` : « En cours », `pay_guard` : feuille « Attendez
+  /// avant de payer », `site_bar` : « Réserver » sous le site). Jamais l'adresse de la page ni l'hôte.
   static const shoppingFindTravelerTapped = 'shopping_find_traveler_tapped';
 
-  /// « Voyageurs pour votre commande » (`/shopping/voyageurs`) affiché avec
+  /// Accueil Shopping : au moins un voyageur part vers la ville choisie
+  /// (`ShoppingDeparturesCubit`, à l'ouverture et à chaque changement de
+  /// ville ; jamais sur la relecture silencieuse du retour). Propriété `count`
+  /// (départs lus). Jamais la ville, un trajet ni un nom.
+  static const shoppingDeparturesViewed = 'shopping_departures_viewed';
+
+  /// Même lecture sans aucun départ : « Personne ne part vers… ». Aucune
+  /// propriété, jamais la ville.
+  static const shoppingDeparturesEmpty = 'shopping_departures_empty';
+
+  /// Prochains départs illisibles : à la première lecture, l'accueil d'avant
+  /// s'affiche sans message ; ensuite, la liste reste. Propriété `error_code`
+  /// (`AppException.code`, `unknown` sans code).
+  static const shoppingDeparturesFailed = 'shopping_departures_failed';
+
+  /// Voyageur choisi sur l'accueil Shopping (jamais le premier, choisi
+  /// d'office). Propriétés `rank` (place dans la liste, à partir de 1) et
+  /// `source` : `list` (touché), `late_shop` (raccourci d'une boutique en
+  /// retard), `link` (feuille du lien d'un article).
+  static const shoppingDepartureChosen = 'shopping_departure_chosen';
+
+  /// Autre ville de livraison choisie sur l'accueil Shopping. Aucune
+  /// propriété, jamais la ville.
+  static const shoppingDestinationChanged = 'shopping_destination_changed';
+
+  /// Voyageur choisi revérifié à « Réserver » (`ShoppingTripCheckCubit`).
+  /// Propriétés `outcome` : `ready` (la proposition s'ouvre), `gone` (complet,
+  /// parti ou trop proche : les autres voyageurs), `error` (illisible : la
+  /// liste), et `error_code` pour `error`.
+  static const shoppingTripChecked = 'shopping_trip_checked';
+
+  /// « Choisir un voyageur » (`/shopping/voyageurs`) affiché avec
   /// au moins un trajet compatible, à l'ouverture et à chaque relecture
   /// (`ShoppingTripsCubit`). Propriétés `merchants` (boutiques de la
   /// proposition, nombre), `slow` (boutique à livraison lente) et `count`
@@ -2316,20 +2401,29 @@ abstract final class AnalyticsEvents {
   /// s'ouvre prérempli (`ShoppingTripsCubit.alertTapped`). Propriété `slow`.
   static const shoppingTripsAlertTapped = 'shopping_trips_alert_tapped';
 
-  /// Trajet touché dans « Voyageurs pour votre commande » : la proposition
+  /// Trajet touché dans « Choisir un voyageur » : la proposition
   /// s'ouvre (`ShoppingTripsCubit.chooseTrip`). Propriété `rank` (place du
   /// trajet dans la liste, à partir de 1). Jamais l'identifiant du trajet.
   static const shoppingTripChosen = 'shopping_trip_chosen';
 
-  /// Proposition d'une commande en ligne envoyée au voyageur, SANS AUCUN
-  /// paiement (`ShoppingProposalCubit.submit`, écran « Proposer ma
-  /// commande » `/shopping/proposer`, `POST
+  /// Étape de « Réserver » affichée (`ShoppingReserveCubit`,
+  /// `/shopping/proposer`), à l'ouverture puis à chaque changement. Propriétés
+  /// `step` (1 colis, 2 personne, 3 paiement, 4 relecture) et `merchant` (code
+  /// d'une boutique de la vitrine, `shoppingVitrineAnalyticsCode`, absent
+  /// sinon). Jamais un article, un prix ni la personne.
+  static const shoppingReserveStepViewed = 'shopping_reserve_step_viewed';
+
+  /// Demande d'un achat en ligne envoyée au voyageur, SANS AUCUN paiement
+  /// (`ShoppingProposalCubit.submit`, écran « Réserver »
+  /// `/shopping/proposer`, `POST
   /// /announcements/{id}/bids/negotiation` avec le bloc `shopping`). Le
   /// transport se paie après l'accord du voyageur. Propriétés `items`
   /// (articles envoyés), `merchants` (boutiques, 1), `method` (`card` /
-  /// `mobile_money`, jamais `cash`) et `bid_id` (identifiant technique du
-  /// fil, le même que `trip_negotiation_accepted.bid_id` : relie l'accord,
-  /// souvent donné par le voyageur). Jamais un nom d'article, un lien, un
+  /// `mobile_money` / `cash`), `weight_by_hand` (le client a changé le poids
+  /// proposé), `price_offered` (il a proposé son prix) et `bid_id`
+  /// (identifiant technique du fil, le même que
+  /// `trip_negotiation_accepted.bid_id` : relie l'accord, souvent donné par
+  /// le voyageur). Jamais un nom d'article, un lien, un
   /// prix ni un destinataire.
   static const shoppingProposalSent = 'shopping_proposal_sent';
 
@@ -2340,10 +2434,26 @@ abstract final class AnalyticsEvents {
   /// `negotiation-rate-limited`, `contact-kyc-required`…).
   static const shoppingProposalFailed = 'shopping_proposal_failed';
 
-  /// « Discuter » du fil de négociation d'une commande en ligne (lot 3) :
-  /// conversation du colis ouverte (`GET /conversations/bid/{bidId}`).
-  /// Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de nom.
+  /// Demande d'un achat en ligne ouverte (`/bids/{id}/negotiation`) : la
+  /// conversation du colis, qui en est l'écran, vient d'être lue
+  /// (`GET /conversations/bid/{bidId}`). Pas depuis Messages, où elle est déjà
+  /// là. Propriété `role` (`sender` / `traveler`, rôle du lecteur). Jamais de
+  /// nom.
   static const shoppingThreadChatOpened = 'shopping_thread_chat_opened';
+
+  /// Résumé épinglé d'une demande d'achat déplié ou replié par le lecteur.
+  /// Propriétés `expanded` (booléen) et `role` (`sender` / `traveler`).
+  static const shoppingRequestSummaryToggled =
+      'shopping_request_summary_toggled';
+
+  /// Phrase toute prête touchée par le client, sa demande envoyée : elle
+  /// remplit la saisie. Propriété `position` (1 ou 2), jamais le texte.
+  static const shoppingQuickReplyUsed = 'shopping_quick_reply_used';
+
+  /// Onglet touché dans le colis d'un achat en ligne. Propriétés `tab`
+  /// (`parcel` / `discussion`) et `role` (`sender` / `traveler`, rôle du
+  /// lecteur).
+  static const shoppingParcelTabOpened = 'shopping_parcel_tab_opened';
 
   /// Carte du bas du site marchand affichée dans un nouvel état
   /// (`ShoppingSiteCardCubit`, une mesure par changement d'état, jamais deux
@@ -2353,7 +2463,7 @@ abstract final class AnalyticsEvents {
   /// d'adresse, de nom ni d'identifiant.
   static const shoppingSiteCardState = 'shopping_site_card_state';
 
-  /// « J'ai passé commande » touché dans la carte du bas du site marchand :
+  /// « C'est commandé » touché dans la carte du bas du site marchand :
   /// la feuille de commande s'ouvre (`ShoppingSiteCardCubit.beginOrder`, une
   /// fois par feuille). Propriétés `merchant` (boutique connue seulement,
   /// comme `shopping_order_recorded`) et `state` (2 ou 3). L'enregistrement
@@ -2369,7 +2479,7 @@ abstract final class AnalyticsEvents {
   /// d'adresse. Jamais d'adresse, de nom, d'identifiant ni de message.
   static const shoppingSiteCardFailed = 'shopping_site_card_failed';
 
-  /// « Ajouter à ma sélection » sur le site d'un marchand : une nouvelle
+  /// « Ajouter » sur le site d'un marchand : une nouvelle
   /// ligne entre dans la sélection (`ShoppingSelectionCubit.addFromRead`,
   /// rien pour une page déjà dans la sélection, simplement mise à jour).
   /// L'ajout réussit toujours sur une page d'article (lot 2c). Propriétés
@@ -2382,7 +2492,7 @@ abstract final class AnalyticsEvents {
   /// l'hôte.
   static const shoppingSelectionItemAdded = 'shopping_selection_item_added';
 
-  /// « Ajouter à ma sélection » sans ajout (`ShoppingSelectionCubit`).
+  /// « Ajouter » sans ajout (`ShoppingSelectionCubit`).
   /// Propriétés `merchant` et `reason` : `blockedPage` (panier, caisse,
   /// paiement, connexion ou compte, aucun script lancé), `listingPage`
   /// (résultats de recherche, liste, catégorie ou accueil du site, aucun
@@ -2420,19 +2530,19 @@ abstract final class AnalyticsEvents {
   /// Jamais l'adresse de l'image ni l'hôte.
   static const shoppingSelectionImageFailed = 'shopping_selection_image_failed';
 
-  /// « Ma sélection » ouverte par le sac de la barre du site marchand
+  /// « Ma liste » ouverte par le sac de la barre du site marchand
   /// (`ShoppingSelectionCubit.selectionOpened`). Propriétés `count`
   /// (articles de la sélection) et `merchants` (nombre de boutiques).
   /// Jamais un nom de boutique, d'article ni un hôte.
   static const shoppingSelectionOpened = 'shopping_selection_opened';
 
-  /// « Retirer » touché sur un article de « Ma sélection »
+  /// « Retirer » touché sur un article de « Ma liste »
   /// (`ShoppingSelectionCubit.remove`, image supprimée du téléphone).
   /// Propriétés `merchant` (même règle) et `count` (articles restants dans
   /// la sélection). Jamais le nom de l'article ni son lien.
   static const shoppingSelectionItemRemoved = 'shopping_selection_item_removed';
 
-  /// Boutique touchée dans « Continuer vos achats » de « Ma sélection »
+  /// Boutique touchée dans « Continuer vos achats » de « Ma liste »
   /// (`ShoppingSelectionCubit.merchantSwitched`) : le site de cette boutique
   /// remplace celui d'où la feuille a été ouverte, la sélection reste.
   /// Propriétés `merchant` (code de la boutique de la vitrine touchée,
@@ -2452,4 +2562,36 @@ abstract final class AnalyticsEvents {
   /// l'hôte ni l'image. Émis depuis le widget (geste d'intention sans état
   /// métier).
   static const shoppingItemLinkOpened = 'shopping_item_link_opened';
+
+  /// Roue des récompenses ouverte (`WheelScreen`), une fois par écran, état
+  /// lu. Propriétés `kind` (`normal` / `gold`), `status` (statut de la roue).
+  static const wheelOpened = 'wheel_opened';
+
+  /// Résultat d'un tour montré (`WheelSpinCubit`). Propriétés `kind`,
+  /// `source` (`screen` / `modal`), `won`, `prize` (`none` / `feeCode` /
+  /// `wallet` / `unknown`), `percent` (réduction des frais seulement), `late`
+  /// (tour précédent resté sans résultat). Jamais le code ni le montant.
+  static const wheelSpun = 'wheel_spun';
+
+  /// Tour sans réponse ou refusé. Propriétés `kind`, `source`, `error_code`.
+  static const wheelSpinFailed = 'wheel_spin_failed';
+
+  /// « J'ai 18 ans ou plus » enregistré par le serveur. Aucune propriété.
+  static const wheelAgeConfirmed = 'wheel_age_confirmed';
+
+  /// Objectif touché. Propriétés `objective` (type du serveur), `source`
+  /// (`screen` / `modal`).
+  static const wheelObjectiveTapped = 'wheel_objective_tapped';
+
+  /// Code gagné copié. Propriété `source` (`win_sheet` / `rewards`). Jamais
+  /// le code.
+  static const rewardCodeCopied = 'reward_code_copied';
+
+  /// Fenêtre de la roue ouverte à un moment clé (`WheelMomentHost`).
+  /// Propriétés `moment`, `content` (`NORMAL` / `GOLD` / `OBJECTIVE`).
+  static const wheelModalShown = 'wheel_modal_shown';
+
+  /// Fenêtre de la roue refermée sans jouer ni suivre l'objectif. Propriétés
+  /// `moment`, `content`, `action` (`later` / `closed`).
+  static const wheelModalDismissed = 'wheel_modal_dismissed';
 }

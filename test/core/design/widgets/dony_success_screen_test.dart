@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dony/core/design/theme/app_theme.dart';
-import 'package:dony/core/design/tokens/spacing_tokens.dart';
+import 'package:dony/core/design/utils/dony_layout.dart';
 import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/design/widgets/dony_mascotte.dart';
 import 'package:dony/core/design/widgets/dony_success_screen.dart';
@@ -234,7 +234,8 @@ void main() {
       }
       expect(
         viewportBottom - tester.getBottomLeft(dernier).dy,
-        greaterThanOrEqualTo(c.viewPadding + DonySpacing.lg),
+        // Bouton mesuré pendant son apparition : 3 px de tolérance.
+        greaterThanOrEqualTo(DonyLayout.actionBarGap(c.viewPadding) - 3),
       );
       expect(
         tester.getBottomLeft(principal).dy,

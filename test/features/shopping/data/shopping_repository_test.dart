@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/recording_dio.dart';
+import '../../../helpers/shopping_option_test_helpers.dart';
 
 class _MockTrackingRepository extends Mock implements TrackingRepository {}
 
@@ -130,6 +131,22 @@ void main() {
         'recipientName': 'Aïcha Diallo',
         'consent': true,
       });
+    });
+
+    test('numéro à appeler : envoyé seulement s\'il est donné', () {
+      const input = ReceptionConsentInput(
+        pickupAddressId: 'addr-1',
+        recipientName: 'Aïcha Diallo',
+        phone: '+33612345678',
+      );
+      expect(input.toJson()['phone'], '+33612345678');
+      expect(
+        const ReceptionConsentInput(
+          pickupAddressId: 'addr-1',
+          recipientName: 'Aïcha Diallo',
+        ).toJson().containsKey('phone'),
+        isFalse,
+      );
     });
 
     test('adresse saisie : champs d\'adresse envoyés, id absent', () async {
@@ -983,5 +1000,158 @@ void main() {
         ),
       );
     });
+  });
+
+  group('accueil Shopping : prochains départs', () {
+    tearDown(resetShoppingFlagForTest);
+
+    test(
+      'ville, pays et taille ; espèces seulement si le back les permet',
+      () async {
+        api.on('GET', '/announcements/shopping-departures', {
+          'departures': <Object>[],
+          'page': 0,
+          'hasMore': false,
+        });
+        final page = await repository.shoppingDepartures(
+          arrivalCity: 'Abidjan',
+          arrivalCountry: 'CI',
+          size: 20,
+        );
+        expect(page.departures, isEmpty);
+        expect(api.last.queryParameters, {
+          'arrivalCity': 'Abidjan',
+          'arrivalCountry': 'CI',
+          'page': 0,
+          'size': 20,
+        });
+
+        setShoppingConfig(
+          const ShoppingConfig(enabled: true, cashAllowed: true),
+        );
+        await repository.shoppingDepartures(arrivalCity: 'Dakar');
+        expect(api.last.queryParameters, {
+          'arrivalCity': 'Dakar',
+          'includeCash': true,
+          'page': 0,
+          'size': 50,
+        });
+      },
+    );
+
+    test('corps illisible : erreur, jamais une liste vide', () async {
+      api.on('GET', '/announcements/shopping-departures', {'x': 1});
+      await expectLater(
+        repository.shoppingDepartures(arrivalCity: 'Abidjan'),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('trajet choisi relu : lui seul, avec la date du back', () async {
+      api.on('GET', '/announcements/shopping-trips', {
+        ..._tripsBody(),
+        'options': [
+          {'tripId': 'autre', 'maxKg': 5},
+        ],
+        'trips': {
+          'content': [
+            {
+              'id': 'autre',
+              'travelerId': 't1',
+              'departureCity': 'Paris',
+              'arrivalCity': 'Abidjan',
+              'departureDate': '2027-01-05',
+              'availableKg': 8,
+              'totalKg': 20,
+              'pricePerKg': 12,
+              'status': 'ACTIVE',
+              'createdAt': '2026-12-01T10:00:00Z',
+              'updatedAt': '2026-12-01T10:00:00Z',
+            },
+          ],
+          'page': 0,
+          'size': 20,
+          'totalElements': 1,
+          'totalPages': 1,
+        },
+      });
+
+      final found = await repository.recheckTrip(
+        'autre',
+        merchantCodes: const ['zara'],
+        arrivalCountry: 'CI',
+        arrivalCity: 'Abidjan',
+      );
+      expect(found?.trip.id, 'autre');
+      expect(found?.deliveryDate, DateTime(2026, 12, 22));
+      expect(api.last.queryParameters['tripId'], 'autre');
+      expect(api.last.queryParameters['arrivalCity'], 'Abidjan');
+      expect(found?.maxKg, 5);
+
+      // Un back qui ignore `tripId` rend d'autres trajets : pas le bon.
+      expect(
+        await repository.recheckTrip('moussa', merchantCodes: const ['zara']),
+        isNull,
+      );
+    });
+  });
+
+  group('option « Je reçois des achats en ligne »', () {
+    const path = '/announcements/t1/shopping-option';
+    const last = '/announcements/shopping-option/last';
+    Map<String, dynamic> body({bool enabled = true}) => {
+      'enabled': enabled,
+      'available': true,
+      'maxKg': 5,
+      'pickupAddressId': 'addr-1',
+      'address': {
+        'label': 'Maison',
+        'street': '24 rue des Pyrénées',
+        'postalCode': '75020',
+        'city': 'Paris',
+        'country': 'FR',
+        'recipientName': 'Moussa Koné',
+      },
+      'recipientName': 'Moussa Koné',
+    };
+
+    test('lue et enregistrée sur le trajet', () async {
+      api
+        ..on('GET', path, body())
+        ..on('PUT', path, body(enabled: false));
+      final option = await repository.tripOption('t1');
+      expect(option, readyShoppingOption);
+
+      final saved = await repository.saveTripOption('t1', option);
+      expect(saved.enabled, isFalse);
+      expect(api.last.method, 'PUT');
+      expect(api.last.data, readyShoppingOption.toRequest());
+    });
+
+    test('dernier réglage : 204 ou corps vide, jamais réglée', () async {
+      api.on('GET', last, body());
+      expect(await repository.lastTripOption(), readyShoppingOption);
+      api.on('GET', last, null, status: 204);
+      expect(await repository.lastTripOption(), isNull);
+      api.on('GET', last, '');
+      expect(await repository.lastTripOption(), isNull);
+    });
+
+    test(
+      'réponse illisible : erreur dédiée, jamais une option éteinte',
+      () async {
+        api.on('GET', path, {'maxKg': 5});
+        await expectLater(
+          repository.tripOption('t1'),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              ShoppingRemoteDatasource.invalidPayloadCode,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

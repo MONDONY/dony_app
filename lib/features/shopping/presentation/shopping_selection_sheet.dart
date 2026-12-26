@@ -8,15 +8,20 @@ import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_details_sheet.dart';
 import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
+import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart'
+    show shoppingReserveLabel;
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
+import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart'
+    show shoppingButtonMerchant;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Feuille « Ma sélection », ouverte par le sac de la barre du site d'un
-/// marchand ou par « Modifier » de la vitrine (« En cours ») : les articles
-/// de la sélection Yadony, boutique par boutique.
+/// Feuille « Ma liste », ouverte par la ligne du même nom sous le site d'un
+/// marchand ou par une liste de la vitrine (« En cours »), qui y ajoute
+/// « Reprendre chez » : les articles de la sélection Yadony, boutique par
+/// boutique.
 ///
 /// Une puce par boutique s'il y en a plusieurs (une demande porte une seule
 /// boutique), la boutique du site choisie d'abord ; une ligne par article
@@ -28,7 +33,7 @@ import 'package:go_router/go_router.dart';
 /// voyageur n'a pas accepté. ». Pied collant : « Trouver un voyageur », seul
 /// endroit où il vit, qui garde l'achat en brouillon avec les articles de la
 /// boutique affichée (`ShoppingSelectionCubit.findTraveler`) puis ouvre
-/// « Voyageurs pour votre commande » (`kShoppingTripsRoute`, poussée par-dessus
+/// « Choisir un voyageur » (`kShoppingTripsRoute`, poussée par-dessus
 /// le site : le retour y ramène). Actif si la boutique affichée a des
 /// articles, ou si c'est celle du site ouvert ([ShoppingSelectionSite] : la
 /// capture du panier reste la preuve de secours) ; grisé sinon.
@@ -50,12 +55,15 @@ abstract final class ShoppingSelectionSheet {
 
   /// [site] : boutique du site d'où la feuille est ouverte, nulle depuis
   /// la vitrine. [merchants] : boutiques de la vitrine proposées dans
-  /// « Continuer vos achats » (vide : pas de rangée).
+  /// « Continuer vos achats » (vide : pas de rangée). [onResume] : ajoute
+  /// « Reprendre chez » la boutique affichée ; reçoit ses articles quand la
+  /// feuille se referme.
   static Future<void> show(
     BuildContext context, {
     required String initialMerchantKey,
     ShoppingSelectionSite? site,
     List<ShoppingMerchant> merchants = const [],
+    ValueChanged<List<ShoppingSelectionItem>>? onResume,
   }) {
     // Lu avant la feuille : elle vit sur le navigateur racine.
     final router = GoRouter.maybeOf(context);
@@ -83,13 +91,16 @@ abstract final class ShoppingSelectionSheet {
                   state.items,
                   chosenKey,
                 );
-                final hasItems = state.items.any((i) => i.merchantKey == key);
+                final items = [
+                  for (final i in state.items)
+                    if (i.merchantKey == key) i,
+                ];
                 final ofSite = site != null && site.merchantKey == key;
-                return DonyButton(
+                final find = DonyButton(
                   key: const Key('shopping-selection-find-traveler'),
-                  label: context.l10n.shoppingFindTraveler,
+                  label: shoppingReserveLabel(context.l10n),
                   iconAsset: 'plane',
-                  onPressed: hasItems || ofSite
+                  onPressed: items.isNotEmpty || ofSite
                       ? () {
                           if (going) return;
                           going = true;
@@ -109,12 +120,34 @@ abstract final class ShoppingSelectionSheet {
                             unawaited(
                               router.push(
                                 kShoppingTripsRoute,
-                                extra: ShoppingTripsArgs(draft: draft),
+                                extra: ShoppingTripsArgs.forNewOrder(draft),
                               ),
                             );
                           }
                         }
                       : null,
+                );
+                if (onResume == null || items.isEmpty) return find;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: DonySpacing.sm,
+                  children: [
+                    find,
+                    DonyButton(
+                      key: const Key('shopping-selection-resume'),
+                      label: context.l10n.shoppingOngoingResume(
+                        shoppingButtonMerchant(items.first.merchantName),
+                      ),
+                      iconAsset: 'store',
+                      variant: DonyButtonVariant.secondary,
+                      onPressed: () {
+                        if (going) return;
+                        going = true;
+                        Navigator.of(context).pop();
+                        onResume(items);
+                      },
+                    ),
+                  ],
                 );
               },
             ),
@@ -145,6 +178,36 @@ abstract final class ShoppingSelectionSheet {
     );
   }
 
+  /// Même liste, ouverte par « Modifier » de « Réserver » : la seule boutique
+  /// [merchantKey], sans puce ni « Continuer vos achats », et un bouton qui
+  /// referme la feuille. L'écran dessous relit ensuite la liste.
+  static Future<void> edit(
+    BuildContext context, {
+    required String merchantKey,
+  }) => DonyBottomSheet.show<void>(
+    context,
+    maskReplay: true,
+    analyticsName: analyticsName,
+    title: context.l10n.shoppingSelectionTitle,
+    wrapper: (child) => BlocProvider<ShoppingSelectionCubit>(
+      create: (_) => getIt<ShoppingSelectionCubit>()..selectionOpened(),
+      child: child,
+    ),
+    stickyBottom: Builder(
+      builder: (context) => DonyButton(
+        key: const Key('shopping-selection-done'),
+        label: context.l10n.shoppingSelectionDone,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+    child: _SelectionContent(
+      chosen: ValueNotifier<String>(merchantKey),
+      only: true,
+      switchTargets: const [],
+      onSwitch: (_, _) {},
+    ),
+  );
+
   /// Boutiques proposées : celles de la vitrine, triées par `order`, sans
   /// celle du site ouvert.
   static List<ShoppingMerchant> _switchTargets(
@@ -159,7 +222,7 @@ abstract final class ShoppingSelectionSheet {
   }
 }
 
-/// Boutique du site d'où « Ma sélection » est ouverte : sa clé dans la
+/// Boutique du site d'où « Ma liste » est ouverte : sa clé dans la
 /// sélection (code de la vitrine, sinon hôte affiché), son code (nul pour un
 /// autre site) et son nom de vitrine (nul pour un autre site).
 typedef ShoppingSelectionSite = ({
@@ -187,9 +250,13 @@ class _SelectionContent extends StatefulWidget {
     required this.chosen,
     required this.switchTargets,
     required this.onSwitch,
+    this.only = false,
   });
 
   final ValueNotifier<String> chosen;
+
+  /// Montre la seule boutique [chosen], sans puce pour en changer.
+  final bool only;
 
   /// Boutiques de « Continuer vos achats », déjà triées et filtrées.
   final List<ShoppingMerchant> switchTargets;
@@ -213,11 +280,19 @@ class _SelectionContentState extends State<_SelectionContent> {
     return BlocBuilder<ShoppingSelectionCubit, ShoppingSelectionState>(
       builder: (context, state) => ValueListenableBuilder<String>(
         valueListenable: widget.chosen,
-        builder: (context, chosenKey, _) => _content(
-          context,
-          state.items,
-          shoppingSelectionShownMerchant(state.items, chosenKey),
-        ),
+        builder: (context, chosenKey, _) {
+          final items = widget.only
+              ? [
+                  for (final i in state.items)
+                    if (i.merchantKey == chosenKey) i,
+                ]
+              : state.items;
+          return _content(
+            context,
+            items,
+            shoppingSelectionShownMerchant(items, chosenKey),
+          );
+        },
       ),
     );
   }

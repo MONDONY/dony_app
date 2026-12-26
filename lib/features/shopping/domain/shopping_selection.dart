@@ -1,3 +1,5 @@
+import 'package:dony/features/shopping/data/models/shopping_view.dart'
+    show isValidShoppingItemUrl;
 import 'package:dony/features/shopping/domain/shopping_product_link.dart';
 import 'package:dony/features/shopping/domain/shopping_product_snapshot.dart';
 import 'package:equatable/equatable.dart';
@@ -11,7 +13,7 @@ const int kShoppingItemOptionsMaxChars = 120;
 
 /// D'où vient un article de la sélection.
 enum ShoppingItemSource {
-  /// Lu sur la fiche produit (« Ajouter à ma sélection »).
+  /// Lu sur la fiche produit (« Ajouter »).
   page,
 
   /// Ajouté au titre de la page : la fiche ne donnait pas ses informations
@@ -26,7 +28,7 @@ enum ShoppingItemSource {
 }
 
 /// Article de la sélection Yadony de la session : ce que l'expéditeur veut
-/// faire acheter, gardé en mémoire le temps de trouver un voyageur.
+/// faire acheter, gardé le temps de trouver un voyageur.
 ///
 /// Une ligne = un lien et des précisions ([lineKey]) : la même robe en M et
 /// en L fait deux lignes.
@@ -79,7 +81,7 @@ class ShoppingSelectionItem extends Equatable {
   /// télécharge puis la téléverse elle-même.
   final Uri? imageSourceUrl;
 
-  /// Image téléchargée dans le dossier temporaire de la sélection.
+  /// Image téléchargée dans le dossier des photos de la sélection.
   final String? localImagePath;
 
   final ShoppingItemSource source;
@@ -131,6 +133,117 @@ class ShoppingSelectionItem extends Equatable {
     options: options != null ? options() : this.options,
   );
 
+  /// Cet article, sans sa photo sur le téléphone (fichier disparu).
+  ShoppingSelectionItem withoutImage() => ShoppingSelectionItem(
+    localId: localId,
+    merchantKey: merchantKey,
+    merchantCode: merchantCode,
+    merchantName: merchantName,
+    name: name,
+    priceAmount: priceAmount,
+    priceCurrency: priceCurrency,
+    productUrl: productUrl,
+    imageSourceUrl: imageSourceUrl,
+    source: source,
+    addedAt: addedAt,
+    quantity: quantity,
+    options: options,
+  );
+
+  /// Article gardé sur le téléphone (`ShoppingSelectionVault`), jamais
+  /// envoyé. La photo se garde par son nom de fichier seul : le dossier de
+  /// l'app change de chemin à une mise à jour.
+  Map<String, dynamic> toJson() => {
+    'localId': localId,
+    'merchantKey': merchantKey,
+    'merchantCode': ?merchantCode,
+    'merchantName': merchantName,
+    'name': name,
+    'priceAmount': ?priceAmount,
+    'priceCurrency': ?priceCurrency,
+    'productUrl': productUrl.toString(),
+    'imageSourceUrl': ?imageSourceUrl?.toString(),
+    'image': ?localImagePath?.split('/').last,
+    'source': source.name,
+    'addedAt': addedAt.toIso8601String(),
+    'quantity': quantity,
+    'options': ?options,
+  };
+
+  /// Relit [toJson], la photo cherchée dans [imageDirectory] (son existence
+  /// n'est pas vérifiée ici). Nul au moindre champ obligatoire absent ou
+  /// lien qui n'est plus recevable ; une valeur hors bornes est ramenée ou
+  /// écartée.
+  static ShoppingSelectionItem? fromJsonOrNull(
+    Object? json, {
+    required String imageDirectory,
+  }) {
+    if (json is! Map<String, dynamic>) return null;
+    String? text(String key) {
+      final value = json[key];
+      return value is String && value.trim().isNotEmpty ? value : null;
+    }
+
+    final localId = text('localId');
+    final merchantKey = text('merchantKey');
+    final merchantName = text('merchantName');
+    final name = text('name');
+    final link = text('productUrl');
+    final source = ShoppingItemSource.values.asNameMap()[text('source')];
+    final addedAt = DateTime.tryParse(text('addedAt') ?? '');
+    if (localId == null ||
+        merchantKey == null ||
+        merchantName == null ||
+        name == null ||
+        link == null ||
+        !isValidShoppingItemUrl(link) ||
+        source == null ||
+        source == ShoppingItemSource.parcel ||
+        addedAt == null) {
+      return null;
+    }
+    final amount = json['priceAmount'];
+    final currency = text('priceCurrency');
+    final priced =
+        currency != null &&
+        amount is num &&
+        amount > 0 &&
+        amount <= _maxStoredPrice;
+    final imageUrl = Uri.tryParse(text('imageSourceUrl') ?? '');
+    final image = text('image');
+    final quantity = json['quantity'];
+    return ShoppingSelectionItem(
+      localId: localId,
+      merchantKey: merchantKey,
+      merchantCode: text('merchantCode'),
+      merchantName: merchantName,
+      name: name,
+      priceAmount: priced ? amount.toDouble() : null,
+      priceCurrency: priced ? currency : null,
+      productUrl: Uri.parse(link),
+      imageSourceUrl: imageUrl != null && imageUrl.isScheme('https')
+          ? imageUrl
+          : null,
+      localImagePath: image != null && _fileName.hasMatch(image)
+          ? '$imageDirectory/$image'
+          : null,
+      source: source,
+      addedAt: addedAt,
+      quantity: quantity is int
+          ? quantity.clamp(1, kShoppingItemQuantityMax)
+          : 1,
+      options: shoppingProductCleanText(
+        text('options'),
+        max: kShoppingItemOptionsMaxChars,
+      ),
+    );
+  }
+
+  static const _maxStoredPrice = 100000;
+
+  /// Un nom de fichier, jamais un chemin.
+  static final _fileName = RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9._-]*$');
+
   @override
   List<Object?> get props => [
     localId,
@@ -170,8 +283,9 @@ enum ShoppingSelectionAdd {
 }
 
 /// Sélection Yadony de la session, calquée sur `shopping_flag.dart` : une
-/// seule liste en mémoire, jamais écrite sur le téléphone, vidée à la
-/// déconnexion (`resetShoppingSessionMemory`).
+/// seule liste en mémoire, gardée 7 jours sur le téléphone par
+/// `ShoppingSelectionVault`, vidée à la déconnexion
+/// (`resetShoppingSessionMemory`).
 ///
 /// Ordre d'ajout ; une ligne déjà présente ([ShoppingSelectionItem.lineKey])
 /// est remplacée à sa place.
@@ -188,6 +302,11 @@ abstract final class ShoppingSelectionStore {
 
   /// Articles, dans l'ordre d'ajout (lecture seule).
   static List<ShoppingSelectionItem> get items => _notifier.value;
+
+  /// Remplace la liste par [items], relus sur le téléphone au lancement
+  /// ([maxItems] au plus).
+  static void restore(List<ShoppingSelectionItem> items) =>
+      _set(items.take(maxItems).toList());
 
   static void _set(List<ShoppingSelectionItem> items) =>
       _notifier.value = List.unmodifiable(items);

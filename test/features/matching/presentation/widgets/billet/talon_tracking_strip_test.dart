@@ -27,6 +27,24 @@ void main() {
     expect(find.text('DON-3TSTR9VH'), findsOneWidget);
   });
 
+  testWidgets('aucun trait au-dessus du numéro : la bande est seule dans sa '
+      'carte', (tester) async {
+    await _pump(tester);
+    final borders = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(TalonTrackingStrip),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((decoration) => decoration.border)
+        .whereType<Border>()
+        .where((border) => border.top.width > 0 && border.top != border.bottom);
+    expect(borders, isEmpty);
+  });
+
   testWidgets('le bouton Copier place le numéro dans le presse-papier', (
     tester,
   ) async {

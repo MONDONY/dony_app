@@ -213,7 +213,6 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
     final tt = Theme.of(context).textTheme;
     final l = context.l10n;
     final etapeIcons = _etapeIcons[widget.etape];
-    final bottomPad = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       backgroundColor: DonyColors.ink900,
@@ -405,7 +404,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
                   DonySpacing.lg,
                   DonySpacing.base,
                   DonySpacing.lg,
-                  bottomPad + DonySpacing.lg,
+                  DonyLayout.actionBarBottom(context),
                 ),
                 child: ValueListenableBuilder<_Busy>(
                   valueListenable: _busy,

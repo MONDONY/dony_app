@@ -21,8 +21,9 @@ const kShoppingItemImageMaxPixels = 40000000;
 /// Redirections suivies au plus pour une image d'article.
 const kShoppingItemImageMaxRedirects = 3;
 
-/// Dossier des images de la sélection, sous le dossier temporaire du
-/// téléphone ; vidé à la déconnexion ([deleteShoppingSelectionFiles]).
+/// Dossier des images de la sélection, sous le dossier de l'app
+/// ([shoppingSelectionDirectory]) ; vidé à la déconnexion
+/// ([deleteShoppingSelectionFiles]).
 const kShoppingSelectionFolderName = 'shopping_selection';
 
 /// Types d'image acceptés, annoncés par le marchand ET reconnus aux octets.
@@ -74,7 +75,7 @@ sealed class ShoppingImageFetch {
 final class ShoppingImageFetched extends ShoppingImageFetch {
   const ShoppingImageFetched(this.path, this.mimeType, this.bytes);
 
-  /// `<temp>/shopping_selection/<localId>.<jpg|png|webp>`.
+  /// `<app>/shopping_selection/<localId>.<jpg|png|webp>`.
   final String path;
 
   /// Type reconnu aux octets : `image/jpeg`, `image/png` ou `image/webp`.
@@ -119,16 +120,16 @@ final class ShoppingImageFetchFailed extends ShoppingImageFetch {
 ///   supprimé avant d'être rendu ;
 /// - [timeout] au total, requêtes et écriture comprises.
 ///
-/// L'image n'est écrite que dans `<temp>/shopping_selection/<localId>.<ext>`
+/// L'image n'est écrite que dans `<app>/shopping_selection/<localId>.<ext>`
 /// (d'abord un fichier partiel, renommé une fois complet), jamais ailleurs ;
 /// l'adresse du marchand n'est ni gardée ni journalisée.
 class ShoppingImageFetcher {
   ShoppingImageFetcher({
     Dio? dio,
-    Future<Directory> Function()? tempRoot,
+    Future<Directory> Function()? root,
     Duration timeout = const Duration(seconds: 10),
   }) : _dio = dio ?? Dio(),
-       _tempRoot = tempRoot ?? getTemporaryDirectory,
+       _root = root ?? getApplicationSupportDirectory,
        _timeout = timeout {
     // Aucun intercepteur (jeton, journal, Sentry) ni en-tête de base : la
     // requête part nue chez le marchand.
@@ -142,7 +143,7 @@ class ShoppingImageFetcher {
   }
 
   final Dio _dio;
-  final Future<Directory> Function() _tempRoot;
+  final Future<Directory> Function() _root;
   final Duration _timeout;
 
   /// Numéro du fichier partiel suivant : deux téléchargements du même
@@ -212,12 +213,8 @@ class ShoppingImageFetcher {
     }
   }
 
-  Future<Directory> _selectionDir() async {
-    final root = await _tempRoot();
-    return Directory(
-      '${root.path}/$kShoppingSelectionFolderName',
-    ).create(recursive: true);
-  }
+  Future<Directory> _selectionDir() async =>
+      (await shoppingSelectionDirectory(root: _root)).create(recursive: true);
 
   Future<ShoppingImageFetch> _download(Uri url, String stem, _Job job) async {
     var current = url;
@@ -581,17 +578,53 @@ class ShoppingImageFetcher {
 int _uint32be(List<int> b, int at) =>
     (b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3];
 
-/// Vide le dossier des images de la sélection (déconnexion, changement de
-/// compte : `resetShoppingSessionMemory`). Ne lève jamais.
-Future<void> deleteShoppingSelectionFiles({
-  Future<Directory> Function()? tempRoot,
+/// Dossier des images de la sélection, sous le dossier de l'app (jamais
+/// vidé par le système, contrairement au dossier temporaire : la liste est
+/// gardée 7 jours). Pas créé ici.
+Future<Directory> shoppingSelectionDirectory({
+  Future<Directory> Function()? root,
 }) async {
+  final base = await (root ?? getApplicationSupportDirectory)();
+  return Directory('${base.path}/$kShoppingSelectionFolderName');
+}
+
+/// Vide le dossier des images de la sélection (déconnexion, changement de
+/// compte : `resetShoppingSessionMemory`), et celui des versions d'avant,
+/// sous le dossier temporaire. Ne lève jamais.
+Future<void> deleteShoppingSelectionFiles({
+  Future<Directory> Function()? root,
+}) async {
+  await _deleteFolder(root);
+  if (root == null) await _deleteFolder(getTemporaryDirectory);
+}
+
+/// Lancement de l'app : supprime les images qu'aucun article gardé n'utilise
+/// ([keptFileNames] : noms de fichiers), et le dossier temporaire des
+/// versions d'avant. Ne lève jamais.
+Future<void> deleteUnusedShoppingImages(
+  Set<String> keptFileNames, {
+  Future<Directory> Function()? root,
+}) async {
+  if (root == null) await _deleteFolder(getTemporaryDirectory);
+  if (keptFileNames.isEmpty) return _deleteFolder(root);
   try {
-    final root = await (tempRoot ?? getTemporaryDirectory)();
-    final dir = Directory('${root.path}/$kShoppingSelectionFolderName');
+    final dir = await shoppingSelectionDirectory(root: root);
+    if (!await dir.exists()) return;
+    await for (final entry in dir.list()) {
+      if (keptFileNames.contains(entry.uri.pathSegments.last)) continue;
+      await entry.delete(recursive: true);
+    }
+  } catch (_) {
+    // Dossier illisible : une image de trop reste jusqu'au prochain passage.
+  }
+}
+
+Future<void> _deleteFolder(Future<Directory> Function()? root) async {
+  try {
+    final dir = await shoppingSelectionDirectory(root: root);
     if (await dir.exists()) await dir.delete(recursive: true);
   } catch (_) {
-    // Dossier temporaire illisible : la session se ferme quand même.
+    // Dossier illisible : la session se ferme quand même.
   }
 }
 

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/recording_dio.dart';
 
-// Seule la proposition de prix (« Proposer ma commande », lot 3) porte le
+// Seule la proposition de prix (« Réserver », lot 3) porte le
 // bloc `shopping` d'un achat en ligne. `/bids/checkout` et
 // `/announcements/{id}/bids` (formulaire « Faire une demande ») n'en ont
 // plus : leur corps part octet pour octet comme pour un colis ordinaire.

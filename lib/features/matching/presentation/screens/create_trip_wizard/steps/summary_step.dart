@@ -18,6 +18,8 @@ import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_data.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_grid_cubit.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_publish.dart';
 import 'package:dony/features/matching/bloc/trip_wizard/trip_wizard_state.dart';
+import 'package:dony/features/matching/data/models/store_address_data.dart';
+import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_selection_banner.dart';
@@ -28,6 +30,7 @@ import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_event.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_state.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
+import 'package:dony/features/shopping/presentation/shopping_option_publish_card.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/l10n/country_names.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -139,6 +142,14 @@ class _SummaryStepState extends State<SummaryStep> {
             ),
             const SizedBox(height: DonySpacing.md),
             _AmountCard(data: data, currency: currency),
+            ShoppingOptionPublishCard(
+              // Le parcours en étapes ne publie que des trajets en avion.
+              transportMode: TransportMode.plane,
+              hasDepartureStore: storeIdOf(data.pickup) != null,
+              netPricePerKg: data.pricePerKg,
+              currency: currency,
+              refusedTypes: refusedContentForPublish(data),
+            ),
             const SizedBox(height: DonySpacing.base),
             _CurrencyLine(data: data, currency: currency),
             if (maybeRead<TripLegsCubit>(context) != null)
@@ -264,7 +275,8 @@ typedef TripSummaryRow = ({
 });
 
 /// Résumé complet de la saisie, dans l'ordre des écrans : trajet, départ,
-/// lieux, kilos et prix, prix par article, contenu, moyens de paiement.
+/// lieux, kilos et prix, prix par article, contenu, moyens de paiement, puis
+/// « Achats en ligne » si l'option part avec le trajet.
 /// Chaque ligne nomme l'écran où la changer.
 List<TripSummaryRow> tripSummaryRows(
   BuildContext context,
@@ -308,6 +320,11 @@ List<TripSummaryRow> tripSummaryRows(
       'Mobile money', // i18n-ignore : mot identique en anglais
   ];
   final noContent = accepted.isEmpty && refused.isEmpty;
+  final shopping = pendingShoppingOptionSummary(
+    context,
+    transportMode: TransportMode.plane,
+    hasDepartureStore: storeIdOf(data.pickup) != null,
+  );
 
   return [
     (
@@ -395,8 +412,20 @@ List<TripSummaryRow> tripSummaryRows(
           : [methods.join(', ')],
       muted: methods.isEmpty,
     ),
+    // « Je reçois des achats en ligne », réglée sur le récapitulatif aussi.
+    if (shopping != null)
+      (
+        id: _kShoppingRow,
+        step: TripWizardStep.summary,
+        title: l.tripSummaryShoppingLabel,
+        lines: [shopping],
+        muted: false,
+      ),
   ];
 }
+
+/// Ligne qui porte le nom d'une adresse du voyageur : hors du replay.
+const _kShoppingRow = 'shopping'; // i18n-ignore
 
 /// Feuille « Vérifiez votre trajet » (`trip-create/publish-confirm`),
 /// ouverte par « Publier le trajet » : le résumé complet de la saisie, un
@@ -445,14 +474,17 @@ Future<TripPublishConfirmChoice?> showTripPublishConfirmSheet(
           for (final row in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: DonySpacing.sm),
-              child: _SummaryTile(
-                key: Key('summary-tile-${row.id}'),
-                title: row.title,
-                lines: row.lines,
-                muted: row.muted,
-                onEdit: () => Navigator.of(
-                  sheetContext,
-                ).pop(TripPublishEditRequested(row.step)),
+              child: DonyReplayMask(
+                enabled: row.id == _kShoppingRow,
+                child: _SummaryTile(
+                  key: Key('summary-tile-${row.id}'),
+                  title: row.title,
+                  lines: row.lines,
+                  muted: row.muted,
+                  onEdit: () => Navigator.of(
+                    sheetContext,
+                  ).pop(TripPublishEditRequested(row.step)),
+                ),
               ),
             ),
         ],
@@ -1140,7 +1172,9 @@ class SummaryNavBar extends StatelessWidget {
             child: DonyButton(
               key: const Key('summary-publish-open'),
               label: l.tripWizardPublishOpen,
-              isLoading: state is AnnouncementLoading,
+              // Trajet créé : l'option « achats en ligne » part encore, l'écran
+              // de succès suit.
+              isLoading: busy,
               flat: true,
               onPressed: busy ? null : () => unawaited(_confirm(context)),
             ),

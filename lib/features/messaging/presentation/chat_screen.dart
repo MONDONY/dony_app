@@ -38,9 +38,16 @@ import 'package:dony/features/messaging/data/chat_draft_store.dart';
 import 'package:dony/features/messaging/data/chat_message_validator.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/data/models/message_model.dart';
+import 'package:dony/features/messaging/presentation/chat_deal.dart';
+import 'package:dony/features/messaging/presentation/chat_embed.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
+import 'package:dony/features/messaging/presentation/chat_thread_merge.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_bid_decision_bar.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_deal_body.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_deal_menu.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_embed_band.dart';
+import 'package:dony/features/messaging/presentation/widgets/chat_participant_title.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_photo.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_retention_banner.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_support_line.dart';
@@ -67,6 +74,15 @@ import 'package:intl/intl.dart';
 class ChatScreen extends StatefulWidget {
   final ConversationModel conversation;
 
+  /// Échange porté par cette conversation (la demande d'un achat en ligne) :
+  /// résumé épinglé, éléments du fil, barre de décision. Nul pour toute autre
+  /// conversation, qui ne change en rien.
+  final ChatDeal? deal;
+
+  /// Discussion posée dans un autre écran, qui a déjà sa barre du haut. Nul :
+  /// la discussion est l'écran.
+  final ChatEmbed? embed;
+
   /// Détourne la navigation en test. En production, laisser `null` :
   /// `_navigate` retombe alors sur `context.push`, conformément à la règle
   /// GoRouter du projet.
@@ -89,6 +105,8 @@ class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
     required this.conversation,
+    this.deal,
+    this.embed,
     this.onNavigate,
     this.pickPhotoOverride,
     this.previewPhotoOverride,
@@ -134,6 +152,9 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Une photo est en cours de prise, d'aperçu ou d'envoi (anti double tap).
   bool _pickingPhoto = false;
 
+  /// Dernier statut de l'échange pour lequel la conversation a été relue.
+  String? _syncedStatus;
+
   String get _myUid {
     final override = widget.currentUidOverride;
     if (override != null) return override;
@@ -168,6 +189,7 @@ class _ChatScreenState extends State<ChatScreen> {
         unawaited(CallLockScreenPrompt.maybeShow(context));
       }
     });
+    _syncDealStatus();
     // Coupure de messagerie connue : le profil est relu, car une levée par
     // l'admin n'envoie aucune push et le bandeau resterait affiché.
     final auth = _MessagingMuteGate.maybeAuthBloc(context);
@@ -202,6 +224,34 @@ class _ChatScreenState extends State<ChatScreen> {
         const ChatAppVisibilityChanged(visible: true),
       ),
     );
+  }
+
+  @override
+  void didUpdateWidget(ChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncDealStatus();
+  }
+
+  /// L'échange a avancé sans la conversation (transport payé, demande
+  /// fermée) : ses droits (vocaux, appel, écriture) sont relus, une fois par
+  /// statut.
+  void _syncDealStatus() {
+    final status = widget.deal?.parcelStatus;
+    if (status == null || status == _syncedStatus) return;
+    _syncedStatus = status;
+    if (_conversation.parcelStatus == status) return;
+    context.read<ChatBloc>().add(const ChatBidDecided());
+  }
+
+  /// Phrase toute prête touchée : dans la saisie, à relire avant d'envoyer.
+  void _fillWithReply(ChatDeal deal, int index) {
+    final text = deal.quickReplies[index];
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _inputFocus.requestFocus();
+    deal.onQuickReply?.call(index);
   }
 
   ChatDraftStore? _draftStore() {
@@ -239,6 +289,8 @@ class _ChatScreenState extends State<ChatScreen> {
     // qu'une frame soit produite ensuite, et l'écran resterait ouvert. Le
     // dialog de confirmation éventuellement au-dessus se referme de lui-même.
     if (!mounted) return;
+    final embed = widget.embed;
+    if (embed != null) return embed.onBlocked();
     _leaveToConversationList();
   }
 
@@ -273,6 +325,7 @@ class _ChatScreenState extends State<ChatScreen> {
       isReadOnly: c.isWriteClosed,
       conversationId: c.id,
       mediaAllowed: c.mediaAllowed,
+      voiceAllowed: c.voiceAllowed,
       inquiryLimited: c.inquiryLimited,
       inquiryMessageLimit: c.inquiryMessageLimit,
       announcementId: c.announcementId ?? '',
@@ -334,6 +387,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   ConversationModel get _conversation =>
       _conversationOf(context.read<ChatBloc>().state);
+
+  /// Le suivi du colis : l'écran autour le porte déjà, sinon il s'ouvre.
+  void _openTracking(ConversationModel conversation) {
+    final embed = widget.embed;
+    if (embed != null) return embed.onOpenParcel();
+    _navigate(trackingPathFor(conversation), null);
+  }
 
   void _navigate(String path, Object? extra) {
     final override = widget.onNavigate;
@@ -959,6 +1019,14 @@ class _ChatScreenState extends State<ChatScreen> {
     // Appel Yadony (audio dans l'app) : décidé par le back (`callAvailable`).
     // Le téléphone n'est jamais proposé seul : seulement en second choix,
     // quand l'appel Yadony existe et que le numéro est partageable.
+    final embed = widget.embed;
+    // Dans un autre écran, le trajet et le statut sont déjà autour : seuls les
+    // rappels de la conversation restent au-dessus du fil.
+    final deal = widget.deal ?? (embed == null ? null : const ChatDeal());
+    // Lu au-dessus du `Scaffold`, dont le corps ne voit plus le clavier ;
+    // jamais lu sans échange, pour ne rien rebâtir de plus.
+    final keyboardOpen =
+        deal != null && MediaQuery.viewInsetsOf(context).bottom > 0;
     final canCallInApp = conversation.callAvailable;
     final canCallByPhone =
         canCallInApp &&
@@ -970,188 +1038,150 @@ class _ChatScreenState extends State<ChatScreen> {
         // caché jusqu'au paiement du transport, même si un back le servait.
         !chatHidesPhoneBeforePayment(conversation);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: cs.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 0,
-        leading: const DonyAppBarBackButton(),
-        // Avatar + nom : ouvrent le profil public du correspondant (Sentry
-        // FLUTTER-5E). Inactif si son compte est supprimé (readOnly) : le
-        // profil n'existe plus.
-        title: _ParticipantHeader(
-          enabled: participant.id.isNotEmpty && !conversation.readOnly,
-          semanticsLabel: participant.gpPro
-              ? l.chatOpenGpProParticipantProfileSemantics(displayName)
-              : l.chatOpenParticipantProfileSemantics(displayName),
-          onTap: () => _navigate(
-            '/profile/public',
-            ProfilePublicArgs(userId: participant.id),
-          ),
-          child: Row(
-            children: [
-              DonyAvatar(
-                name: participant.name.isNotEmpty ? participant.name : '?',
-                imageUrl: participant.avatarUrl,
-                size: DonyAvatarSize.sm,
-                verified: participant.kycVerified,
-              ),
-              const SizedBox(width: DonySpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            displayName,
-                            style: tt.titleLarge?.copyWith(
-                              color: cs.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (participant.gpPro) ...[
-                          const SizedBox(width: DonySpacing.xs),
-                          const GpProBadge(
-                            size: GpProBadgeSize.compact,
-                            surface: 'chat',
-                            // Le tap appartient à l'en-tête (profil) ; le
-                            // libellé de l'en-tête annonce GP Pro.
-                            interactive: false,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (participant.role != null &&
-                        participant.role!.isNotEmpty)
-                      Text(
-                        participant.role!,
-                        style: tt.labelSmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    return _page(
+      // Avatar + nom : ouvrent le profil public du correspondant (Sentry
+      // FLUTTER-5E). Inactif si son compte est supprimé (readOnly) : le
+      // profil n'existe plus.
+      header: ChatParticipantHeader(
+        enabled: participant.id.isNotEmpty && !conversation.readOnly,
+        semanticsLabel: participant.gpPro
+            ? l.chatOpenGpProParticipantProfileSemantics(displayName)
+            : l.chatOpenParticipantProfileSemantics(displayName),
+        onTap: () => _navigate(
+          '/profile/public',
+          ProfilePublicArgs(userId: participant.id),
         ),
-        actions: [
-          if (canCallInApp)
-            BlocConsumer<ContactRevealBloc, ContactRevealState>(
-              listener: (context, state) {
-                if (state is ContactRevealSuccess) {
-                  unawaited(dialPhoneNumber(context, state.phoneNumber));
-                } else if (state is ContactRevealError) {
-                  ErrorPresenter.show(context, state.error);
-                }
-              },
-              builder: (context, state) {
-                final isRevealing = state is ContactRevealLoading;
-                return IconButton(
-                  tooltip: l.chatCallTooltip,
-                  onPressed: isRevealing
-                      ? null
-                      : () => _onCallTapped(participant, canCallByPhone),
-                  icon: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: isRevealing
-                        ? Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: cs.primary,
-                            ),
-                          )
-                        : DonyIcon('phone', size: 18, color: cs.primary),
-                  ),
-                );
-              },
-            ),
-          PopupMenuButton<String>(
-            // Trois points horizontaux, en bout d'en-tête : la place du
-            // scarabée de signalement, retiré de cet écran.
-            icon: DonyIcon('ellipsis', size: 22, color: cs.onSurface),
-            onSelected: (value) {
-              switch (value) {
-                case 'report':
-                  _navigate('/settings/report-incident', {
-                    'targetType': IncidentTargetType.user,
-                    'targetId': participant.id,
-                  });
-                case 'block':
-                  // showBlockMenu ouvre le menu ⋯ à une seule entrée — déjà
-                  // le cas ici (PopupMenuItem « Bloquer $name »). L'appeler
-                  // depuis ce menu produirait un menu dans un menu, le même
-                  // libellé affiché deux fois de suite. showBlockConfirmDialog
-                  // va directement au dialogue de confirmation.
-                  showBlockConfirmDialog(
-                    context,
-                    userId: participant.id,
-                    displayName: displayName,
-                  );
-                case 'delete':
-                  _confirmAndDelete();
-                case 'notifications':
-                  unawaited(notifications?.toggle());
+        child: ChatParticipantTitle(
+          name: displayName,
+          avatarName: participant.name.isNotEmpty ? participant.name : '?',
+          avatarUrl: participant.avatarUrl,
+          verified: participant.kycVerified,
+          gpPro: participant.gpPro,
+          subtitle: embed?.subtitle ?? deal?.subtitle ?? participant.role,
+          subtitleStyle: deal == null ? null : tt.bodySmall,
+          subtitleMaxLines: embed == null ? 1 : 2,
+        ),
+      ),
+      actions: [
+        if (canCallInApp)
+          BlocConsumer<ContactRevealBloc, ContactRevealState>(
+            listener: (context, state) {
+              if (state is ContactRevealSuccess) {
+                unawaited(dialPhoneNumber(context, state.phoneNumber));
+              } else if (state is ContactRevealError) {
+                ErrorPresenter.show(context, state.error);
               }
             },
-            itemBuilder: (_) => [
-              if (notifications != null)
-                _notificationsMenuItem(
-                  muted: notifications.state.muted,
-                  cs: cs,
-                  tt: tt,
+            builder: (context, state) {
+              final isRevealing = state is ContactRevealLoading;
+              if (embed != null) {
+                return ChatEmbedCallButton(
+                  loading: isRevealing,
+                  onPressed: () => _onCallTapped(participant, canCallByPhone),
+                );
+              }
+              return IconButton(
+                tooltip: l.chatCallTooltip,
+                onPressed: isRevealing
+                    ? null
+                    : () => _onCallTapped(participant, canCallByPhone),
+                icon: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: isRevealing
+                      ? Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.primary,
+                          ),
+                        )
+                      : DonyIcon('phone', size: 18, color: cs.primary),
                 ),
-              PopupMenuItem(
-                value: 'report',
-                child: Row(
-                  children: [
-                    DonyIcon('flag', size: 20, color: cs.onSurfaceVariant),
-                    const SizedBox(width: DonySpacing.sm),
-                    Flexible(
-                      child: Text(
-                        l.chatReportUser(displayName),
-                        style: tt.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+              );
+            },
+          ),
+        PopupMenuButton<String>(
+          key: const Key('chat-menu'),
+          // Trois points horizontaux, en bout d'en-tête : la place du
+          // scarabée de signalement, retiré de cet écran.
+          icon: DonyIcon('ellipsis', size: 22, color: cs.onSurface),
+          onSelected: (value) {
+            switch (value) {
+              case 'report':
+                _navigate('/settings/report-incident', {
+                  'targetType': IncidentTargetType.user,
+                  'targetId': participant.id,
+                });
+              case 'block':
+                // showBlockMenu ouvre le menu ⋯ à une seule entrée — déjà
+                // le cas ici (PopupMenuItem « Bloquer $name »). L'appeler
+                // depuis ce menu produirait un menu dans un menu, le même
+                // libellé affiché deux fois de suite. showBlockConfirmDialog
+                // va directement au dialogue de confirmation.
+                showBlockConfirmDialog(
+                  context,
+                  userId: participant.id,
+                  displayName: displayName,
+                );
+              case 'delete':
+                _confirmAndDelete();
+              case 'notifications':
+                unawaited(notifications?.toggle());
+              default:
+                for (final action in deal?.menu ?? const <ChatDealAction>[]) {
+                  if (action.id == value) action.onSelected();
+                }
+            }
+          },
+          itemBuilder: (_) => [
+            if (notifications != null)
+              _notificationsMenuItem(
+                muted: notifications.state.muted,
+                cs: cs,
+                tt: tt,
               ),
-              PopupMenuItem(
-                value: 'block',
-                child: Row(
-                  children: [
-                    DonyIcon('ban', size: 20, color: cs.onSurfaceVariant),
-                    const SizedBox(width: DonySpacing.sm),
-                    Flexible(
-                      child: Text(
-                        l.chatBlockUser(displayName),
-                        style: tt.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+            for (final action in deal?.menu ?? const <ChatDealAction>[])
+              chatDealMenuItem(context, action),
+            PopupMenuItem(
+              value: 'report',
+              child: Row(
+                children: [
+                  DonyIcon('flag', size: 20, color: cs.onSurfaceVariant),
+                  const SizedBox(width: DonySpacing.sm),
+                  Flexible(
+                    child: Text(
+                      l.chatReportUser(displayName),
+                      style: tt.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
+            PopupMenuItem(
+              value: 'block',
+              child: Row(
+                children: [
+                  DonyIcon('ban', size: 20, color: cs.onSurfaceVariant),
+                  const SizedBox(width: DonySpacing.sm),
+                  Flexible(
+                    child: Text(
+                      l.chatBlockUser(displayName),
+                      style: tt.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Dans l'écran du colis, supprimer la conversation n'a pas de sens :
+            // l'onglet la rouvrirait aussitôt.
+            if (embed == null)
               PopupMenuItem(
                 value: 'delete',
                 child: Row(
@@ -1168,14 +1198,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
-            ],
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: cs.outlineVariant),
+          ],
         ),
-      ),
+      ],
       body: ChatVoiceScope(
         conversationId: widget.conversation.id,
         child: BlocConsumer<ChatBloc, ChatState>(
@@ -1232,12 +1257,6 @@ class _ChatScreenState extends State<ChatScreen> {
           },
           builder: (context, state) {
             final isReadOnly = state is ChatReadOnly;
-            final pendingImages = state is ChatLoaded
-                ? state.pendingImages
-                : const <PendingChatImage>[];
-            final pendingVoices = state is ChatLoaded
-                ? state.pendingVoices
-                : const <PendingChatVoice>[];
             // Le bloc ne sert un compteur qu'au demandeur d'un fil limité : le
             // créateur, un fil ordinaire ou un fil levé n'ont rien de tout cela.
             final inquiryRemaining =
@@ -1254,6 +1273,107 @@ class _ChatScreenState extends State<ChatScreen> {
               mediaAllowed: state is ChatLoaded && state.mediaAllowed,
               readOnly: isReadOnly,
             );
+            final thread = _threadView(
+              state,
+              conversation: conversation,
+              displayName: displayName,
+              inquiryAsker: inquiryAsker,
+            );
+            // Rien d'écrit encore : les phrases toutes prêtes sont proposées.
+            final replies =
+                deal == null || state is! ChatLoaded || _hasWritten(state)
+                ? const <String>[]
+                : deal.quickReplies;
+            final composer = _MessagingMuteGate(
+              builder: (mutedUntil) => mutedUntil != null
+                  ? _MutedBanner(until: mutedUntil)
+                  : inquiryLocked
+                  ? InquiryLockedBar(
+                      limit:
+                          conversation.inquiryMessageLimit ??
+                          ConversationModel.defaultInquiryMessageLimit,
+                      name: inquiryCounterpartFirstName(l, conversation),
+                      gpPro: conversation.isGpProInquiry,
+                      onBook: () =>
+                          _openInquiryTrip(source: InquiryBookingSource.lock),
+                    )
+                  : _withInquiryQuota(
+                      // Carte « Prêt à… » puis compteur, juste au-dessus de
+                      // la saisie, toujours visibles (maquette du lot C).
+                      quota: inquiryAsker && !isReadOnly
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _inquiryBookingCard(conversation),
+                                InquiryQuotaBar(
+                                  remaining: inquiryRemaining,
+                                  limit:
+                                      conversation.inquiryMessageLimit ??
+                                      ConversationModel
+                                          .defaultInquiryMessageLimit,
+                                ),
+                              ],
+                            )
+                          : null,
+                      compose: _ComposeArea(
+                        above: replies.isEmpty
+                            ? null
+                            : ChatQuickReplies(
+                                replies: replies,
+                                onSelected: (i) => _fillWithReply(deal!, i),
+                              ),
+                        replyingTo: state is ChatLoaded
+                            ? state.replyingTo
+                            : null,
+                        replyAuthorIsMe: state is ChatLoaded
+                            ? state.replyingTo?.senderId == _myUid
+                            : false,
+                        otherName: displayName,
+                        onCancelReply: () => context.read<ChatBloc>().add(
+                          const ChatReplyCancelled(),
+                        ),
+                        input: _InputBar(
+                          controller: _controller,
+                          focusNode: _inputFocus,
+                          // La barre de décision et les phrases toutes
+                          // prêtes portent déjà le filet du dessus.
+                          showTopBorder:
+                              deal?.bar == null &&
+                              replies.isEmpty &&
+                              (state is! ChatLoaded ||
+                                  state.replyingTo == null),
+                          isSending: _isSending,
+                          disabled: isReadOnly,
+                          onSendText: _sendText,
+                          attachState: attachState,
+                          voiceAllowed:
+                              state is ChatLoaded && state.canSendVoice,
+                          onPlus: () => unawaited(_onPlusTapped()),
+                          onCamera: () =>
+                              unawaited(_sendPhotoFrom(ImageSource.camera)),
+                          onAttachLocked: _onAttachLocked,
+                        ),
+                      ),
+                    ),
+            );
+            if (deal != null) {
+              return ChatDealBody(
+                deal: deal,
+                keyboardOpen: keyboardOpen,
+                notices: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ChatRetentionBanner(conversation: conversation),
+                    ChatSupportLine(tripLabel: conversation.tripLabel),
+                    if (isReadOnly && !conversation.messagesPurged)
+                      _ReadOnlyBanner(cs: cs, tt: tt),
+                  ],
+                ),
+                thread: thread,
+                composer: composer,
+              );
+            }
             return Column(
               children: [
                 // Effacement des échanges 3 jours après la livraison : rappelé
@@ -1309,252 +1429,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 // sans QR (yadony-back #809).
                 ChatHandoverLink(conversation: conversation),
 
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      if (state is ChatLoading || state is ChatInitial) {
-                        return const DonyChatSkeleton();
-                      }
-                      if (state is ChatError) {
-                        return DonyEmptyState(
-                          type: DonyEmptyStateType.error,
-                          mascotte: DonyMascotteType.erreurLegere,
-                          iconAsset: 'wifi-off',
-                          title: l.chatConnectionLostTitle,
-                          description: ErrorPresenter.resolve(
-                            state.error,
-                            l10n: context.l10n,
-                          ).message,
-                          actionLabel: l.commonRetry,
-                          onAction: () =>
-                              context.read<ChatBloc>().add(_subscribeEvent()),
-                        );
-                      }
-
-                      final messages = switch (state) {
-                        ChatLoaded(:final messages) => messages,
-                        ChatReadOnly(:final messages) => messages,
-                        _ => null,
-                      };
-                      final quotedMessages = switch (state) {
-                        ChatLoaded(:final quotedMessages) => quotedMessages,
-                        ChatReadOnly(:final quotedMessages) => quotedMessages,
-                        _ => const <String, MessageModel?>{},
-                      };
-                      final loaded = {
-                        for (final m in messages ?? const <MessageModel>[])
-                          m.id: m,
-                      };
-                      _messageKeys.removeWhere(
-                        (id, _) => !loaded.containsKey(id),
-                      );
-
-                      if (messages != null) {
-                        if (messages.isEmpty &&
-                            pendingImages.isEmpty &&
-                            pendingVoices.isEmpty) {
-                          return Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: DonySpacing.lg,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  DonyIcon(
-                                    'message-circle',
-                                    size: 48,
-                                    color: cs.onSurfaceVariant.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                  ),
-                                  const SizedBox(height: DonySpacing.md),
-                                  Text(
-                                    conversation.messagesPurged
-                                        ? l.chatMessagesPurgedEmptyTitle
-                                        : l.chatEmptyStateTitle,
-                                    style: tt.bodyMedium?.copyWith(
-                                      color: cs.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  if (inquiryAsker)
-                                    InquiryNote(
-                                      text: inquiryIntroText(l, conversation),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                        return ListView.builder(
-                          controller: _scrollController,
-                          reverse: true,
-                          padding: const EdgeInsets.fromLTRB(
-                            DonySpacing.lg,
-                            DonySpacing.sm,
-                            DonySpacing.lg,
-                            DonySpacing.md,
-                          ),
-                          itemCount:
-                              pendingVoices.length +
-                              pendingImages.length +
-                              messages.length,
-                          itemBuilder: (context, rawIndex) {
-                            // La carte « Prêt à… » et le plafond d'une question
-                            // vivent sous le fil, au-dessus de la saisie.
-                            final itemIndex = rawIndex;
-                            // Vocaux puis photos en cours d'envoi en bas du fil
-                            // (liste inversée : index 0 = le plus récent).
-                            if (itemIndex < pendingVoices.length) {
-                              final pending = pendingVoices[itemIndex];
-                              return ChatPendingVoiceBubble(
-                                voice: pending,
-                                onRetry: () => context.read<ChatBloc>().add(
-                                  ChatVoiceRetryRequested(pending.localId),
-                                ),
-                                onDiscard: () => context.read<ChatBloc>().add(
-                                  ChatVoiceDiscardRequested(pending.localId),
-                                ),
-                              ).animate().fadeIn(
-                                duration: 180.ms,
-                                curve: Curves.easeOutCubic,
-                              );
-                            }
-                            final imageIndex = itemIndex - pendingVoices.length;
-                            if (imageIndex < pendingImages.length) {
-                              final pending = pendingImages[imageIndex];
-                              return ChatPendingImageBubble(
-                                image: pending,
-                                onRetry: () => context.read<ChatBloc>().add(
-                                  ChatImageRetryRequested(pending.localId),
-                                ),
-                                onDiscard: () => context.read<ChatBloc>().add(
-                                  ChatImageDiscardRequested(pending.localId),
-                                ),
-                              ).animate().fadeIn(
-                                duration: 180.ms,
-                                curve: Curves.easeOutCubic,
-                              );
-                            }
-                            final index = imageIndex - pendingImages.length;
-                            final message = messages[index];
-                            final isMe = message.senderId == _myUid;
-                            final quote = _quoteFor(
-                              message,
-                              loaded,
-                              quotedMessages,
-                              displayName,
-                            );
-                            final canReply =
-                                !isReadOnly &&
-                                !message.isDeleted &&
-                                message.type != MessageType.system;
-                            final quotedId = message.replyToId;
-                            final canReport =
-                                !isMe &&
-                                !message.isDeleted &&
-                                message.type != MessageType.system;
-                            // FLUTTER-MG : ses propres messages texte, moins
-                            // de 15 min, fil modifiable. Le délai est revu à
-                            // l'ouverture du menu ; le serveur reste seul juge.
-                            final canEdit =
-                                !isReadOnly &&
-                                message.isEditableBy(_myUid, DateTime.now());
-                            final showSep = _showDateSeparator(messages, index);
-                            // Dernier d'un groupe (visuellement en bas du groupe) :
-                            // le message plus récent (index-1) a un autre expéditeur,
-                            // ou c'est le plus récent, ou un séparateur les coupe.
-                            final isLastOfGroup =
-                                index == 0 ||
-                                messages[index - 1].senderId !=
-                                    message.senderId ||
-                                _showDateSeparator(messages, index - 1);
-                            return Column(
-                              children: [
-                                if (showSep)
-                                  DonyChatDateSeparator(date: message.sentAt),
-                                KeyedSubtree(
-                                  key: _keyFor(message.id),
-                                  child: ValueListenableBuilder<String?>(
-                                    valueListenable: _highlighted,
-                                    builder: (context, highlighted, child) =>
-                                        _HighlightFlash(
-                                          active: highlighted == message.id,
-                                          child: child!,
-                                        ),
-                                    child:
-                                        _MessageBubble(
-                                              message: message,
-                                              isMe: isMe,
-                                              isLastOfGroup: isLastOfGroup,
-                                              quote: quote,
-                                              conversationId: conversation.id,
-                                              onReply: canReply
-                                                  ? () => _startReply(message)
-                                                  : null,
-                                              // FLUTTER-CD : « Consultez les
-                                              // instructions… dans le suivi » mène
-                                              // au suivi du colis de ce fil.
-                                              onOpenTracking:
-                                                  systemMessageLinksToTracking(
-                                                    message,
-                                                  )
-                                                  ? () => _navigate(
-                                                      trackingPathFor(
-                                                        conversation,
-                                                      ),
-                                                      null,
-                                                    )
-                                                  : null,
-                                              onReport: canReport
-                                                  ? () =>
-                                                        _reportMessage(message)
-                                                  : null,
-                                              onEdit: canEdit
-                                                  ? () => unawaited(
-                                                      _editMessage(message),
-                                                    )
-                                                  : null,
-                                              onDelete: canEdit
-                                                  ? () => unawaited(
-                                                      _deleteMessage(message),
-                                                    )
-                                                  : null,
-                                              onOpenImage: () =>
-                                                  _openPhoto(message),
-                                              onQuoteTap:
-                                                  quote != null &&
-                                                      quote.inThread &&
-                                                      quotedId != null
-                                                  ? () => unawaited(
-                                                      _scrollToMessage(
-                                                        quotedId,
-                                                      ),
-                                                    )
-                                                  : null,
-                                            )
-                                            .animate()
-                                            .fadeIn(
-                                              duration: 180.ms,
-                                              curve: Curves.easeOutCubic,
-                                            )
-                                            .slideY(
-                                              begin: 0.06,
-                                              end: 0,
-                                              duration: 180.ms,
-                                              curve: Curves.easeOutCubic,
-                                            ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                ),
+                Expanded(child: thread),
 
                 // Le voyageur n'a pas encore répondu à la demande : il décide ici,
                 // sans quitter la conversation où il vient de poser ses questions.
@@ -1565,75 +1440,294 @@ class _ChatScreenState extends State<ChatScreen> {
                         context.read<ChatBloc>().add(const ChatBidDecided()),
                   ),
 
-                _MessagingMuteGate(
-                  builder: (mutedUntil) => mutedUntil != null
-                      ? _MutedBanner(until: mutedUntil)
-                      : inquiryLocked
-                      ? InquiryLockedBar(
-                          limit:
-                              conversation.inquiryMessageLimit ??
-                              ConversationModel.defaultInquiryMessageLimit,
-                          name: inquiryCounterpartFirstName(l, conversation),
-                          gpPro: conversation.isGpProInquiry,
-                          onBook: () => _openInquiryTrip(
-                            source: InquiryBookingSource.lock,
-                          ),
-                        )
-                      : _withInquiryQuota(
-                          // Carte « Prêt à… » puis compteur, juste au-dessus de
-                          // la saisie, toujours visibles (maquette du lot C).
-                          quota: inquiryAsker && !isReadOnly
-                              ? Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    _inquiryBookingCard(conversation),
-                                    InquiryQuotaBar(
-                                      remaining: inquiryRemaining,
-                                      limit:
-                                          conversation.inquiryMessageLimit ??
-                                          ConversationModel
-                                              .defaultInquiryMessageLimit,
-                                    ),
-                                  ],
-                                )
-                              : null,
-                          compose: _ComposeArea(
-                            replyingTo: state is ChatLoaded
-                                ? state.replyingTo
-                                : null,
-                            replyAuthorIsMe: state is ChatLoaded
-                                ? state.replyingTo?.senderId == _myUid
-                                : false,
-                            otherName: displayName,
-                            onCancelReply: () => context.read<ChatBloc>().add(
-                              const ChatReplyCancelled(),
-                            ),
-                            input: _InputBar(
-                              controller: _controller,
-                              focusNode: _inputFocus,
-                              showTopBorder:
-                                  state is! ChatLoaded ||
-                                  state.replyingTo == null,
-                              isSending: _isSending,
-                              disabled: isReadOnly,
-                              onSendText: _sendText,
-                              attachState: attachState,
-                              onPlus: () => unawaited(_onPlusTapped()),
-                              onCamera: () =>
-                                  unawaited(_sendPhotoFrom(ImageSource.camera)),
-                              onAttachLocked: _onAttachLocked,
-                            ),
-                          ),
-                        ),
-                ),
+                composer,
               ],
             );
           },
         ),
       ),
     );
+  }
+
+  /// La discussion est l'écran, ou se pose sous la barre d'un autre : une bande
+  /// remplace alors la sienne.
+  Widget _page({
+    required Widget header,
+    required List<Widget> actions,
+    required Widget body,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final embedded = widget.embed != null;
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: embedded
+          ? null
+          : AppBar(
+              backgroundColor: cs.surface,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              centerTitle: false,
+              titleSpacing: 0,
+              leading: const DonyAppBarBackButton(),
+              title: header,
+              actions: actions,
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Divider(height: 1, color: cs.outlineVariant),
+              ),
+            ),
+      body: embedded
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChatEmbedBand(header: header, actions: actions),
+                Expanded(child: body),
+              ],
+            )
+          : body,
+    );
+  }
+
+  /// Sous un résumé déplié, le fil n'a parfois que quelques lignes : ce qui le
+  /// remplace défile au lieu de déborder.
+  Widget _fitted(Widget child) =>
+      widget.deal == null ? child : SingleChildScrollView(child: child);
+
+  /// Le lecteur a déjà écrit, photo et vocal compris.
+  bool _hasWritten(ChatLoaded state) =>
+      state.pendingImages.isNotEmpty ||
+      state.pendingVoices.isNotEmpty ||
+      state.messages.any(
+        (m) => m.senderId == _myUid && m.type != MessageType.system,
+      );
+
+  /// Le fil : messages, éléments de l'échange, envois en cours.
+  Widget _threadView(
+    ChatState state, {
+    required ConversationModel conversation,
+    required String displayName,
+    required bool inquiryAsker,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
+    final isReadOnly = state is ChatReadOnly;
+    final pendingImages = state is ChatLoaded
+        ? state.pendingImages
+        : const <PendingChatImage>[];
+    final pendingVoices = state is ChatLoaded
+        ? state.pendingVoices
+        : const <PendingChatVoice>[];
+    if (state is ChatLoading || state is ChatInitial) {
+      return _fitted(const DonyChatSkeleton());
+    }
+    if (state is ChatError) {
+      return _fitted(
+        DonyEmptyState(
+          type: DonyEmptyStateType.error,
+          mascotte: DonyMascotteType.erreurLegere,
+          iconAsset: 'wifi-off',
+          title: l.chatConnectionLostTitle,
+          description: ErrorPresenter.resolve(
+            state.error,
+            l10n: context.l10n,
+          ).message,
+          actionLabel: l.commonRetry,
+          onAction: () => context.read<ChatBloc>().add(_subscribeEvent()),
+        ),
+      );
+    }
+
+    final messages = switch (state) {
+      ChatLoaded(:final messages) => messages,
+      ChatReadOnly(:final messages) => messages,
+      _ => null,
+    };
+    final quotedMessages = switch (state) {
+      ChatLoaded(:final quotedMessages) => quotedMessages,
+      ChatReadOnly(:final quotedMessages) => quotedMessages,
+      _ => const <String, MessageModel?>{},
+    };
+    final loaded = {
+      for (final m in messages ?? const <MessageModel>[]) m.id: m,
+    };
+    _messageKeys.removeWhere((id, _) => !loaded.containsKey(id));
+
+    if (messages != null) {
+      final items = widget.deal?.items ?? const <ChatDealItem>[];
+      if (messages.isEmpty &&
+          items.isEmpty &&
+          pendingImages.isEmpty &&
+          pendingVoices.isEmpty) {
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DonyIcon(
+                  'message-circle',
+                  size: 48,
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.35),
+                ),
+                const SizedBox(height: DonySpacing.md),
+                Text(
+                  conversation.messagesPurged
+                      ? l.chatMessagesPurgedEmptyTitle
+                      : l.chatEmptyStateTitle,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                if (inquiryAsker)
+                  InquiryNote(text: inquiryIntroText(l, conversation)),
+              ],
+            ),
+          ),
+        );
+      }
+      // Propositions, étapes et messages, du plus récent au
+      // plus ancien.
+      final entries = mergeChatThread(messages, items);
+      final local = items.isNotEmpty;
+      return ListView.builder(
+        controller: _scrollController,
+        reverse: true,
+        padding: const EdgeInsets.fromLTRB(
+          DonySpacing.lg,
+          DonySpacing.sm,
+          DonySpacing.lg,
+          DonySpacing.md,
+        ),
+        itemCount: pendingVoices.length + pendingImages.length + entries.length,
+        itemBuilder: (context, rawIndex) {
+          // La carte « Prêt à… » et le plafond d'une question
+          // vivent sous le fil, au-dessus de la saisie.
+          final itemIndex = rawIndex;
+          // Vocaux puis photos en cours d'envoi en bas du fil
+          // (liste inversée : index 0 = le plus récent).
+          if (itemIndex < pendingVoices.length) {
+            final pending = pendingVoices[itemIndex];
+            return ChatPendingVoiceBubble(
+              voice: pending,
+              onRetry: () => context.read<ChatBloc>().add(
+                ChatVoiceRetryRequested(pending.localId),
+              ),
+              onDiscard: () => context.read<ChatBloc>().add(
+                ChatVoiceDiscardRequested(pending.localId),
+              ),
+            ).animate().fadeIn(duration: 180.ms, curve: Curves.easeOutCubic);
+          }
+          final imageIndex = itemIndex - pendingVoices.length;
+          if (imageIndex < pendingImages.length) {
+            final pending = pendingImages[imageIndex];
+            return ChatPendingImageBubble(
+              image: pending,
+              onRetry: () => context.read<ChatBloc>().add(
+                ChatImageRetryRequested(pending.localId),
+              ),
+              onDiscard: () => context.read<ChatBloc>().add(
+                ChatImageDiscardRequested(pending.localId),
+              ),
+            ).animate().fadeIn(duration: 180.ms, curve: Curves.easeOutCubic);
+          }
+          final index = imageIndex - pendingImages.length;
+          final entry = entries[index];
+          final showSep = chatEntryStartsDay(entries, index, local: local);
+          if (entry is ChatDealEntry) {
+            return Column(
+              key: ValueKey('chat-deal-${entry.item.id}'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showSep) DonyChatDateSeparator(date: entry.at!),
+                entry.item.builder(context),
+              ],
+            );
+          }
+          final message = (entry as ChatMessageEntry).message;
+          final isMe = message.senderId == _myUid;
+          final quote = _quoteFor(message, loaded, quotedMessages, displayName);
+          final canReply =
+              !isReadOnly &&
+              !message.isDeleted &&
+              message.type != MessageType.system;
+          final quotedId = message.replyToId;
+          final canReport =
+              !isMe && !message.isDeleted && message.type != MessageType.system;
+          // FLUTTER-MG : ses propres messages texte, moins
+          // de 15 min, fil modifiable. Le délai est revu à
+          // l'ouverture du menu ; le serveur reste seul juge.
+          final canEdit =
+              !isReadOnly && message.isEditableBy(_myUid, DateTime.now());
+          // Dernier d'un groupe (visuellement en bas du groupe) :
+          // la ligne plus récente (index-1) est d'un autre
+          // expéditeur ou n'est pas un message, ou c'est la plus
+          // récente, ou un séparateur les coupe.
+          final newer = index == 0 ? null : entries[index - 1];
+          final isLastOfGroup =
+              newer is! ChatMessageEntry ||
+              newer.message.senderId != message.senderId ||
+              chatEntryStartsDay(entries, index - 1, local: local);
+          return Column(
+            children: [
+              if (showSep) DonyChatDateSeparator(date: message.sentAt),
+              KeyedSubtree(
+                key: _keyFor(message.id),
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: _highlighted,
+                  builder: (context, highlighted, child) => _HighlightFlash(
+                    active: highlighted == message.id,
+                    child: child!,
+                  ),
+                  child:
+                      _MessageBubble(
+                            message: message,
+                            isMe: isMe,
+                            isLastOfGroup: isLastOfGroup,
+                            quote: quote,
+                            conversationId: conversation.id,
+                            onReply: canReply
+                                ? () => _startReply(message)
+                                : null,
+                            // FLUTTER-CD : « Consultez les
+                            // instructions… dans le suivi » mène
+                            // au suivi du colis de ce fil.
+                            onOpenTracking:
+                                systemMessageLinksToTracking(message)
+                                ? () => _openTracking(conversation)
+                                : null,
+                            onReport: canReport
+                                ? () => _reportMessage(message)
+                                : null,
+                            onEdit: canEdit
+                                ? () => unawaited(_editMessage(message))
+                                : null,
+                            onDelete: canEdit
+                                ? () => unawaited(_deleteMessage(message))
+                                : null,
+                            onOpenImage: () => _openPhoto(message),
+                            onQuoteTap:
+                                quote != null &&
+                                    quote.inThread &&
+                                    quotedId != null
+                                ? () => unawaited(_scrollToMessage(quotedId))
+                                : null,
+                          )
+                          .animate()
+                          .fadeIn(duration: 180.ms, curve: Curves.easeOutCubic)
+                          .slideY(
+                            begin: 0.06,
+                            end: 0,
+                            duration: 180.ms,
+                            curve: Curves.easeOutCubic,
+                          ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   /// « Mettre en sourdine » ou « Réactiver les notifications », selon l'état
@@ -1663,51 +1757,6 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  bool _showDateSeparator(List<MessageModel> messages, int index) {
-    if (index < 0 || index >= messages.length) return false;
-    if (index == messages.length - 1) return true;
-    final current = messages[index].sentAt;
-    final next = messages[index + 1].sentAt;
-    return current.year != next.year ||
-        current.month != next.month ||
-        current.day != next.day;
-  }
-}
-
-// ── Read-only info banner ──────────────────────────────────────────────────────
-
-class _ParticipantHeader extends StatelessWidget {
-  final bool enabled;
-  final String semanticsLabel;
-  final VoidCallback onTap;
-  final Widget child;
-  const _ParticipantHeader({
-    required this.enabled,
-    required this.semanticsLabel,
-    required this.onTap,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (!enabled) return child;
-    return Semantics(
-      button: true,
-      container: true,
-      excludeSemantics: true,
-      label: semanticsLabel,
-      child: InkWell(
-        key: const Key('chat-participant-header'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(DonyRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: DonySpacing.xs),
-          child: child,
-        ),
       ),
     );
   }
@@ -2295,7 +2344,7 @@ class _MessageBubble extends StatelessWidget {
                 child: Text(
                   message.isDeleted
                       ? l.chatMessageModerated
-                      : (message.body ?? ''),
+                      : (message.bodyIn(l.localeName) ?? ''),
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
@@ -2692,7 +2741,11 @@ class _SwipeToReplyState extends State<_SwipeToReply>
     _engaged = false;
   }
 
+  // Le chemin d'un pointeur est figé à l'appui : ses événements arrivent
+  // encore ici quand la bulle a quitté l'arbre entre-temps (message retiré,
+  // fil rebâti). Le contrôleur est alors disposé, y toucher fait planter.
   void _onMove(PointerMoveEvent event) {
+    if (!mounted) return;
     if (event.pointer != _pointer) return;
     if (!_engaged) {
       final moved = event.position - _start;
@@ -2716,6 +2769,7 @@ class _SwipeToReplyState extends State<_SwipeToReply>
   }
 
   void _onRelease(PointerEvent event, {required bool cancelled}) {
+    if (!mounted) return;
     if (event.pointer != _pointer) return;
     if (_armed && !cancelled) widget.onReply();
     _pointer = null;
@@ -2806,7 +2860,11 @@ class _ComposeArea extends StatelessWidget {
   final String otherName;
   final VoidCallback onCancelReply;
   final Widget input;
+
+  /// Phrases toutes prêtes, au-dessus de la saisie.
+  final Widget? above;
   const _ComposeArea({
+    this.above,
     required this.replyingTo,
     required this.replyAuthorIsMe,
     required this.otherName,
@@ -2840,6 +2898,7 @@ class _ComposeArea extends StatelessWidget {
                   onCancel: onCancelReply,
                 ),
         ),
+        ?above,
         input,
       ],
     );
@@ -3245,6 +3304,9 @@ class _InputBar extends StatelessWidget {
   /// Photos (FLUTTER-B4, FLUTTER-S0) : « + » et appareil photo actifs, grisés
   /// ou masqués.
   final ChatAttachState attachState;
+
+  /// Vocaux permis. Sinon le micro reste visible, grisé, et dit pourquoi.
+  final bool voiceAllowed;
   final VoidCallback? onPlus;
   final VoidCallback? onCamera;
   final VoidCallback? onAttachLocked;
@@ -3257,6 +3319,7 @@ class _InputBar extends StatelessWidget {
     this.showTopBorder = true,
     required this.onSendText,
     this.attachState = ChatAttachState.hidden,
+    this.voiceAllowed = false,
     this.onPlus,
     this.onCamera,
     this.onAttachLocked,
@@ -3295,7 +3358,8 @@ class _InputBar extends StatelessWidget {
     }
 
     return ChatVoiceInput(
-      attachState: attachState,
+      micState: chatMicStateFor(attachState, voiceAllowed: voiceAllowed),
+      beforePayment: attachState == ChatAttachState.enabled,
       showTopBorder: showTopBorder,
       composer: (mic) => DonyChatComposer(
         controller: controller,
@@ -3347,8 +3411,8 @@ String trackingPathFor(ConversationModel conversation) {
 /// retrait dans le suivi. », posté par le backend à l'arrivée du trajet.
 ///
 /// Le backend n'envoie qu'un type `SYSTEM` sans sous-type : la détection se
-/// fait sur le texte, en français (langue des messages système) et en anglais
-/// au cas où ils seraient traduits un jour.
+/// fait sur le texte par défaut, écrit en français ou en anglais selon la
+/// langue de l'expéditeur du colis.
 @visibleForTesting
 bool systemMessageLinksToTracking(MessageModel message) {
   if (message.type != MessageType.system || message.isDeleted) return false;

@@ -27,6 +27,10 @@ class _MockAnalytics extends Mock implements AnalyticsService {}
 final _save = find.byKey(const Key('shopping-order-save'));
 final _delete = find.byKey(const Key('shopping-order-delete'));
 final _more = find.byKey(const Key('shopping-order-more'));
+final _amountRow = find.byKey(const Key('shopping-order-amount-row'));
+
+const _prefilledHelp =
+    'Repris de votre demande. Corrigez-le si vous avez payé un autre montant.';
 
 Finder _field(String key) => find.descendant(
   of: find.byKey(Key(key)),
@@ -116,38 +120,86 @@ void main() {
     await settle(tester);
   }
 
+  /// « Modifier » du montant repris de la demande : son champ s'ouvre.
+  Future<void> editAmount(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('shopping-order-amount-edit')));
+    await tester.pump();
+  }
+
   bool enabled(WidgetTester tester) =>
       tester.widget<DonyButton>(_save).onPressed != null;
 
   group('version minimale', () {
-    testWidgets('seul le numéro est visible, détails repliés', (tester) async {
+    testWidgets('« C est commandé ? » : capture, numéro et montant visibles, '
+        'le reste replié, bouton prêt sans rien saisir', (tester) async {
       await open(tester);
-      expect(find.text('Votre commande Zara'), findsOneWidget);
+      expect(find.text("C'est commandé ?"), findsOneWidget);
       expect(
-        find.text(
-          'Moussa verra ces infos pour reconnaître votre colis à la réception.',
-        ),
+        find.text("Nous prévenons Moussa qu'un colis Zara va arriver."),
+        findsOneWidget,
+      );
+      expect(find.text('Ajouter une capture'), findsOneWidget);
+      expect(
+        find.text('La page « Merci pour votre commande » suffit'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('shopping-order-number')), findsOneWidget);
-      expect(_more, findsOneWidget);
+      expect(
+        find.text("Facultatif, vous pourrez l'ajouter plus tard."),
+        findsOneWidget,
+      );
       expect(
         find.text('Plus de détails (facultatif)', findRichText: true),
         findsOneWidget,
       );
+      // Le montant part avec la commande : l'acheteur le voit avant
+      // d'enregistrer, et sait d'où il vient.
+      expect(_amountRow, findsOneWidget);
+      expect(
+        find.descendant(of: _amountRow, matching: find.textContaining('79,90')),
+        findsOneWidget,
+      );
+      expect(find.text(_prefilledHelp), findsOneWidget);
       expect(find.byKey(const Key('shopping-order-amount')), findsNothing);
       expect(find.byKey(const Key('shopping-order-tracking')), findsNothing);
-      expect(find.text('Enregistrer'), findsOneWidget);
+      expect(find.text("Oui, c'est commandé"), findsOneWidget);
       // Le bouton est dans le pied collant, pas dans le contenu qui défile.
       expect(
         find.ancestor(of: _save, matching: find.byType(SingleChildScrollView)),
         findsNothing,
       );
-      expect(enabled(tester), isFalse);
+      expect(enabled(tester), isTrue);
+    });
+
+    testWidgets('un seul geste : sans numéro ni capture, la commande part '
+        'avec son montant, et le numéro absent n est pas envoyé', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(
+                () => repository.addOrder('bid-shop-1', captureAny()),
+              ).captured.single
+              as ShoppingOrderInput;
+      expect(sent.toJson(), {'amount': 79.9, 'currency': 'EUR'});
+      expect(results, [updated]);
+    });
+
+    testWidgets('« Pas encore » ferme la feuille sans rien enregistrer', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byKey(const Key('shopping-order-not-yet')));
+      await settle(tester);
+      expect(results, [null]);
+      expect(find.text("C'est commandé ?"), findsNothing);
+      verifyNever(() => repository.addOrder(any(), any()));
     });
 
     testWidgets(
-      'numéro seul : « Enregistrer » actif, montant et devise préremplis',
+      'numéro donné : envoyé avec le montant et la devise préremplis',
       (tester) async {
         await open(tester);
         await tester.enterText(_field('shopping-order-number'), 'ZR48201937');
@@ -172,7 +224,7 @@ void main() {
         verifyNever(() => repository.uploadOrderCapture(any()));
         // La feuille se ferme avec la fiche rendue par le back.
         expect(results, [updated]);
-        expect(find.text('Votre commande Zara'), findsNothing);
+        expect(find.text("C'est commandé ?"), findsNothing);
       },
     );
 
@@ -257,11 +309,31 @@ void main() {
       expect(sent.currency, 'XOF');
     });
 
-    testWidgets('sans valeur connue : détails ouverts, montant exigé', (
+    testWidgets(
+      'montant corrigé sans ouvrir les détails : c’est lui qui part',
+      (tester) async {
+        await open(tester);
+        await editAmount(tester);
+        await tester.enterText(_field('shopping-order-amount'), '64,50');
+        await tester.pump();
+        await tester.tap(_save);
+        await settle(tester);
+        final sent =
+            verify(
+                  () => repository.addOrder(any(), captureAny()),
+                ).captured.single
+                as ShoppingOrderInput;
+        expect(sent.amount, 64.5);
+      },
+    );
+
+    testWidgets('sans valeur connue : montant vide et exigé, sans aide', (
       tester,
     ) async {
       await open(tester, bid: shoppingTestBid(parcelValue: null));
       expect(find.byKey(const Key('shopping-order-amount')), findsOneWidget);
+      expect(find.text(_prefilledHelp), findsNothing);
+      expect(find.byKey(const Key('shopping-order-tracking')), findsNothing);
       await tester.enterText(_field('shopping-order-number'), 'A1');
       await tester.pump();
       expect(enabled(tester), isFalse);
@@ -294,14 +366,10 @@ void main() {
   });
 
   group('plus de détails', () {
-    testWidgets('dépliés : montant prérempli, date, lien et capture', (
-      tester,
-    ) async {
+    testWidgets('dépliés : date et lien de suivi', (tester) async {
       await open(tester);
       await tester.tap(_more);
       await settle(tester);
-      expect(find.byKey(const Key('shopping-order-amount')), findsOneWidget);
-      expect(find.text('79,90'), findsOneWidget);
       expect(find.byKey(const Key('shopping-order-date')), findsOneWidget);
       expect(find.byKey(const Key('shopping-order-tracking')), findsOneWidget);
       expect(find.byKey(const Key('shopping-order-capture')), findsOneWidget);
@@ -311,7 +379,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await tester.enterText(_field('shopping-order-number'), 'ZR1');
+      await editAmount(tester);
       await tester.tap(_more);
       await settle(tester);
 
@@ -356,12 +424,6 @@ void main() {
         () => repository.uploadOrderCapture(any()),
       ).thenAnswer((_) async => 'bids/sender-1/capture.jpg');
       await open(tester, pickCapture: () async => '/tmp/confirmation.png');
-      await tester.enterText(_field('shopping-order-number'), 'ZR1');
-      await tester.tap(_more);
-      await settle(tester);
-      await tester.ensureVisible(
-        find.byKey(const Key('shopping-order-capture')),
-      );
       await tester.tap(find.byKey(const Key('shopping-order-capture')));
       await settle(tester);
       expect(find.text('confirmation.png'), findsOneWidget);
@@ -526,7 +588,27 @@ void main() {
       await tester.tap(_save);
       await settle(tester);
       expect(find.byKey(const Key('shopping-order-error')), findsOneWidget);
-      expect(find.text('Votre commande Zara'), findsOneWidget);
+      expect(find.text("C'est commandé ?"), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('back d avant ce lot, numéro obligatoire : dit sous le champ, '
+        'plus « Facultatif »', (tester) async {
+      when(() => repository.addOrder(any(), any())).thenThrow(
+        const ValidationException(
+          'invalide',
+          code: 'validation',
+          errors: {
+            'orderNumber': ['required'],
+          },
+        ),
+      );
+      await open(tester);
+      await tester.tap(_save);
+      await settle(tester);
+      expect(find.text('Saisissez le numéro de commande.'), findsOneWidget);
+      expect(find.byKey(const Key('shopping-order-later')), findsNothing);
+      expect(find.byKey(const Key('shopping-order-error')), findsNothing);
       expect(results, isEmpty);
     });
 
@@ -585,6 +667,41 @@ void main() {
       expect(results, [updated]);
     });
 
+    testWidgets('commande sans numéro : il s ajoute à la même commande', (
+      tester,
+    ) async {
+      await open(tester, editing: shoppingTestOrder(orderNumber: ''));
+      expect(find.text('Votre commande Zara'), findsOneWidget);
+      expect(enabled(tester), isTrue);
+      await tester.enterText(_field('shopping-order-number'), 'ZR48201937');
+      await tester.pumpAndSettle();
+      // Le libellé flotte au-dessus du champ : pas rogné par l'en-tête.
+      expect(
+        tester.getTopLeft(find.text('Numéro de commande')).dy,
+        greaterThanOrEqualTo(
+          tester
+              .getTopLeft(
+                find
+                    .ancestor(
+                      of: _field('shopping-order-number'),
+                      matching: find.byType(SingleChildScrollView),
+                    )
+                    .first,
+              )
+              .dy,
+        ),
+      );
+      await tester.tap(_save);
+      await settle(tester);
+      final sent =
+          verify(
+                () => repository.updateOrder(any(), 'order-1', captureAny()),
+              ).captured.single
+              as ShoppingOrderInput;
+      expect(sent.orderNumber, 'ZR48201937');
+      verifyNever(() => repository.addOrder(any(), any()));
+    });
+
     testWidgets('supprimer : confirmation puis suppression', (tester) async {
       await open(tester, editing: order);
       expect(_delete, findsOneWidget);
@@ -602,6 +719,27 @@ void main() {
       expect(_delete, findsNothing);
     });
   });
+
+  for (final locale in [AppL10n.fr, AppL10n.en]) {
+    testWidgets('360 dp ${locale.languageCode}, « C est commandé ? » : aucun '
+        'débordement, deux boutons entiers', (tester) async {
+      await open(
+        tester,
+        bid: shoppingTestBid(
+          shopping: shoppingTestView(merchantName: 'Zalando Lounge Privé'),
+          travelerName: 'Mamadou-Abdoulaye Traoré',
+        ),
+        locale: locale,
+        size: const Size(360, 640),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(_save).height, greaterThanOrEqualTo(50));
+      expect(
+        tester.getSize(find.byKey(const Key('shopping-order-not-yet'))).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+  }
 
   for (final locale in [AppL10n.fr, AppL10n.en]) {
     for (final expanded in [false, true]) {

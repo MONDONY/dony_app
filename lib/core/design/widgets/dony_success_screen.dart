@@ -79,6 +79,7 @@ class DonySuccessScreen extends StatefulWidget {
     this.secondaryIconAsset = 'share-curved',
     this.extra,
     this.modalMoment,
+    this.momentShare,
     this.layout = DonySuccessLayout.hero,
     this.showCloseButton = true,
     this.tertiarySubtitle,
@@ -162,6 +163,10 @@ class DonySuccessScreen extends StatefulWidget {
   /// quand l'écran s'affiche : un modal peut s'ouvrir par-dessus l'écran
   /// 2 secondes plus tard s'il est toujours au premier plan. `null` : aucun.
   final VideoModalMoment? modalMoment;
+
+  /// Partage de ce qui vient d'être publié, repris par la fenêtre de la roue
+  /// ouverte sur cet écran. `null` : elle n'offre pas de partage.
+  final VoidCallback? momentShare;
 
   @override
   State<DonySuccessScreen> createState() => _DonySuccessScreenState();
@@ -522,7 +527,7 @@ class _DonySuccessScreenState extends State<DonySuccessScreen>
                       h,
                       DonySpacing.sm,
                       h,
-                      DonySpacing.lg + systemBottom,
+                      DonyLayout.actionBarGap(systemBottom),
                     ),
                     child: DonyLayout.constrained(
                       context,

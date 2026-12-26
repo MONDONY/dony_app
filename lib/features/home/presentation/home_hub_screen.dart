@@ -55,10 +55,6 @@ String homeHubSearchLocation(SearchMode mode) =>
 /// Nombre de cartes du carrousel de résultats.
 const kHomeHubCarouselSize = 5;
 
-/// Marge basse sous le contenu : le dernier bloc dépasse la barre du bas
-/// flottante.
-const double _kFloatingNavClearance = 96;
-
 /// Nouvel accueil, montré au groupe `test` du test A/B de l'accueil
 /// (`HomeExperienceCubit`). Le groupe `control` garde [HomeScreen].
 ///
@@ -160,9 +156,10 @@ class _HomeHubViewState extends State<_HomeHubView> {
         child: FlightsVisibleBuilder(
           builder: (context, flights) => ListView(
             key: const Key('home-hub-list'),
-            padding: const EdgeInsets.only(
+            // La marge basse compte déjà la barre d'onglets (extendBody).
+            padding: EdgeInsets.only(
               top: DonySpacing.base,
-              bottom: _kFloatingNavClearance,
+              bottom: MediaQuery.paddingOf(context).bottom + DonySpacing.base,
             ),
             children: [
               Padding(
@@ -567,6 +564,11 @@ class _HubResultsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Suivi, pas seulement lu : au démarrage, le compte peut arriver après les
+    // résultats, et la carte doit alors annoncer « Votre trajet ».
+    final me = context.select<AuthBloc, String?>(
+      (auth) => auth.state.currentUserId,
+    );
     return mode.isTrips
         ? BlocBuilder<AnnouncementBloc, AnnouncementState>(
             builder: (context, state) {
@@ -589,9 +591,7 @@ class _HubResultsSection extends StatelessWidget {
                       showActions: true,
                       onSeriesMoreTap: () =>
                           unawaited(_openDepartures(context, a)),
-                      isOwnAnnouncement:
-                          a.travelerId ==
-                          context.read<AuthBloc>().state.currentUserId,
+                      isOwnAnnouncement: me != null && a.travelerId == me,
                       onTap: () => _openTrip(context, a),
                     ),
                 ],
@@ -601,7 +601,6 @@ class _HubResultsSection extends StatelessWidget {
           )
         : BlocBuilder<PackageRequestSearchBloc, PackageRequestSearchState>(
             builder: (context, state) {
-              final me = context.read<AuthBloc>().state.currentUserId;
               return _ResultsBlock(
                 mode: mode,
                 loading:

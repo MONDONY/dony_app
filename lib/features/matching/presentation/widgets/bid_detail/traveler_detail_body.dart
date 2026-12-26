@@ -26,6 +26,7 @@ import 'package:dony/features/matching/presentation/widgets/bid_detail/trip_resc
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/shopping/presentation/shopping_request_block.dart';
 import 'package:dony/features/shopping/presentation/shopping_stray_card.dart';
+import 'package:dony/features/shopping/presentation/track/shopping_deferred_cards.dart';
 import 'package:dony/features/tracking/presentation/widgets/delivery_departure_gate.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -362,6 +363,9 @@ class _TravelerDetailBodyState extends State<TravelerDetailBody> {
       // en interne (colis_billet.dart). On ne lui applique PAS le stagger ici
       // pour éviter une double animation (fade × fade + slide × slide).
       ('billet', ColisBillet(bid: bid, isSender: false)),
+      // Achat arrivé après son départ : l'emporter au prochain voyage.
+      if (ShoppingNextTripCard.shows(bid))
+        ('shopping-next-trip', ShoppingNextTripCard(bid: bid)),
       if (nextAction != null)
         ('next-action', NextActionCard(action: nextAction)),
       // « J'ai livré » (déclaration sans code de retrait, yadony-back #809).

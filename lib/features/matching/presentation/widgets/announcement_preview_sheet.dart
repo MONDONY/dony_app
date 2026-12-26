@@ -21,6 +21,10 @@ class AnnouncementPreviewSheet extends StatelessWidget {
   /// `MOBILE_MONEY`). Null : repli sur `formState.cashAccepted`.
   final List<String>? paymentMethods;
 
+  /// « Chez moi, 5 kg maximum » : « Je reçois des achats en ligne » part avec
+  /// le trajet. Nul : éteinte ou pas proposée, aucune ligne.
+  final String? shoppingOption;
+
   /// « Modifier » de la ligne Devise (FLUTTER-NN) : ramène au sélecteur de
   /// devise du formulaire. Null : ligne sans lien (devise figée).
   final VoidCallback? onChangeCurrency;
@@ -33,6 +37,7 @@ class AnnouncementPreviewSheet extends StatelessWidget {
     this.departureTime,
     this.currency,
     this.paymentMethods,
+    this.shoppingOption,
     this.onChangeCurrency,
   });
 
@@ -45,6 +50,7 @@ class AnnouncementPreviewSheet extends StatelessWidget {
     TimeOfDay? departureTime,
     SupportedCurrency? currency,
     List<String>? paymentMethods,
+    String? shoppingOption,
     VoidCallback? onChangeCurrency,
   }) {
     final l = context.l10n;
@@ -76,6 +82,7 @@ class AnnouncementPreviewSheet extends StatelessWidget {
         departureTime: departureTime,
         currency: currency,
         paymentMethods: paymentMethods,
+        shoppingOption: shoppingOption,
         onChangeCurrency: onChangeCurrency,
       ),
     );
@@ -183,6 +190,15 @@ class AnnouncementPreviewSheet extends StatelessWidget {
                 ? l.listingPaymentCardCash
                 : l.listingPaymentCardOnly,
           ),
+          if (shoppingOption case final option?)
+            // Porte le nom d'une adresse du voyageur.
+            DonyReplayMask(
+              child: _PreviewRow(
+                iconAsset: 'shopping-bag',
+                label: l.tripSummaryShoppingLabel,
+                value: option,
+              ),
+            ),
           if (formState.acceptedTypes.isNotEmpty)
             _PreviewRow(
               iconAsset: 'circle-check',

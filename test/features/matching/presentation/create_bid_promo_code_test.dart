@@ -391,38 +391,168 @@ void main() {
 
   // ── 3. Succès — code promo valide ────────────────────────────────────────
 
-  testWidgets('code valide → label vert affiché', (tester) async {
+  /// Ouvre la feuille, saisit [code] et reçoit [quote].
+  Future<void> applyCode(
+    WidgetTester tester,
+    String code,
+    BidQuoteResponse quote,
+  ) async {
+    await openPromoSheet(tester);
+    await tester.enterText(promoField, code);
+    await tester.pump();
+    await tester.tap(applyButton);
+    await tester.pump();
+    bidStream.add(BidQuoteLoading());
+    await tester.pump();
+    bidStream.add(BidQuoteLoaded(quote));
+    await tester.pumpAndSettle();
+  }
+
+  final promoLine = find.byKey(const Key('summary-promo-applied'));
+
+  testWidgets('code accepté : la feuille se ferme, un message le confirme, le '
+      'récapitulatif montre le code, le prix barré et le gain', (tester) async {
+    await openSheet(tester);
+    await applyCode(tester, 'WELCOME10', _promoQuote);
+
+    expect(promoField, findsNothing);
+    final toast = find.byKey(const Key('dony-snackbar-above-modal'));
+    expect(
+      find.descendant(of: toast, matching: find.text('Code promo appliqué')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: promoLine, matching: find.text('WELCOME10')),
+      findsOneWidget,
+    );
+    // Le code n'est pas répété dans la phrase de la réduction.
+    expect(
+      find.descendant(of: promoLine, matching: find.text('6 % de réduction')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('summary-original-total')), findsOneWidget);
+    expect(find.text('+ Code promo'), findsNothing);
+    // Le message s'en va tout seul.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(toast, findsNothing);
+    expect(promoLine, findsOneWidget);
+  });
+
+  testWidgets('la croix retire le code : plus de réduction, « + Code promo » '
+      'revient', (tester) async {
+    await openSheet(tester);
+    await applyCode(tester, 'WELCOME10', _promoQuote);
+
+    await wizardTap(tester, find.byKey(const Key('summary-promo-remove')));
+
+    expect(promoLine, findsNothing);
+    expect(find.byKey(const Key('summary-original-total')), findsNothing);
+    expect(find.text('+ Code promo'), findsOneWidget);
+    await openPromoSheet(tester);
+    expect(tester.widget<TextFormField>(promoField).controller!.text, isEmpty);
+  });
+
+  testWidgets('code sans effet sur ce montant : la feuille reste ouverte et le '
+      'dit', (tester) async {
+    await openSheet(tester);
+    await applyCode(
+      tester,
+      'WELCOME10',
+      const BidQuoteResponse(
+        netEur: 60,
+        kgNetEur: 60,
+        rate: 0.12,
+        commissionEur: 7.20,
+        totalEur: 67.20,
+        promoApplied: false,
+        promoIneffectiveReason: 'COMMISSION_MINIMUM',
+      ),
+    );
+
+    expect(promoField, findsOneWidget);
+    expect(find.text('Ce code ne change rien sur ce montant'), findsOneWidget);
+    expect(promoLine, findsNothing);
+  });
+
+  testWidgets('panne pendant la vérification : dite dans la feuille, pas '
+      'cachée dessous', (tester) async {
     await openSheet(tester);
     await openPromoSheet(tester);
     await tester.enterText(promoField, 'WELCOME10');
-    await tester.pump();
     await tester.tap(applyButton);
     await tester.pump();
-
-    // Le BLoC émet les états de succès
-    bidStream.add(BidQuoteLoading());
-    await tester.pump();
-    bidStream.add(BidQuoteLoaded(_promoQuote));
+    bidStream.add(BidError(const ServerException('boom')));
     await tester.pumpAndSettle();
 
-    // Le label de promo doit apparaître
-    expect(find.text('Code WELCOME10 : 6 % de réduction'), findsOneWidget);
+    expect(promoField, findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'circle-alert'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('code valide → icône check verte visible', (tester) async {
+  // ── 3 bis. Le code part avec la demande, par tous les moyens ─────────────
+
+  Future<BidCheckoutRequested> payByCard(WidgetTester tester) async {
+    // `pump` et non `pumpAndSettle` : le bouton tourne pendant l'envoi.
+    await tester.tap(find.byKey(const Key('summary-pay-button')));
+    await tester.pump();
+    return verify(
+      () => bidBloc.add(captureAny()),
+    ).captured.whereType<BidCheckoutRequested>().single;
+  }
+
+  testWidgets('paiement par carte : le code appliqué part avec la demande', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    await applyCode(tester, 'WELCOME10', _promoQuote);
+    expect((await payByCard(tester)).promoCode, 'WELCOME10');
+  });
+
+  testWidgets('texte retouché pendant la vérification : le code vérifié part, '
+      'comme le total affiché', (tester) async {
     await openSheet(tester);
     await openPromoSheet(tester);
-    await tester.enterText(promoField, 'PROMO5');
-    await tester.pump();
+    await tester.enterText(promoField, 'WELCOME10');
     await tester.tap(applyButton);
     await tester.pump();
-
+    await tester.enterText(promoField, 'WELCOME1');
     bidStream.add(BidQuoteLoaded(_promoQuote));
     await tester.pumpAndSettle();
+    expect(promoLine, findsOneWidget);
+    expect((await payByCard(tester)).promoCode, 'WELCOME10');
+  });
 
+  testWidgets('code tapé sans « Appliquer » : il ne part pas, le total ne '
+      "l'a jamais compté", (tester) async {
+    await openSheet(tester);
+    await openPromoSheet(tester);
+    await tester.enterText(promoField, 'WELCOME10');
+    Navigator.of(tester.element(promoField)).pop();
+    await tester.pumpAndSettle();
+    expect((await payByCard(tester)).promoCode, isNull);
+  });
+
+  testWidgets("code expiré au moment d'envoyer : réduction retirée, le "
+      'bouton redevient actif', (tester) async {
+    await openSheet(tester);
+    await applyCode(tester, 'WELCOME10', _promoQuote);
+    await payByCard(tester);
+
+    bidStream.add(
+      BidPromoError(const ServerException('expiré', 'promo-expired')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(promoLine, findsNothing);
     expect(
-      find.byWidgetPredicate((w) => w is DonyIcon && w.name == 'circle-check'),
-      findsOneWidget,
+      tester
+          .widget<DonyButton>(find.byKey(const Key('summary-pay-button')))
+          .onPressed,
+      isNotNull,
     );
   });
 
@@ -515,37 +645,29 @@ void main() {
 
   // ── 6. Changement de code ─────────────────────────────────────────────────
 
-  testWidgets('un nouveau code remplace le label promo précédent', (
+  testWidgets('code retiré puis code refusé : le refus reste dans la feuille', (
     tester,
   ) async {
     await openSheet(tester);
+    await applyCode(tester, 'FIRST10', _promoQuote);
+    await wizardTap(tester, find.byKey(const Key('summary-promo-remove')));
+
     await openPromoSheet(tester);
-
-    // Premier code → succès
-    await tester.enterText(promoField, 'FIRST10');
-    await tester.pump();
-    await tester.tap(applyButton);
-    await tester.pump();
-    bidStream.add(BidQuoteLoaded(_promoQuote));
-    await tester.pumpAndSettle();
-    expect(find.text('Code WELCOME10 : 6 % de réduction'), findsOneWidget);
-
-    // Deuxième code → erreur (remplace le succès)
     await tester.enterText(promoField, 'INVALID');
-    await tester.pump();
     await tester.tap(applyButton);
     await tester.pump();
     bidStream.add(BidPromoError(const ServerException('Code expiré')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Code WELCOME10 : 6 % de réduction'), findsNothing);
+    expect(promoField, findsOneWidget);
+    expect(promoLine, findsNothing);
     expect(find.text('Code expiré'), findsNothing);
     expect(
       find.text(
         "Quelque chose s'est mal passé de notre côté. On regarde ça, "
         'réessayez dans un instant.',
       ),
-      findsWidgets,
+      findsOneWidget,
     );
   });
 
@@ -583,7 +705,8 @@ void main() {
     // Le total à payer affiché reflète la remise (63,60 €), pas le tarif plein.
     expect(tester.widget<Text>(totalFinder).data, contains('63,60'));
     // L'ancien total (67,20 € = 60 × 1,12) est affiché barré.
-    expect(find.textContaining('67,20'), findsOneWidget);
+    // Une fois à côté du total, une fois dans le détail du prix.
+    expect(find.textContaining('67,20'), findsNWidgets(2));
   });
 
   // ── 7 bis. La devise du devis fait foi ───────────────────────────────────

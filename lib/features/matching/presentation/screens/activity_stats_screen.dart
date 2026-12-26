@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dony/app/main_shell.dart';
 import 'package:dony/core/currency/active_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/envois_refresh_notifier.dart';
@@ -67,9 +66,7 @@ class ActivityStatsView extends StatelessWidget {
             DonySpacing.lg,
             DonySpacing.base,
             DonySpacing.lg,
-            MainShell.navBarContentHeight +
-                MediaQuery.paddingOf(context).bottom +
-                DonySpacing.lg,
+            MediaQuery.paddingOf(context).bottom + DonySpacing.lg,
           ),
           children: const [
             _PeriodChips(),

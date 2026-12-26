@@ -65,6 +65,7 @@ import 'package:dony/features/payments/bloc/payment_bloc.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/ratings/bloc/rating_bloc.dart';
 import 'package:dony/features/referral/data/pending_referral_code_store.dart';
+import 'package:dony/features/rewards/bloc/wheels_cubit.dart';
 import 'package:dony/features/settings/bloc/accessibility_bloc.dart';
 import 'package:dony/features/settings/bloc/app_preferences_bloc.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
@@ -74,6 +75,9 @@ import 'package:dony/features/settings/data/repositories/privacy_settings_reposi
 import 'package:dony/features/settings/presentation/widgets/language_sync_gate.dart';
 import 'package:dony/features/shopping/bloc/shopping_account_flag/shopping_account_flag_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_site_cubit.dart';
+import 'package:dony/features/shopping/data/shopping_cart_checks_vault.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
+import 'package:dony/features/shopping/data/shopping_selection_vault.dart';
 import 'package:dony/features/shopping/presentation/shopping_session_reset.dart';
 import 'package:dony/features/stripe_account/bloc/stripe_account_bloc.dart';
 import 'package:dony/features/tracking/bloc/position_reporter_cubit.dart';
@@ -642,7 +646,7 @@ class _DonyAppState extends State<DonyApp> {
                     getIt<PositionReporterCubit>().onLoggedOut();
                     // Achats en ligne : accords de réception retenus, panier
                     // gardé par « Trouver un voyageur », articles de la
-                    // sélection (« Ajouter à ma sélection »), mémoire du rappel
+                    // liste (en mémoire et sur le téléphone), mémoire du rappel
                     // de paiement et cookies des sites marchands (le compte
                     // suivant n'ouvre pas Amazon connecté comme celui qui
                     // part, ni ne voit sa sélection). Le vidage des cookies
@@ -651,6 +655,17 @@ class _DonyAppState extends State<DonyApp> {
                       bannerMemory:
                           getIt.isRegistered<ShoppingSiteBannerMemory>()
                           ? getIt<ShoppingSiteBannerMemory>()
+                          : null,
+                      selectionVault:
+                          getIt.isRegistered<ShoppingSelectionVault>()
+                          ? getIt<ShoppingSelectionVault>()
+                          : null,
+                      cartChecks: getIt.isRegistered<ShoppingCartChecksVault>()
+                          ? getIt<ShoppingCartChecksVault>()
+                          : null,
+                      destinationMemory:
+                          getIt.isRegistered<ShoppingDestinationMemory>()
+                          ? getIt<ShoppingDestinationMemory>()
                           : null,
                     );
                     // `BusinessPrefsBloc`/`StripeAccountBloc` sont des
@@ -667,6 +682,11 @@ class _DonyAppState extends State<DonyApp> {
                       const StripeAccountReset(),
                     );
                     context.read<ActivationCubit>().reset();
+                    // Roue et récompenses : ni l'état ni la clé d'un tour
+                    // resté sans réponse ne passent au compte suivant.
+                    if (getIt.isRegistered<WheelsCubit>()) {
+                      getIt<WheelsCubit>().reset();
+                    }
                     // Les j'aime du compte précédent ne doivent pas fuiter.
                     context.read<TripLikesCubit>().reset();
                     // « Mes colis » de l'instance globale : sans ce reset, le

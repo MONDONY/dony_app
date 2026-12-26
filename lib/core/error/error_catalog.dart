@@ -1568,6 +1568,18 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.block_rounded,
     ),
+    'shopping-too-heavy': _Entry(
+      title: (l) => l.errorShoppingTooHeavyTitle,
+      message: (l) => l.errorShoppingTooHeavyMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.scale_rounded,
+    ),
+    'shopping-option-locked': _Entry(
+      title: (l) => l.errorShoppingOptionLockedTitle,
+      message: (l) => l.errorShoppingOptionLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_clock_rounded,
+    ),
     'shopping-value-required': _Entry(
       title: (l) => l.errorShoppingValueRequiredTitle,
       message: (l) => l.errorShoppingValueRequiredMessage,
@@ -1609,6 +1621,12 @@ abstract final class ErrorCatalog {
       message: (l) => l.errorShoppingPickupAddressNotFoundMessage,
       severity: ErrorSeverity.warning,
       icon: Icons.location_off_outlined,
+    ),
+    'shopping-invalid-phone': _Entry(
+      title: (l) => l.errorShoppingInvalidPhoneTitle,
+      message: (l) => l.errorShoppingInvalidPhoneMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.phone_disabled_rounded,
     ),
     'shopping-cart-proof-required': _Entry(
       title: (l) => l.errorShoppingCartProofRequiredTitle,
@@ -1699,6 +1717,36 @@ abstract final class ErrorCatalog {
       message: (l) => l.errorShoppingCancelAfterReceptionMessage,
       severity: ErrorSeverity.warning,
       icon: Icons.cancel_outlined,
+    ),
+    'shopping-not-deferred': _Entry(
+      title: (l) => l.errorShoppingNotDeferredTitle,
+      message: (l) => l.errorShoppingNotDeferredMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.event_available_outlined,
+    ),
+    'shopping-next-trip-client-choice': _Entry(
+      title: (l) => l.errorShoppingNextTripClientChoiceTitle,
+      message: (l) => l.errorShoppingNextTripClientChoiceMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.hourglass_empty_outlined,
+    ),
+    'shopping-next-trip-problem': _Entry(
+      title: (l) => l.errorShoppingNextTripProblemTitle,
+      message: (l) => l.errorShoppingNextTripProblemMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.report_problem_outlined,
+    ),
+    'shopping-next-trip-not-possible': _Entry(
+      title: (l) => l.errorShoppingNextTripNotPossibleTitle,
+      message: (l) => l.errorShoppingNextTripNotPossibleMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_outlined,
+    ),
+    'shopping-moved-to-next-trip': _Entry(
+      title: (l) => l.errorShoppingMovedToNextTripTitle,
+      message: (l) => l.errorShoppingMovedToNextTripMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.flight_outlined,
     ),
     'shopping-refusal-requires-problem': _Entry(
       title: (l) => l.errorShoppingRefusalRequiresProblemTitle,
@@ -1890,6 +1938,15 @@ abstract final class ErrorCatalog {
       message: (l) => l.errorCounterNetTravelerOnlyMessage,
       severity: ErrorSeverity.error,
       icon: Icons.error_outline_rounded,
+    ),
+    // Messagerie coupée par l'équipe : un texte joint à une demande ou à une
+    // contre-offre est refusé, le prix seul passe. Même code pour un appel et
+    // une question avant réservation : le détail du serveur dit lequel.
+    'messaging-muted': _Entry(
+      title: (l) => l.errorMessagingMutedTitle,
+      message: (l) => l.errorMessagingMutedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.speaker_notes_off_outlined,
     ),
     'counter-same-amount': _Entry(
       title: (l) => l.errorCounterSameAmountTitle,
@@ -2436,6 +2493,43 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.block_rounded,
     ),
+    // Roue des récompenses (`POST /me/wheels/{kind}/spins`).
+    'wheel-not-ready': _Entry(
+      title: (l) => l.errorWheelNotReadyTitle,
+      message: (l) => l.errorWheelNotReadyMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.hourglass_empty_rounded,
+    ),
+    'wheel-key-conflict': _Entry(
+      title: (l) => l.errorWheelKeyConflictTitle,
+      message: (l) => l.errorWheelKeyConflictMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.refresh_rounded,
+    ),
+    'wheel-monthly-cap': _Entry(
+      title: (l) => l.errorWheelMonthlyCapTitle,
+      message: (l) => l.errorWheelMonthlyCapMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.hourglass_empty_rounded,
+    ),
+    'wheel-suspended': _Entry(
+      title: (l) => l.wheelSuspendedTitle,
+      message: (l) => l.errorWheelSuspendedMessage,
+      severity: ErrorSeverity.info,
+      icon: Icons.pause_circle_outline_rounded,
+    ),
+    'wheel-closed': _Entry(
+      title: (l) => l.wheelClosedTitle,
+      message: (l) => l.wheelClosedBody,
+      severity: ErrorSeverity.info,
+      icon: Icons.lock_outline_rounded,
+    ),
+    'wheel-age-required': _Entry(
+      title: (l) => l.wheelAgeTitle,
+      message: (l) => l.wheelAgeBody,
+      severity: ErrorSeverity.info,
+      icon: Icons.cake_outlined,
+    ),
     // Code de réduction personnel (récompense de parrainage) saisi au
     // paiement par un autre compte que son titulaire.
     'promo-not-owner': _Entry(
@@ -2602,11 +2696,17 @@ abstract final class ErrorCatalog {
   /// précis que le texte fixe du catalogue. Ensemble fermé : tout autre code
   /// garde son texte de catalogue même si le serveur fournit un detail.
   static const Set<String> _serverDetailCodes = {
+    // Messagerie coupée : le back dit ce qui est refusé (envoyer un texte avec
+    // son prix, appeler, poser une question).
+    'messaging-muted',
     // Colis achat en ligne : livraison trop proche du départ. Le back traduit
     // son `detail` (Accept-Language) avec le nombre de jours exigés entre
     // l'arrivée chez le voyageur et son départ : plus précis que le texte
     // fixe, qui reste le repli.
     'shopping-delivery-too-late',
+    // Commande plus lourde que ce que le voyageur accepte : le back dit son
+    // maximum en kilos.
+    'shopping-too-heavy',
     'mobile-money-account-unsupported',
     'mobile-money-account-wrong-network',
     'mobile-money-account-exists',

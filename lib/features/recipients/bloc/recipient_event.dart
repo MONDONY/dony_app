@@ -68,8 +68,10 @@ class RecipientDefaultSet extends RecipientEvent {
   final String id;
 }
 
-/// Event analytics pur — tiré par le picker au moment de la confirmation.
+/// Event analytics pur — tiré par le picker au moment de la confirmation, ou
+/// par la puce d'un proche récent.
 class RecipientPicked extends RecipientEvent {
-  const RecipientPicked(this.source); // 'saved' | 'phone_contact' | 'new'
+  // 'saved' | 'phone_contact' | 'new' | 'recent'
+  const RecipientPicked(this.source);
   final String source;
 }

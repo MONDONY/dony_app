@@ -571,4 +571,40 @@ void main() {
     expect(find.text('Parcel > €500'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  // Un achat en ligne porte le nom du produit en guise de catégorie : bien
+  // plus long que « Vêtements ». La pastille sortait de la carte.
+  for (final english in [false, true]) {
+    testWidgets('nom d\'article très long${english ? ' (en)' : ''} : la '
+        'pastille reste dans la carte à 360 dp', (tester) async {
+      if (english) useEnglish();
+      const article =
+          'ANORAK MATELASSÉ REMBOURRAGE 80 % DUVET 20 % PLUMES À CAPUCHE';
+      await _pumpCard(
+        tester,
+        BidCard(
+          bid: _makeBid(status: 'ACCEPTED', contentCategory: article),
+          isProcessing: false,
+        ),
+      );
+      tester.view.physicalSize = const Size(360, 800);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final text = find.text(article);
+      expect(tester.widget<Text>(text).overflow, TextOverflow.ellipsis);
+      final pill = find
+          .ancestor(of: text, matching: find.byType(Container))
+          .first;
+      final card = tester.getRect(find.byType(BidCard));
+      expect(
+        tester.getRect(pill).right,
+        lessThanOrEqualTo(card.right - DonySpacing.base),
+      );
+      expect(
+        tester.getRect(text).right,
+        lessThanOrEqualTo(tester.getRect(pill).right),
+      );
+    });
+  }
 }

@@ -9,39 +9,31 @@ import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/shopping/bloc/shopping_ongoing_cubit.dart';
 import 'package:dony/features/shopping/bloc/shopping_selection_cubit.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
-import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_cash.dart';
 import 'package:dony/features/shopping/domain/shopping_parcel_progress.dart';
 import 'package:dony/features/shopping/domain/shopping_selection.dart';
 import 'package:dony/features/shopping/domain/shopping_site_targets.dart';
-import 'package:dony/features/shopping/presentation/shopping_item_row.dart';
-import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
+import 'package:dony/features/shopping/presentation/shopping_merchant_logo.dart';
 import 'package:dony/features/shopping/presentation/shopping_parcel_labels.dart';
 import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/features/shopping/presentation/shopping_routes.dart';
 import 'package:dony/features/shopping/presentation/shopping_selection_sheet.dart';
-import 'package:dony/features/shopping/presentation/shopping_sender_footer.dart'
-    show shoppingButtonMerchant;
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Articles montrés par carte avant « + N autres articles ».
-const int _kMaxItems = 5;
-
 /// « En cours » : ce que l'expéditeur a laissé en route, en tête de la
-/// vitrine Shopping, du plus urgent au moins urgent.
+/// vitrine Shopping, du plus urgent au moins urgent. Une ligne par achat, un
+/// seul bouton à droite ; toucher la ligne ouvre l'achat.
 ///
-/// 1. **À commander** : colis accepté sans commande. Articles, « Commander
-///    chez [boutique] » (le site dans l'app avec le colis : adresse à copier
-///    au-dessus du clavier, panier du marchand, « J'ai passé commande ») et
-///    « Voir mon colis ». Seul bloc qui invite à payer un marchand.
-/// 2. **Transport à payer** : « Payer le transport », qui ouvre le fil.
-/// 3. **Votre sélection**, une carte par boutique : articles, « Modifier »
-///    (feuille « Ma sélection »), « Trouver un voyageur », « Reprendre chez
-///    [boutique] ».
-/// 4. **En discussion** : une ligne par proposition, qui ouvre le fil.
+/// 1. **À commander** : colis accepté sans commande. « Commander » ouvre le
+///    site de la boutique avec le colis (adresse à copier au-dessus du clavier,
+///    panier du marchand, « C'est commandé ») ; la ligne ouvre le colis.
+/// 2. **Transport à payer** : « Payer » et la ligne ouvrent la demande.
+/// 3. **Votre liste**, une ligne par boutique : « Réserver » ; la ligne ouvre
+///    « Ma liste », où l'on modifie et d'où l'on retourne à la boutique.
+/// 4. **En discussion** : la ligne seule, qui ouvre la demande.
 ///
 /// Rien à montrer (ou visiteur sans compte, ou fonction éteinte,
 /// [ShoppingOngoingCubit.available]) : rien de rendu, aucune place prise. Pas
@@ -138,7 +130,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
 
   /// Relit la fiche des colis à commander, puis la liste. La fiche, parce que
   /// la liste du back est gardée 8 s ; tous ces colis, parce que le site d'une
-  /// boutique propose « J'ai passé commande » pour chacun des siens, d'où
+  /// boutique propose « C'est commandé » pour chacun des siens, d'où
   /// qu'il ait été ouvert.
   void _reread() {
     final changed = {
@@ -177,36 +169,44 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
   }
 
   /// Site du marchand dans l'app ; sans adresse sûre, [browser] dans le
-  /// navigateur du téléphone, avec [failure] s'il ne s'ouvre pas.
-  void _openSite(
-    ShoppingSiteArgs? args, {
-    required Uri browser,
-    required String failure,
-  }) {
-    if (args != null) {
-      _push(kShoppingSiteRoute, extra: args, bidId: args.bidId);
-    } else {
-      unawaited(_openBrowser(browser, failure));
-    }
+  /// navigateur du téléphone.
+  void _openSite(ShoppingSiteArgs? args, {required Uri browser}) =>
+      unawaited(args != null ? _openSiteInApp(args) : _openBrowser(browser));
+
+  /// Le site dans l'app ; la commande du colis enregistrée là-bas ouvre sa
+  /// fiche, qui en montre le suivi.
+  Future<void> _openSiteInApp(ShoppingSiteArgs args) async {
+    _openedBidId = args.bidId;
+    final result = await context.push<Object?>(kShoppingSiteRoute, extra: args);
+    if (result != kShoppingSiteOrdered || !mounted) return;
+    unawaited(context.push<void>('/bids/${args.bidId}'));
   }
 
-  Future<void> _openBrowser(Uri url, String failure) async {
+  Future<void> _openBrowser(Uri url) async {
     final launcher = getItSafe<ExternalUrlLauncher>() ?? ExternalUrlLauncher();
     final opened = await launcher.open(url);
     _opening = false;
     if (opened || !mounted) return;
-    DonySnackbar.show(context, message: failure, type: DonySnackbarType.error);
+    DonySnackbar.show(
+      context,
+      message: context.l10n.shoppingShopOpenFailed,
+      type: DonySnackbarType.error,
+    );
   }
 
-  /// Feuille « Ma sélection » sur la boutique [merchantKey]. Un écran qu'elle
-  /// ouvre en se fermant passe par le routeur, comme les autres.
+  /// Feuille « Ma liste » sur la boutique [merchantKey]. Un écran qu'elle
+  /// ouvre en se fermant passe par le routeur, comme les autres ; « Reprendre
+  /// chez » rouvre le site d'ici.
   Future<void> _openSelection(String merchantKey) async {
+    List<ShoppingSelectionItem>? resumed;
     await ShoppingSelectionSheet.show(
       context,
       initialMerchantKey: merchantKey,
       merchants: widget.merchants,
+      onResume: (items) => resumed = items,
     );
     _opening = false;
+    if (resumed case final items? when mounted) _resume(items);
   }
 
   void _openThread(BidModel bid, ShoppingOngoingAction action) => _once(
@@ -222,35 +222,15 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
   );
 
   void _orderAt(BidModel bid, Uri browser) => _once(
-    () => _openSite(
-      shoppingSiteArgsForParcel(bid),
-      browser: browser,
-      failure: context.l10n.shoppingShopOpenFailed,
-    ),
+    () => _openSite(shoppingSiteArgsForParcel(bid), browser: browser),
     action: ShoppingOngoingAction.order,
     merchantCode: bid.shopping?.merchantCode,
-  );
-
-  void _openItem(Uri url, {String? merchantCode, String? bidId}) => _once(
-    () => _openSite(
-      shoppingSiteArgsForItem(
-        url,
-        merchantCode: merchantCode,
-        bidId: bidId,
-        merchants: widget.merchants,
-      ),
-      browser: url,
-      failure: context.l10n.shoppingItemOpenFailed,
-    ),
-    action: ShoppingOngoingAction.item,
-    merchantCode: merchantCode,
   );
 
   void _resume(List<ShoppingSelectionItem> items) => _once(
     () => _openSite(
       shoppingSiteArgsForSelection(items, widget.merchants),
       browser: items.first.productUrl.resolve('/'),
-      failure: context.l10n.shoppingShopOpenFailed,
     ),
     action: ShoppingOngoingAction.resume,
     merchantCode: items.first.merchantCode,
@@ -263,7 +243,7 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
       merchantKey,
       surface: 'home',
     );
-    _push(kShoppingTripsRoute, extra: ShoppingTripsArgs(draft: draft));
+    _push(kShoppingTripsRoute, extra: ShoppingTripsArgs.forNewOrder(draft));
   });
 
   @override
@@ -313,42 +293,34 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
     for (final item in selection) {
       (shops[item.merchantKey] ??= []).add(item);
     }
-    final cards = <Widget>[
+    final rows = <Widget>[
       for (final bid in state.toOrder)
-        _OrderCard(
+        _OrderRow(
           key: Key('shopping-ongoing-order-${bid.id}'),
           bid: bid,
           onOrder: (browser) => _orderAt(bid, browser),
-          onParcel: () => _openParcel(bid),
-          onItem: (item) => _openItem(
-            item.productUrl,
-            merchantCode: item.merchantCode ?? bid.shopping?.merchantCode,
-            bidId: bid.id,
-          ),
+          onTap: () => _openParcel(bid),
         ),
       for (final bid in state.toPay)
-        _PayCard(
+        _PayRow(
           key: Key('shopping-ongoing-pay-${bid.id}'),
           bid: bid,
           onPay: () => _openThread(bid, ShoppingOngoingAction.pay),
+          onTap: () => _openThread(bid, ShoppingOngoingAction.thread),
         ),
       for (final MapEntry(:key, value: items) in shops.entries)
-        _SelectionCard(
+        _SelectionRow(
           key: Key('shopping-ongoing-selection-$key'),
           items: items,
-          onEdit: () => _once(
+          onReserve: () => _findTraveler(key),
+          onTap: () => _once(
             () => unawaited(_openSelection(key)),
             action: ShoppingOngoingAction.edit,
             merchantCode: items.first.merchantCode,
           ),
-          onMore: () => _once(() => unawaited(_openSelection(key))),
-          onFindTraveler: () => _findTraveler(key),
-          onResume: () => _resume(items),
-          onItem: (item) =>
-              _openItem(item.productUrl, merchantCode: item.merchantCode),
         ),
       for (final bid in state.inDiscussion)
-        _TalkCard(
+        _TalkRow(
           key: Key('shopping-ongoing-talk-${bid.id}'),
           bid: bid,
           onTap: () => _openThread(bid, ShoppingOngoingAction.thread),
@@ -366,11 +338,11 @@ class _ShoppingOngoingSectionState extends State<ShoppingOngoingSection>
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
-        for (final card in cards)
+        for (final row in rows)
           Padding(
-            key: ValueKey(card.key),
+            key: ValueKey(row.key),
             padding: const EdgeInsets.only(top: DonySpacing.md),
-            child: card,
+            child: row,
           ),
         const SizedBox(height: DonySpacing.lg),
       ],
@@ -385,240 +357,124 @@ String _merchantOf(AppLocalizations l, BidModel bid) {
 }
 
 /// Colis accepté, à commander chez le marchand.
-class _OrderCard extends StatelessWidget {
-  const _OrderCard({
+class _OrderRow extends StatelessWidget {
+  const _OrderRow({
     super.key,
     required this.bid,
     required this.onOrder,
-    required this.onParcel,
-    required this.onItem,
+    required this.onTap,
   });
 
   final BidModel bid;
 
   /// Reçoit l'adresse du site pour le navigateur du téléphone.
   final void Function(Uri browser) onOrder;
-  final VoidCallback onParcel;
-  final void Function(ShoppingItem item) onItem;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final shopping = bid.shopping;
-    final items = shopping?.items ?? const <ShoppingItem>[];
-    final named = shopping != null && shopping.merchantName.trim().isNotEmpty;
-    final traveler = shoppingTravelerMid(l, bid);
     final departure = bid.departureDate;
-    final cash = shoppingCashToCollectLabel(bid);
-    final inApp = shoppingSiteArgsForParcel(bid) != null;
     final site = shopping == null ? null : shoppingMerchantUri(shopping);
-    return DonyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CardTitle(l.shoppingOngoingOrderTitle(_merchantOf(l, bid))),
-          const SizedBox(height: DonySpacing.xxs),
-          _Line(
-            departure == null
-                ? l.shoppingOngoingOrderLineNoDate(traveler)
-                : l.shoppingOngoingOrderLine(
-                    traveler,
-                    shoppingDayLabel(l, departure),
-                  ),
-          ),
-          if (cash != null) ...[
-            const SizedBox(height: DonySpacing.sm),
-            _CashLine(l.shoppingOngoingCash(cash)),
-          ],
-          if (items.isNotEmpty) ...[
-            const SizedBox(height: DonySpacing.md),
-            ShoppingItemsList(
-              items: items,
-              maxRows: _kMaxItems,
-              forTraveler: false,
-              merchantCode: shopping?.merchantCode,
-              merchantName: shopping?.merchantName,
-              onOpenItem: onItem,
+    return _Row(
+      mark: ShoppingMerchantLogo(code: shopping?.merchantCode),
+      title: l.shoppingOngoingOrderTitle(_merchantOf(l, bid)),
+      line: departure == null
+          ? l.shoppingOngoingOrderLineNoDate(shoppingTravelerMid(l, bid))
+          : l.shoppingOngoingOrderLine(
+              shoppingTravelerStart(l, bid),
+              // La date ne se coupe pas en fin de ligne.
+              shoppingDayLabel(l, departure).replaceAll(' ', '\u00A0'),
             ),
-          ],
-          const SizedBox(height: DonySpacing.base),
-          if (site != null) ...[
-            // Le navigateur du téléphone n'a pas la barre de copie.
-            if (inApp) ...[
-              _Line(l.shoppingOngoingOrderHint, align: TextAlign.center),
-              const SizedBox(height: DonySpacing.sm),
-            ],
-            DonyButton(
+      onTap: onTap,
+      // Sans site à ouvrir, reste le colis.
+      action: site == null
+          ? null
+          : DonyButton(
               key: Key('shopping-ongoing-shop-${bid.id}'),
-              label: named
-                  ? l.shoppingOrderAt(
-                      shoppingButtonMerchant(shopping.merchantName),
-                    )
-                  : l.shoppingOpenShop,
-              iconAsset: inApp ? 'store' : 'external-link',
+              label: l.shoppingOngoingOrder,
               flat: true,
+              compact: true,
+              fullWidth: false,
               onPressed: () => onOrder(site),
             ),
-            const SizedBox(height: DonySpacing.sm),
-          ],
-          DonyButton(
-            key: Key('shopping-ongoing-parcel-${bid.id}'),
-            label: l.shoppingOngoingParcel,
-            flat: true,
-            variant: site == null
-                ? DonyButtonVariant.primary
-                : DonyButtonVariant.secondary,
-            onPressed: onParcel,
-          ),
-        ],
-      ),
     );
   }
 }
 
 /// Prix accordé, transport à payer.
-class _PayCard extends StatelessWidget {
-  const _PayCard({super.key, required this.bid, required this.onPay});
+class _PayRow extends StatelessWidget {
+  const _PayRow({
+    super.key,
+    required this.bid,
+    required this.onPay,
+    required this.onTap,
+  });
 
   final BidModel bid;
   final VoidCallback onPay;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return DonyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _CardTitle(l.shoppingOngoingPayTitle(_merchantOf(l, bid))),
-          const SizedBox(height: DonySpacing.md),
-          DonyButton(
-            key: Key('shopping-ongoing-pay-button-${bid.id}'),
-            label: l.shoppingThreadPayTransport,
-            flat: true,
-            onPressed: onPay,
-          ),
-        ],
+    return _Row(
+      mark: ShoppingMerchantLogo(code: bid.shopping?.merchantCode),
+      title: l.shoppingOngoingPayTitle(_merchantOf(l, bid)),
+      line: l.shoppingOngoingOrderLineNoDate(shoppingTravelerMid(l, bid)),
+      onTap: onTap,
+      action: DonyButton(
+        key: Key('shopping-ongoing-pay-button-${bid.id}'),
+        label: l.shoppingOngoingPay,
+        flat: true,
+        compact: true,
+        fullWidth: false,
+        onPressed: onPay,
       ),
     );
   }
 }
 
 /// Articles de la sélection d'une boutique.
-class _SelectionCard extends StatelessWidget {
-  const _SelectionCard({
+class _SelectionRow extends StatelessWidget {
+  const _SelectionRow({
     super.key,
     required this.items,
-    required this.onEdit,
-    required this.onMore,
-    required this.onFindTraveler,
-    required this.onResume,
-    required this.onItem,
+    required this.onReserve,
+    required this.onTap,
   });
 
   /// Au moins un article, tous de la même boutique.
   final List<ShoppingSelectionItem> items;
-  final VoidCallback onEdit;
-  final VoidCallback onMore;
-  final VoidCallback onFindTraveler;
-  final VoidCallback onResume;
-  final void Function(ShoppingSelectionItem item) onItem;
+  final VoidCallback onReserve;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final key = items.first.merchantKey;
-    final merchant = items.first.merchantName;
-    final shown = items.take(_kMaxItems).toList();
-    final hidden = items.length - shown.length;
-    return DonyCard(
-      // La ligne de titre fait 48 dp à cause du lien : le haut est réduit
-      // d'autant pour que le titre soit à la même hauteur que dans les
-      // autres cartes.
-      padding: const EdgeInsets.fromLTRB(
-        DonySpacing.base,
-        DonySpacing.xs,
-        DonySpacing.base,
-        DonySpacing.base,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _CardTitle(l.shoppingOngoingSelectionTitle(merchant)),
-              ),
-              const SizedBox(width: DonySpacing.sm),
-              TextButton(
-                key: Key('shopping-ongoing-edit-$key'),
-                onPressed: onEdit,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(kDonyMinTapTarget, kDonyMinTapTarget),
-                  // Un libellé court (« Edit ») reste calé à droite.
-                  alignment: AlignmentDirectional.centerEnd,
-                  foregroundColor: cs.primary,
-                  textStyle: tt.labelLarge,
-                ),
-                child: Text(
-                  l.shoppingOngoingEdit,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
-              ),
-            ],
-          ),
-          for (final (i, item) in shown.indexed) ...[
-            if (i > 0) const Divider(height: DonySpacing.base),
-            ShoppingItemRow(
-              key: ValueKey(item.localId),
-              item: item,
-              keyPrefix: 'shopping-ongoing-pick',
-              onOpen: isValidShoppingItemUrl(item.productUrl.toString())
-                  ? () => onItem(item)
-                  : null,
-            ),
-          ],
-          if (hidden > 0)
-            ShoppingMoreItemsLink(
-              buttonKey: Key('shopping-ongoing-more-$key'),
-              count: hidden,
-              onTap: onMore,
-            ),
-          const SizedBox(height: DonySpacing.md),
-          _Line(
-            l.shoppingOngoingSelectionNote(merchant),
-            align: TextAlign.center,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-          DonyButton(
-            key: Key('shopping-ongoing-find-$key'),
-            label: l.shoppingFindTraveler,
-            iconAsset: 'plane',
-            flat: true,
-            onPressed: onFindTraveler,
-          ),
-          const SizedBox(height: DonySpacing.sm),
-          DonyButton(
-            key: Key('shopping-ongoing-resume-$key'),
-            label: l.shoppingOngoingResume(shoppingButtonMerchant(merchant)),
-            iconAsset: 'store',
-            variant: DonyButtonVariant.secondary,
-            onPressed: onResume,
-          ),
-        ],
+    final first = items.first;
+    return _Row(
+      mark: ShoppingMerchantLogo(code: first.merchantCode),
+      title: l.shoppingOngoingSelectionTitle(first.merchantName),
+      line: l.shoppingSelectionItems(items.length),
+      onTap: onTap,
+      action: DonyButton(
+        key: Key('shopping-ongoing-find-${first.merchantKey}'),
+        label: l.shoppingSelectionReserve,
+        variant: DonyButtonVariant.secondary,
+        compact: true,
+        fullWidth: false,
+        onPressed: onReserve,
       ),
     );
   }
 }
 
 /// Proposition en discussion, ou accord en espèces que le voyageur doit
-/// encore confirmer : toute la ligne ouvre le fil.
-class _TalkCard extends StatelessWidget {
-  const _TalkCard({super.key, required this.bid, required this.onTap});
+/// encore confirmer.
+class _TalkRow extends StatelessWidget {
+  const _TalkRow({super.key, required this.bid, required this.onTap});
 
   final BidModel bid;
   final VoidCallback onTap;
@@ -632,120 +488,104 @@ class _TalkCard extends StatelessWidget {
     final name = bid.shopping?.merchantName.trim() ?? '';
     final merchant = name.isEmpty ? l.shoppingRequestTitleBare : name;
     final departure = bid.departureDate;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: DonyCard(
-          onTap: onTap,
-          child: Row(
-            children: [
-              DonyIconContainer(
-                iconAsset: confirming ? 'hourglass' : 'messages-square',
-                size: DonyIconContainerSize.sm,
-                backgroundColor: cs.primary.withValues(alpha: 0.12),
-                iconColor: cs.primary,
-              ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      confirming
-                          ? l.shoppingOngoingConfirming(traveler)
-                          : l.shoppingOngoingTalkTitle(traveler),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: DonySpacing.xxs),
-                    _Line(
-                      departure == null
-                          ? merchant
-                          : l.shoppingSiteCardParcelLine(
-                              merchant,
-                              shoppingDayLabel(l, departure),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: DonySpacing.sm),
-              DonyIcon('chevron-right', size: 20, color: cs.onSurfaceVariant),
-            ],
-          ),
-        ),
+    return _Row(
+      mark: DonyIconContainer(
+        iconAsset: confirming ? 'hourglass' : 'messages-square',
+        backgroundColor: cs.primary.withValues(alpha: 0.12),
+        iconColor: cs.primary,
       ),
+      title: confirming
+          ? l.shoppingOngoingConfirming(traveler)
+          : l.shoppingOngoingTalkTitle(traveler),
+      line: departure == null
+          ? merchant
+          : l.shoppingSiteCardParcelLine(
+              merchant,
+              shoppingDayLabel(l, departure),
+            ),
+      onTap: onTap,
     );
   }
 }
 
-/// Titre d'une carte, deux lignes au plus.
-class _CardTitle extends StatelessWidget {
-  const _CardTitle(this.text);
+/// Une ligne de la section : logo ou icône, titre, une phrase, puis son seul
+/// bouton, ou un chevron. En grand texte, le bouton passe dessous.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.mark,
+    required this.title,
+    required this.line,
+    required this.onTap,
+    this.action,
+  });
 
-  final String text;
+  final Widget mark;
+  final String title;
+  final String line;
+  final VoidCallback onTap;
+  final Widget? action;
 
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-  );
-}
-
-/// Ligne d'explication grise ; chiffres à largeur fixe pour les dates.
-class _Line extends StatelessWidget {
-  const _Line(this.text, {this.align = TextAlign.start});
-
-  final String text;
-  final TextAlign align;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: align,
-    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      height: 1.35,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    ),
-  );
-}
-
-/// Transport en espèces : montant que la personne qui reçoit le colis
-/// prépare.
-class _CashLine extends StatelessWidget {
-  const _CashLine(this.text);
-
-  final String text;
+  static const double _sideBySideMaxScale = 1.2;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final tt = Theme.of(context).textTheme;
+    final action = this.action;
+    final below =
+        action != null &&
+        MediaQuery.textScalerOf(context).scale(1) > _sideBySideMaxScale;
+    final row = Row(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: DonyIcon('banknote', size: 16, color: cs.primary),
-        ),
-        const SizedBox(width: DonySpacing.sm),
+        mark,
+        const SizedBox(width: DonySpacing.md),
         Expanded(
-          child: Text(
-            text,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: DonySpacing.xxs),
+              Text(
+                line,
+                style: tt.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.35,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
         ),
+        if (!below) ...[
+          const SizedBox(width: DonySpacing.sm),
+          action ??
+              DonyIcon('chevron-right', size: 20, color: cs.onSurfaceVariant),
+        ],
       ],
+    );
+    return Semantics(
+      button: true,
+      child: DonyCard(
+        onTap: onTap,
+        child: below
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: DonySpacing.sm,
+                children: [
+                  row,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  ),
+                ],
+              )
+            : row,
+      ),
     );
   }
 }

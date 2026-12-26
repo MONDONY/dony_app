@@ -496,6 +496,31 @@ void main() {
       expect(capturedData, isNull);
     });
 
+    test('trajet montré envoyé seulement quand il est donné', () async {
+      final sent = <Object?>[];
+      when(
+        () => mockDio.put(
+          '/bids/bid-001/cancel',
+          data: any(named: 'data'),
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer((invocation) async {
+        sent.add(invocation.namedArguments[#queryParameters]);
+        return _ok({
+          ..._bidJson,
+          'status': 'CANCELLED',
+        }, '/bids/bid-001/cancel');
+      });
+
+      await datasource.cancelBid('bid-001');
+      await datasource.cancelBid('bid-001', shownTripId: 'ann-1');
+
+      expect(sent, [
+        null,
+        {'announcementId': 'ann-1'},
+      ]);
+    });
+
     test('cancelBid with reason sends reason in PUT body', () async {
       final cancelled = {..._bidJson, 'status': 'CANCELLED'};
       dynamic capturedData;
@@ -584,6 +609,36 @@ void main() {
       expect(result.bidId, 'bid-001');
       expect(result.clientSecret, 'pi_secret_xxx');
     });
+
+    test(
+      'checkoutBid envoie le code promo en majuscules, rien sans code',
+      () async {
+        final bodies = <Map<dynamic, dynamic>>[];
+        when(
+          () => mockDio.post('/bids/checkout', data: any(named: 'data')),
+        ).thenAnswer((inv) async {
+          bodies.add(inv.namedArguments[const Symbol('data')] as Map);
+          return _ok(checkoutJson, '/bids/checkout');
+        });
+
+        for (final code in [' welcome10 ', null]) {
+          await datasource.checkoutBid(
+            parcelValue: 120,
+            customsRiskAcknowledged: false,
+            announcementId: 'ann-001',
+            weightKg: 5.0,
+            description: 'Vêtements',
+            contentCategory: 'CLOTHING',
+            recipientName: 'Fatou',
+            recipientPhone: '+221',
+            promoCode: code,
+          );
+        }
+
+        expect(bodies.first['promoCode'], 'WELCOME10');
+        expect(bodies.last.containsKey('promoCode'), isFalse);
+      },
+    );
 
     test('checkoutBid with gridItems includes gridItems in body', () async {
       dynamic capturedBody;

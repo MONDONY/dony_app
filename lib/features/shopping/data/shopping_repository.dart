@@ -5,8 +5,11 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/data/repositories/bid_repository.dart';
+import 'package:dony/features/shopping/data/models/shopping_departure.dart';
 import 'package:dony/features/shopping/data/models/shopping_merchant.dart';
+import 'package:dony/features/shopping/data/models/shopping_next_trips.dart';
 import 'package:dony/features/shopping/data/models/shopping_trips_page.dart';
+import 'package:dony/features/shopping/data/models/trip_shopping_option.dart';
 import 'package:dony/features/shopping/data/shopping_merchants_repository.dart';
 import 'package:dony/features/shopping/data/shopping_remote_datasource.dart';
 import 'package:dony/features/shopping/domain/shopping_delivery_window.dart';
@@ -106,6 +109,7 @@ class ShoppingRepository {
     required List<String> merchantCodes,
     DateTime? deliveryDate,
     String? arrivalCountry,
+    String? arrivalCity,
     int page = 0,
   }) async {
     try {
@@ -113,6 +117,7 @@ class ShoppingRepository {
         merchantCodes: merchantCodes,
         deliveryDate: deliveryDate,
         arrivalCountry: arrivalCountry,
+        arrivalCity: arrivalCity,
         page: page,
         includeCash: _config().cashAllowed,
       );
@@ -128,6 +133,53 @@ class ShoppingRepository {
       );
     }
   }
+
+  /// Trajet [tripId] relu pour une commande des boutiques [merchantCodes], ou
+  /// nul s'il ne convient plus (complet, parti, trop proche, demande déjà en
+  /// cours) : mêmes règles que [shoppingTrips], une seule recherche au back.
+  /// La date rendue est celle à envoyer avec la proposition.
+  ///
+  /// [maxKg] : poids maximum que ce voyageur accepte par commande, nul sans
+  /// maximum.
+  Future<({AnnouncementModel trip, DateTime deliveryDate, double? maxKg})?>
+  recheckTrip(
+    String tripId, {
+    required List<String> merchantCodes,
+    String? arrivalCountry,
+    String? arrivalCity,
+  }) async {
+    final page = await _datasource.getShoppingTrips(
+      merchantCodes: merchantCodes,
+      arrivalCountry: arrivalCountry,
+      arrivalCity: arrivalCity,
+      tripId: tripId,
+      includeCash: _config().cashAllowed,
+    );
+    for (final trip in page.trips) {
+      if (trip.id == tripId) {
+        return (
+          trip: trip,
+          deliveryDate: page.deliveryDate,
+          maxKg: page.maxKgByTrip[tripId],
+        );
+      }
+    }
+    return null;
+  }
+
+  /// Prochains départs vers [arrivalCity], les [size] premiers, avec le
+  /// dernier jour pour commander dans chaque boutique. Aucun repli ici : un
+  /// back sans cette route laisse l'accueil Shopping d'avant.
+  Future<ShoppingDeparturesPage> shoppingDepartures({
+    required String arrivalCity,
+    String? arrivalCountry,
+    int size = kShoppingDeparturesPageSize,
+  }) => _datasource.getShoppingDepartures(
+    arrivalCity: arrivalCity,
+    arrivalCountry: arrivalCountry,
+    size: size,
+    includeCash: _config().cashAllowed,
+  );
 
   Future<ShoppingTripsPage> _legacyShoppingTrips(
     AnnouncementRepository announcements, {
@@ -230,6 +282,20 @@ class ShoppingRepository {
   }
 
   /// Accord de réception du voyageur : adresse, nom sur le colis, accord.
+  /// « Je reçois des achats en ligne » d'un trajet du voyageur connecté.
+  Future<TripShoppingOption> tripOption(String tripId) =>
+      _datasource.getTripOption(tripId);
+
+  Future<TripShoppingOption> saveTripOption(
+    String tripId,
+    TripShoppingOption option,
+  ) => _datasource.saveTripOption(tripId, option);
+
+  /// Dernier réglage, repris à la publication du trajet suivant ; nul s'il n'y
+  /// en a jamais eu.
+  Future<TripShoppingOption?> lastTripOption() =>
+      _datasource.getLastTripOption();
+
   Future<void> recordConsent(String bidId, ReceptionConsentInput input) =>
       _datasource.recordConsent(bidId, input);
 
@@ -244,6 +310,17 @@ class ShoppingRepository {
 
   Future<BidModel> deleteOrder(String bidId, String orderId) =>
       _datasource.deleteOrder(bidId, orderId);
+
+  /// Colis resté à quai (lot 5) : attendre le prochain voyage, lire les trajets
+  /// possibles, l'emporter.
+  Future<BidModel> waitForNextTrip(String bidId) =>
+      _datasource.waitForNextTrip(bidId);
+
+  Future<ShoppingNextTrips> nextTrips(String bidId) =>
+      _datasource.nextTrips(bidId);
+
+  Future<BidModel> moveToNextTrip(String bidId, String announcementId) =>
+      _datasource.moveToNextTrip(bidId, announcementId);
 
   Future<BidModel> confirmReception(
     String bidId,

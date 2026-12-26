@@ -183,7 +183,9 @@ class _DonyButtonState extends State<DonyButton> {
             : isLight
             ? DonyColors.success700
             : DonyColors.successDark500,
-        shadows: isLight ? DonyShadow.success : DonyShadow.successDark,
+        shadows: widget.flat
+            ? const []
+            : (isLight ? DonyShadow.success : DonyShadow.successDark),
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
@@ -197,7 +199,9 @@ class _DonyButtonState extends State<DonyButton> {
             : isLight
             ? DonyColors.danger500
             : DonyColors.dangerDark500,
-        shadows: isLight ? DonyShadow.danger : DonyShadow.dangerDark,
+        shadows: widget.flat
+            ? const []
+            : (isLight ? DonyShadow.danger : DonyShadow.dangerDark),
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,
@@ -211,7 +215,8 @@ class _DonyButtonState extends State<DonyButton> {
             : isLight
             ? DonyColors.terra600
             : DonyColors.terraDark500,
-        shadows: DonyShadow.accent, // pas de variante sombre du glow accent
+        // Pas de variante sombre du glow accent.
+        shadows: widget.flat ? const [] : DonyShadow.accent,
         foreground: onBrand,
         pressed: _pressed,
         fullWidth: widget.fullWidth,

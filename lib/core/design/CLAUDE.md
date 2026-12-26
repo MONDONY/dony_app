@@ -201,6 +201,24 @@ Un `OutlinedButton` est le bouton secondaire (nouveau style lot 3b) : le thème 
 
 Un bouton Material écrit à la main (`FilledButton`, `OutlinedButton`, `TextButton`…) prend sa forme du thème : ne jamais lui donner de `shape`. `test/core/design/button_shape_guard_test.dart` le refuse.
 
+### `DonyActionBar` / `DonyActionRow` — barres du bas
+
+Toute barre d'actions fixe en bas d'un écran passe par `DonyActionBar` : fond, filet, 10 px en haut, et marge du bas unique (`DonyLayout.actionBarBottom`). Ne **jamais** écrire `MediaQuery.padding.bottom + DonySpacing.x` sous un bouton : les deux marges s'additionnaient et laissaient 50 px de vide sur un iPhone. Règle : 24 px au-dessus d'une barre de gestes, zone des trois boutons Android + 8, 12 sans marge système ou clavier ouvert. `aboveKeyboard: true` dans un `bottomNavigationBar` qui doit remonter avec le clavier. Le pied des `DonyBottomSheet` suit la même règle.
+
+Deux ou trois actions : `DonyActionRow`, jamais une `Row` ou une `Column` à la main.
+
+```dart
+DonyActionBar(
+  child: DonyActionRow(
+    lead: DonyBarAction(label: 'Précédent', iconAsset: 'arrow-left', onPressed: ...),   // rond, icône seule
+    secondary: DonyBarAction(label: 'Refuser', variant: ..., onPressed: ...),
+    primary: DonyBarAction(label: 'Accepter', onPressed: ...),
+  ),
+)
+```
+
+La rangée mesure les libellés à l'échelle de texte du téléphone. S'ils ne tiennent pas (petit écran, texte agrandi), les icônes partent, puis les boutons passent sur deux lignes (`lead` retrouve son texte), puis chacun prend toute la largeur, le principal en haut. Rien ne rétrécit, rien n'est coupé.
+
 ### `DonyChip` — filtres et puces de choix
 
 Pilule de 44 de haut, choisie en bleu nuit (`cs.inverseSurface` / `cs.onInverseSurface`), sinon gris clair (`cs.surfaceContainerHighest` / `cs.onSurface`), sans contour ni ombre (contour seulement en contraste élevé). `leading` / `trailing` (icône `DonyIcon`, émoji, point rouge) et `singleLine: true` dans une rangée qui défile. Tout filtre ou puce de choix fait à la main (accueil, listes, formulaires : poids, montant, jours, contenu, dates) délègue à `DonyChip` ou en reprend exactement la forme (nouveau style lot 3b, décision du 10/12/2026 : bleu nuit aussi dans les formulaires). Aucun `BorderRadius.circular(n)` en dur avec n ≥ 10 : `test/core/design/filter_chip_guard_test.dart` le refuse.
@@ -280,29 +298,35 @@ DonyMascotteAnimated(
 
 // Succès avec halo ambient (écrans confirmation/KYC)
 DonyMascotteAnimated(
-  type: DonyMascotteType.securise,
+  type: DonyMascotteType.identite,
   withGlow: true,
 )
 ```
 
 **Mapping des mascottes (assets/mascotte/) :**
 
-La mascotte est une valise personnifiée. `confiant` et `enCourse` partagent
-délibérément `travel.png` : c'est leur animation qui les distingue.
+La mascotte est une valise personnifiée, en 3D. Chaque geste a deux fichiers :
+la boucle `<geste>.webp` (480 px, 15 images/s, fond transparent) et l'image fixe
+`<geste>_fixe.webp`. Ils sortent du modèle 3D (dépôt `yadony-video`,
+`hyperframes/mascotte-3d`, `node work/webp.mjs <dossier> <Action>`), jamais
+d'un dessin fait à la main.
 
-| Type | Asset | Animation | Usage recommandé |
-|------|-------|-----------|------------------|
-| `joyeux` | `hello.png` | scaleXY easeOutBack | Auth, accueil, parrainage |
-| `bienvenue` | `welcome.png` | scaleXY easeOutBack | Onboarding, premier lancement |
-| `confiant` | `travel.png` | slideY + shimmer | OTP / étapes de vérification |
-| `securise` | `success.png` | scaleXY easeOutBack | PIN setup, escrow, KYC validé |
-| `succes` | `success_celebration.png` | scaleXY easeOutBack ample | Succès terminal (`DonySuccessScreen`) |
-| `enCourse` | `travel.png` | slideX | Tracking en transit |
-| `assis` | `search.png` | fadeIn + scaleXY | `DonyEmptyState` vide (aucun contenu) |
-| `aucunResultat` | `no_result.png` | fadeIn + scaleXY | Recherche ou filtres sans résultat |
-| `attente` | `waiting.png` | respiration répétée | Vérification en cours, statut pending |
-| `erreur` | `error.png` | fadeIn + slideX | Erreur sans issue (pas de bouton d'action) |
-| `erreurLegere` | `error_light.png` | fadeIn + slideY | Erreur récupérable (« Réessayer ») |
+| Type | Geste | Entrée | Usage recommandé |
+|------|-------|--------|------------------|
+| `joyeux` | `coucou` | scaleXY easeOutBack | Auth, accueil, assistant |
+| `bienvenue` | `coucou` | scaleXY easeOutBack | Onboarding, premier lancement |
+| `confiant` | `valise` (tire sa valise) | slideY | Invitation à se lancer (GP Pro…) |
+| `enCourse` | `valise` | slideX | Trajet, retrait, transit |
+| `securise` | `piece` (pièce validée) | scaleXY easeOutBack | Argent : paiement, séquestre, portefeuille |
+| `identite` | `passeport` | scaleXY easeOutBack | KYC validé, déverrouillage |
+| `succes` | `saut` | scaleXY easeOutBack ample | Succès terminal (`DonySuccessScreen`) |
+| `colisScanne` | `scan` | slideY | Lecture d'un QR enregistrée |
+| `colisLivre` | `livraison` (tend un colis) | scaleXY easeOutBack ample | Colis livré, réception |
+| `assis` | `loupe` | fadeIn + scaleXY | `DonyEmptyState` vide (aucun contenu) |
+| `aucunResultat` | `epaules` | fadeIn + scaleXY | Recherche ou filtres sans résultat |
+| `attente` | `attente` (assise) | fadeIn + scaleXY | Vérification en cours, statut pending |
+| `erreur` | `oups` | fadeIn + slideX | Erreur sans issue (pas de bouton d'action) |
+| `erreurLegere` | `oups` | fadeIn + slideY | Erreur récupérable (« Réessayer ») |
 
 **Choisir entre `erreur` et `erreurLegere` :** si l'écran propose une action de
 reprise, prendre `erreurLegere` (ton léger) ; sinon `erreur` (ton inquiet).
@@ -312,20 +336,24 @@ encore » (liste vierge, premier lancement) — son illustration est neutre et
 curieuse, pas découragée. `aucunResultat` pour « ta recherche n'a rien donné »,
 là où l'utilisateur a saisi des critères.
 
-**Tout nouveau type doit avoir son propre asset.** Le test
+**Fichiers et types se recouvrent exactement.** Le test
 `dony_mascotte_test.dart` échoue si un type pointe vers un fichier absent, et
 aussi si un fichier du dossier n'est référencé par aucun type : un asset
-embarqué mais inutilisé pèse dans l'APK sans jamais s'afficher.
+embarqué mais inutilisé pèse dans l'APK sans jamais s'afficher. Il borne aussi
+le poids (750 Ko par boucle, 40 Ko par image fixe).
 
-**Animations en boucle :** `DonyMascotteType.loops` marque les types qui
-respirent en continu (aujourd'hui `attente` seul). `DonyMascotteAnimated` les
-isole derrière un `RepaintBoundary` et coupe la boucle quand la réduction du
-mouvement est active — `Animate.defaultDuration`, que l'app pose globalement,
-n'agit ni sur les durées explicites ni sur un `repeat()`.
+**Boucles :** `DonyMascotteAnimated` joue le geste une dizaine de secondes
+(trente pour `attente`), puis la mascotte se pose ; elle rejoue à la visite
+suivante. Le nombre de tours est inscrit dans le fichier WebP : jamais de boucle
+sans fin, elle occupait 71 % d'un cœur du Redmi A5. La boucle vit derrière un
+`RepaintBoundary`. Quand la réduction du mouvement est active, l'image fixe la
+remplace. `Image` suspend la boucle sous un écran qui la recouvre
+(`TickerMode`).
 
 ### `DonyMascotte` (widget statique — usage restreint)
 
-À utiliser uniquement quand l'animation est indésirable (ex: liste dense).
+Image fixe. À utiliser uniquement quand l'animation est indésirable (liste
+dense, ou mascotte déjà animée par son parent comme `AssistantMascottePeek`).
 
 ```dart
 DonyMascotte(

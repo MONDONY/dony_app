@@ -15,6 +15,18 @@ const shoppingTestAddress = ShoppingReceptionAddress(
   recipientName: 'Moussa Koné',
 );
 
+/// La même, avec le numéro que le voyageur donne pour la livraison.
+const shoppingTestAddressWithPhone = ShoppingReceptionAddress(
+  label: 'Maison',
+  street: '24 rue des Pyrénées',
+  extra: 'Bât. B, 3e étage',
+  postalCode: '75020',
+  city: 'Paris',
+  country: 'FR',
+  recipientName: 'Moussa Koné',
+  phone: '+33700000000',
+);
+
 /// Commande enregistrée par l'expéditeur.
 ShoppingOrder shoppingTestOrder({
   String id = 'order-1',
@@ -24,6 +36,7 @@ ShoppingOrder shoppingTestOrder({
   DateTime? expectedDeliveryDate,
   String? trackingUrl,
   String? captureUrl,
+  DateTime? orderedAt,
 }) => ShoppingOrder(
   id: id,
   orderNumber: orderNumber,
@@ -32,6 +45,7 @@ ShoppingOrder shoppingTestOrder({
   expectedDeliveryDate: expectedDeliveryDate,
   trackingUrl: trackingUrl,
   captureUrl: captureUrl,
+  orderedAt: orderedAt,
 );
 
 /// Bloc `shopping` d'un achat en ligne accepté.
@@ -45,6 +59,8 @@ ShoppingView shoppingTestView({
   String? cartUrl,
   List<ShoppingItem> items = const [],
   DateTime? expectedDeliveryDate,
+  ShoppingNextTrip? nextTrip,
+  DateTime? orderBefore,
 }) => ShoppingView(
   state: state,
   merchantCode: merchantCode,
@@ -55,6 +71,8 @@ ShoppingView shoppingTestView({
   orders: orders,
   reception: reception,
   cartUrl: cartUrl,
+  nextTrip: nextTrip,
+  orderBefore: orderBefore,
   items: items,
   cartCaptureUrl: 'https://cdn.test/bids/sender-1/panier.jpg?sig=1',
 );
@@ -97,6 +115,8 @@ BidModel shoppingTestBid({
   String currency = 'EUR',
   BidPaymentMethod paymentMethod = BidPaymentMethod.stripe,
   DateTime? departureDate,
+  DateTime? arrivalDate,
+  String? arrivalTime,
   String? trackingNumber = 'DON-K4P8TR2M',
   String? confirmationCode,
   DateTime? handoverDeadline,
@@ -123,6 +143,8 @@ BidModel shoppingTestBid({
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
   departureDate: departureDate ?? DateTime(2030, 1, 10),
+  arrivalDate: arrivalDate,
+  arrivalTime: arrivalTime,
   trackingNumber: trackingNumber,
   confirmationCode: confirmationCode,
   handoverDeadline: handoverDeadline,

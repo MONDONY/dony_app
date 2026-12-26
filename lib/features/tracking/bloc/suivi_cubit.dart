@@ -216,6 +216,7 @@ class SuiviState {
     this.searchError,
     this.numberStatus = SuiviLoadStatus.idle,
     this.numberError,
+    this.numberClearId = 0,
     this.forcedStep,
     this.effect,
     this.effectId = 0,
@@ -244,6 +245,9 @@ class SuiviState {
   /// Numéro saisi dans la feuille du mode Valider.
   final SuiviLoadStatus numberStatus;
   final AppException? numberError;
+
+  /// Augmente quand le numéro saisi a servi : le champ se vide.
+  final int numberClearId;
 
   /// Étape imposée au prochain colis scanné ou saisi (« Forcer une
   /// étape » : `DEPART`, `TRANSIT` ou `ARRIVEE`), `null` en automatique.
@@ -274,6 +278,7 @@ class SuiviState {
     AppException? searchError,
     SuiviLoadStatus? numberStatus,
     AppException? numberError,
+    bool clearNumber = false,
     String? forcedStep,
     bool clearForcedStep = false,
     SuiviEffect? effect,
@@ -290,6 +295,7 @@ class SuiviState {
     searchError: searchStatus != null ? searchError : this.searchError,
     numberStatus: numberStatus ?? this.numberStatus,
     numberError: numberStatus != null ? numberError : this.numberError,
+    numberClearId: clearNumber ? numberClearId + 1 : numberClearId,
     forcedStep: clearForcedStep ? null : forcedStep ?? this.forcedStep,
     effect: effect ?? this.effect,
     effectId: effect != null ? effectId + 1 : effectId,
@@ -780,6 +786,10 @@ class SuiviCubit extends Cubit<SuiviState> {
       emit(state._copy(numberStatus: SuiviLoadStatus.idle));
     }
   }
+
+  /// L'étape du colis saisi est validée, ou son parcours d'arrivée refermé : le
+  /// champ se vide pour le colis suivant.
+  void numberUsed() => emit(state._copy(clearNumber: true));
 
   /// Numéro demandé par l'URL (`/tracking?mode=suivre&number=DON-…`, depuis
   /// l'écran de recherche du nouvel accueil) : suivi tout de suite, comme un

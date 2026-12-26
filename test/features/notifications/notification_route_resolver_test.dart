@@ -1007,6 +1007,11 @@ void main() {
     expect(isShellTabRoute('/profile/referral'), isFalse);
   });
 
+  test('WHEEL_READY ouvre la roue', () {
+    expect(resolveNotificationRoute('WHEEL_READY', {}), '/profile/wheel');
+    expect(isShellTabRoute('/profile/wheel'), isFalse);
+  });
+
   test('resolves_referralWelcome_toSendIntroRoute', () {
     expect(
       resolveNotificationRoute('REFERRAL_WELCOME', {
@@ -1261,17 +1266,56 @@ void main() {
       );
     });
 
-    // Acceptation d'un achat en ligne : la fiche met en avant « Commander
-    // chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
+    // Plus de 24 h sans accord : la demande du client, où il peut en choisir
+    // un autre (back lot 4).
+    test('SHOPPING_REPLY_OVERDUE ouvre la demande', () {
+      expect(
+        resolveNotificationRoute('SHOPPING_REPLY_OVERDUE', {'bidId': bidId}),
+        '/bids/$bidId/negotiation',
+      );
+      for (final bad in [null, '', 'bid-1', '../admin']) {
+        expect(
+          resolveNotificationRoute('SHOPPING_REPLY_OVERDUE', {'bidId': ?bad}),
+          isNull,
+        );
+      }
+    });
+
+    test(
+      'mobile money d’un achat en ligne : sa discussion, avant et après',
+      () {
+        String? route(String type, [String? kind]) => resolveNotificationRoute(
+          type,
+          {'bidId': bidId, 'parcelKind': ?kind},
+        );
+        expect(
+          route('MM_PAYMENT_PENDING', 'SHOPPING'),
+          '/bids/$bidId/negotiation',
+        );
+        expect(
+          route('MOBILE_MONEY_PAYMENT_CONFIRMED', 'SHOPPING'),
+          '/bids/$bidId/negotiation',
+        );
+        // Colis ordinaire, ou voyageur : inchangé.
+        expect(
+          route('MM_PAYMENT_PENDING'),
+          '/bids/$bidId/mobile-money/awaiting',
+        );
+        expect(route('MOBILE_MONEY_PAYMENT_CONFIRMED'), '/bids/$bidId');
+      },
+    );
+
+    // Acceptation d'un achat en ligne : sa discussion, où l'adresse du voyageur
+    // vient d'arriver, avec « Commander chez [marchand] ». Le back signale l'achat en ligne par `parcelKind`
     // dans les données de la push (même valeur que la fiche du colis).
-    test('acceptation d’un achat en ligne : fiche ouverte sur la commande', () {
+    test('acceptation d’un achat en ligne : sa discussion', () {
       expect(
         resolveNotificationRoute('BID_ACCEPTED', {
           'type': 'BID_ACCEPTED',
           'bidId': bidId,
           'parcelKind': 'SHOPPING',
         }),
-        '/bids/$bidId?action=shopping-order',
+        '/bids/$bidId/negotiation',
       );
     });
 

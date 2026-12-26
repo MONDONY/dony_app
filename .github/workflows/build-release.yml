@@ -137,6 +137,7 @@ jobs:
             "POSTER_SHARE_BASE_URL": "https://yadony.com",
             "ENVIRONMENT": "production",
             "TLS_PINNING": "on",
+            "HANDOVER_CONFIRMATIONS_LIVE": "true",
             "FIREBASE_PROJECT_ID": "$FIREBASE_PROJECT_ID",
             "FIREBASE_MESSAGING_SENDER_ID": "$FIREBASE_MESSAGING_SENDER_ID",
             "FIREBASE_STORAGE_BUCKET": "$FIREBASE_STORAGE_BUCKET",

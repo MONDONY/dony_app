@@ -52,18 +52,26 @@ class TripsSummaryCubit extends Cubit<TripsSummaryState> {
 
   /// Le défaut vient de [StatsPeriod] : une seule déclaration pour toute
   /// l'app, alignée sur celle du backend.
+  ///
+  /// L'écran qui porte le cubit peut être détruit avant la réponse (accueil
+  /// rebâti au lancement) : chaque émission est donc gardée par [isClosed].
+  /// Sans cela `emit` lève « Cannot emit new states after calling close »,
+  /// que le `catch` rattrape pour la relever aussitôt, non gérée cette fois.
   Future<void> load({StatsPeriod period = StatsPeriod.thirtyDays}) async {
+    if (isClosed) return;
     emit(const TripsSummaryState.loading());
+    final TripsSummaryModel summary;
     try {
-      final summary = await _repository.getTripsSummary(
-        period: period.apiValue,
-      );
-      emit(TripsSummaryState.loaded(summary));
+      summary = await _repository.getTripsSummary(period: period.apiValue);
     } catch (_) {
+      if (isClosed) return;
       // Le bandeau est masqué, mais l'état ne prétend pas pour autant que
       // l'utilisateur n'a aucun trajet : `knownActiveTrips` reste `null`, et
       // c'est ce que lisent les garde-fous qui en dépendent.
       emit(const TripsSummaryState.hidden());
+      return;
     }
+    if (isClosed) return;
+    emit(TripsSummaryState.loaded(summary));
   }
 }

@@ -225,6 +225,30 @@ void main() {
     expect(find.text('Bienvenue sur Yadony'), findsNothing);
   });
 
+  testWidgets('dit aux autres fenêtres qu\'une campagne attend', (
+    tester,
+  ) async {
+    usePhone360(tester);
+    expect(VideoModalHost.hasWaitingModal, isFalse);
+    loadResult = [forMoment(VideoModalTrigger.paymentSucceeded)];
+    await pumpHost(tester);
+    expect(VideoModalHost.hasWaitingModal, isFalse);
+    // Aucune campagne pour ce moment : rien à attendre.
+    emit(VideoModalMoment.action(VideoModalTrigger.kycVerified));
+    await tester.pump();
+    expect(VideoModalHost.hasWaitingModal, isFalse);
+    emit(VideoModalMoment.action(VideoModalTrigger.paymentSucceeded));
+    await tester.pump();
+    expect(VideoModalHost.hasWaitingModal, isTrue);
+    await settleAfterOpenDelay(tester);
+    expect(VideoModalHost.hasWaitingModal, isFalse);
+    expect(VideoModalPresenter.isPresenting, isTrue);
+    await tester.tap(find.byKey(const Key('video-modal-secondary')));
+    await settleTransitions(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(VideoModalHost.hasWaitingModal, isFalse);
+  });
+
   testWidgets('chaque déclencheur de moment ouvre sa campagne', (tester) async {
     usePhone360(tester);
     final moment = <VideoModalTrigger, VideoModalMoment>{

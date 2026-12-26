@@ -81,13 +81,14 @@ void main() {
     replyToId: replyToId,
   );
 
-  ConversationModel conversation({required bool mediaAllowed}) =>
+  ConversationModel conversation({required bool mediaAllowed, bool? voice}) =>
       ConversationModel(
         id: 'conv-1',
         bidId: 'bid-1',
         firestoreConversationId: 'conv_bid-1',
         otherParticipant: const ParticipantModel(id: 'u2', name: 'Awa'),
         mediaAllowed: mediaAllowed,
+        voiceAllowed: voice,
       );
 
   group('abonnement', () {
@@ -303,6 +304,58 @@ void main() {
       ),
       isA<ChatLoaded>().having((s) => s.pendingVoices, 'p', isEmpty),
     ],
+  );
+
+  blocTest<ChatBloc, ChatState>(
+    'achat en ligne pas encore payé, vocal refusé : le micro se grise, les '
+    'photos restent',
+    build: () {
+      stubSend(
+        () async => throw const ForbiddenException('no', 'media-not-allowed'),
+      );
+      when(
+        () => convRepo.getConversation('conv-1'),
+      ).thenAnswer((_) async => conversation(mediaAllowed: true, voice: false));
+      return makeBloc();
+    },
+    seed: () => const ChatLoaded([], mediaAllowed: true, voiceAllowed: true),
+    act: (b) => b.add(send()),
+    expect: () => [
+      isA<ChatLoaded>(),
+      isA<ChatVoiceSendFailed>(),
+      for (var i = 0; i < 2; i++)
+        isA<ChatLoaded>()
+            .having((s) => s.mediaAllowed, 'photos', isTrue)
+            .having((s) => s.canSendVoice, 'vocaux', isFalse),
+    ],
+  );
+
+  blocTest<ChatBloc, ChatState>(
+    'transport payé : la conversation relue ouvre les vocaux',
+    build: () {
+      when(
+        () => convRepo.getConversation('conv-1'),
+      ).thenAnswer((_) async => conversation(mediaAllowed: true, voice: true));
+      return makeBloc();
+    },
+    act: (b) async {
+      when(
+        () => firestore.messagesStream(any()),
+      ).thenAnswer((_) => Stream.value([msg('m1')]));
+      b.add(
+        const ChatSubscribeRequested(
+          'conv_bid-1',
+          conversationId: 'conv-1',
+          mediaAllowed: true,
+          voiceAllowed: false,
+        ),
+      );
+      await pumpEventQueue();
+      expect((b.state as ChatLoaded).canSendVoice, isFalse);
+      b.add(const ChatBidDecided());
+      await pumpEventQueue();
+    },
+    verify: (b) => expect((b.state as ChatLoaded).canSendVoice, isTrue),
   );
 
   blocTest<ChatBloc, ChatState>(

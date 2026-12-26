@@ -15,12 +15,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// modale), quand un colis attend sa commande :
 ///
 /// 1. aucun colis n'attend de commande : rien (la page garde la place ;
-///    « Trouver un voyageur » est dans « Ma sélection ») ;
+///    « Trouver un voyageur » est dans « Ma liste ») ;
 /// 2. un colis attend sa commande : « Livrer chez [prénom] », l'adresse à
 ///    recopier chez le marchand (`ShoppingDeliveryCard`) et « J'ai passé
 ///    commande » ;
 /// 3. plusieurs colis : le choix du colis (boutique, voyageur, date de
-///    départ), puis son adresse et « J'ai passé commande ».
+///    départ), puis son adresse et « C'est commandé ».
 ///
 /// Aux états 2 et 3, repliée par défaut sur une ligne de 48 dp (titre et
 /// chevron) : un tap sur la ligne la déplie. Pendant la lecture du colis de
@@ -38,7 +38,7 @@ class ShoppingSiteBottomCard extends StatelessWidget {
   /// (adresse, choix du colis) : la page reste visible au-dessus.
   static const double _bodyMaxShare = 0.35;
 
-  /// « J'ai passé commande » : la feuille de commande s'ouvre une seule
+  /// « C'est commandé » : la feuille de commande s'ouvre une seule
   /// fois ; la fiche qu'elle rend met la carte à jour.
   static Future<void> _order(BuildContext context) async {
     // Lu avant la feuille : la carte peut être retirée pendant qu'elle est

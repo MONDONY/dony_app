@@ -4,7 +4,6 @@ import 'package:dony/core/currency/active_rates.dart';
 import 'package:dony/core/currency/supported_currency.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart';
 import 'package:dony/features/shopping/domain/shopping_price_display.dart';
 import 'package:dony/features/shopping/presentation/shopping_items_list.dart';
@@ -133,7 +132,7 @@ void main() {
         ),
       );
 
-      expect(find.text("Sélection d'Awa · 2 articles"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 2 articles"), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
       expect(find.text('Sac cabas'), findsOneWidget);
       expect(find.text("Panier d'Awa"), findsNothing);
@@ -158,7 +157,7 @@ void main() {
         ShoppingRequestBlock.ofBid(_bid(items: [shoppingTestItem()])),
       );
 
-      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
+      expect(find.text("Liste d'Awa · 1 article"), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
       expect(
         find.byKey(const Key('shopping-request-cart-capture')),
@@ -179,7 +178,7 @@ void main() {
       expect(find.text('Articles demandés · 1 article'), findsOneWidget);
     });
 
-    testWidgets('sender sees Votre sélection', (tester) async {
+    testWidgets('sender sees Votre liste', (tester) async {
       await pump(
         tester,
         ShoppingRequestBlock.ofBid(
@@ -187,7 +186,7 @@ void main() {
           forTraveler: false,
         ),
       );
-      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Votre liste'), findsOneWidget);
       expect(find.text('Robe en lin'), findsOneWidget);
     });
 
@@ -241,77 +240,22 @@ void main() {
       expect(find.byKey(const Key('shopping-request-block')), findsNothing);
     });
 
-    testWidgets('discussion : même bloc depuis le fil', (tester) async {
+    testWidgets('sender reads an estimated delivery, « Votre liste », '
+        'pas de consigne de vérification', (tester) async {
       await pump(
         tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            role: 'TRAVELER',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingExpectedDeliveryDate: DateTime(2026, 12, 15),
-            shoppingParcelValue: 79.9,
-            shoppingParcelValueCurrency: 'EUR',
-            shoppingCartCaptureUrl: _capture,
-            counterpartyName: 'Awa T.',
-          ),
+        ShoppingRequestBlock.ofBid(
+          _bid(items: [shoppingTestItem()]),
+          forTraveler: false,
         ),
       );
 
       expect(find.text('Achat en ligne Zara · 79,90\u00A0€'), findsOneWidget);
-      expect(find.text("Panier d'Awa"), findsOneWidget);
-      expect(find.text('Ouvrir le panier'), findsNothing);
-    });
-
-    testWidgets('discussion : les articles du fil, côté voyageur', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            role: 'TRAVELER',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingItems: [shoppingTestItem()],
-            counterpartyName: 'Awa T.',
-          ),
-        ),
-      );
-      expect(find.text("Sélection d'Awa · 1 article"), findsOneWidget);
-      expect(find.text('Robe en lin'), findsOneWidget);
-    });
-
-    testWidgets('sender reads an estimated delivery, « Votre sélection », '
-        'pas de consigne de vérification', (tester) async {
-      await pump(
-        tester,
-        ShoppingRequestBlock.ofNegotiation(
-          BidNegotiation(
-            bidId: 'bid-1',
-            announcementId: 'a1',
-            status: 'NEGOTIATING',
-            parcelKind: 'SHOPPING',
-            shoppingMerchantName: 'Zara',
-            shoppingExpectedDeliveryDate: DateTime(2026, 12, 15),
-            shoppingCartUrl: 'https://www.zara.com/fr/panier',
-            shoppingItems: [shoppingTestItem()],
-          ),
-        ),
-      );
-
-      expect(find.text('Achat en ligne Zara'), findsOneWidget);
       expect(
         find.text('Livraison estimée chez le voyageur vers le 15 déc.'),
         findsOneWidget,
       );
-      expect(find.text('Votre sélection'), findsOneWidget);
+      expect(find.text('Votre liste'), findsOneWidget);
       expect(find.text('Ouvrir le panier'), findsNothing);
       expect(find.textContaining('vérifiez le contenu'), findsNothing);
     });
@@ -433,14 +377,14 @@ void main() {
       expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 
-    testWidgets('colis sans article : « Refaire ma sélection » vers la '
+    testWidgets('colis sans article : « Refaire ma liste » vers la '
         'vitrine', (tester) async {
       final opened = await pumpRouted(
         tester,
         ShoppingRefusedNotice.ofBid(_bid(status: 'REJECTED')),
       );
       expect(find.text('Trouver un autre voyageur'), findsNothing);
-      await tester.tap(find.text('Refaire ma sélection'));
+      await tester.tap(find.text('Refaire ma liste'));
       await tester.pumpAndSettle();
       expect(find.text('vitrine'), findsOneWidget);
       expect(opened.single, isNull);
@@ -499,23 +443,6 @@ void main() {
       // apparaît sans rouvrir l'écran.
       setShoppingAccountFlag(true);
       await tester.pump();
-      expect(find.text('Trouver un autre voyageur'), findsOneWidget);
-    });
-
-    testWidgets('sans titre (discussion fermée) : ligne et bouton seuls', (
-      tester,
-    ) async {
-      await pumpRouted(
-        tester,
-        ShoppingRefusedNotice(
-          parcelId: 'bid-1',
-          items: [shoppingTestItem()],
-          showTitle: false,
-        ),
-      );
-
-      expect(find.textContaining('ne peut pas recevoir'), findsNothing);
-      expect(find.text("Rien n'a été payé ni commandé."), findsOneWidget);
       expect(find.text('Trouver un autre voyageur'), findsOneWidget);
     });
 

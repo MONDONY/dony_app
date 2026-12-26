@@ -54,11 +54,11 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
       '/announcements/$announcementId/bids',
 
     // Acceptation d'un achat en ligne (`parcelKind: SHOPPING` dans les
-    // données, même valeur que la fiche du colis) : la fiche met en avant
-    // « Commander chez [marchand] ». Sans ce champ, la fiche s'ouvre comme
-    // pour tout colis.
+    // données, même valeur que la fiche du colis) : sa discussion, où l'adresse
+    // du voyageur vient d'arriver, avec « Commander chez [marchand] ». Sans ce
+    // champ, la fiche s'ouvre comme pour tout colis.
     'BID_ACCEPTED' when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
-      '/bids/$bidId?action=shopping-order',
+      '/bids/$bidId/negotiation',
     'BID_ACCEPTED' when _isUuid(bidId) => '/bids/$bidId',
     // Remise ou livraison à confirmer (yadony-back #809) : la fiche du colis,
     // même cible que le lien du back. La fenêtre des confirmations s'ouvre
@@ -126,9 +126,17 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SENDER_NOSHOW_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
     // Demande annulée par l'expéditeur avant paiement (yadony-back, voyageur).
     'BID_CANCELLED_BEFORE_PAYMENT' when _isUuid(bidId) => '/bids/$bidId',
+    // Achat en ligne : la discussion du colis, où il paie puis reçoit l'adresse
+    // du voyageur. Autre colis : le paiement lui-même.
+    'MM_PAYMENT_PENDING'
+        when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/bids/$bidId/negotiation',
     'MM_PAYMENT_PENDING' when _isUuid(bidId) =>
       '/bids/$bidId/mobile-money/awaiting',
     'HANDOVER_REMINDER_H2' when _isUuid(bidId) => '/bids/$bidId',
+    'MOBILE_MONEY_PAYMENT_CONFIRMED'
+        when _isUuid(bidId) && data['parcelKind'] == 'SHOPPING' =>
+      '/bids/$bidId/negotiation',
     'MOBILE_MONEY_PAYMENT_CONFIRMED' when _isUuid(bidId) => '/bids/$bidId',
     'PARCEL_RETURNED' when _isUuid(bidId) => '/bids/$bidId',
     // Trajet annulé alors que le voyageur avait déjà le colis : la fiche du
@@ -148,6 +156,10 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'TRIP_RESCHEDULE_KEPT' ||
     'TRIP_RESCHEDULE_WITHDRAWN' when _isUuid(bidId) => '/bids/$bidId',
 
+    // Achat en ligne, plus de 24 h sans accord du voyageur (yadony-back,
+    // lot 4) : la demande du client, où il peut en choisir un autre.
+    'SHOPPING_REPLY_OVERDUE' when _isUuid(bidId) => '/bids/$bidId/negotiation',
+
     // Colis achat en ligne (yadony-back, lot 1) : la fiche du colis, même
     // cible que le lien `bids/{id}` du back. Aucun de ces types n'est
     // critique (pas d'ACK). Sans bidId valide, aucune route.
@@ -156,6 +168,8 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     'SHOPPING_PROBLEM' ||
     'SHOPPING_DEFERRED' ||
     'SHOPPING_DEFERRED_TRAVELER' ||
+    'SHOPPING_WAIT_CHOSEN' ||
+    'SHOPPING_NEXT_TRIP' ||
     'SHOPPING_REMINDER' ||
     'SHOPPING_DEFERRAL_EXPIRED' ||
     'SHOPPING_DEFERRAL_EXPIRED_TRAVELER' ||
@@ -353,6 +367,8 @@ String? resolveNotificationRoute(String? type, Map<String, dynamic> data) {
     // Un filleul a fait son premier envoi : la récompense est à choisir sur
     // l'écran Parrainage (yadony-back #528).
     'REFERRAL_REWARD_AVAILABLE' => '/profile/referral',
+    // Rappel choisi par la personne : ses tours sont de nouveau jouables.
+    'WHEEL_READY' => '/profile/wheel',
     // Bienvenue du filleul (yadony-back #774) : le code de parrainage et la
     // réduction de -5 % sur le premier envoi sont dans le texte ; la
     // notification mène au début de l'envoi d'un colis. Le type suffit, le

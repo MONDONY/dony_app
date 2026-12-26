@@ -3,8 +3,12 @@
 library;
 
 import 'package:dony/core/config/shopping_flag.dart';
+import 'package:dony/core/di/get_it_safe.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/shopping/data/shopping_destination_memory.dart';
 import 'package:dony/features/shopping/domain/shopping_cart_draft.dart';
+import 'package:dony/features/shopping/domain/shopping_destination.dart';
+import 'package:dony/features/shopping/domain/shopping_trip_choice.dart';
 import 'package:flutter/foundation.dart';
 
 /// Réception d'un achat en ligne par le voyageur (`extra` = la fiche du
@@ -21,6 +25,10 @@ const kShoppingHomeRoute = '/shopping';
 /// Site du marchand dans l'app (`extra` = [ShoppingSiteArgs], jamais de
 /// paramètre d'URL : l'adresse de la page ne passe jamais en query).
 const kShoppingSiteRoute = '/shopping/site';
+
+/// Rendu par le site du marchand quand la commande du colis vient d'y être
+/// enregistrée : l'écran d'où il a été ouvert montre alors le suivi.
+const kShoppingSiteOrdered = 'ordered';
 
 /// Ce que l'écran du site marchand reçoit en `extra` de route.
 ///
@@ -59,7 +67,7 @@ class ShoppingSiteArgs {
 
 /// Le site du marchand (`/shopping/site`) peut-il s'ouvrir avec [args] ?
 ///
-/// Depuis la vitrine ou « Ma sélection » (point d'entrée, sans colis) : le
+/// Depuis la vitrine ou « Ma liste » (point d'entrée, sans colis) : le
 /// Shopping doit être visible pour ce compte ([shoppingVisible] :
 /// interrupteur du back ET drapeau PostHog `shopping-achat-en-ligne`).
 ///
@@ -70,26 +78,51 @@ class ShoppingSiteArgs {
 bool shoppingSiteRouteOpen(ShoppingSiteArgs? args) =>
     args?.bidId != null ? shoppingEnabled() : shoppingVisible();
 
-/// « Voyageurs pour votre commande » : trajets en avion compatibles avec la
+/// « Choisir un voyageur » : trajets en avion compatibles avec la
 /// livraison du marchand, ouverts par « Trouver un voyageur » de « Ma
 /// sélection » (`extra` = [ShoppingTripsArgs]). Sans `extra` (restauration,
 /// lien), renvoi à la vitrine.
 const kShoppingTripsRoute = '/shopping/voyageurs';
 
-/// Ce que l'écran « Voyageurs pour votre commande » reçoit en `extra` : le
+/// Ce que l'écran « Choisir un voyageur » reçoit en `extra` : le
 /// brouillon d'une seule boutique posé par « Trouver un voyageur ».
 @immutable
 class ShoppingTripsArgs {
-  const ShoppingTripsArgs({required this.draft});
+  const ShoppingTripsArgs({required this.draft, this.choice, this.destination});
+
+  /// Nouvelle commande : le voyageur et la ville de l'accueil Shopping. Pas
+  /// pour « Trouver un autre voyageur » d'un colis refusé, qui peut aller
+  /// ailleurs et dont le voyageur choisi est peut-être celui qui a refusé.
+  factory ShoppingTripsArgs.forNewOrder(ShoppingCartDraft draft) {
+    final choice = ShoppingTripChoiceStore.value;
+    return ShoppingTripsArgs(
+      draft: draft,
+      choice: choice,
+      destination:
+          choice?.destination ?? getItSafe<ShoppingDestinationMemory>()?.last,
+    );
+  }
 
   final ShoppingCartDraft draft;
 
-  @override
-  bool operator ==(Object other) =>
-      other is ShoppingTripsArgs && identical(other.draft, draft);
+  /// Voyageur déjà choisi sur l'accueil Shopping : revérifié à l'ouverture,
+  /// la proposition s'ouvre alors avec lui. Nul (rien de choisi, ou « Trouver
+  /// un autre voyageur » après un refus) : la liste des voyageurs.
+  final ShoppingTripChoice? choice;
+
+  /// Ville de livraison de l'accueil Shopping, aussi quand personne n'y part.
+  /// Nulle : le pays du lecteur.
+  final ShoppingDestination? destination;
 
   @override
-  int get hashCode => identityHashCode(draft);
+  bool operator ==(Object other) =>
+      other is ShoppingTripsArgs &&
+      identical(other.draft, draft) &&
+      other.choice == choice &&
+      other.destination == destination;
+
+  @override
+  int get hashCode => Object.hash(identityHashCode(draft), choice, destination);
 
   /// Le code de la boutique et le nombre d'articles seulement
   /// ([ShoppingCartDraft.toString]) : jamais un nom ni une adresse.
@@ -97,13 +130,13 @@ class ShoppingTripsArgs {
   String toString() => 'ShoppingTripsArgs($draft)';
 }
 
-/// « Proposer ma commande » : proposition d'achat à un voyageur, SANS
+/// « Réserver » : proposition d'achat à un voyageur, SANS
 /// paiement, ouverte par le tap sur un trajet de « Voyageurs pour votre
 /// commande » (`extra` = [ShoppingProposalArgs]). Sans `extra`
 /// (restauration, lien), renvoi à la vitrine.
 const kShoppingProposalRoute = '/shopping/proposer';
 
-/// Ce que « Proposer ma commande » rend à « Voyageurs pour votre commande »
+/// Ce que « Réserver » rend à « Choisir un voyageur »
 /// en se fermant (`pop`).
 enum ShoppingProposalResult {
   /// La date de livraison ne tient plus (422 `shopping-delivery-too-early`
@@ -121,11 +154,15 @@ class ShoppingProposalArgs {
     required this.draft,
     required this.trip,
     required this.deliveryDate,
+    this.maxKg,
   });
 
   final ShoppingCartDraft draft;
   final AnnouncementModel trip;
   final DateTime deliveryDate;
+
+  /// Poids maximum que ce voyageur accepte par commande, nul sans maximum.
+  final double? maxKg;
 
   /// Code de la boutique et identifiant technique du trajet : jamais un nom,
   /// une adresse ni un téléphone.

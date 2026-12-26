@@ -38,7 +38,15 @@ class PaiementCard extends StatelessWidget {
   final BidModel bid;
   final PaymentModel? existingPayment;
 
-  const PaiementCard({super.key, required this.bid, this.existingPayment});
+  /// Faux : le contenu seul, dans une feuille qui porte déjà le titre.
+  final bool framed;
+
+  const PaiementCard({
+    super.key,
+    required this.bid,
+    this.existingPayment,
+    this.framed = true,
+  });
 
   static const _terminalStatuses = {'COMPLETED', 'DELIVERED'};
 
@@ -58,7 +66,7 @@ class PaiementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Colis modifié : le serveur additionne les transactions.
     if (bid.moneyBreakdown != null) {
-      return MoneyBreakdownCard(bid: bid, isSender: true);
+      return MoneyBreakdownCard(bid: bid, isSender: true, framed: framed);
     }
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -133,6 +141,7 @@ class PaiementCard extends StatelessWidget {
       );
     }
 
+    if (!framed) return body;
     return DetailCard(title: l.bidDetailPaymentCardTitle, child: body);
   }
 

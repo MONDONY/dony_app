@@ -21,6 +21,18 @@ class ConversationListBloc
   StreamSubscription<Map<String, int>>? _unreadSub;
   StreamSubscription<User?>? _authSub;
   StreamSubscription<BlockChange>? _blockSub;
+  StreamSubscription<void>? _newMessageSub;
+
+  // Relecture après un nouveau message : l'aperçu, l'ordre et les nouvelles
+  // conversations ne viennent que de l'API.
+  final Duration _newMessageReloadDelay;
+  Timer? _reloadTimer;
+
+  /// Derniers non-lus reçus de Firestore, `null` avant la première valeur.
+  /// Gardés d'un abonnement à l'autre : chaque chargement se réabonne et
+  /// reçoit de nouveau la valeur courante, qui n'est pas un nouveau message.
+  Map<String, int>? _lastUnread;
+
   List<ConversationModel>? _loaded;
   List<ConversationModel> _archived = [];
 
@@ -33,13 +45,21 @@ class ConversationListBloc
 
   /// [blockEvents] reste nullable pour les tests unitaires qui n'ont pas besoin
   /// des blocages ; la DI en fournit toujours une instance.
+  ///
+  /// [newMessages] : un message vient d'arriver, ou sa notification d'être
+  /// touchée (`NotificationService.newMessageStream`). La relecture attend
+  /// [newMessageReloadDelay] : une rafale n'en lance qu'une, et l'expéditeur a
+  /// le temps d'enregistrer l'aperçu, écrit après le message.
   ConversationListBloc(
     this._repository,
     this._firestoreRepo, {
     BlockEventsService? blockEvents,
+    Stream<void>? newMessages,
+    Duration newMessageReloadDelay = const Duration(seconds: 1),
     String Function()? currentUid,
     AnalyticsService? analytics,
   }) : _analytics = analytics,
+       _newMessageReloadDelay = newMessageReloadDelay,
        _currentUid =
            currentUid ?? (() => FirebaseAuth.instance.currentUser?.uid ?? ''),
        super(const ConversationListInitial()) {
@@ -64,6 +84,8 @@ class ConversationListBloc
         if (user == null) {
           unawaited(_unreadSub?.cancel());
           _unreadSub = null;
+          _reloadTimer?.cancel();
+          _lastUnread = null;
         }
       });
     } catch (_) {
@@ -78,6 +100,29 @@ class ConversationListBloc
         add(const ConversationsLoadRequested());
       }
     });
+
+    _newMessageSub = newMessages?.listen((_) => _scheduleReload());
+  }
+
+  /// Relit la liste après un nouveau message. Sans effet tant qu'elle n'a
+  /// jamais été ouverte : l'écran la charge lui-même au montage.
+  void _scheduleReload() {
+    if (_loaded == null || isClosed) return;
+    _reloadTimer?.cancel();
+    _reloadTimer = Timer(_newMessageReloadDelay, () {
+      if (!isClosed) add(const ConversationsLoadRequested());
+    });
+  }
+
+  /// Non-lus en hausse : un message est arrivé, même sans notification reçue
+  /// application ouverte (arrière-plan, sourdine, notifications refusées).
+  void _reloadIfUnreadGrew(Map<String, int> unread) {
+    final previous = _lastUnread;
+    _lastUnread = unread;
+    if (previous == null) return;
+    if (unread.entries.any((e) => e.value > (previous[e.key] ?? 0))) {
+      _scheduleReload();
+    }
   }
 
   Future<void> _onLoad(
@@ -168,6 +213,7 @@ class ConversationListBloc
     if (conversations == null) {
       return;
     }
+    _reloadIfUnreadGrew(event.unreadMap);
     final updated = conversations.map((c) {
       final count = event.unreadMap[c.firestoreConversationId] ?? 0;
       return c.copyWith(hasUnread: count > 0, unreadCount: count);
@@ -606,6 +652,8 @@ class ConversationListBloc
     _unreadSub?.cancel();
     _authSub?.cancel();
     _blockSub?.cancel();
+    _newMessageSub?.cancel();
+    _reloadTimer?.cancel();
     return super.close();
   }
 }

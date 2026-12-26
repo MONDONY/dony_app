@@ -680,7 +680,7 @@ bool shoppingIsSameSite(String host, String siteHost) {
 /// ([shoppingIsSameSite]). « Autre site » : même hôte ou sous-domaine de
 /// l'un ou l'autre seulement ([shoppingHostsRelated]), jamais un voisin sous
 /// le même domaine parent. Sert à la ligne au cadenas du site et au
-/// rangement d'un article dans « Ma sélection ».
+/// rangement d'un article dans « Ma liste ».
 bool shoppingIsOnOpenSite(
   String host,
   String siteHost, {

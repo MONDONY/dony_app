@@ -144,6 +144,7 @@ class _StatusCard extends StatelessWidget {
                     ShoppingStepper(
                       currentStep: step,
                       labels: shoppingStepperLabels(l, bid, isSender: isSender),
+                      showNext: stamp != ShoppingStamp.problem,
                     )
                   else
                     ShipmentStepper(currentStep: step),

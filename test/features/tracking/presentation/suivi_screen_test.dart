@@ -74,6 +74,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
+    show loadAppFonts;
+
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
@@ -427,6 +430,7 @@ void main() {
     bool qrTutorial = false,
     ThemeMode themeMode = ThemeMode.light,
     ConnectivityCubit? connectivity,
+    Locale locale = AppL10n.fr,
   }) async {
     final auth = _MockAuthBloc();
     whenListen(
@@ -515,7 +519,7 @@ void main() {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: themeMode,
-          locale: AppL10n.fr,
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
@@ -2565,13 +2569,51 @@ void main() {
       });
     });
 
-    testWidgets('récap fermé → rien n\'est programmé', (tester) async {
+    String typedNumber(WidgetTester tester) => tester
+        .widget<TextField>(find.byKey(const Key('suivi-validate-number-field')))
+        .controller!
+        .text;
+
+    // Le numéro du colis validé restait écrit, y compris sur le trajet suivant.
+    testWidgets('étape validée → champ vidé', (tester) async {
+      stubTransitTrips();
+      await pump(tester);
+      await forceTransit(tester);
+      await openNumberField(tester);
+      await submitNumber(tester, 'DON-SAL003');
+      expect(typedNumber(tester), 'DON-SAL003');
+      await tester.tap(find.byKey(const Key('suivi-number-photo')));
+      await settle(tester);
+      await tester.tap(text('page /tracking/scan/photo'));
+      await settle(tester);
+      expect(typedNumber(tester), isEmpty);
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+    });
+
+    testWidgets('parcours d’arrivée refermé → champ vidé', (tester) async {
+      stubDefaultTrips();
+      await pump(tester);
+      await openNumberField(tester);
+      await submitNumber(tester, 'DON-KAD002');
+      expect(typedNumber(tester), 'DON-KAD002');
+      await tester.tap(find.byKey(const Key('suivi-number-photo')));
+      await settle(tester);
+      await tester.tap(text('page /tracking/scan/photo'));
+      await settle(tester);
+      expect(typedNumber(tester), isEmpty);
+    });
+
+    testWidgets('récap fermé → rien n\'est programmé, numéro gardé', (
+      tester,
+    ) async {
       stubTransitTrips();
       await pump(tester);
       await openNumberField(tester);
       await submitNumber(tester, 'DON-SAL003');
       await tester.tapAt(const Offset(20, 20));
       await settle(tester);
+      expect(typedNumber(tester), 'DON-SAL003');
       expect(text('Valider avec le numéro'), findsNothing);
       expect(visited, isNot(contains('/tracking/scan/photo')));
     });
@@ -3480,11 +3522,44 @@ void main() {
       expect(find.byKey(const Key('store-receive-panel')), findsNothing);
     });
   });
+
+  // Recette Redmi (360 dp) : « Valider la récupération » passait sur deux
+  // lignes à côté du nom, et la fin du mot était coupée. En dernier dans le
+  // fichier : les vraies polices, nécessaires pour mesurer, restent chargées.
+  group('bouton de validation d\'un colis à 360 dp', () {
+    setUpAll(loadAppFonts);
+
+    for (final (locale, label) in [
+      (AppL10n.fr, 'Valider la récupération'),
+      (AppL10n.en, 'Validate collection'),
+    ]) {
+      testWidgets('« $label » tient en entier sur une ligne', (tester) async {
+        tester.view
+          ..physicalSize = const Size(360, 2000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        stubDefaultTrips();
+        await pump(tester, locale: locale);
+
+        final text = find.descendant(
+          of: find.byKey(const Key('suivi-validate-madou')),
+          matching: find.text(label),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        );
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
 
-/// `flutter_animate` et les feuilles laissent des animations finies : on
-/// pompe par pas plutôt que `pumpAndSettle`, que les indicateurs de
-/// chargement bloqueraient.
 Future<void> settle(WidgetTester tester, {int rounds = 6}) async {
   for (var i = 0; i < rounds; i++) {
     await tester.pump(const Duration(milliseconds: 400));

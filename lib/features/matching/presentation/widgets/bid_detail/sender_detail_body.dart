@@ -3,41 +3,29 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/utils/format_weight.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
-import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_cta_cell.dart';
-import 'package:dony/features/cancellation/presentation/widgets/delivery_noshow_procedure_card.dart';
 import 'package:dony/features/handover_confirmation/presentation/parcel/declaration_card.dart';
-import 'package:dony/features/matching/data/models/bid_amendment.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/presentation/widgets/arrival_instructions_card.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/amendment_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/bid_detail_section.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/next_action.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/next_action_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/paiement_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/parcel_locations_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/prevenir_destinataire_card.dart';
+import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_alerts.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_hero_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_info_cards.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_sticky_bar.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tile_sheets.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_tiles.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_todo_sheets.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/sender_todo_tiles.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/supplement_card.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_action_tile.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/todo_tile_views.dart';
-import 'package:dony/features/matching/presentation/widgets/bid_detail/trip_reschedule_card.dart';
 import 'package:dony/features/matching/presentation/widgets/bid_detail/voyageur_contact_card.dart';
 import 'package:dony/features/matching/presentation/widgets/billet/colis_billet.dart';
 import 'package:dony/features/matching/presentation/widgets/tool_status_badge.dart';
 import 'package:dony/features/payments/data/models/payment_model.dart';
-import 'package:dony/features/shopping/domain/shopping_sender_step.dart';
-import 'package:dony/features/shopping/presentation/shopping_order_reminder_banner.dart';
-import 'package:dony/features/shopping/presentation/shopping_order_sheet.dart';
-import 'package:dony/features/shopping/presentation/shopping_progress_header.dart';
-import 'package:dony/features/shopping/presentation/shopping_refused_notice.dart';
+import 'package:dony/features/shopping/domain/shopping_journey_step.dart';
+import 'package:dony/features/shopping/domain/shopping_reached_step.dart';
+import 'package:dony/features/shopping/presentation/shopping_reached_log.dart';
 import 'package:dony/features/shopping/presentation/shopping_sender_section.dart';
-import 'package:dony/features/shopping/presentation/shopping_stray_notice.dart';
+import 'package:dony/features/shopping/presentation/shopping_steps_header.dart';
 import 'package:dony/features/shopping/presentation/shopping_waiting_card.dart';
 import 'package:dony/features/video_modal/data/models/parcel_role.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -106,7 +94,16 @@ class SenderDetailBody extends StatefulWidget {
   State<SenderDetailBody> createState() => _SenderDetailBodyState();
 }
 
-class _SenderDetailBodyState extends State<SenderDetailBody> {
+class _SenderDetailBodyState extends State<SenderDetailBody> with SenderAlerts {
+  @override
+  BidModel get alertsBid => widget.bid;
+
+  @override
+  bool get alertsFocusSupplement => widget.focusSupplement;
+
+  @override
+  bool get alertsFocusAmendment => widget.focusAmendment;
+
   /// `true` uniquement lors du premier build : déclenche le stagger d'entrée.
   ///
   /// Passé à `false` après la durée totale du stagger (sans [setState] pour
@@ -118,16 +115,6 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
   /// Timer utilisé pour désactiver le stagger après la durée totale.
   /// Annulé dans [dispose] pour éviter les timers pendants en test.
   Timer? _entranceTimer;
-
-  /// Statuts où les instructions de retrait s'affichent.
-  static const _activeStatuses = <String>{
-    'ACCEPTED',
-    'HANDED_OVER',
-    'IN_TRANSIT',
-    'ARRIVED',
-    'COMPLETED',
-    'DELIVERED',
-  };
 
   /// Statuts où la tuile Suivi porte la pastille « Étape en cours ».
   static const _inProgressStatuses = <String>{
@@ -150,77 +137,10 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     });
   }
 
-  /// Encart du supplément, cible de [SenderDetailBody.focusSupplement].
-  final _supplementKey = GlobalKey();
-  bool _supplementFocused = false;
-
-  /// Encart de la modification, cible de [SenderDetailBody.focusAmendment].
-  final _amendmentKey = GlobalKey();
-  bool _amendmentFocused = false;
-
-  /// Mesure d'affichage des tuiles « À traiter », une fois par colis, tuile
-  /// et statut pour cet écran.
-  final _todoViews = TodoTileViewLog();
-
   @override
   void dispose() {
     _entranceTimer?.cancel();
     super.dispose();
-  }
-
-  /// Amène l'encart du supplément à l'écran une seule fois, dès qu'il existe
-  /// (le colis arrive souvent après le premier affichage, lien profond).
-  void _maybeFocusSupplement() {
-    if (!widget.focusSupplement ||
-        _supplementFocused ||
-        !SupplementSenderCard.shouldShow(widget.bid)) {
-      return;
-    }
-    _supplementFocused = true;
-    _scrollTo(_supplementKey);
-  }
-
-  /// `?action=amendment`, une seule fois, au premier colis chargé : demande où
-  /// l'expéditeur a un geste à faire → le sheet de sa tuile s'ouvre (comme
-  /// `?action=new-code`) ; demande en commission chez le voyageur ou close →
-  /// la carte d'information est amenée à l'écran ; aucune demande → rien.
-  void _maybeFocusAmendment({required bool needsReply}) {
-    final bid = widget.bid;
-    // Consommé dès le premier colis chargé, qu'il y ait une demande ou non :
-    // une demande créée plus tard (relevé) n'ouvre pas de sheet toute seule.
-    // Le corps ne reçoit jamais de squelette : l'écran affiche le sien
-    // (`DonyDetailSkeleton`) tant que le colis n'est pas chargé.
-    if (!widget.focusAmendment || _amendmentFocused) return;
-    _amendmentFocused = true;
-    if (!needsReply) {
-      if (AmendmentSenderCard.shouldShow(bid)) _scrollTo(_amendmentKey);
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Une autre feuille déjà ouverte par-dessus la fiche : on n'empile pas.
-      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      unawaited(
-        openSenderTodoSheet(
-          context,
-          bid,
-          SenderTodoTile.amendment,
-          source: TodoSource.link,
-        ),
-      );
-    });
-  }
-
-  void _scrollTo(GlobalKey key) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = key.currentContext;
-      if (!mounted || target == null) return;
-      Scrollable.ensureVisible(
-        target,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        alignment: 0.1,
-      );
-    });
   }
 
   /// Tuile de la grille « Votre envoi ». Le tap ouvre le sheet avec le contexte
@@ -288,31 +208,6 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     );
   }
 
-  /// Tuile de la section « À traiter » : pastille ambre, résumé de ce qui est
-  /// attendu. Le tap ouvre le sheet avec le contexte de ce `State`, comme
-  /// [_tileFor] : la tuile disparaît dès que la demande est traitée.
-  Widget _todoTileFor(SenderTodoTile tile, BidAmendment? openAmendment) {
-    final bid = widget.bid;
-    final l = context.l10n;
-    return todoActionTile(
-      context,
-      role: 'sender',
-      tile: tile.name,
-      iconName: switch (tile) {
-        SenderTodoTile.amendment => 'scale',
-        SenderTodoTile.reschedule => 'calendar-sync',
-        SenderTodoTile.recipient => 'user-plus',
-      },
-      label: senderTodoTitle(l, tile),
-      subtitle: senderTodoSummary(l, bid, tile, open: openAmendment),
-      // L'échéance du report, avec le jour de la semaine, reste entière à
-      // 360 dp et texte agrandi.
-      subtitleMaxLines: tile == SenderTodoTile.reschedule ? 3 : 2,
-      badge: senderTodoBadge(l, bid, tile, open: openAmendment),
-      onTap: () => unawaited(openSenderTodoSheet(context, bid, tile)),
-    );
-  }
-
   Widget _badge(String label, ToolStatusTone tone) => ToolStatusBadge(
     ready: tone == ToolStatusTone.ready,
     tone: tone,
@@ -326,96 +221,16 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
     final status = widget.bid.status;
     final l = context.l10n;
     final bid = widget.bid;
-    // Modification ouverte, lue une fois pour toute la construction.
-    final openAmendment = openAmendmentOf(bid);
-    final amendmentReply =
-        senderAmendmentGesture(openAmendment) != SenderAmendmentGesture.none;
-    _maybeFocusSupplement();
-    _maybeFocusAmendment(needsReply: amendmentReply);
+    // « À traiter » et informations, partagées avec la fiche d'un achat.
+    final alerts = senderAlertSections();
 
-    // Supplément : sous « À traiter » tant qu'il attend une réponse, sinon
-    // simple information juste après, sans titre. La clé de focus suit la
-    // carte d'un côté comme de l'autre.
-    final supplement = SupplementSenderCard.shouldShow(bid)
-        ? SupplementSenderCard(key: _supplementKey, bid: bid)
-        : null;
-    final supplementReply =
-        supplement != null && SupplementSenderCard.needsReply(bid);
-    // Modification : tuile « À traiter » tant que l'expéditeur a un geste à
-    // faire (annuler, payer), sinon carte d'information (en commission chez
-    // le voyageur, ou close ; cible du défilement `?action=amendment`).
-    final amendment = AmendmentSenderCard.shouldShow(bid) && !amendmentReply
-        ? AmendmentSenderCard(key: _amendmentKey, bid: bid)
-        : null;
-
-    // Report : tuile « À traiter » tant que la décision est ouverte, sinon
-    // carte d'information sans titre.
-    final reschedule =
-        TripRescheduleCard.shouldShow(bid) &&
-            !TripRescheduleCard.needsReply(bid)
-        ? TripRescheduleCard(bid: bid, isSender: true)
-        : null;
-
-    // Demandes qui attendent une réponse : une tuile chacune (modification,
-    // report, destinataire à remplacer), sous les cartes d'alerte.
-    final todoTiles = senderTodoTilesFor(bid, open: openAmendment);
-    // Mesure d'affichage de chaque tuile, plus celle de la carte qu'elle
-    // reprend ([senderTodoViewed]), une fois chacune pour cet écran.
-    _todoViews.logAll(context, bid.id, [
-      for (final tile in todoTiles) ...[
-        senderTodoShown(tile, bid, open: openAmendment),
-        ?senderTodoViewed(tile, bid, open: openAmendment),
-      ],
-    ]);
-
-    // « À traiter » ne réunit que ce qui attend une réponse ou une action :
-    // les cartes d'alerte, puis la grille des tuiles.
-    final actions = <Widget>[
-      if (SenderHeroCard.hasAction(bid)) SenderHeroCard(bid: bid),
-      if (supplementReply) supplement,
-      // Destinataire absent signalé par le voyageur (FLUTTER-E2) : nouveau
-      // rendez-vous, changement de destinataire, garde, colis non réclamé.
-      if (DeliveryNoShowProcedureCard.shouldShow(bid, isSender: true))
-        DeliveryNoShowProcedureCard(bid: bid, isSender: true),
-      // Signaler l'absence (voyageur ou destinataire) : un geste attendu de
-      // l'expéditeur, donc avant le voyageur et pas en bas de page.
-      if (DeliveryNoShowCtaCell.shouldShow(bid))
-        DeliveryNoShowCtaCell(bid: bid, isSender: true),
-      if (todoTiles.isNotEmpty)
-        DonyActionTileGrid(
-          key: const ValueKey('todo-tiles'),
-          tiles: [
-            for (final tile in todoTiles) _todoTileFor(tile, openAmendment),
-          ],
-        ),
-    ];
-
-    final infos = <(String, Widget)>[
-      // Achat en ligne refusé par le voyageur : rien n'est parti chez le
-      // marchand, « Trouver un autre voyageur ».
-      if (ShoppingRefusedNotice.showsFor(bid))
-        ('info-shopping-refused', ShoppingRefusedNotice.ofBid(bid)),
-      // Carton arrivé chez le voyageur malgré l'annulation : délai pour le
-      // faire récupérer, adresse masquée, conversation et signalement.
-      if (ShoppingStrayNotice.shows(bid))
-        ('info-shopping-stray', ShoppingStrayNotice(bid: bid)),
-      // Remise bloquée par une déclaration d'absence examinée par l'équipe :
-      // ni QR au footer ni au talon, la carte dit pourquoi.
-      if (SenderHandoverBlockedCard.shouldShow(bid))
-        ('info-handover-blocked', const SenderHandoverBlockedCard()),
-      if (supplement != null && !supplementReply)
-        ('info-supplement', supplement),
-      if (amendment != null) ('info-amendment', amendment),
-      if (reschedule != null) ('info-reschedule', reschedule),
-      // Consignes de retrait : hors du hero, qui les masquait dès qu'une
-      // contestation, une absence ou la livraison prenait la place.
-      if (_activeStatuses.contains(status) &&
-          ArrivalInstructionsCard.hasText(bid.arrivalInstructions))
-        (
-          'info-arrival',
-          ArrivalInstructionsCard(instructions: bid.arrivalInstructions!),
-        ),
-    ];
+    ShoppingReachedLog.log(
+      context,
+      bidId: bid.id,
+      step: shoppingReachedStepOf(bid),
+      merchantCode: bid.shopping?.merchantCode,
+      merchantName: bid.shopping?.merchantName,
+    );
 
     // Prochaine action (rappels à chaque étape du colis), juste sous le
     // billet. Rien pendant une remise bloquée par une absence examinée par
@@ -439,31 +254,25 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
 
     // Achat en ligne : étape du parcours et son titre (rien pour un colis
     // ordinaire, ni une fois le colis arrivé : la frise du billet le dit).
-    final shoppingProgress = shoppingSenderProgress(bid);
+    final shoppingJourney = shoppingJourneyOf(bid);
 
     // Chaque section porte une clé : l'apparition ou la disparition de
     // « À traiter » ne remonte ni le voyageur, ni le paiement, ni la grille.
     final children = <(String, Widget)>[
-      // Achat en ligne : « Étape N sur 6 », puis l'attente de la réponse du
-      // voyageur (étape 2) ou le rappel d'enregistrer la commande (étape 3).
-      if (shoppingProgress != null)
+      // Achat en ligne : les trois étapes et l'état du colis, puis l'attente
+      // de la réponse du voyageur. Réservé, il a sa propre fiche
+      // (`ShoppingParcelBody`).
+      if (shoppingJourney != null)
         (
           'shopping-progress',
-          ShoppingProgressHeader(
-            step: shoppingProgress.step,
-            title: shoppingProgress.title,
+          ShoppingStepsHeader(
+            step: shoppingJourney.step,
+            done: shoppingJourney.done,
+            title: shoppingJourney.title,
           ),
         ),
       if (ShoppingWaitingCard.shows(bid))
         ('shopping-waiting', ShoppingWaitingCard(bid: bid)),
-      if (ShoppingOrderReminderBanner.shows(bid))
-        (
-          'shopping-reminder',
-          ShoppingOrderReminderBanner(
-            bid: bid,
-            onRegister: () => unawaited(openShoppingOrderSheet(context, bid)),
-          ),
-        ),
       // ColisBillet possède déjà son propre .animate().fadeIn().slideY()
       // en interne (colis_billet.dart:53). On ne lui applique PAS le stagger ici
       // pour éviter une double animation (fade × fade + slide × slide).
@@ -487,12 +296,7 @@ class _SenderDetailBodyState extends State<SenderDetailBody> {
       // « J'ai donné mon colis » (déclaration sans QR, yadony-back #809).
       if (DeclarationCard.shows(bid, isSender: true))
         ('declaration', DeclarationCard(bid: bid, isSender: true)),
-      if (actions.isNotEmpty)
-        (
-          'todo',
-          BidDetailSection(title: l.bidDetailSectionTodo, children: actions),
-        ),
-      ...infos,
+      ...alerts,
       // Profil du voyageur à tous les statuts ; les boutons de contact
       // n'apparaissent qu'une fois la demande acceptée.
       ('voyageur', VoyageurContactCard(bid: bid)),

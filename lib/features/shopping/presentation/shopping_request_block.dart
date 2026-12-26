@@ -6,7 +6,6 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/handover_confirmation/presentation/declaration_labels.dart'
     show elidesFrenchDe, firstNameOf;
 import 'package:dony/features/matching/data/models/bid_model.dart';
-import 'package:dony/features/matching/data/models/bid_negotiation.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_detail/request_photo_viewer.dart';
 import 'package:dony/features/shopping/data/models/shopping_view.dart'
     show ShoppingItem;
@@ -46,10 +45,10 @@ String shoppingRequestTitleText(
 }
 
 /// Bloc « Achat en ligne » d'une demande, vu par le voyageur avant de
-/// répondre (discussion, fiche de la demande, carte de réponse directe de
+/// répondre (fiche de la demande, carte de réponse directe de
 /// l'écran du trajet) : boutique et valeur, livraison chez lui vers la date
 /// prévue, vérification du contenu à la réception, et le panier de
-/// l'expéditeur : sa sélection d'articles (« Sélection d'Awa · 3 articles »,
+/// l'expéditeur : sa sélection d'articles (« Liste d'Awa · 3 articles »,
 /// [ShoppingItemsList] : photo, nom, prix, lien « Voir l'article » ouvert hors
 /// de l'app) et la vignette de la capture de son panier. Le lien du panier n'est
 /// plus montré, même servi (anciennes demandes) : il menait à l'accueil du site.
@@ -107,22 +106,6 @@ class ShoppingRequestBlock extends StatelessWidget {
       forTraveler: forTraveler,
       framed: framed,
       launcher: launcher,
-    );
-  }
-
-  /// Bloc d'une discussion de prix ; rien pour un colis ordinaire. Le rôle
-  /// vient du fil (le voyageur lit le panier de son interlocuteur).
-  static Widget ofNegotiation(BidNegotiation negotiation) {
-    if (!negotiation.isShopping) return const SizedBox.shrink();
-    return ShoppingRequestBlock(
-      merchantName: negotiation.shoppingMerchantName ?? '',
-      expectedDeliveryDate: negotiation.shoppingExpectedDeliveryDate,
-      parcelValue: negotiation.shoppingParcelValue,
-      currency: negotiation.shoppingParcelValueCurrency ?? negotiation.currency,
-      cartCaptureUrl: negotiation.shoppingCartCaptureUrl,
-      items: negotiation.shoppingItems,
-      senderName: negotiation.counterpartyName,
-      forTraveler: negotiation.isTravelerView,
     );
   }
 
@@ -235,8 +218,8 @@ class ShoppingRequestBlock extends StatelessWidget {
     );
   }
 
-  /// « Sélection d'Awa · 3 articles » (voyageur ; sans prénom, « Articles
-  /// demandés ») ou « Votre sélection » (expéditeur).
+  /// « Liste d'Awa · 3 articles » (voyageur ; sans prénom, « Articles
+  /// demandés ») ou « Votre liste » (expéditeur).
   String _itemsTitle(AppLocalizations l) {
     if (!forTraveler) return l.shoppingItemsYours;
     final first = firstNameOf(senderName);

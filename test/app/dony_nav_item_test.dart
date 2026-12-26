@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:dony/app/widgets/dony_nav_item.dart';
@@ -44,7 +45,7 @@ void main() {
     avatarName: avatarName,
   );
 
-  // Le point d'attention : Container 10×10, rempli error, cercle, sans enfant.
+  // Le point d'attention : Container 11×11, rempli error, cercle, sans enfant.
   // Se distingue du badge chiffré (rectangle arrondi + Text) et de l'étoile PRO
   // (couleur warning).
   Finder attentionDot() => find.byWidgetPredicate((w) {
@@ -65,7 +66,7 @@ void main() {
         matching: find.byType(AnimatedContainer),
       ),
     );
-    return container.decoration! as BoxDecoration;
+    return container.foregroundDecoration! as BoxDecoration;
   }
 
   group('DonyNavItem — mode avatar (avatarName renseigné)', () {
@@ -122,7 +123,7 @@ void main() {
   group('DonyNavItem — mode icône (fill délégué à l’indicateur partagé)', () {
     testWidgets(
       'ne peint plus sa propre pastille (AnimatedContainer) — le fond '
-      'actif est désormais l’indicateur glissant du parent (_DonyBottomNav)',
+      'actif est désormais l’indicateur glissant du parent (DonyNavCapsule)',
       (tester) async {
         await tester.pumpWidget(host(buildItem(index: 4, currentIndex: 4)));
         await tester.pumpAndSettle();
@@ -145,14 +146,14 @@ void main() {
       expect(icon.color, DonyColors.textSubtle);
     });
 
-    testWidgets('icône filled + couleur blanche quand actif', (tester) async {
+    testWidgets('icône filled + bleu soutenu quand actif', (tester) async {
       await tester.pumpWidget(host(buildItem(index: 4, currentIndex: 4)));
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.person_rounded), findsOneWidget);
       expect(find.byIcon(Icons.person_outline_rounded), findsNothing);
       final icon = tester.widget<Icon>(find.byIcon(Icons.person_rounded));
-      expect(icon.color, Colors.white);
+      expect(icon.color, DonyColors.blue600);
     });
 
     testWidgets('étoile PRO affichée en mode icône', (tester) async {
@@ -229,12 +230,12 @@ void main() {
   });
 
   group('DonyNavItem — libellé visible (audit UX bottom nav)', () {
-    testWidgets('libellé en primary quand actif', (tester) async {
+    testWidgets('libellé en bleu soutenu quand actif', (tester) async {
       await tester.pumpWidget(host(buildItem(index: 4, currentIndex: 4)));
       await tester.pumpAndSettle();
 
       final text = tester.widget<Text>(find.text('Moi'));
-      expect(text.style?.color, DonyColors.primary);
+      expect(text.style?.color, DonyColors.blue600);
       expect(text.style?.fontWeight, FontWeight.w700);
     });
 
@@ -262,6 +263,67 @@ void main() {
         );
       },
     );
+  });
+
+  group('DonyNavItem — icône SVG', () {
+    Future<String> iconName(WidgetTester tester, {required bool active}) async {
+      await tester.pumpWidget(
+        host(
+          DonyNavItem(
+            iconAsset: 'house',
+            label: 'Accueil',
+            index: 0,
+            currentIndex: active ? 0 : 1,
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.widget<DonyIcon>(find.byType(DonyIcon)).name;
+    }
+
+    testWidgets('variante active quand l\'onglet est choisi', (tester) async {
+      expect(await iconName(tester, active: true), 'house-active');
+      expect(await iconName(tester, active: false), 'house');
+    });
+
+    // Le nom de la variante est construit : `dony_icon_assets_test` ne la voit
+    // pas.
+    test('chaque icône de la barre a sa variante active', () {
+      for (final name in const [
+        'house',
+        'search',
+        'layout-grid',
+        'scan-line',
+        'message-circle',
+        'user',
+      ]) {
+        for (final file in ['$name.svg', '$name-active.svg']) {
+          expect(File('assets/icons/$file').existsSync(), isTrue, reason: file);
+        }
+      }
+    });
+  });
+
+  group('DonyNavItem — barre réduite', () {
+    testWidgets('le libellé s\'efface, le nom reste annoncé', (tester) async {
+      await tester.pumpWidget(
+        host(
+          DonyNavItem(
+            iconAsset: 'house',
+            label: 'Accueil',
+            index: 0,
+            currentIndex: 0,
+            onTap: () {},
+            compactness: kAlwaysCompleteAnimation,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Accueil').hitTestable(), findsNothing);
+      expect(find.bySemanticsLabel('Accueil'), findsOneWidget);
+    });
   });
 
   group('DonyNavItem — accessibilité & interaction', () {

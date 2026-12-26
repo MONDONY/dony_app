@@ -79,7 +79,7 @@ class DonyOnboardingGauge extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
                 // Chiffres tabulaires : le compteur ne doit pas se décaler
-                // quand il passe de 1 à 4 (cf. dony_price_tag.dart).
+                // quand il passe de 1 à 4.
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

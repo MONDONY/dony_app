@@ -130,6 +130,8 @@ void main() {
       AnalyticsEvents.shoppingProposalSent,
       AnalyticsEvents.shoppingProposalFailed,
       AnalyticsEvents.shoppingThreadChatOpened,
+      AnalyticsEvents.shoppingRequestSummaryToggled,
+      AnalyticsEvents.shoppingQuickReplyUsed,
       AnalyticsEvents.shoppingSiteCardState,
       AnalyticsEvents.shoppingOrderTappedFromSite,
       AnalyticsEvents.shoppingSiteCardFailed,
@@ -235,7 +237,7 @@ void main() {
     expect(AnalyticsEvents.shoppingSiteLoadFailed, 'shopping_site_load_failed');
   });
 
-  test('noms exacts de « Voyageurs pour votre commande »', () {
+  test('noms exacts de « Choisir un voyageur »', () {
     expect(AnalyticsEvents.shoppingTripsViewed, 'shopping_trips_viewed');
     expect(AnalyticsEvents.shoppingTripsEmpty, 'shopping_trips_empty');
     expect(AnalyticsEvents.shoppingTripsFailed, 'shopping_trips_failed');
@@ -246,12 +248,38 @@ void main() {
     expect(AnalyticsEvents.shoppingTripChosen, 'shopping_trip_chosen');
   });
 
-  test('noms exacts de « Proposer ma commande »', () {
+  test('noms exacts de « Réserver »', () {
     expect(AnalyticsEvents.shoppingProposalSent, 'shopping_proposal_sent');
     expect(AnalyticsEvents.shoppingProposalFailed, 'shopping_proposal_failed');
     expect(
       AnalyticsEvents.shoppingThreadChatOpened,
       'shopping_thread_chat_opened',
+    );
+    expect(
+      AnalyticsEvents.shoppingRequestSummaryToggled,
+      'shopping_request_summary_toggled',
+    );
+    expect(AnalyticsEvents.shoppingQuickReplyUsed, 'shopping_quick_reply_used');
+  });
+
+  test('noms exacts de l’accueil Shopping par voyageur', () {
+    expect(
+      [
+        AnalyticsEvents.shoppingDeparturesViewed,
+        AnalyticsEvents.shoppingDeparturesEmpty,
+        AnalyticsEvents.shoppingDeparturesFailed,
+        AnalyticsEvents.shoppingDepartureChosen,
+        AnalyticsEvents.shoppingDestinationChanged,
+        AnalyticsEvents.shoppingTripChecked,
+      ],
+      [
+        'shopping_departures_viewed',
+        'shopping_departures_empty',
+        'shopping_departures_failed',
+        'shopping_departure_chosen',
+        'shopping_destination_changed',
+        'shopping_trip_checked',
+      ],
     );
   });
 

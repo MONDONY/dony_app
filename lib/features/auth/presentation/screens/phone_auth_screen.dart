@@ -122,7 +122,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
             final cs = Theme.of(context).colorScheme;
             final tt = Theme.of(context).textTheme;
             final h = DonyLayout.hPadding(context);
-            final bottom = MediaQuery.paddingOf(context).bottom;
+            final bottom = DonyLayout.actionBarBottom(context);
 
             return Stack(
               fit: StackFit.expand,
@@ -327,7 +327,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                             h,
                             DonySpacing.base,
                             h,
-                            DonySpacing.base + bottom,
+                            bottom,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
