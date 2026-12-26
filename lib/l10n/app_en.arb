@@ -29,7 +29,7 @@
   "errorMobileMoneyDepositRejectedTitle": "Payment declined",
   "errorMobileMoneyDepositRejectedMessage": "The provider declined the payment request. Try again, or use another number.",
   "errorMobileMoneyPaymentExpiredTitle": "Time's up",
-  "errorMobileMoneyPaymentExpiredMessage": "The 30-minute payment window has passed. Make the traveler a new offer.",
+  "errorMobileMoneyPaymentExpiredMessage": "The payment deadline has passed. Make the traveler a new offer.",
   "errorMobileMoneyPaymentNotPendingTitle": "Payment already processed",
   "errorMobileMoneyPaymentNotPendingMessage": "This payment is no longer pending.",
   "errorMobileMoneyOperationInProgressTitle": "Operation in progress",
@@ -1630,7 +1630,7 @@
   "@bidCreateCashSuccessSubtitle": {
     "description": "Sous-titre de l'écran de succès pour une offre en espèces (create_bid_bottom_sheet.dart)"
   },
-  "bidCreateMobileMoneySuccessSubtitle": "Mobile money payment: if the traveler accepts, you'll get a notification and have 30 minutes to confirm the payment on your phone. The amount is kept safe by Yadony until delivery.",
+  "bidCreateMobileMoneySuccessSubtitle": "Mobile money payment: if the traveler accepts, you'll get a notification and can pay from your phone whenever you want, before the trip's drop-off deadline. The amount is kept safe by Yadony until delivery.",
   "@bidCreateMobileMoneySuccessSubtitle": {
     "description": "Sous-titre de l'écran de succès pour une offre en mobile money (create_bid_bottom_sheet.dart)"
   },
@@ -8875,7 +8875,7 @@
   "@bidDetailTravelerAwaitingPaymentTitle": {
     "description": "Hero du voyageur sur une demande pas encore acceptée (traveler_hero_card.dart, FLUTTER-4T)"
   },
-  "bidDetailTravelerAwaitingPaymentMobileMoneySubtitle": "The sender has 30 minutes to pay by mobile money. Nothing to do on your side: the request becomes “Accepted” once the payment is received, otherwise it is cancelled automatically.",
+  "bidDetailTravelerAwaitingPaymentMobileMoneySubtitle": "The sender still has to pay by mobile money. Nothing to do on your side: the request becomes “Accepted” once the payment is received. Without payment by the drop-off deadline, it is cancelled.",
   "@bidDetailTravelerAwaitingPaymentMobileMoneySubtitle": {
     "description": "Hero du voyageur sur une demande pas encore acceptée (traveler_hero_card.dart, FLUTTER-4T)"
   },
