@@ -6,6 +6,7 @@ import 'package:dony/features/messaging/bloc/conversation_list/conversation_list
 import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
+import 'package:dony/features/messaging/presentation/presence_labels.dart';
 import 'package:dony/features/messaging/presentation/widgets/inquiry_note.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -132,18 +133,17 @@ class ConversationTile extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              participant.name.isNotEmpty
+                            child: _NameAndPresence(
+                              conversationId: conversation.id,
+                              name: participant.name.isNotEmpty
                                   ? participant.name
                                   : l.conversationUserFallback,
-                              style: tt.titleLarge?.copyWith(
+                              nameStyle: tt.titleLarge?.copyWith(
                                 fontWeight: unread
                                     ? FontWeight.w800
                                     : FontWeight.w700,
                                 color: cs.onSurface,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (conversation.notificationsMuted) ...[
@@ -249,7 +249,70 @@ class ConversationTile extends StatelessWidget {
   }
 }
 
-/// Point vert de l'interlocuteur en ligne. Rien hors d'un `PresenceScope` (liste
+/// Le nom, puis en petit « En ligne » ou « Actif il y a 3 h ». Sur la même
+/// ligne : la présence arrive après la liste, une ligne de plus ferait sauter
+/// toutes les conversations. Si la place manque, le nom est coupé avant elle.
+class _NameAndPresence extends StatelessWidget {
+  const _NameAndPresence({
+    required this.conversationId,
+    required this.name,
+    required this.nameStyle,
+  });
+
+  final String conversationId;
+  final String name;
+  final TextStyle? nameStyle;
+
+  /// Part de la ligne que la présence peut prendre : assez pour le texte le
+  /// plus long à 360 dp, sans effacer le nom en grand texte.
+  static const _presenceShare = 0.6;
+
+  @override
+  Widget build(BuildContext context) {
+    final presence = context.select(
+      (ConversationPresenceCubit? c) => c?.state[conversationId],
+    );
+    final label = presenceLabel(context.l10n, presence);
+    final nameText = Text(
+      name,
+      style: nameStyle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    if (label == null) return nameText;
+
+    final cs = Theme.of(context).colorScheme;
+    final online = presence!.online;
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Flexible(child: nameText),
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: constraints.maxWidth * _presenceShare,
+            ),
+            child: Text(
+              label,
+              key: const Key('conversation-tile-presence'),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: online ? cs.success : cs.onSurfaceVariant,
+                fontWeight: online ? FontWeight.w700 : FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Point vert de l'interlocuteur en ligne, à côté du texte qui le dit
+/// ([_NameAndPresence]) et que le lecteur d'écran annonce. Rien hors d'un `PresenceScope` (liste
 /// des archives) ou sans présence connue.
 class _OnlineDot extends StatelessWidget {
   const _OnlineDot({required this.conversationId, required this.ringColor});
@@ -264,10 +327,7 @@ class _OnlineDot extends StatelessWidget {
           c?.state[conversationId]?.online ?? false,
     );
     if (!online) return const SizedBox.shrink();
-    return DonyPresenceDot(
-      ringColor: ringColor,
-      semanticLabel: context.l10n.presenceOnline,
-    );
+    return DonyPresenceDot(ringColor: ringColor);
   }
 }
 
