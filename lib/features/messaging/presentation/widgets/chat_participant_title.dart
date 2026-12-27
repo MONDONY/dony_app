@@ -75,6 +75,16 @@ class ChatParticipantTitle extends StatelessWidget {
   /// lui qui est coupé.
   final ConversationPresence? presence;
 
+  /// Interligne qui donne à `bodySmall` la hauteur de ligne de `labelSmall`.
+  static double? _roleLineRatio(TextTheme tt) {
+    final role = tt.labelSmall;
+    final size = tt.bodySmall?.fontSize;
+    if (role?.fontSize == null || role?.height == null || size == null) {
+      return null;
+    }
+    return role!.fontSize! * role.height! / size;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -145,9 +155,14 @@ class ChatParticipantTitle extends StatelessWidget {
                       if (subtitle.isNotEmpty) TextSpan(text: ' · $subtitle'),
                     ],
                   ),
-                  style: (subtitleStyle ?? tt.bodySmall)?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
+                  // Même hauteur de ligne que le rôle seul (`labelSmall`) : le
+                  // nom ne bouge pas quand la présence arrive.
+                  style:
+                      (subtitleStyle ??
+                              tt.bodySmall?.copyWith(
+                                height: _roleLineRatio(tt),
+                              ))
+                          ?.copyWith(color: cs.onSurfaceVariant),
                   maxLines: subtitleMaxLines,
                   overflow: TextOverflow.ellipsis,
                 )

@@ -278,14 +278,16 @@ class _DonyAppState extends State<DonyApp> {
       getIt<PresenceSignalService>().update(signedIn: signedIn);
     });
     // Un appel entrant peut lancer l'app sans l'afficher : l'utilisateur n'est
-    // alors pas là.
+    // alors pas là. État encore inconnu : on attend `onResume`.
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
     getIt<PresenceSignalService>().update(
-      foreground: isAppVisible(WidgetsBinding.instance.lifecycleState),
+      foreground: lifecycleState != null && isAppVisible(lifecycleState),
     );
     _lifecycleListener = AppLifecycleListener(
       onShow: () => getIt<PresenceSignalService>().update(foreground: true),
       onHide: () => getIt<PresenceSignalService>().update(foreground: false),
       onResume: () {
+        getIt<PresenceSignalService>().update(foreground: true);
         // Jeton FCM resté indisponible (FLUTTER-N1) : nouvel essai.
         getIt<FcmTokenRetry>().notifyRetryOpportunity();
         unawaited(getIt<NotificationService>().onAppResumed());

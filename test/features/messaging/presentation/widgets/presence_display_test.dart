@@ -40,6 +40,7 @@ Widget _title(
   int maxLines = 1,
   double textScale = 1,
 }) => MaterialApp(
+  theme: AppTheme.light(),
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: Scaffold(
@@ -97,6 +98,19 @@ void main() {
 
       expect(find.text('Voyageur'), findsOneWidget);
       expect(find.byType(DonyPresenceDot), findsNothing);
+    });
+
+    testWidgets('la présence qui arrive ne fait pas bouger le nom', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_title(null));
+      final name = tester.getRect(find.text('Awa D.'));
+      final title = tester.getSize(find.byType(ChatParticipantTitle));
+
+      await tester.pumpWidget(_title(_online()));
+
+      expect(tester.getRect(find.text('Awa D.')), name);
+      expect(tester.getSize(find.byType(ChatParticipantTitle)), title);
     });
 
     testWidgets(
