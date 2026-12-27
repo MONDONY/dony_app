@@ -5679,6 +5679,9 @@
       "name": { "type": "String" }
     }
   },
+  "presenceOnline": "Online",
+  "presenceMinutesAgo": "Active {minutes} min ago",
+  "presenceHoursAgo": "Active {hours} h ago",
   "chatLocationMessageLabel": "Shared location",
   "@chatLocationMessageLabel": {
     "description": "Libellé affiché dans la bulle d'un message de localisation (chat_screen.dart _LocationContent)."
@@ -9123,7 +9126,7 @@
     }
   },
   "privacyShowLastSeenLabel": "Show when I was last active",
-  "privacyShowLastSeenSubtitle": "To the day on your public profile, so people reaching out know you are active.",
+  "privacyShowLastSeenSubtitle": "People you chat with can see when you are online and how long ago you left. Your public profile only shows the day.",
   "receptionsPromptTitle": "{count, plural, =1{A parcel is waiting for you} other{{count} parcels are waiting for you}}",
   "@receptionsPromptTitle": {"placeholders": {"count": {"type": "int"}}},
   "receptionsPromptFromSender": "{name} is sending you a parcel",

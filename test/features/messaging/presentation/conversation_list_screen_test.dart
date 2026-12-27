@@ -1,17 +1,20 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dony/core/design/theme/app_theme.dart';
-import 'package:dony/core/design/widgets/dony_skeleton.dart';
+import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/assistant/bloc/assistant_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_event.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_state.dart';
+import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/bloc/conversation_selection/conversation_selection_cubit.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
+import 'package:dony/features/messaging/data/models/conversation_presence.dart';
+import 'package:dony/features/messaging/data/presence_repository.dart';
 import 'package:dony/features/messaging/presentation/conversation_list_screen.dart';
+import 'package:dony/features/messaging/presentation/widgets/conversation_tile.dart';
 import 'package:dony/features/support/bloc/support_summary_cubit.dart';
 import 'package:dony/features/support/bloc/support_unread_cubit.dart';
 import 'package:dony/features/support/data/support_models.dart';
@@ -28,6 +31,8 @@ import '../../../helpers/l10n_test_helpers.dart';
 class MockConversationListBloc
     extends MockBloc<ConversationListEvent, ConversationListState>
     implements ConversationListBloc {}
+
+class _MockPresenceRepository extends Mock implements PresenceRepository {}
 
 class _FakeConversationListEvent extends Fake
     implements ConversationListEvent {}
@@ -358,6 +363,41 @@ void main() {
 
       expect(find.text('Aïcha Bah'), findsOneWidget);
       expect(find.text('Bonjour !'), findsOneWidget);
+    });
+
+    testWidgets('présence : point vert sur les seules personnes en ligne', (
+      tester,
+    ) async {
+      final repository = _MockPresenceRepository();
+      final now = DateTime.now();
+      when(() => repository.readUnsupported).thenReturn(false);
+      when(() => repository.fetch()).thenAnswer(
+        (_) async => {
+          _convDaysAgo.id: ConversationPresence(
+            online: true,
+            lastSeenAt: now,
+            readAt: now,
+          ),
+        },
+      );
+      getIt.registerFactoryParam<ConversationPresenceCubit, String?, void>(
+        (id, _) => ConversationPresenceCubit(repository, conversationId: id),
+      );
+      addTearDown(() => getIt.unregister<ConversationPresenceCubit>());
+      when(
+        () => bloc.state,
+      ).thenReturn(ConversationListLoaded([_convDaysAgo, _convWeeksAgo]));
+
+      await _pump(tester, bloc);
+
+      expect(find.byType(DonyPresenceDot), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(DonyPresenceDot),
+          matching: find.widgetWithText(ConversationTile, 'Fatoumata'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows error state with retry button', (tester) async {

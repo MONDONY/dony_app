@@ -10411,6 +10411,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get presenceOnline => 'En ligne';
+
+  @override
+  String presenceMinutesAgo(int minutes) {
+    return 'Actif il y a $minutes min';
+  }
+
+  @override
+  String presenceHoursAgo(int hours) {
+    return 'Actif il y a $hours h';
+  }
+
+  @override
   String get chatLocationMessageLabel => 'Localisation partagée';
 
   @override
@@ -16633,7 +16646,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyShowLastSeenSubtitle =>
-      'Au jour près sur votre profil public, pour rassurer ceux qui vous contactent.';
+      'Les personnes avec qui vous discutez voient si vous êtes en ligne et depuis quand vous êtes parti. Votre profil public reste au jour près.';
 
   @override
   String receptionsPromptTitle(int count) {

@@ -11,6 +11,7 @@ import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/widgets/conversation_selection_bar.dart';
 import 'package:dony/features/messaging/presentation/widgets/conversation_tile.dart';
 import 'package:dony/features/messaging/presentation/widgets/negotiations_shortcut_tile.dart';
+import 'package:dony/features/messaging/presentation/widgets/presence_scope.dart';
 import 'package:dony/features/support/bloc/support_summary_cubit.dart';
 import 'package:dony/features/support/bloc/support_unread_cubit.dart';
 import 'package:dony/features/support/presentation/widgets/support_conversation_tile.dart';
@@ -70,7 +71,10 @@ class _ConversationListScreenState extends State<ConversationListScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PresenceScope(child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     // Sélection multiple (FLUTTER-M4) : propre à cet écran, l'écran des
     // archives a la sienne.
     return BlocProvider<ConversationSelectionCubit>(

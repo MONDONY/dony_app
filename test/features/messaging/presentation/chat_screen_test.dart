@@ -25,8 +25,10 @@ import 'package:dony/features/matching/bloc/contact_reveal/contact_reveal_state.
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_event.dart';
 import 'package:dony/features/messaging/bloc/chat/chat_state.dart';
+import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/data/chat_draft_store.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
+import 'package:dony/features/messaging/data/models/conversation_presence.dart';
 import 'package:dony/features/messaging/data/models/message_model.dart';
 import 'package:dony/features/messaging/presentation/chat_screen.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
@@ -44,6 +46,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/app_fonts.dart';
 import '../../../helpers/l10n_test_helpers.dart';
 import '../../../helpers/map_backed_box.dart';
 import '../../../helpers/mock_analytics_backend.dart';
@@ -56,6 +59,9 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
 class _MockConfigRepository extends Mock implements IConfigRepository {}
 
 class _MockKycBloc extends MockBloc<KycEvent, KycState> implements KycBloc {}
+
+class _MockPresenceCubit extends MockCubit<Map<String, ConversationPresence>>
+    implements ConversationPresenceCubit {}
 
 class _MockContactRevealBloc
     extends MockBloc<ContactRevealEvent, ContactRevealState>
@@ -646,6 +652,105 @@ void main() {
       expect(pushedPath, '/profile/public');
       expect(pushedExtra, isA<ProfilePublicArgs>());
       expect((pushedExtra! as ProfilePublicArgs).userId, 'uid-1');
+    });
+
+    group('présence de l’interlocuteur', () {
+      final now = DateTime(2026, 12, 27, 12);
+
+      Future<void> pumpWithPresence(
+        WidgetTester tester,
+        ConversationPresence presence, {
+        ThemeData? theme,
+        ConversationModel conversation = _conversation,
+      }) async {
+        when(() => bloc.state).thenReturn(const ChatLoaded([]));
+        final reveal = _MockContactRevealBloc();
+        when(() => reveal.state).thenReturn(const ContactRevealInitial());
+        final cubit = _MockPresenceCubit();
+        whenListen(
+          cubit,
+          const Stream<Map<String, ConversationPresence>>.empty(),
+          initialState: {conversation.id: presence},
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme ?? AppTheme.light(),
+            home: MultiBlocProvider(
+              providers: [
+                BlocProvider<ChatBloc>.value(value: bloc),
+                BlocProvider<ConversationPresenceCubit>.value(value: cubit),
+                BlocProvider<ContactRevealBloc>.value(value: reveal),
+              ],
+              child: ChatScreen(conversation: conversation),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      testWidgets('affichée sous le nom et annoncée au lecteur d’écran', (
+        tester,
+      ) async {
+        await pumpWithPresence(
+          tester,
+          ConversationPresence(online: true, lastSeenAt: now, readAt: now),
+        );
+
+        expect(find.byType(DonyPresenceDot), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Voir le profil de Modibo Coulibaly, En ligne'),
+          findsOneWidget,
+        );
+      });
+
+      for (final (name, setLanguage, text) in [
+        ('français', () {}, 'Actif il y a 45 min'),
+        ('anglais', useEnglish, 'Active 45 min ago'),
+      ]) {
+        testWidgets('360 dp avec le bouton d’appel, $name : présence entière, '
+            'seul le rôle est coupé', (tester) async {
+          setLanguage();
+          await loadAppFonts();
+          tester.view.physicalSize = const Size(360, 780);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+
+          await pumpWithPresence(
+            tester,
+            ConversationPresence(
+              online: false,
+              lastSeenAt: now.subtract(const Duration(minutes: 45)),
+              readAt: now,
+            ),
+            conversation: const ConversationModel(
+              id: 'conv-1',
+              bidId: 'bid-1',
+              firestoreConversationId: 'conv_bid-1',
+              callAvailable: true,
+              otherParticipant: ParticipantModel(
+                id: 'uid-1',
+                name: 'Ibrahim B.',
+                role: 'Destinataire',
+                kycVerified: true,
+              ),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+          final subtitle = find.byKey(const Key('chat-participant-subtitle'));
+          final widget = tester.widget<Text>(subtitle);
+          expect(widget.textSpan!.toPlainText(), '$text · Destinataire');
+          final painter = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: widget.style!.copyWith(fontWeight: FontWeight.w600),
+            ),
+            textDirection: Directionality.of(tester.element(subtitle)),
+          )..layout();
+          expect(painter.width, lessThan(tester.getSize(subtitle).width));
+        });
+      }
     });
 
     testWidgets('compte supprimé (readOnly) : en-tête non cliquable', (

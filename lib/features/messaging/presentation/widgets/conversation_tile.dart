@@ -3,6 +3,7 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/presentation/widgets/parcel_status_pill.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_event.dart';
+import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/messaging/presentation/widgets/inquiry_note.dart';
@@ -66,19 +67,20 @@ class ConversationTile extends StatelessWidget {
           );
 
     final isSelected = selected ?? false;
+    // Surlignage : sélection d'abord, puis non-lu (teinte primary légère par
+    // dessus la surface, lisible en clair comme en sombre).
+    final background = isSelected
+        ? Color.alphaBlend(cs.primary.withValues(alpha: 0.12), cs.surface)
+        : unread
+        ? Color.alphaBlend(cs.primary.withValues(alpha: 0.06), cs.surface)
+        : cs.surface;
     return Semantics(
       selected: selected == null ? null : isSelected,
       onLongPressHint: onLongPress == null
           ? null
           : l.conversationSelectLongPressHint,
       child: Material(
-        // Surlignage : sélection d'abord, puis non-lu (teinte primary légère par
-        // dessus la surface, lisible en clair comme en sombre).
-        color: isSelected
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.12), cs.surface)
-            : unread
-            ? Color.alphaBlend(cs.primary.withValues(alpha: 0.06), cs.surface)
-            : cs.surface,
+        color: background,
         child: InkWell(
           onTap: onTap ?? () => _openChat(context),
           onLongPress: onLongPress,
@@ -104,9 +106,23 @@ class ConversationTile extends StatelessWidget {
                           ),
                         ),
                 ),
-                DonyAvatar(
-                  name: participant.name.isNotEmpty ? participant.name : '?',
-                  imageUrl: participant.avatarUrl,
+                Stack(
+                  children: [
+                    DonyAvatar(
+                      name: participant.name.isNotEmpty
+                          ? participant.name
+                          : '?',
+                      imageUrl: participant.avatarUrl,
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: _OnlineDot(
+                        conversationId: conversation.id,
+                        ringColor: background,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(width: DonySpacing.md),
                 Expanded(
@@ -229,6 +245,28 @@ class ConversationTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Point vert de l'interlocuteur en ligne. Rien hors d'un `PresenceScope` (liste
+/// des archives) ou sans présence connue.
+class _OnlineDot extends StatelessWidget {
+  const _OnlineDot({required this.conversationId, required this.ringColor});
+
+  final String conversationId;
+  final Color ringColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final online = context.select(
+      (ConversationPresenceCubit? c) =>
+          c?.state[conversationId]?.online ?? false,
+    );
+    if (!online) return const SizedBox.shrink();
+    return DonyPresenceDot(
+      ringColor: ringColor,
+      semanticLabel: context.l10n.presenceOnline,
     );
   }
 }

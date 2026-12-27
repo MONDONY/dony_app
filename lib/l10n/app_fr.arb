@@ -11112,6 +11112,20 @@
       "name": { "type": "String" }
     }
   },
+  "presenceOnline": "En ligne",
+  "@presenceOnline": {
+    "description": "Interlocuteur présent dans l'app en ce moment (messagerie, presence_labels.dart). « Actif », jamais « Vu », pour les absents : « Vu » laisserait croire que le message a été lu."
+  },
+  "presenceMinutesAgo": "Actif il y a {minutes} min",
+  "@presenceMinutesAgo": {
+    "description": "Dernière connexion de l'interlocuteur, moins d'une heure (messagerie).",
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "presenceHoursAgo": "Actif il y a {hours} h",
+  "@presenceHoursAgo": {
+    "description": "Dernière connexion de l'interlocuteur, le même jour ou moins de 6 heures (messagerie).",
+    "placeholders": { "hours": { "type": "int" } }
+  },
   "chatLocationMessageLabel": "Localisation partagée",
   "@chatLocationMessageLabel": {
     "description": "Libellé affiché dans la bulle d'un message de localisation (chat_screen.dart _LocationContent)."
@@ -18646,7 +18660,7 @@
   "@privacyShowLastSeenLabel": {
     "description": "Réglage de confidentialité (privacy_settings_screen.dart)"
   },
-  "privacyShowLastSeenSubtitle": "Au jour près sur votre profil public, pour rassurer ceux qui vous contactent.",
+  "privacyShowLastSeenSubtitle": "Les personnes avec qui vous discutez voient si vous êtes en ligne et depuis quand vous êtes parti. Votre profil public reste au jour près.",
   "@privacyShowLastSeenSubtitle": {
     "description": "Réglage de confidentialité, sous-titre"
   },

@@ -17105,6 +17105,24 @@ abstract class AppLocalizations {
   /// **'Voir le profil de {name}'**
   String chatOpenParticipantProfileSemantics(String name);
 
+  /// Interlocuteur présent dans l'app en ce moment (messagerie, presence_labels.dart). « Actif », jamais « Vu », pour les absents : « Vu » laisserait croire que le message a été lu.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get presenceOnline;
+
+  /// Dernière connexion de l'interlocuteur, moins d'une heure (messagerie).
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif il y a {minutes} min'**
+  String presenceMinutesAgo(int minutes);
+
+  /// Dernière connexion de l'interlocuteur, le même jour ou moins de 6 heures (messagerie).
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif il y a {hours} h'**
+  String presenceHoursAgo(int hours);
+
   /// Libellé affiché dans la bulle d'un message de localisation (chat_screen.dart _LocationContent).
   ///
   /// In fr, this message translates to:
@@ -27194,7 +27212,7 @@ abstract class AppLocalizations {
   /// Réglage de confidentialité, sous-titre
   ///
   /// In fr, this message translates to:
-  /// **'Au jour près sur votre profil public, pour rassurer ceux qui vous contactent.'**
+  /// **'Les personnes avec qui vous discutez voient si vous êtes en ligne et depuis quand vous êtes parti. Votre profil public reste au jour près.'**
   String get privacyShowLastSeenSubtitle;
 
   /// Bandeau de l'accueil : colis à confirmer par le destinataire (YADONY-FLUTTER-PROD-12).
