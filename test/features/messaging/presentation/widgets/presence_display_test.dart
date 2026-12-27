@@ -8,9 +8,11 @@ import 'package:dony/features/messaging/presentation/widgets/chat_participant_ti
 import 'package:dony/features/messaging/presentation/widgets/conversation_tile.dart';
 import 'package:dony/features/messaging/presentation/widgets/presence_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/app_fonts.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 
 class _MockPresenceRepository extends Mock implements PresenceRepository {}
@@ -152,12 +154,24 @@ void main() {
       () => repository.fetch(conversationId: any(named: 'conversationId')),
     ).thenAnswer((_) async => presences);
 
-    Widget list({bool visible = true}) => MaterialApp(
+    Widget list({
+      bool visible = true,
+      ConversationModel conversation = _conversation,
+      double textScale = 1,
+    }) => MaterialApp(
+      theme: AppTheme.light(),
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: textScale,
+        child: child!,
+      ),
       home: Scaffold(
-        body: TickerMode(
-          enabled: visible,
-          child: const PresenceScope(
-            child: ConversationTile(conversation: _conversation),
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: TickerMode(
+            enabled: visible,
+            child: PresenceScope(
+              child: ConversationTile(conversation: conversation),
+            ),
           ),
         ),
       ),
@@ -176,14 +190,89 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('liste : rien pour une personne absente ou inconnue', (
+    testWidgets('liste : en ligne, le texte accompagne le point', (
+      tester,
+    ) async {
+      serve({'conv-1': _online()});
+      await tester.pumpWidget(list());
+      await tester.pump();
+
+      expect(find.text('En ligne'), findsOneWidget);
+      expect(find.byType(DonyPresenceDot), findsOneWidget);
+    });
+
+    testWidgets('liste : temps passé pour une personne absente, sans point', (
       tester,
     ) async {
       serve({'conv-1': _away(const Duration(hours: 2)), 'autre': _online()});
       await tester.pumpWidget(list());
       await tester.pump();
 
+      expect(find.text('Actif il y a 2 h'), findsOneWidget);
       expect(find.byType(DonyPresenceDot), findsNothing);
+    });
+
+    testWidgets('liste, anglais', (tester) async {
+      useEnglish();
+      serve({'conv-1': _away(const Duration(hours: 2))});
+      await tester.pumpWidget(list());
+      await tester.pump();
+
+      expect(find.text('Active 2 h ago'), findsOneWidget);
+    });
+
+    testWidgets('liste : rien pour une présence inconnue', (tester) async {
+      serve({'autre': _online()});
+      await tester.pumpWidget(list());
+      await tester.pump();
+
+      expect(find.byKey(const Key('conversation-tile-presence')), findsNothing);
+    });
+
+    testWidgets('liste : la ligne ne bouge pas quand la présence arrive', (
+      tester,
+    ) async {
+      serve({'conv-1': _away(const Duration(days: 45))});
+      await tester.pumpWidget(list());
+      final tile = tester.getSize(find.byType(ConversationTile));
+      final name = tester.getTopLeft(find.text('Awa D.'));
+
+      await tester.pump();
+
+      expect(find.text("Actif il y a plus d'un mois"), findsOneWidget);
+      expect(tester.getSize(find.byType(ConversationTile)), tile);
+      expect(tester.getTopLeft(find.text('Awa D.')), name);
+    });
+
+    testWidgets('liste, 360 dp : présence entière à côté d’un nom long, et '
+        'aucun débordement en grand texte', (tester) async {
+      await loadAppFonts();
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      serve({'conv-1': _away(const Duration(days: 45))});
+      final conversation = ConversationModel(
+        id: 'conv-1',
+        bidId: 'bid-1',
+        firestoreConversationId: 'conv_bid-1',
+        lastMessageAt: DateTime(2026, 11, 3, 9, 30),
+        otherParticipant: const ParticipantModel(
+          id: 'uid-1',
+          name: 'Marie-Antoinette Coulibaly',
+        ),
+      );
+
+      await tester.pumpWidget(list(conversation: conversation));
+      await tester.pump();
+      final presence = tester.renderObject<RenderParagraph>(
+        find.text("Actif il y a plus d'un mois"),
+      );
+      expect(presence.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(list(conversation: conversation, textScale: 2));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('onglet masqué : aucune lecture, reprise à l’affichage', (
