@@ -10346,6 +10346,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get presenceOnline => 'Online';
+
+  @override
+  String presenceMinutesAgo(int minutes) {
+    return 'Active $minutes min ago';
+  }
+
+  @override
+  String presenceHoursAgo(int hours) {
+    return 'Active $hours h ago';
+  }
+
+  @override
   String get chatLocationMessageLabel => 'Shared location';
 
   @override
@@ -16520,7 +16533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyShowLastSeenSubtitle =>
-      'To the day on your public profile, so people reaching out know you are active.';
+      'People you chat with can see when you are online and how long ago you left. Your public profile only shows the day.';
 
   @override
   String receptionsPromptTitle(int count) {

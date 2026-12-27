@@ -34,6 +34,7 @@ import 'package:dony/features/messaging/bloc/chat/chat_state.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_event.dart';
 import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
+import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/data/chat_draft_store.dart';
 import 'package:dony/features/messaging/data/chat_message_validator.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
@@ -43,6 +44,7 @@ import 'package:dony/features/messaging/presentation/chat_embed.dart';
 import 'package:dony/features/messaging/presentation/chat_labels.dart';
 import 'package:dony/features/messaging/presentation/chat_photo_viewer_screen.dart';
 import 'package:dony/features/messaging/presentation/chat_thread_merge.dart';
+import 'package:dony/features/messaging/presentation/presence_labels.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_bid_decision_bar.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_deal_body.dart';
 import 'package:dony/features/messaging/presentation/widgets/chat_deal_menu.dart';
@@ -1042,25 +1044,36 @@ class _ChatScreenState extends State<ChatScreen> {
       // Avatar + nom : ouvrent le profil public du correspondant (Sentry
       // FLUTTER-5E). Inactif si son compte est supprimé (readOnly) : le
       // profil n'existe plus.
-      header: ChatParticipantHeader(
-        enabled: participant.id.isNotEmpty && !conversation.readOnly,
-        semanticsLabel: participant.gpPro
-            ? l.chatOpenGpProParticipantProfileSemantics(displayName)
-            : l.chatOpenParticipantProfileSemantics(displayName),
-        onTap: () => _navigate(
-          '/profile/public',
-          ProfilePublicArgs(userId: participant.id),
-        ),
-        child: ChatParticipantTitle(
-          name: displayName,
-          avatarName: participant.name.isNotEmpty ? participant.name : '?',
-          avatarUrl: participant.avatarUrl,
-          verified: participant.kycVerified,
-          gpPro: participant.gpPro,
-          subtitle: embed?.subtitle ?? deal?.subtitle ?? participant.role,
-          subtitleStyle: deal == null ? null : tt.bodySmall,
-          subtitleMaxLines: embed == null ? 1 : 2,
-        ),
+      // `Builder` : la présence, relue chaque minute, ne rebâtit que l'en-tête.
+      header: Builder(
+        builder: (context) {
+          final presence = context.select(
+            (ConversationPresenceCubit? c) => c?.state[conversation.id],
+          );
+          final profile = participant.gpPro
+              ? l.chatOpenGpProParticipantProfileSemantics(displayName)
+              : l.chatOpenParticipantProfileSemantics(displayName);
+          return ChatParticipantHeader(
+            enabled: participant.id.isNotEmpty && !conversation.readOnly,
+            // Ce libellé remplace ceux des enfants : il dit aussi la présence.
+            semanticsLabel: [profile, ?presenceLabel(l, presence)].join(', '),
+            onTap: () => _navigate(
+              '/profile/public',
+              ProfilePublicArgs(userId: participant.id),
+            ),
+            child: ChatParticipantTitle(
+              name: displayName,
+              avatarName: participant.name.isNotEmpty ? participant.name : '?',
+              avatarUrl: participant.avatarUrl,
+              verified: participant.kycVerified,
+              gpPro: participant.gpPro,
+              subtitle: embed?.subtitle ?? deal?.subtitle ?? participant.role,
+              subtitleStyle: deal == null ? null : tt.bodySmall,
+              subtitleMaxLines: embed == null ? 1 : 2,
+              presence: presence,
+            ),
+          );
+        },
       ),
       actions: [
         if (canCallInApp)

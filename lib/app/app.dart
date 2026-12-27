@@ -22,6 +22,7 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/core/services/error_reporting_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/storage/hive_service.dart';
+import 'package:dony/core/utils/app_visibility.dart';
 import 'package:dony/core/widgets/analytics_consent_gate.dart';
 import 'package:dony/features/activation/bloc/activation_cubit.dart';
 import 'package:dony/features/assistant/presentation/widgets/assistant_bubble_overlay.dart';
@@ -57,6 +58,7 @@ import 'package:dony/features/matching/bloc/bid_event.dart';
 import 'package:dony/features/matching/bloc/bid_state.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/trip_wizard_experiment_cubit.dart';
+import 'package:dony/features/messaging/data/presence_signal_service.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/data/fcm_token_retry.dart';
 import 'package:dony/features/notifications/data/notification_service.dart';
@@ -273,8 +275,16 @@ class _DonyAppState extends State<DonyApp> {
       }
       _inviteSession.onAuthChanged(signedIn: signedIn);
       _externalClaimSession.onAuthChanged(signedIn: signedIn);
+      getIt<PresenceSignalService>().update(signedIn: signedIn);
     });
+    // Un appel entrant peut lancer l'app sans l'afficher : l'utilisateur n'est
+    // alors pas là.
+    getIt<PresenceSignalService>().update(
+      foreground: isAppVisible(WidgetsBinding.instance.lifecycleState),
+    );
     _lifecycleListener = AppLifecycleListener(
+      onShow: () => getIt<PresenceSignalService>().update(foreground: true),
+      onHide: () => getIt<PresenceSignalService>().update(foreground: false),
       onResume: () {
         // Jeton FCM resté indisponible (FLUTTER-N1) : nouvel essai.
         getIt<FcmTokenRetry>().notifyRetryOpportunity();

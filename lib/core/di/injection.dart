@@ -234,6 +234,7 @@ import 'package:dony/features/messaging/bloc/ask_question/ask_question_cubit.dar
 import 'package:dony/features/messaging/bloc/chat/chat_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_list/conversation_list_bloc.dart';
 import 'package:dony/features/messaging/bloc/conversation_notifications/conversation_notifications_cubit.dart';
+import 'package:dony/features/messaging/bloc/conversation_presence/conversation_presence_cubit.dart';
 import 'package:dony/features/messaging/bloc/conversation_selection/conversation_selection_cubit.dart';
 import 'package:dony/features/messaging/bloc/open/conversation_open_bloc.dart';
 import 'package:dony/features/messaging/bloc/voice_playback/voice_playback_cubit.dart';
@@ -245,6 +246,8 @@ import 'package:dony/features/messaging/data/conversation_repository.dart';
 import 'package:dony/features/messaging/data/firestore_chat_repository.dart';
 import 'package:dony/features/messaging/data/message_edit_repository.dart';
 import 'package:dony/features/messaging/data/models/conversation_model.dart';
+import 'package:dony/features/messaging/data/presence_repository.dart';
+import 'package:dony/features/messaging/data/presence_signal_service.dart';
 import 'package:dony/features/messaging/data/voice_player.dart';
 import 'package:dony/features/messaging/data/voice_recorder_service.dart';
 import 'package:dony/features/notifications/bloc/announcements_inbox_bloc.dart';
@@ -1729,6 +1732,21 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Messaging
   getIt.registerLazySingleton<ConversationRepository>(
     () => ConversationRepository(getIt<ApiClient>()),
+  );
+  // Présence (« En ligne », « Actif il y a 12 min ») : le signal vit avec
+  // l'app, la lecture avec l'écran qui l'affiche.
+  getIt.registerLazySingleton<PresenceRepository>(
+    () => PresenceRepository(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<PresenceSignalService>(
+    () => PresenceSignalService(getIt<PresenceRepository>()),
+    dispose: (s) => s.dispose(),
+  );
+  getIt.registerFactoryParam<ConversationPresenceCubit, String?, void>(
+    (conversationId, _) => ConversationPresenceCubit(
+      getIt<PresenceRepository>(),
+      conversationId: conversationId,
+    ),
   );
   // Photos du chat en mémoire (FLUTTER-B4), partagées par les bulles et la
   // visionneuse.

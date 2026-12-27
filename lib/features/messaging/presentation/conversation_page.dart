@@ -6,6 +6,7 @@ import 'package:dony/features/messaging/data/models/conversation_model.dart';
 import 'package:dony/features/messaging/presentation/chat_deal.dart';
 import 'package:dony/features/messaging/presentation/chat_embed.dart';
 import 'package:dony/features/messaging/presentation/chat_screen.dart';
+import 'package:dony/features/messaging/presentation/widgets/presence_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -35,6 +36,9 @@ class ConversationPage extends StatelessWidget {
             getIt<ConversationNotificationsCubit>(param1: conversation),
       ),
     ],
-    child: ChatScreen(conversation: conversation, deal: deal, embed: embed),
+    child: PresenceScope(
+      conversationId: conversation.id,
+      child: ChatScreen(conversation: conversation, deal: deal, embed: embed),
+    ),
   );
 }

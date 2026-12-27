@@ -1,4 +1,7 @@
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/features/messaging/data/models/conversation_presence.dart';
+import 'package:dony/features/messaging/presentation/presence_labels.dart';
+import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// En-tête touchable d'une discussion : ouvre le profil de l'interlocuteur.
@@ -50,6 +53,7 @@ class ChatParticipantTitle extends StatelessWidget {
     this.gpPro = false,
     this.subtitleStyle,
     this.subtitleMaxLines = 1,
+    this.presence,
   });
 
   final String name;
@@ -66,6 +70,10 @@ class ChatParticipantTitle extends StatelessWidget {
 
   /// Une barre du haut n'a de place que pour une ligne.
   final int subtitleMaxLines;
+
+  /// Présence de l'interlocuteur, devant [subtitle] : si la place manque, c'est
+  /// lui qui est coupé.
+  final ConversationPresence? presence;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +120,38 @@ class ChatParticipantTitle extends StatelessWidget {
                   ],
                 ],
               ),
-              if (subtitle.isNotEmpty)
+              if (presenceLabel(context.l10n, presence) case final label?)
+                Text.rich(
+                  key: const Key('chat-participant-subtitle'),
+                  TextSpan(
+                    children: [
+                      if (presence!.online)
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: EdgeInsets.only(right: 5),
+                            child: DonyPresenceDot(size: 7),
+                          ),
+                        ),
+                      TextSpan(
+                        text: label,
+                        style: TextStyle(
+                          color: presence!.online ? cs.success : null,
+                          fontWeight: presence!.online
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                      ),
+                      if (subtitle.isNotEmpty) TextSpan(text: ' · $subtitle'),
+                    ],
+                  ),
+                  style: (subtitleStyle ?? tt.bodySmall)?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                  maxLines: subtitleMaxLines,
+                  overflow: TextOverflow.ellipsis,
+                )
+              else if (subtitle.isNotEmpty)
                 Text(
                   subtitle,
                   key: const Key('chat-participant-subtitle'),
