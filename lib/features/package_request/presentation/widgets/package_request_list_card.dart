@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/currency/converted_price.dart';
 import 'package:dony/core/design/design_system.dart';
-import 'package:dony/core/pricing/commission_pricing.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/owner_views_label.dart';
@@ -537,32 +536,6 @@ class _RouteMeta extends StatelessWidget {
 
 // ── Budget ───────────────────────────────────────────────────────────────────
 
-/// Montant à afficher pour une demande et son libellé, `null` sans budget.
-///
-/// Vue par un voyageur, elle montre ce qu'il TOUCHE, le net (targetPriceEur),
-/// frais de service Yadony exclus (payés par l'expéditeur). Repli : net déduit
-/// du brut par la grille ; à défaut (brut sous le minimum de frais), le brut
-/// sous l'ancien libellé « Budget ». Jamais net et brut ensemble : ça
-/// révélerait le taux de commission par soustraction. [ownRequest] :
-/// l'expéditeur lui-même voit le budget qu'il paie (brut).
-({String label, double amount, bool isNet})? requestBudget(
-  AppLocalizations l,
-  PackageRequestSearchItem item, {
-  bool ownRequest = false,
-}) {
-  final gross = item.grossPriceEur;
-  final net = ownRequest
-      ? null
-      : item.targetPriceEur ?? _netFromGross(gross, item.currency);
-  final amount = net ?? gross ?? item.targetPriceEur;
-  if (amount == null) return null;
-  return (
-    label: net != null ? l.requestCardTravelerReceives : l.requestPublicBudget,
-    amount: amount,
-    isNet: net != null,
-  );
-}
-
 class _Budget extends StatelessWidget {
   const _Budget({
     required this.item,
@@ -663,17 +636,6 @@ class _Budget extends StatelessWidget {
         suffix: '',
       ),
     ];
-  }
-}
-
-/// Net du voyageur contenu dans [gross], `null` sans brut ou quand le brut ne
-/// couvre pas le minimum de frais de la grille.
-double? _netFromGross(double? gross, String? currency) {
-  if (gross == null) return null;
-  try {
-    return netForSenderGross(gross, currency);
-  } on Object {
-    return null;
   }
 }
 

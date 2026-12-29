@@ -45952,6 +45952,12 @@ abstract class AppLocalizations {
   /// **'Autres voyageurs'**
   String get homeRouteOtherTravelers;
 
+  /// No description provided for @homeRouteRatingSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note {rating} sur 5'**
+  String homeRouteRatingSemantics(String rating);
+
   /// No description provided for @composerQuickHintTrips.
   ///
   /// In fr, this message translates to:

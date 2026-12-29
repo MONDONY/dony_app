@@ -69,13 +69,16 @@ PackageRequestSearchItem _parcel(
   double? gross,
   int reviews = 6,
   String category = 'Vêtements',
+  double weightKg = 4,
+  String currency = 'EUR',
 }) => PackageRequestSearchItem(
   id: 'parcel-$i',
   departureCity: 'Paris',
   arrivalCity: 'Abidjan',
   desiredDate: dated ? DateTime(2027, 1, 2 + i) : null,
   dateToleranceDays: 0,
-  weightKg: 4,
+  weightKg: weightKg,
+  currency: currency,
   parcelSize: ParcelSize.small,
   categories: [category],
   targetPriceEur: net,
@@ -181,6 +184,30 @@ int _lineCount(WidgetTester tester, String text) {
   return paragraph
       .getBoxesForSelection(
         TextSelection(baseOffset: 0, extentOffset: text.length),
+      )
+      .map((box) => box.top.round())
+      .toSet()
+      .length;
+}
+
+/// Tous les textes des lignes de la section, tels qu'ils sont peints.
+Iterable<RenderParagraph> _rowParagraphs(WidgetTester tester) =>
+    tester.renderObjectList<RenderParagraph>(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is HomeRouteTripRow || w is HomeRouteParcelRow,
+        ),
+        matching: find.byType(RichText),
+      ),
+    );
+
+/// Nombre de lignes occupées par [part] dans [paragraph] : 2 pour un mot coupé
+/// en son milieu.
+int _partLineCount(RenderParagraph paragraph, String part) {
+  final start = paragraph.text.toPlainText().indexOf(part);
+  return paragraph
+      .getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: start + part.length),
       )
       .map((box) => box.top.round())
       .toSet()
@@ -370,6 +397,7 @@ void main() {
       expect(node.label, contains('Awa K.'));
       expect(node.label, contains('1 valise 23 kg'));
       expect(node.label, contains('/kg'));
+      expect(node.label, contains('Note 4,9 sur 5, 31 trajets'));
       expect(node.childrenCount, 0);
 
       node.owner!.performAction(node.id, SemanticsAction.tap);
@@ -501,6 +529,7 @@ void main() {
       expect(node.label, contains('Aïcha B.'));
       expect(node.label, contains('4 kg · Vêtements'));
       expect(node.label, contains('Vous recevez 40'));
+      expect(node.label, contains('Note 4,8 sur 5, 6 avis'));
       handle.dispose();
     });
 
@@ -512,9 +541,14 @@ void main() {
     });
 
     testWidgets('expéditeur sans avis : pas de note de 0', (tester) async {
+      final handle = tester.ensureSemantics();
       await _pump(tester, _parcels([_parcel(0, reviews: 0)]));
 
       expect(find.text('- · 0 avis'), findsOneWidget);
+      final node = tester.getSemantics(find.byType(HomeRouteParcelRow));
+      expect(node.label, contains('0 avis'));
+      expect(node.label, isNot(contains('Note')));
+      handle.dispose();
     });
 
     testWidgets('contenu long : entier, sur deux lignes', (tester) async {
@@ -633,6 +667,187 @@ void main() {
         expect(paragraph.didExceedMaxLines, isFalse);
       });
     }
+  });
+
+  group('lignes lisibles à 360 dp, prix en F CFA', () {
+    AnnouncementModel cfa(int i, {String from = 'Paris'}) => _trip(
+      i,
+      from: from,
+      to: 'Ouagadougou',
+      name: 'Marie-Antoinette K.',
+      price: 6500,
+      currency: 'XOF',
+    );
+    final states = {
+      'départs': HomeRouteState(
+        status: HomeRouteStatus.ready,
+        route: _parisAbidjan,
+        trips: [cfa(0), cfa(1)],
+        total: 2,
+      ),
+      'alternatives': HomeRouteState(
+        status: HomeRouteStatus.ready,
+        route: _lyonBamako,
+        alternatives: [
+          cfa(0),
+          cfa(1, from: 'Saint-Denis'),
+        ],
+      ),
+      'colis': _parcels([
+        _parcel(
+          0,
+          weightKg: 2,
+          category: 'Documents & administratif',
+          net: 26500,
+          currency: 'XOF',
+        ),
+        _parcel(
+          1,
+          weightKg: 8,
+          category: 'Cosmétiques',
+          net: 26500,
+          currency: 'XOF',
+        ),
+        _parcel(2, dated: false),
+      ]),
+    };
+
+    for (final locale in [AppL10n.fr, AppL10n.en]) {
+      for (final scale in [1.0, 1.3]) {
+        for (final MapEntry(key: name, value: state) in states.entries) {
+          testWidgets('$name, ${locale.languageCode}, ${scale * 100} %', (
+            tester,
+          ) async {
+            await _pump(
+              tester,
+              state,
+              locale: locale,
+              size: const Size(360, 800),
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            final paragraphs = _rowParagraphs(tester).toList();
+            for (final p in paragraphs) {
+              final text = p.text.toPlainText();
+              expect(p.didExceedMaxLines, isFalse, reason: text);
+              for (final word in text.split(' ')) {
+                expect(_partLineCount(p, word), 1, reason: '$word ($text)');
+              }
+            }
+            final single = paragraphs.where((p) {
+              final text = p.text.toPlainText();
+              return text.contains('CFA') || text.startsWith('4.');
+            }).toList();
+            expect(
+              single,
+              hasLength(state.mode.isTrips ? 4 : 5),
+              reason: 'une note par ligne, un prix par ligne chiffrée',
+            );
+            for (final p in single) {
+              final text = p.text.toPlainText();
+              expect(_partLineCount(p, text), 1, reason: text);
+            }
+            // Le prix passe sous le chevron sans le toucher.
+            for (final price
+                in find.textContaining('CFA').evaluate().toList()) {
+              final rect = tester.getRect(find.byWidget(price.widget));
+              for (final icon
+                  in find
+                      .byWidgetPredicate(
+                        (w) => w is DonyIcon && w.name == 'chevron-right',
+                      )
+                      .evaluate()) {
+                final chevron = tester.getRect(find.byWidget(icon.widget));
+                expect(rect.overlaps(chevron), isFalse);
+              }
+            }
+            // « Vous recevez » et son montant sur la même ligne.
+            final caption = locale == AppL10n.fr
+                ? 'Vous recevez'
+                : 'You receive';
+            for (final row in find.byType(HomeRouteParcelRow).evaluate()) {
+              final label = find.descendant(
+                of: find.byWidget(row.widget),
+                matching: find.text(caption),
+              );
+              if (label.evaluate().isEmpty) continue;
+              final amount = find.descendant(
+                of: find.byWidget(row.widget),
+                matching: find.textContaining('CFA'),
+              );
+              expect(
+                tester.getCenter(label).dy,
+                closeTo(tester.getCenter(amount).dy, 1),
+              );
+            }
+          });
+        }
+      }
+    }
+  });
+
+  group('place du prix', () {
+    /// Bord gauche du prix, comparé à celui du nom.
+    Future<(Rect, Rect, Rect)> rects(
+      WidgetTester tester, {
+      required double width,
+      double textScale = 1,
+    }) async {
+      await _pump(
+        tester,
+        _trips(1),
+        size: Size(width, 800),
+        textScale: textScale,
+      );
+      return (
+        tester.getRect(find.text('Awa K.')),
+        tester.getRect(find.text('4.9 · 31 trajets')),
+        tester.getRect(find.textContaining('/kg')),
+      );
+    }
+
+    testWidgets('390 dp : à droite du texte', (tester) async {
+      final (name, _, price) = await rects(tester, width: 390);
+      expect(price.left, greaterThan(name.right));
+    });
+
+    testWidgets('390 dp, texte à 130 % : sous la note, à gauche', (
+      tester,
+    ) async {
+      final (name, rating, price) = await rects(
+        tester,
+        width: 390,
+        textScale: 1.3,
+      );
+      expect(price.left, name.left);
+      expect(price.top, greaterThanOrEqualTo(rating.bottom));
+    });
+
+    testWidgets('360 dp : sous la note, à gauche', (tester) async {
+      final (name, rating, price) = await rects(tester, width: 360);
+      expect(price.left, name.left);
+      expect(price.top, greaterThanOrEqualTo(rating.bottom));
+    });
+
+    testWidgets('le squelette a la hauteur de la ligne', (tester) async {
+      for (final width in [360.0, 390.0]) {
+        await _pump(tester, _trips(1), size: Size(width, 800));
+        final row = tester.getSize(find.byType(HomeRouteTripRow)).height;
+        await _pump(
+          tester,
+          const HomeRouteState(
+            status: HomeRouteStatus.loading,
+            route: _parisAbidjan,
+          ),
+          size: Size(width, 800),
+        );
+        final skeleton = tester
+            .getSize(find.byType(HomeRouteRowSkeleton).first)
+            .height;
+        expect(skeleton, closeTo(row, 2), reason: '$width dp');
+      }
+    });
   });
 
   testWidgets('thème sombre : chaque état sans exception', (tester) async {

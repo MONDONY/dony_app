@@ -9841,6 +9841,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'homeRouteOriginRequest': (l) => l.homeRouteOriginRequest,
   'homeRouteOriginAlert': (l) => l.homeRouteOriginAlert,
   'homeRouteOtherTravelers': (l) => l.homeRouteOtherTravelers,
+  'homeRouteRatingSemantics': (l) =>
+      l.homeRouteRatingSemantics(placeholderMarker('rating')),
   'composerQuickHintTrips': (l) => l.composerQuickHintTrips,
   'composerQuickHintParcels': (l) => l.composerQuickHintParcels,
   'composerQuickTravelers': (l) => l.composerQuickTravelers,
@@ -12322,6 +12324,7 @@ const textParameters = <String, List<String>>{
   'homeHubSeriesSheetTitle': ['name'],
   'homeRouteSourceTrip': ['date'],
   'homeRouteAlsoTo': ['city'],
+  'homeRouteRatingSemantics': ['rating'],
   'composerQuickTrack': ['number'],
   'composerQuickNoResult': ['query'],
   'ratingQueueQuestion': ['name'],

@@ -28916,6 +28916,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeRouteOtherTravelers => 'Autres voyageurs';
 
   @override
+  String homeRouteRatingSemantics(String rating) {
+    return 'Note $rating sur 5';
+  }
+
+  @override
   String get composerQuickHintTrips => 'Ville, voyageur ou n° de colis';
 
   @override

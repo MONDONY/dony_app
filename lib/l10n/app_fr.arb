@@ -26501,6 +26501,14 @@
   "homeRouteOriginRequest": "Demande de colis",
   "homeRouteOriginAlert": "Alerte",
   "homeRouteOtherTravelers": "Autres voyageurs",
+  "homeRouteRatingSemantics": "Note {rating} sur 5",
+  "@homeRouteRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
   "composerQuickHintTrips": "Ville, voyageur ou n° de colis",
   "composerQuickHintParcels": "Ville, expéditeur ou n° de colis",
   "composerQuickTravelers": "Voyageurs",

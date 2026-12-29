@@ -14288,6 +14288,14 @@
   "homeRouteOriginRequest": "Parcel request",
   "homeRouteOriginAlert": "Route alert",
   "homeRouteOtherTravelers": "Other travelers",
+  "homeRouteRatingSemantics": "Rated {rating} out of 5",
+  "@homeRouteRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
   "composerQuickHintTrips": "City, traveler or parcel number",
   "composerQuickHintParcels": "City, sender or parcel number",
   "composerQuickTravelers": "Travelers",

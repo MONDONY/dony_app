@@ -1,3 +1,5 @@
+import 'package:dony/core/pricing/commission_pricing.dart';
+import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/models/price_display.dart';
@@ -110,3 +112,40 @@ String shortDayMonthYear(AppLocalizations l, DateTime date) =>
 String shortDayMonth(AppLocalizations l, DateTime date) => l.localeName == 'fr'
     ? '${date.day}/${date.month}'
     : DateFormat.Md(l.localeName).format(date);
+
+/// Montant à afficher pour une demande et son libellé, `null` sans budget.
+///
+/// Vue par un voyageur, elle montre ce qu'il TOUCHE, le net (targetPriceEur),
+/// frais de service Yadony exclus (payés par l'expéditeur). Repli : net déduit
+/// du brut par la grille ; à défaut (brut sous le minimum de frais), le brut
+/// sous l'ancien libellé « Budget ». Jamais net et brut ensemble : ça
+/// révélerait le taux de commission par soustraction. [ownRequest] :
+/// l'expéditeur lui-même voit le budget qu'il paie (brut).
+({String label, double amount, bool isNet})? requestBudget(
+  AppLocalizations l,
+  PackageRequestSearchItem item, {
+  bool ownRequest = false,
+}) {
+  final gross = item.grossPriceEur;
+  final net = ownRequest
+      ? null
+      : item.targetPriceEur ?? _netFromGross(gross, item.currency);
+  final amount = net ?? gross ?? item.targetPriceEur;
+  if (amount == null) return null;
+  return (
+    label: net != null ? l.requestCardTravelerReceives : l.requestPublicBudget,
+    amount: amount,
+    isNet: net != null,
+  );
+}
+
+/// Net du voyageur contenu dans [gross], `null` sans brut ou quand le brut ne
+/// couvre pas le minimum de frais de la grille.
+double? _netFromGross(double? gross, String? currency) {
+  if (gross == null) return null;
+  try {
+    return netForSenderGross(gross, currency);
+  } on Object {
+    return null;
+  }
+}
