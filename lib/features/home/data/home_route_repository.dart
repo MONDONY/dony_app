@@ -1,3 +1,4 @@
+import 'package:dony/core/services/app_log.dart';
 import 'package:dony/features/corridor_alerts/data/corridor_alert_repository.dart';
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
@@ -36,12 +37,23 @@ class HomeRouteRepository {
   static const _maxKnown = 5;
 
   /// La première route trouvée ; les sources suivantes ne sont pas appelées.
-  Future<HomeRoute?> primary(SearchMode mode, {required bool signedIn}) async {
+  ///
+  /// `failed` : une des sources consultées n'a pas pu être lue. La réponse,
+  /// route ou `null`, n'est alors pas sûre.
+  Future<({HomeRoute? route, bool failed})> primary(
+    SearchMode mode, {
+    required bool signedIn,
+  }) async {
+    var failed = false;
     for (final source in _sources(mode, signedIn: signedIn)) {
       final routes = await _safe(source);
-      if (routes.isNotEmpty) return routes.first;
+      if (routes == null) {
+        failed = true;
+      } else if (routes.isNotEmpty) {
+        return (route: routes.first, failed: failed);
+      }
     }
-    return null;
+    return (route: null, failed: failed);
   }
 
   /// Les routes connues, dans l'ordre des sources, 5 au plus. Une route venue
@@ -54,7 +66,7 @@ class HomeRouteRepository {
       _sources(mode, signedIn: signedIn).map(_safe),
     );
     final unique = <HomeRoute>[];
-    for (final route in found.expand((routes) => routes)) {
+    for (final route in found.expand((routes) => routes ?? <HomeRoute>[])) {
       if (unique.any(
         (r) => r.sameCorridor(route.departureCity, route.arrivalCity),
       )) {
@@ -74,16 +86,17 @@ class HomeRouteRepository {
     ),
   );
 
-  /// Une alerte active et non expirée couvre-t-elle déjà cette route ? Faux si
-  /// les alertes ne peuvent pas être lues.
-  Future<bool> hasActiveAlert(SearchMode mode, HomeRoute route) async {
+  /// Une alerte active et non expirée couvre-t-elle déjà cette route ? `null`
+  /// si les alertes ne peuvent pas être lues.
+  Future<bool?> hasActiveAlert(SearchMode mode, HomeRoute route) async {
     try {
       final alerts = await _activeAlerts(mode);
       return alerts.any(
         (a) => route.sameCorridor(a.departureCity, a.arrivalCity),
       );
-    } catch (_) {
-      return false;
+    } catch (e) {
+      _logFailure('home.route_alert_unreadable', e);
+      return null;
     }
   }
 
@@ -97,13 +110,20 @@ class HomeRouteRepository {
         : [_fromTrips, recent, alert];
   }
 
-  static Future<List<HomeRoute>> _safe(_Source source) async {
+  /// `null` si la source ne peut pas être lue.
+  static Future<List<HomeRoute>?> _safe(_Source source) async {
     try {
       return await source();
-    } catch (_) {
-      return const [];
+    } catch (e) {
+      _logFailure('home.route_source_unreadable', e);
+      return null;
     }
   }
+
+  /// Le type de l'erreur seulement : son message peut porter une ville ou un
+  /// identifiant.
+  static void _logFailure(String message, Object error) =>
+      AppLog.warn(message, data: {'error': '${error.runtimeType}'});
 
   /// Les personnes ouvertes et les recherches à une seule ville ne font pas
   /// une route.

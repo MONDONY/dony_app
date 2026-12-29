@@ -118,6 +118,14 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   /// jetée.
   int _request = 0;
 
+  /// Une fois lu vrai, le drapeau n'est plus relu : un SDK lent ne doit pas
+  /// cacher une section affichée.
+  bool _flagOn = false;
+
+  /// Chargement pendant lequel [alertCreated] a été appelé : sa lecture des
+  /// alertes peut dater d'avant la création.
+  int? _alertCreatedDuring;
+
   Future<void> load(SearchMode mode, {required String? userId}) async {
     final request = ++_request;
     final accountChanged = userId != _userId;
@@ -127,30 +135,38 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
     // Rien d'un autre mode ou d'un autre compte ne doit rester à l'écran.
     if (accountChanged || state.mode != mode) _hide(request);
 
-    final route = _findRoute(mode, userId);
-    final on = await _flags.enabled(
-      kHomeRouteFlag,
-      onLate: (on) {
-        if (on) unawaited(_showFound(request, route));
-      },
-    );
-    if (!on) return _hide(request);
-    await _showFound(request, route);
+    if (!_flagOn) {
+      final on = await _flags.enabled(
+        kHomeRouteFlag,
+        onLate: (on) {
+          if (!on || _stale(request)) return;
+          _flagOn = true;
+          unawaited(_showFound(request, mode, userId));
+        },
+      );
+      if (_stale(request)) return;
+      if (!on) return _hide(request);
+      _flagOn = true;
+    }
+    await _showFound(request, mode, userId);
   }
 
   /// Route choisie par la personne, pour le mode du dernier [load].
   Future<void> choose(HomeRoute route) async {
-    final request = ++_request;
-    if (_mode.isTrips) {
+    final mode = _mode;
+    // Tant que le drapeau n'est pas vrai, le choix est seulement retenu et le
+    // chargement en cours reste valable.
+    final request = _flagOn ? ++_request : null;
+    if (mode.isTrips) {
       try {
-        await _routes.remember(_mode, route);
+        await _routes.remember(mode, route);
       } catch (_) {
         // La mémorisation ne doit pas empêcher d'afficher la route choisie.
       }
     } else {
       _chosenParcels = route;
     }
-    if (_stale(request)) return;
+    if (request == null || _stale(request)) return;
     await _show(request, route);
   }
 
@@ -167,6 +183,7 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   /// Une alerte vient d'être créée sur la route affichée.
   void alertCreated() {
     if (isClosed || state.status != HomeRouteStatus.ready) return;
+    _alertCreatedDuring = _request;
     emit(state.copyWith(alertActive: true));
   }
 
@@ -178,19 +195,28 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
     if (state != hidden) emit(hidden);
   }
 
-  Future<HomeRoute?> _findRoute(SearchMode mode, String? userId) async {
-    if (mode.isParcels && _chosenParcels != null) return _chosenParcels;
+  Future<({HomeRoute? route, bool failed})> _findRoute(
+    SearchMode mode,
+    String? userId,
+  ) async {
+    if (mode.isParcels && _chosenParcels != null) {
+      return (route: _chosenParcels, failed: false);
+    }
     try {
       return await _routes.primary(mode, signedIn: userId != null);
     } catch (_) {
-      return null;
+      return (route: null, failed: true);
     }
   }
 
-  Future<void> _showFound(int request, Future<HomeRoute?> found) async {
-    final route = await found;
-    if (route == null) return _hide(request);
+  Future<void> _showFound(int request, SearchMode mode, String? userId) async {
+    final found = await _findRoute(mode, userId);
     if (_stale(request)) return;
+    // Une route mal lue ne remplace ni ne cache une section affichée (un autre
+    // mode ou un autre compte l'a déjà cachée dans `load`).
+    if (found.failed && state.status == HomeRouteStatus.ready) return;
+    final route = found.route;
+    if (route == null) return _hide(request);
     await _show(request, route);
   }
 
@@ -213,11 +239,19 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
       );
     }
     try {
-      final loaded = mode.isTrips
+      final (loaded, alert) = mode.isTrips
           ? await _loadTrips(route, _userId)
           : await _loadParcels(route, _userId);
       if (_stale(request)) return;
-      emit(loaded.copyWith(expanded: state.expanded));
+      emit(
+        loaded.copyWith(
+          expanded: state.expanded,
+          // Sans lecture réussie, la valeur connue de la même route reste.
+          alertActive:
+              _alertCreatedDuring == request ||
+              (alert ?? (keep && state.alertActive)),
+        ),
+      );
     } catch (_) {
       if (!keep) _hide(request);
     }
@@ -230,7 +264,10 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
 
   /// Trié par date, le serveur rend une annonce par départ (le tri par score
   /// regroupe par voyageur).
-  Future<HomeRouteState> _loadTrips(HomeRoute route, String? userId) async {
+  Future<(HomeRouteState, bool?)> _loadTrips(
+    HomeRoute route,
+    String? userId,
+  ) async {
     final page = await _announcements.searchAnnouncementsPage(
       departureCity: route.departureCity,
       arrivalCity: route.arrivalCity,
@@ -242,36 +279,40 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
     final alternatives = empty
         ? _alternatives(route, userId)
         : Future.value(const <AnnouncementModel>[]);
-    final alert = _alertActive(SearchMode.trips, route, userId, empty: empty);
-    return HomeRouteState(
+    final alert = _readAlert(SearchMode.trips, route, userId, empty: empty);
+    final loaded = HomeRouteState(
       status: HomeRouteStatus.ready,
       route: route,
       trips: trips,
       total: _total(page.totalElements, page.content.length, trips.length),
       alternatives: await alternatives,
-      alertActive: await alert,
     );
+    return (loaded, await alert);
   }
 
-  Future<HomeRouteState> _loadParcels(HomeRoute route, String? userId) async {
+  Future<(HomeRouteState, bool?)> _loadParcels(
+    HomeRoute route,
+    String? userId,
+  ) async {
     final page = await _requests.search(
       departure: route.departureCity,
       arrival: route.arrivalCity,
     );
     final parcels = page.content.where((p) => p.sender.id != userId).toList();
-    return HomeRouteState(
+    final loaded = HomeRouteState(
       mode: SearchMode.parcels,
       status: HomeRouteStatus.ready,
       route: route,
       parcels: parcels,
       total: _total(page.totalElements, page.content.length, parcels.length),
-      alertActive: await _alertActive(
-        SearchMode.parcels,
-        route,
-        userId,
-        empty: parcels.isEmpty,
-      ),
     );
+    final alert = await _readAlert(
+      SearchMode.parcels,
+      route,
+      userId,
+      empty: parcels.isEmpty,
+    );
+    return (loaded, alert);
   }
 
   /// Total du serveur moins les siens retirés de la page, jamais inférieur au
@@ -279,13 +320,16 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   static int _total(int server, int received, int kept) =>
       max(server - (received - kept), kept);
 
-  Future<bool> _alertActive(
+  /// `null` quand les alertes ne sont pas lues (section remplie, visiteur) ou
+  /// illisibles.
+  Future<bool?> _readAlert(
     SearchMode mode,
     HomeRoute route,
     String? userId, {
     required bool empty,
-  }) async =>
-      empty && userId != null && await _routes.hasActiveAlert(mode, route);
+  }) async => empty && userId != null
+      ? await _routes.hasActiveAlert(mode, route)
+      : null;
 
   Future<List<AnnouncementModel>> _alternatives(
     HomeRoute route,

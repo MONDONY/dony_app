@@ -86,6 +86,11 @@ PackageRequestSearchPage _parcels(
   size: 20,
 );
 
+typedef _Found = ({HomeRoute? route, bool failed});
+
+_Found _found(HomeRoute? route, {bool failed = false}) =>
+    (route: route, failed: failed);
+
 void main() {
   final now = DateTime(2026, 12, 29, 15, 30);
   final today = DateTime(2026, 12, 29);
@@ -144,7 +149,7 @@ void main() {
     });
     when(
       () => routes.primary(any(), signedIn: any(named: 'signedIn')),
-    ).thenAnswer((_) async => _route);
+    ).thenAnswer((_) async => _found(_route));
     when(() => routes.remember(any(), any())).thenAnswer((_) async {});
     when(
       () => routes.hasActiveAlert(any(), any()),
@@ -318,7 +323,7 @@ void main() {
   test('aucune route : hidden', () async {
     when(
       () => routes.primary(any(), signedIn: any(named: 'signedIn')),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => _found(null));
 
     await trips();
 
@@ -381,7 +386,7 @@ void main() {
 
   test('changer de mode ne laisse pas l\'ancienne liste affichée', () async {
     await trips();
-    final pending = Completer<HomeRoute?>();
+    final pending = Completer<_Found>();
     when(
       () => routes.primary(any(), signedIn: any(named: 'signedIn')),
     ).thenAnswer((_) => pending.future);
@@ -391,7 +396,7 @@ void main() {
     expect(sut.state.mode, SearchMode.parcels);
     expect(sut.state.status, HomeRouteStatus.hidden);
     expect(sut.state.trips, isEmpty);
-    pending.complete(_route);
+    pending.complete(_found(_route));
     await next;
   });
 
@@ -507,6 +512,275 @@ void main() {
 
     expect(sut.state.expanded, isTrue);
     expect(sut.state.alertActive, isTrue);
+  });
+
+  group('route illisible au rechargement', () {
+    void stubRoute(HomeRoute? route, {bool failed = false}) => when(
+      () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) async => _found(route, failed: failed));
+
+    Future<void> keepsDisplay(
+      Future<void> Function() load, {
+      required HomeRoute shown,
+      required HomeRoute? fallback,
+    }) async {
+      stubRoute(shown);
+      await load();
+      sut.expand();
+      final before = sut.state;
+      final seen = <HomeRouteState>[];
+      final sub = sut.stream.listen(seen.add);
+      stubRoute(fallback, failed: true);
+
+      await load();
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(seen, isEmpty);
+      expect(sut.state, before);
+    }
+
+    test('trajets, route venue d\'une demande : affichage gardé', () async {
+      await keepsDisplay(trips, shown: _other, fallback: null);
+      expect(sut.state.trips, isNotEmpty);
+    });
+
+    test('colis, route venue d\'un trajet, recherche récente présente : pas '
+        'de bascule', () async {
+      final fromTrip = HomeRoute(
+        departureCity: 'Paris',
+        arrivalCity: 'Bamako',
+        source: HomeRouteSource.trip,
+        departureDate: DateTime(2027, 1, 5),
+      );
+
+      await keepsDisplay(parcels, shown: fromTrip, fallback: _route);
+
+      expect(sut.state.route, fromTrip);
+    });
+
+    test('première lecture : la route trouvée malgré un échec sert', () async {
+      stubRoute(_route, failed: true);
+
+      await trips();
+
+      expect(sut.state.status, HomeRouteStatus.ready);
+      expect(sut.state.route, _route);
+    });
+
+    test('première lecture en échec sans route : hidden', () async {
+      stubRoute(null, failed: true);
+
+      await trips();
+
+      expect(sut.state.status, HomeRouteStatus.hidden);
+    });
+  });
+
+  group('drapeau', () {
+    void stubFlag(Future<bool> Function() answer) =>
+        when(
+          () => flags.enabled(any(), onLate: any(named: 'onLate')),
+        ).thenAnswer((inv) {
+          late_ = inv.namedArguments[#onLate] as void Function(bool)?;
+          return answer();
+        });
+
+    void verifyNoRepository() {
+      verifyZeroInteractions(routes);
+      verifyZeroInteractions(announcements);
+      verifyZeroInteractions(requests);
+    }
+
+    test('éteint : aucun appel aux dépôts', () async {
+      stubFlag(() async => false);
+
+      await trips();
+      await parcels();
+
+      verifyNoRepository();
+    });
+
+    test('une fois vrai, il n\'est plus relu', () async {
+      await trips();
+      stubFlag(() async => false);
+
+      await trips();
+
+      expect(sut.state.status, HomeRouteStatus.ready);
+      verify(
+        () => flags.enabled(any(), onLate: any(named: 'onLate')),
+      ).called(1);
+    });
+
+    test('choose avec drapeau éteint mémorise et reste hidden', () async {
+      stubFlag(() async => false);
+      await trips();
+
+      await sut.choose(_other);
+
+      expect(sut.state.status, HomeRouteStatus.hidden);
+      verify(() => routes.remember(SearchMode.trips, _other)).called(1);
+      verifyNever(
+        () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+      );
+      verifyZeroInteractions(announcements);
+    });
+
+    test('choose pendant la lecture du drapeau : la route choisie en colis '
+        's\'affiche', () async {
+      final flag = Completer<bool>();
+      stubFlag(() => flag.future);
+      final load = parcels();
+
+      await sut.choose(_other);
+      flag.complete(true);
+      await load;
+
+      expect(sut.state.status, HomeRouteStatus.ready);
+      expect(sut.state.route, _other);
+    });
+
+    for (final (change, next) in <(String, Future<void> Function())>[
+      ('de mode', () => parcels()),
+      ('de compte', () => trips(userId: 'quelqu-un')),
+    ]) {
+      test('reçu en retard après un changement $change : ignoré', () async {
+        stubFlag(() async => false);
+        await trips();
+        final first = late_!;
+        await next();
+        final current = sut.state;
+
+        first(true);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(sut.state, current);
+        verifyNoRepository();
+      });
+    }
+
+    test('close pendant sa lecture : rien n\'est chargé', () async {
+      final flag = Completer<bool>();
+      stubFlag(() => flag.future);
+      final load = trips();
+
+      await sut.close();
+      flag.complete(true);
+
+      await expectLater(load, completes);
+      verifyNoRepository();
+    });
+  });
+
+  test('close pendant la lecture de la route', () async {
+    final pending = Completer<_Found>();
+    when(
+      () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) => pending.future);
+    final load = trips();
+    await Future<void>.delayed(Duration.zero);
+
+    await sut.close();
+    pending.complete(_found(_route));
+
+    await expectLater(load, completes);
+    verifyZeroInteractions(announcements);
+  });
+
+  test('un load lancé pendant un choose l\'emporte', () async {
+    await trips();
+    final remembered = Completer<void>();
+    when(
+      () => routes.remember(any(), any()),
+    ).thenAnswer((_) => remembered.future);
+
+    final choose = sut.choose(_other);
+    await parcels();
+    remembered.complete();
+    await choose;
+
+    expect(sut.state.mode, SearchMode.parcels);
+    expect(sut.state.route, _route);
+    verifyNever(
+      () => announcements.searchAnnouncementsPage(
+        departureCity: 'Lyon',
+        arrivalCity: 'Dakar',
+        departureDateFrom: today,
+        sortBy: 'date',
+      ),
+    );
+  });
+
+  test(
+    'réponse réussie de l\'ancien compte arrivée en retard : jetée',
+    () async {
+      final pending = Completer<AnnouncementSearchPage>();
+      stubTrips(() => pending.future);
+      final first = trips();
+      await Future<void>.delayed(Duration.zero);
+      stubTrips(() async => _page([_trip('nouveau')]));
+
+      await trips(userId: 'quelqu-un');
+      pending.complete(_page([_trip('ancien')]));
+      await first;
+
+      expect(sut.state.trips.single.id, 'nouveau');
+    },
+  );
+
+  group('alerte au rechargement', () {
+    Future<void> emptyWithAlert(bool? Function() alert) async {
+      stubTrips(() async => _page(const []));
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) async => alert());
+      await trips();
+    }
+
+    test('créée pendant le rechargement : reste active', () async {
+      await emptyWithAlert(() => false);
+      final pending = Completer<AnnouncementSearchPage>();
+      stubTrips(() => pending.future);
+
+      final reload = trips();
+      await Future<void>.delayed(Duration.zero);
+      sut.alertCreated();
+      pending.complete(_page(const []));
+      await reload;
+
+      expect(sut.state.alertActive, isTrue);
+    });
+
+    test('lecture en échec : on garde la valeur connue', () async {
+      bool? read = true;
+      await emptyWithAlert(() => read);
+      read = null;
+
+      await trips();
+
+      expect(sut.state.alertActive, isTrue);
+    });
+
+    test('supprimée depuis : la lecture réussie fait foi', () async {
+      bool? read = true;
+      await emptyWithAlert(() => read);
+      read = false;
+
+      await trips();
+
+      expect(sut.state.alertActive, isFalse);
+    });
+
+    test('une autre route ne reprend pas l\'alerte', () async {
+      bool? read = true;
+      await emptyWithAlert(() => read);
+      read = null;
+
+      await sut.choose(_other);
+
+      expect(sut.state.alertActive, isFalse);
+    });
   });
 
   test('aucune émission après close', () async {

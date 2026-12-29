@@ -137,7 +137,7 @@ void main() {
     test('une recherche récente gagne, sans aucun appel réseau', () async {
       await addRecent('Paris', 'Abidjan');
 
-      final route = await sut.primary(SearchMode.trips, signedIn: true);
+      final route = (await sut.primary(SearchMode.trips, signedIn: true)).route;
 
       expect(
         route,
@@ -164,7 +164,7 @@ void main() {
         ),
       );
 
-      final route = await sut.primary(SearchMode.trips, signedIn: true);
+      final route = (await sut.primary(SearchMode.trips, signedIn: true)).route;
 
       expect(route?.arrivalCity, 'Dakar');
     });
@@ -174,9 +174,15 @@ void main() {
       stubRequests([_request('Paris', 'Douala'), _request('Paris', 'Dakar')]);
       stubAlerts(AlertDirection.senderWantsTrips, [_alert('Lyon', 'Bamako')]);
 
-      final fromRequest = await sut.primary(SearchMode.trips, signedIn: true);
+      final fromRequest = (await sut.primary(
+        SearchMode.trips,
+        signedIn: true,
+      )).route;
       stubRequests(const []);
-      final fromAlert = await sut.primary(SearchMode.trips, signedIn: true);
+      final fromAlert = (await sut.primary(
+        SearchMode.trips,
+        signedIn: true,
+      )).route;
 
       expect(fromRequest?.arrivalCity, 'Douala');
       expect(fromRequest?.source, HomeRouteSource.request);
@@ -191,7 +197,7 @@ void main() {
         _alert('Paris', 'Bamako', dateTo: DateTime(2026, 12, 29)),
       ]);
 
-      final route = await sut.primary(SearchMode.trips, signedIn: true);
+      final route = (await sut.primary(SearchMode.trips, signedIn: true)).route;
 
       expect(route?.arrivalCity, 'Bamako');
     });
@@ -206,7 +212,10 @@ void main() {
         _trip('Lyon', 'Dakar', DateTime(2026, 12, 30), status: 'CANCELLED'),
       ]);
 
-      final route = await sut.primary(SearchMode.parcels, signedIn: true);
+      final route = (await sut.primary(
+        SearchMode.parcels,
+        signedIn: true,
+      )).route;
 
       expect(
         route,
@@ -223,7 +232,10 @@ void main() {
     test('mode colis : un trajet parti aujourd\'hui compte encore', () async {
       stubTrips([_trip('Paris', 'Dakar', DateTime(2026, 12, 29))]);
 
-      final route = await sut.primary(SearchMode.parcels, signedIn: true);
+      final route = (await sut.primary(
+        SearchMode.parcels,
+        signedIn: true,
+      )).route;
 
       expect(route?.source, HomeRouteSource.trip);
     });
@@ -235,34 +247,69 @@ void main() {
         _alert('Paris', 'Dakar'),
       ]);
 
-      final route = await sut.primary(SearchMode.parcels, signedIn: true);
+      final route = (await sut.primary(
+        SearchMode.parcels,
+        signedIn: true,
+      )).route;
 
       expect(route?.arrivalCity, 'Dakar');
       expect(route?.source, HomeRouteSource.alert);
       verifyNever(() => requests.findMine());
     });
 
-    test('une source en erreur laisse la main à la suivante', () async {
+    test('une source en erreur laisse la main à la suivante, et le '
+        'dit', () async {
       when(() => requests.findMine()).thenThrow(Exception('réseau'));
       stubAlerts(AlertDirection.senderWantsTrips, [_alert('Paris', 'Dakar')]);
 
-      final route = await sut.primary(SearchMode.trips, signedIn: true);
+      final found = await sut.primary(SearchMode.trips, signedIn: true);
 
-      expect(route?.source, HomeRouteSource.alert);
+      expect(found.route?.source, HomeRouteSource.alert);
+      expect(found.failed, isTrue);
+    });
+
+    test(
+      'toutes les sources en erreur : aucune route, mais un échec',
+      () async {
+        when(() => requests.findMine()).thenThrow(Exception('réseau'));
+        when(
+          () => alerts.getMyAlerts(direction: AlertDirection.senderWantsTrips),
+        ).thenThrow(Exception('réseau'));
+
+        final found = await sut.primary(SearchMode.trips, signedIn: true);
+
+        expect(found.route, isNull);
+        expect(found.failed, isTrue);
+      },
+    );
+
+    test('une source jamais consultée ne compte pas', () async {
+      await addRecent('Paris', 'Abidjan');
+      when(() => requests.findMine()).thenThrow(Exception('réseau'));
+
+      final found = await sut.primary(SearchMode.trips, signedIn: true);
+
+      expect(found.failed, isFalse);
     });
 
     test('rien nulle part : null', () async {
-      expect(await sut.primary(SearchMode.trips, signedIn: true), isNull);
+      final found = await sut.primary(SearchMode.trips, signedIn: true);
+
+      expect(found.route, isNull);
+      expect(found.failed, isFalse);
     });
 
     test('visiteur : seulement les recherches récentes', () async {
       for (final mode in SearchMode.values) {
-        expect(await sut.primary(mode, signedIn: false), isNull);
+        expect((await sut.primary(mode, signedIn: false)).route, isNull);
         expect(await sut.known(mode, signedIn: false), isEmpty);
       }
       await addRecent('Paris', 'Dakar');
 
-      final route = await sut.primary(SearchMode.trips, signedIn: false);
+      final route = (await sut.primary(
+        SearchMode.trips,
+        signedIn: false,
+      )).route;
 
       expect(route?.source, HomeRouteSource.recent);
       verifyZeroInteractions(requests);
@@ -378,12 +425,12 @@ void main() {
       expect(await sut.hasActiveAlert(SearchMode.trips, route), isFalse);
     });
 
-    test('faux en cas d\'erreur', () async {
+    test('illisible (null) en cas d\'erreur', () async {
       when(
         () => alerts.getMyAlerts(direction: AlertDirection.senderWantsTrips),
       ).thenThrow(Exception('réseau'));
 
-      expect(await sut.hasActiveAlert(SearchMode.trips, route), isFalse);
+      expect(await sut.hasActiveAlert(SearchMode.trips, route), isNull);
     });
   });
 }
