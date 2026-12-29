@@ -598,6 +598,13 @@ class NegotiationBloc extends Bloc<NegotiationEvent, NegotiationState> {
     'currency': thread.currency,
   };
 
+  /// Propriétés d'une première offre. `nearby_trip` n'est là que si le trajet
+  /// proposé n'a qu'une ville en commun avec la demande (jamais son nom).
+  static Map<String, Object> _offerProps(NegotiationThread thread) => {
+    ..._threadProps(thread),
+    if (thread.tripCityGap != null) 'nearby_trip': true,
+  };
+
   void _log(String event, [Map<String, Object> properties = const {}]) =>
       unawaited(_analytics.logEvent(event, properties: properties));
 
@@ -672,13 +679,13 @@ class NegotiationBloc extends Bloc<NegotiationEvent, NegotiationState> {
       if (e.isFirmPrice) {
         // Mêmes identifiants que l'offre négociée : `thread_id` relie la prise
         // au fil, à son acceptation et à son paiement.
-        _log(AnalyticsEvents.firmPriceTaken, {..._threadProps(thread)});
+        _log(AnalyticsEvents.firmPriceTaken, _offerProps(thread));
       } else {
         // `context: 'start'` : c'est le voyageur qui ouvre le fil sur la
         // demande (l'ancien `sender` était trompeur). La devise est celle du
         // fil, figée à la création, plus celle active dans l'app.
         _log(AnalyticsEvents.negotiationOfferMade, {
-          ..._threadProps(thread),
+          ..._offerProps(thread),
           'amount_bracket': analyticsAmountBracket(e.proposedPriceEur),
           'context': 'start',
         });

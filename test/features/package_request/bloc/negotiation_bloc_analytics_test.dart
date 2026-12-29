@@ -17,6 +17,8 @@ NegotiationThread _fakeThread({
   NegotiationThreadStatus status = NegotiationThreadStatus.open,
   List<NegotiationMessage> messages = const [],
   LinkedTripSummary? linkedTrip,
+  String? departureCity,
+  String? arrivalCity,
 }) => NegotiationThread(
   id: id,
   packageRequestId: 'pr-1',
@@ -30,6 +32,8 @@ NegotiationThread _fakeThread({
   createdAt: DateTime(2026, 5, 10),
   messages: messages,
   linkedTrip: linkedTrip,
+  departureCity: departureCity,
+  arrivalCity: arrivalCity,
 );
 
 void main() {
@@ -126,6 +130,58 @@ void main() {
         verifyNever(
           () => backend.capture(AnalyticsEvents.firmPriceTaken, any()),
         );
+      },
+    );
+
+    test(
+      'nearby_trip : offre faite avec un trajet proche, sans ville',
+      () async {
+        when(
+          () => repo.start(
+            packageRequestId: any(named: 'packageRequestId'),
+            proposedPriceEur: any(named: 'proposedPriceEur'),
+            travelerTravelDate: any(named: 'travelerTravelDate'),
+            travelerAvailableKg: any(named: 'travelerAvailableKg'),
+            travelerAnnouncementId: any(named: 'travelerAnnouncementId'),
+            body: any(named: 'body'),
+          ),
+        ).thenAnswer(
+          (_) async => _fakeThread(
+            departureCity: 'Paris',
+            arrivalCity: 'Thiès',
+            linkedTrip: const LinkedTripSummary(
+              announcementId: 'a-1',
+              departureCity: 'Paris',
+              arrivalCity: 'Dakar',
+              availableKg: 10,
+            ),
+          ),
+        );
+        final bloc = makeBloc();
+        for (final firm in [true, false]) {
+          bloc.add(
+            NegotiationStartRequested(
+              packageRequestId: 'pr-1',
+              proposedPriceEur: 30,
+              travelerTravelDate: DateTime(2026, 6, 15),
+              travelerAvailableKg: 10,
+              isFirmPrice: firm,
+            ),
+          );
+          await bloc.stream.firstWhere((s) => s is NegotiationLoaded);
+          await Future<void>.delayed(Duration.zero);
+        }
+
+        for (final event in [
+          AnalyticsEvents.firmPriceTaken,
+          AnalyticsEvents.negotiationOfferMade,
+        ]) {
+          final props =
+              verify(() => backend.capture(event, captureAny())).captured.single
+                  as Map<String, Object>;
+          expect(props['nearby_trip'], isTrue);
+          expect(props.values, isNot(contains('Dakar')));
+        }
       },
     );
 

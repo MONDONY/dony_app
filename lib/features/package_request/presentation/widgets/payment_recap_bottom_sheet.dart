@@ -11,9 +11,11 @@ import 'package:dony/features/package_request/data/models/payment_method.dart'
     as dony;
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/negotiation_repository.dart';
 import 'package:dony/features/package_request/presentation/widgets/payment_conflict.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/return_to_thread.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
@@ -255,6 +257,7 @@ class PaymentRecapBottomSheet {
         isCash: isCash,
         isMobileMoney: isMobileMoney,
         currency: thread.currency,
+        gap: thread.tripCityGap,
       ),
     ).whenComplete(processing.dispose);
   }
@@ -304,6 +307,7 @@ class PaymentRecapContent extends StatelessWidget {
     required this.isCash,
     this.isMobileMoney = false,
     this.currency = 'EUR',
+    this.gap,
   });
 
   final double net;
@@ -316,6 +320,9 @@ class PaymentRecapContent extends StatelessWidget {
   final bool isMobileMoney;
   final String currency;
 
+  /// Ville du trajet qui n'est pas celle de la demande : dite avant le prix.
+  final TripCityGap? gap;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -325,6 +332,11 @@ class PaymentRecapContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (gap case final gap?) ...[
+          TripGapNotice(gap: gap, isTraveler: false),
+          const SizedBox(height: DonySpacing.base),
+        ],
+
         // Trust banner
         _TrustBanner(isCash: isCash, isMobileMoney: isMobileMoney),
         const SizedBox(height: DonySpacing.base),

@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
+import 'package:dony/features/package_request/data/models/linked_trip_summary.dart';
 import 'package:dony/features/package_request/data/models/negotiation_message.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
@@ -40,6 +41,7 @@ NegotiationThread _thread({
   DateTime? autoReminderSentAt,
   String? travelerName,
   String? senderName,
+  LinkedTripSummary? linkedTrip,
 }) {
   final messages = <NegotiationMessage>[
     NegotiationMessage(
@@ -68,6 +70,9 @@ NegotiationThread _thread({
     lastActivityAt: DateTime(2026, 5, 11, 10),
     createdAt: DateTime(2026, 5, 11, 9),
     messages: messages,
+    departureCity: linkedTrip == null ? null : 'Paris',
+    arrivalCity: linkedTrip == null ? null : 'Thiès',
+    linkedTrip: linkedTrip,
     paymentMethod: paymentMethod,
     materializedBidId: materializedBidId,
     canNudge: canNudge,
@@ -181,6 +186,38 @@ void main() {
   }
 
   group('ThreadStateCtaBar matrix', () {
+    for (final (viewer, notice) in [
+      (
+        _viewerSender,
+        'Ce trajet arrive à Dakar, pas à Thiès. '
+            'Votre colis sera livré à Dakar.',
+      ),
+      (_viewerTraveler, 'Vous livrez ce colis à Dakar, pas à Thiès.'),
+    ]) {
+      testWidgets('trajet proche : « Accepter » le redit à $viewer', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          wrap(
+            _thread(
+              status: NegotiationThreadStatus.open,
+              canAccept: true,
+              linkedTrip: const LinkedTripSummary(
+                announcementId: 'a-1',
+                departureCity: 'Paris',
+                arrivalCity: 'Dakar',
+                availableKg: 10,
+              ),
+            ),
+            viewer,
+          ),
+        );
+        await tester.tap(find.textContaining('Accepter'));
+        await tester.pumpAndSettle();
+        expect(find.text(notice), findsOneWidget);
+      });
+    }
+
     testWidgets(
       'OPEN · sender · !lastFromMe → 3 boutons (Accepter — Vous payez / Contre / Rejeter)',
       (tester) async {

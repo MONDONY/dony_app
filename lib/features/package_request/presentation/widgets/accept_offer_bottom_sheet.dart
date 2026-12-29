@@ -12,10 +12,12 @@ import 'package:dony/features/package_request/data/models/payment_method.dart'
     as dony;
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/negotiation_repository.dart';
 import 'package:dony/features/package_request/presentation/_theme.dart';
 import 'package:dony/features/package_request/presentation/widgets/payment_conflict.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/return_to_thread.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/payments/bloc/payment_sheet_bloc.dart';
 import 'package:dony/features/payments/presentation/payment_auth.dart';
 import 'package:dony/features/payments/presentation/widgets/dony_payment_sheet.dart';
@@ -63,6 +65,9 @@ class AcceptOfferBottomSheet {
     /// espèces changent la lecture : il reçoit tout en main propre et les
     /// frais de service sont prélevés sur son solde.
     dony.PaymentMethod? paymentMethod,
+
+    /// Ville du trajet qui n'est pas celle de la demande : dite avant le prix.
+    TripCityGap? gap,
   }) async {
     final currency = pricer.currency;
     // Repli local : le brut du serveur (scellé pour l'expéditeur d'un fil
@@ -295,6 +300,10 @@ class AcceptOfferBottomSheet {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (gap != null) ...[
+                TripGapNotice(gap: gap, isTraveler: isTraveler),
+                const SizedBox(height: DonySpacing.base),
+              ],
               ListenableBuilder(
                 listenable: quoteNotifier,
                 builder: (context, _) {

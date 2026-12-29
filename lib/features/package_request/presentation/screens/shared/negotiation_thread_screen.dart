@@ -18,6 +18,7 @@ import 'package:dony/features/package_request/presentation/widgets/thread/thread
 import 'package:dony/features/package_request/presentation/widgets/thread/thread_message_bubble.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/thread_state_cta_bar.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/trip_detail_bottom_sheet.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/profile/presentation/screens/profile_public_screen.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -524,6 +525,7 @@ class _LoadedViewState extends State<_LoadedView> {
     final thread = widget.thread;
     final viewerUserId = widget.viewerUserId;
     final actionInProgress = widget.actionInProgress;
+    final gap = thread.tripCityGap;
 
     final variant = ThreadStatusVariant.fromThread(thread.status);
     final isLastFromOther =
@@ -566,8 +568,20 @@ class _LoadedViewState extends State<_LoadedView> {
                 DonySpacing.base,
                 MediaQuery.of(context).padding.bottom + DonySpacing.base,
               ),
-              itemCount: thread.messages.length,
+              itemCount: thread.messages.length + (gap == null ? 0 : 1),
               itemBuilder: (context, i) {
+                // En fin de fil, là où l'écran s'ouvre : dans la liste plutôt
+                // qu'au-dessus de la barre d'action, il ne prend jamais la
+                // place des boutons sur un petit téléphone.
+                if (i == thread.messages.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: DonySpacing.sm),
+                    child: TripGapNotice(
+                      gap: gap!,
+                      isTraveler: viewerUserId == thread.travelerId,
+                    ),
+                  );
+                }
                 final m = thread.messages[i];
                 final mine = m.fromUserId == viewerUserId;
                 final isLast = i == thread.messages.length - 1;

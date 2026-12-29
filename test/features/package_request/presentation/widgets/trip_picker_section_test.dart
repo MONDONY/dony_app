@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/app_fonts.dart';
 import '../../../../helpers/l10n_test_helpers.dart';
 
 class MockAnnouncementRepository extends Mock
@@ -22,8 +23,12 @@ AnnouncementModel _announcement({
   DateTime? departureDate,
   double availableKg = 20,
   String currency = 'EUR',
+  String? departureCountryCode,
+  String? arrivalCountryCode,
 }) => AnnouncementModel(
   id: id,
+  departureCountryCode: departureCountryCode,
+  arrivalCountryCode: arrivalCountryCode,
   currency: currency,
   travelerId: 'trav-1',
   departureCity: departureCity,
@@ -462,4 +467,142 @@ void main() {
       expect(find.byKey(const Key('trip-tile-2')), findsNothing);
     },
   );
+
+  group('trajet proche (une ville identique, l\'autre dans le même pays)', () {
+    AnnouncementModel trip(
+      String id,
+      String departure,
+      String arrival, {
+      String to = 'SN',
+    }) => _announcement(
+      id: id,
+      status: 'ACTIVE',
+      departureCity: departure,
+      arrivalCity: arrival,
+      departureCountryCode: 'FR',
+      arrivalCountryCode: to,
+    );
+
+    void answer(List<AnnouncementModel> trips) =>
+        when(() => announcementRepo.getMyAnnouncements()).thenAnswer(
+          (_) async => (announcements: trips, totalElements: trips.length),
+        );
+
+    TripPickerSection picker({
+      String departureCity = 'Paris',
+      String arrivalCity = 'Thiès',
+      String? from = 'FR',
+      String? to = 'SN',
+      void Function(AnnouncementModel)? onSelected,
+    }) => TripPickerSection(
+      departureCity: departureCity,
+      arrivalCity: arrivalCity,
+      departureCountryCode: from,
+      arrivalCountryCode: to,
+      desiredDate: DateTime(2026, 9),
+      dateToleranceDays: 3,
+      weightKg: 10,
+      onSelected: onSelected ?? (_) {},
+      onCreateDedicated: () {},
+    );
+
+    testWidgets('proposé avec la ville qui diffère, et sélectionnable', (
+      tester,
+    ) async {
+      answer([trip('a1', 'Paris', 'Dakar')]);
+      AnnouncementModel? selected;
+      await tester.pumpWidget(
+        _harness(picker(onSelected: (a) => selected = a)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Arrive à Dakar, pas à Thiès'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('trip-tile-select-inkwell')));
+      expect(selected?.id, 'a1');
+    });
+
+    testWidgets('ville de départ différente', (tester) async {
+      answer([trip('a1', 'Paris', 'Dakar')]);
+      await tester.pumpWidget(
+        _harness(picker(departureCity: 'Lyon', arrivalCity: 'Dakar')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Départ à Paris, pas à Lyon'), findsOneWidget);
+    });
+
+    testWidgets('les trajets aux deux villes identiques passent avant', (
+      tester,
+    ) async {
+      answer([
+        trip('proche', 'Paris', 'Dakar'),
+        trip('exact', 'Paris', 'Thiès'),
+      ]);
+      final order = <String>[];
+      await tester.pumpWidget(
+        _harness(picker(onSelected: (a) => order.add(a.id))),
+      );
+      await tester.pumpAndSettle();
+
+      final tiles = find.byKey(const Key('trip-tile-select-inkwell'));
+      expect(tiles, findsNWidgets(2));
+      await tester.tap(tiles.at(0));
+      await tester.tap(tiles.at(1));
+      expect(order, ['exact', 'proche']);
+      expect(find.textContaining('pas à'), findsOneWidget);
+    });
+
+    testWidgets(
+      'sans pays (ancien serveur), seul le trajet exact est proposé',
+      (tester) async {
+        answer([trip('a1', 'Paris', 'Dakar')]);
+        await tester.pumpWidget(_harness(picker(from: null, to: null)));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('trip-tile-0')), findsNothing);
+      },
+    );
+
+    testWidgets('un trajet vers un autre pays n\'est jamais proposé', (
+      tester,
+    ) async {
+      answer([trip('a1', 'Paris', 'Abidjan', to: 'CI')]);
+      await tester.pumpWidget(_harness(picker()));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('trip-tile-0')), findsNothing);
+    });
+
+    testWidgets(
+      'villes longues, anglais, 360 dp, texte à 130 % : rien ne déborde',
+      (tester) async {
+        await loadAppFonts();
+        useEnglish();
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        answer([trip('a1', 'Saint-Denis', 'Bobo-Dioulasso', to: 'BF')]);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          _harness(
+            SingleChildScrollView(
+              child: picker(
+                departureCity: 'Saint-Denis',
+                arrivalCity: 'Ouagadougou',
+                to: 'BF',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text('Arrives in Bobo-Dioulasso, not Ouagadougou'),
+          findsOneWidget,
+        );
+      },
+    );
+  });
 }
