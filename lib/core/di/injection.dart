@@ -154,7 +154,9 @@ import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bl
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
+import 'package:dony/features/home/data/home_route_repository.dart';
 import 'package:dony/features/home/data/people_search_repository.dart';
+import 'package:dony/features/home/data/search_recents_store.dart';
 import 'package:dony/features/incident_report/bloc/incident_photos_cubit.dart';
 import 'package:dony/features/incident_report/bloc/incident_report_cubit.dart';
 import 'package:dony/features/incident_report/data/datasources/incident_report_remote_datasource.dart';
@@ -2573,6 +2575,16 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
   // Corridor alerts (alertes corridor voyageur)
   getIt.registerLazySingleton<CorridorAlertRepository>(
     () => CorridorAlertRepository(getIt<ApiClient>()),
+  );
+  // Route habituelle proposée sur l'accueil
+  getIt.registerLazySingleton<HomeRouteRepository>(
+    () => HomeRouteRepository(
+      recents: SearchRecentsStore(getIt<HiveService>().userPrefs),
+      requests: getIt<PackageRequestRepository>(),
+      alerts: getIt<CorridorAlertRepository>(),
+      announcements: getIt<AnnouncementRepository>(),
+      now: DateTime.now,
+    ),
   );
   getIt.registerFactory<CorridorAlertListBloc>(
     () => CorridorAlertListBloc(
