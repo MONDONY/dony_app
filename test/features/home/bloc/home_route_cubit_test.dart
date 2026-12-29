@@ -1,0 +1,525 @@
+import 'dart:async';
+
+import 'package:dony/core/services/feature_flags_service.dart';
+import 'package:dony/features/home/bloc/home_route_cubit.dart';
+import 'package:dony/features/home/data/home_route_repository.dart';
+import 'package:dony/features/home/domain/home_route.dart';
+import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/announcement_search_page.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
+import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
+import 'package:dony/features/package_request/data/models/parcel_size.dart';
+import 'package:dony/features/package_request/data/package_request_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockRoutes extends Mock implements HomeRouteRepository {}
+
+class _MockAnnouncements extends Mock implements AnnouncementRepository {}
+
+class _MockRequests extends Mock implements PackageRequestRepository {}
+
+class _MockFlags extends Mock implements FeatureFlagsService {}
+
+const _route = HomeRoute(
+  departureCity: 'Paris',
+  arrivalCity: 'Abidjan',
+  source: HomeRouteSource.recent,
+);
+
+const _other = HomeRoute(
+  departureCity: 'Lyon',
+  arrivalCity: 'Dakar',
+  source: HomeRouteSource.request,
+);
+
+AnnouncementModel _trip(
+  String id, {
+  String travelerId = 'autre',
+  String from = 'Paris',
+  String to = 'Abidjan',
+}) => AnnouncementModel(
+  id: id,
+  travelerId: travelerId,
+  departureCity: from,
+  arrivalCity: to,
+  departureDate: DateTime(2027, 1, 5),
+  availableKg: 10,
+  totalKg: 10,
+  status: 'ACTIVE',
+  createdAt: DateTime(2026, 12),
+  updatedAt: DateTime(2026, 12),
+);
+
+PackageRequestSearchItem _parcel(String id, {String senderId = 'autre'}) =>
+    PackageRequestSearchItem(
+      id: id,
+      departureCity: 'Paris',
+      arrivalCity: 'Abidjan',
+      dateToleranceDays: 0,
+      weightKg: 2,
+      parcelSize: ParcelSize.small,
+      sender: SenderPublicProfile(
+        id: senderId,
+        displayName: 'Awa K.',
+        averageRating: 5,
+        totalRatings: 1,
+        kycVerified: true,
+      ),
+    );
+
+AnnouncementSearchPage _page(List<AnnouncementModel> trips, {int? total}) =>
+    AnnouncementSearchPage(
+      content: trips,
+      totalElements: total ?? trips.length,
+      page: 0,
+    );
+
+PackageRequestSearchPage _parcels(
+  List<PackageRequestSearchItem> items, {
+  int? total,
+}) => PackageRequestSearchPage(
+  content: items,
+  totalElements: total ?? items.length,
+  page: 0,
+  size: 20,
+);
+
+void main() {
+  final now = DateTime(2026, 12, 29, 15, 30);
+  final today = DateTime(2026, 12, 29);
+
+  late _MockRoutes routes;
+  late _MockAnnouncements announcements;
+  late _MockRequests requests;
+  late _MockFlags flags;
+  late HomeRouteCubit sut;
+  void Function(bool on)? late_;
+
+  setUpAll(() {
+    registerFallbackValue(SearchMode.trips);
+    registerFallbackValue(_route);
+  });
+
+  /// Départs de la route demandée (`departureCity` renseignée).
+  void stubTrips(Future<AnnouncementSearchPage> Function() answer) => when(
+    () => announcements.searchAnnouncementsPage(
+      departureCity: any(named: 'departureCity', that: isNotNull),
+      arrivalCity: any(named: 'arrivalCity'),
+      departureDateFrom: any(named: 'departureDateFrom'),
+      sortBy: any(named: 'sortBy'),
+    ),
+  ).thenAnswer((_) => answer());
+
+  /// Recherche par ville d'arrivée seule (les alternatives).
+  void stubAlternatives(Future<AnnouncementSearchPage> Function() answer) =>
+      when(
+        () => announcements.searchAnnouncementsPage(
+          arrivalCity: any(named: 'arrivalCity'),
+          departureDateFrom: any(named: 'departureDateFrom'),
+          sortBy: any(named: 'sortBy'),
+        ),
+      ).thenAnswer((_) => answer());
+
+  void stubParcels(Future<PackageRequestSearchPage> Function() answer) => when(
+    () => requests.search(
+      departure: any(named: 'departure'),
+      arrival: any(named: 'arrival'),
+    ),
+  ).thenAnswer((_) => answer());
+
+  setUp(() {
+    routes = _MockRoutes();
+    announcements = _MockAnnouncements();
+    requests = _MockRequests();
+    flags = _MockFlags();
+    late_ = null;
+
+    when(() => flags.enabled(any(), onLate: any(named: 'onLate'))).thenAnswer((
+      inv,
+    ) async {
+      late_ = inv.namedArguments[#onLate] as void Function(bool)?;
+      return true;
+    });
+    when(
+      () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) async => _route);
+    when(() => routes.remember(any(), any())).thenAnswer((_) async {});
+    when(
+      () => routes.hasActiveAlert(any(), any()),
+    ).thenAnswer((_) async => false);
+    stubTrips(() async => _page([_trip('t1')]));
+    stubAlternatives(() async => _page(const []));
+    stubParcels(() async => _parcels([_parcel('p1')]));
+
+    sut = HomeRouteCubit(
+      routes: routes,
+      announcements: announcements,
+      requests: requests,
+      flags: flags,
+      now: () => now,
+    );
+  });
+
+  tearDown(() => sut.close());
+
+  Future<void> trips({String? userId = 'moi'}) =>
+      sut.load(SearchMode.trips, userId: userId);
+  Future<void> parcels({String? userId = 'moi'}) =>
+      sut.load(SearchMode.parcels, userId: userId);
+
+  test('état de départ : section cachée', () {
+    expect(sut.state.status, HomeRouteStatus.hidden);
+    expect(sut.state.mode, SearchMode.trips);
+  });
+
+  test('cinq départs : ready, total 5, recherche triée par date', () async {
+    stubTrips(() async => _page([for (var i = 0; i < 5; i++) _trip('t$i')]));
+    final seen = <HomeRouteStatus>[];
+    final sub = sut.stream.listen((s) {
+      if (s.status == HomeRouteStatus.loading) expect(s.route, _route);
+      seen.add(s.status);
+    });
+
+    await trips();
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+
+    expect(seen, [HomeRouteStatus.loading, HomeRouteStatus.ready]);
+    expect(sut.state.route, _route);
+    expect(sut.state.trips, hasLength(5));
+    expect(sut.state.total, 5);
+    verify(
+      () => announcements.searchAnnouncementsPage(
+        departureCity: 'Paris',
+        arrivalCity: 'Abidjan',
+        departureDateFrom: today,
+        sortBy: 'date',
+      ),
+    ).called(1);
+    verifyNever(() => routes.hasActiveAlert(any(), any()));
+  });
+
+  test('ses propres trajets ne comptent pas', () async {
+    stubTrips(() async => _page([_trip('t1', travelerId: 'moi')]));
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.ready);
+    expect(sut.state.trips, isEmpty);
+    expect(sut.state.total, 0);
+  });
+
+  test('total : celui du serveur moins les siens de la page', () async {
+    stubTrips(
+      () async =>
+          _page([_trip('t1', travelerId: 'moi'), _trip('t2')], total: 12),
+    );
+
+    await trips();
+
+    expect(sut.state.total, 11);
+  });
+
+  test('total jamais inférieur au nombre de lignes gardées', () async {
+    stubTrips(() async => _page([_trip('t1'), _trip('t2')], total: 0));
+
+    await trips();
+
+    expect(sut.state.total, 2);
+  });
+
+  test('ses propres colis ne comptent pas', () async {
+    stubParcels(
+      () async =>
+          _parcels([_parcel('p1', senderId: 'moi'), _parcel('p2')], total: 7),
+    );
+
+    await parcels();
+
+    expect(sut.state.parcels.map((p) => p.id), ['p2']);
+    expect(sut.state.total, 6);
+    verify(
+      () => requests.search(departure: 'Paris', arrival: 'Abidjan'),
+    ).called(1);
+  });
+
+  test('aucun départ : deux alternatives vers la même ville, et l\'alerte '
+      'existante', () async {
+    stubTrips(() async => _page(const []));
+    stubAlternatives(
+      () async => _page([
+        _trip('mien', travelerId: 'moi', from: 'Lyon'),
+        _trip('meme-route'),
+        _trip('a1', from: 'Lyon'),
+        _trip('a2', from: 'Marseille'),
+        _trip('a3', from: 'Lille'),
+      ]),
+    );
+    when(
+      () => routes.hasActiveAlert(any(), any()),
+    ).thenAnswer((_) async => true);
+
+    await trips();
+
+    expect(sut.state.alternatives.map((a) => a.id), ['a1', 'a2']);
+    expect(sut.state.alertActive, isTrue);
+    expect(sut.state.total, 0);
+    verify(
+      () => announcements.searchAnnouncementsPage(
+        arrivalCity: 'Abidjan',
+        departureDateFrom: today,
+        sortBy: 'date',
+      ),
+    ).called(1);
+    verify(() => routes.hasActiveAlert(SearchMode.trips, _route)).called(1);
+  });
+
+  test('alternatives en erreur : liste vide, section toujours là', () async {
+    stubTrips(() async => _page(const []));
+    stubAlternatives(() async => throw Exception('réseau'));
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.ready);
+    expect(sut.state.alternatives, isEmpty);
+  });
+
+  test('aucun colis : alerte lue, aucune alternative', () async {
+    stubParcels(() async => _parcels(const []));
+    when(
+      () => routes.hasActiveAlert(any(), any()),
+    ).thenAnswer((_) async => true);
+
+    await parcels();
+
+    expect(sut.state.alertActive, isTrue);
+    expect(sut.state.alternatives, isEmpty);
+    verify(() => routes.hasActiveAlert(SearchMode.parcels, _route)).called(1);
+    verifyNever(
+      () => announcements.searchAnnouncementsPage(
+        arrivalCity: any(named: 'arrivalCity'),
+        departureDateFrom: any(named: 'departureDateFrom'),
+        sortBy: any(named: 'sortBy'),
+      ),
+    );
+  });
+
+  test('visiteur : signedIn false, pas d\'alerte lue', () async {
+    stubTrips(() async => _page(const []));
+
+    await trips(userId: null);
+
+    verify(() => routes.primary(SearchMode.trips, signedIn: false)).called(1);
+    verifyNever(() => routes.hasActiveAlert(any(), any()));
+  });
+
+  test('aucune route : hidden', () async {
+    when(
+      () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) async => null);
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.hidden);
+  });
+
+  test('drapeau éteint : hidden, aucune recherche', () async {
+    when(
+      () => flags.enabled(any(), onLate: any(named: 'onLate')),
+    ).thenAnswer((_) async => false);
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.hidden);
+    verify(
+      () => flags.enabled(kHomeRouteFlag, onLate: any(named: 'onLate')),
+    ).called(1);
+    verifyZeroInteractions(announcements);
+  });
+
+  test('recherche en erreur : hidden', () async {
+    stubTrips(() async => throw Exception('réseau'));
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.hidden);
+  });
+
+  test('drapeau reçu en retard : la section apparaît', () async {
+    when(() => flags.enabled(any(), onLate: any(named: 'onLate'))).thenAnswer((
+      inv,
+    ) async {
+      late_ = inv.namedArguments[#onLate] as void Function(bool)?;
+      return false;
+    });
+    await trips();
+    expect(sut.state.status, HomeRouteStatus.hidden);
+
+    late_!(true);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(sut.state.status, HomeRouteStatus.ready);
+    expect(sut.state.trips, hasLength(1));
+  });
+
+  test('la réponse de l\'ancien mode est ignorée', () async {
+    final pending = Completer<AnnouncementSearchPage>();
+    stubTrips(() => pending.future);
+    stubParcels(() async => _parcels(const []));
+
+    final first = trips();
+    await Future<void>.delayed(Duration.zero);
+    await parcels();
+    pending.complete(_page([_trip('t1')]));
+    await first;
+
+    expect(sut.state.mode, SearchMode.parcels);
+    expect(sut.state.trips, isEmpty);
+  });
+
+  test('changer de mode ne laisse pas l\'ancienne liste affichée', () async {
+    await trips();
+    final pending = Completer<HomeRoute?>();
+    when(
+      () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) => pending.future);
+
+    final next = parcels();
+
+    expect(sut.state.mode, SearchMode.parcels);
+    expect(sut.state.status, HomeRouteStatus.hidden);
+    expect(sut.state.trips, isEmpty);
+    pending.complete(_route);
+    await next;
+  });
+
+  test(
+    'rechargement de la même route : affichage et expanded gardés',
+    () async {
+      await trips();
+      sut.expand();
+      final pending = Completer<AnnouncementSearchPage>();
+      stubTrips(() => pending.future);
+
+      final reload = trips();
+      await Future<void>.delayed(Duration.zero);
+      expect(sut.state.status, HomeRouteStatus.ready);
+      expect(sut.state.trips.single.id, 't1');
+
+      pending.complete(_page([_trip('t2')]));
+      await reload;
+
+      expect(sut.state.trips.single.id, 't2');
+      expect(sut.state.expanded, isTrue);
+    },
+  );
+
+  test('rechargement en erreur : on garde l\'affichage', () async {
+    await trips();
+    stubTrips(() async => throw Exception('réseau'));
+
+    await trips();
+
+    expect(sut.state.status, HomeRouteStatus.ready);
+    expect(sut.state.trips.single.id, 't1');
+  });
+
+  test('autre compte et erreur : rien de l\'ancien compte', () async {
+    await trips();
+    stubTrips(() async => throw Exception('réseau'));
+
+    await trips(userId: 'quelqu-un');
+
+    expect(sut.state.status, HomeRouteStatus.hidden);
+    expect(sut.state.trips, isEmpty);
+  });
+
+  test('choose en trajets mémorise la route et la charge', () async {
+    await trips();
+    sut.expand();
+
+    await sut.choose(_other);
+
+    verify(() => routes.remember(SearchMode.trips, _other)).called(1);
+    expect(sut.state.route, _other);
+    expect(sut.state.expanded, isFalse);
+    verify(
+      () => announcements.searchAnnouncementsPage(
+        departureCity: 'Lyon',
+        arrivalCity: 'Dakar',
+        departureDateFrom: today,
+        sortBy: 'date',
+      ),
+    ).called(1);
+  });
+
+  test('choose en colis ne mémorise pas mais reste prioritaire, jusqu\'au '
+      'changement de compte', () async {
+    await parcels();
+    await sut.choose(_other);
+
+    verifyNever(() => routes.remember(any(), any()));
+    expect(sut.state.route, _other);
+
+    await trips();
+    await parcels();
+    expect(sut.state.route, _other);
+
+    await parcels(userId: 'quelqu-un');
+    expect(sut.state.route, _route);
+  });
+
+  test('choose ignore la réponse du chargement précédent', () async {
+    final pending = Completer<AnnouncementSearchPage>();
+    stubTrips(() => pending.future);
+    final first = trips();
+    await Future<void>.delayed(Duration.zero);
+    stubTrips(() async => _page([_trip('choisi')]));
+
+    await sut.choose(_other);
+    pending.complete(_page([_trip('ancien')]));
+    await first;
+
+    expect(sut.state.route, _other);
+    expect(sut.state.trips.single.id, 'choisi');
+  });
+
+  test('knownRoutes lit avec le mode et le compte du dernier load', () async {
+    when(
+      () => routes.known(any(), signedIn: any(named: 'signedIn')),
+    ).thenAnswer((_) async => [_route, _other]);
+    await parcels(userId: null);
+
+    expect(await sut.knownRoutes(), [_route, _other]);
+    verify(() => routes.known(SearchMode.parcels, signedIn: false)).called(1);
+  });
+
+  test('expand et alertCreated', () async {
+    stubTrips(() async => _page(const []));
+    await trips();
+    expect(sut.state.expanded, isFalse);
+    expect(sut.state.alertActive, isFalse);
+
+    sut.expand();
+    sut.alertCreated();
+
+    expect(sut.state.expanded, isTrue);
+    expect(sut.state.alertActive, isTrue);
+  });
+
+  test('aucune émission après close', () async {
+    final pending = Completer<AnnouncementSearchPage>();
+    stubTrips(() => pending.future);
+    final load = trips();
+    await Future<void>.delayed(Duration.zero);
+
+    await sut.close();
+    pending.complete(_page([_trip('t1')]));
+
+    await expectLater(load, completes);
+    expect(() => sut.expand(), returnsNormally);
+    expect(() => sut.alertCreated(), returnsNormally);
+  });
+}

@@ -13,8 +13,10 @@
 import 'dart:io';
 
 import 'package:dony/core/design/theme/app_theme.dart';
+import 'package:dony/core/design/widgets/dony_button.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/data/city_repository.dart';
@@ -65,6 +67,18 @@ class _MockPackageRepo extends Mock implements PackageRequestRepository {}
 class _MockAnalytics extends Mock implements AnalyticsService {}
 
 class _MockCityRepository extends Mock implements CityRepository {}
+
+class _MockHiveService extends Mock implements HiveService {}
+
+/// Box `user_prefs` en mémoire, enregistrée dans GetIt le temps du test.
+SearchRecentsStore _registerRecents() {
+  final box = _MemoryBox();
+  final hive = _MockHiveService();
+  when(() => hive.userPrefs).thenReturn(box);
+  getIt.registerSingleton<HiveService>(hive);
+  addTearDown(() => getIt.unregister<HiveService>());
+  return SearchRecentsStore(box);
+}
 
 class _FakeContentCategoryRepository implements IContentCategoryRepository {
   @override
@@ -244,6 +258,71 @@ void main() {
   });
 
   group('nouvel accueil : champ unique', _quickTests);
+
+  group('recherche mémorisée', () {
+    testWidgets('accueil actuel (hubStyle false) : Paris → Abidjan validé '
+        'devient la première recherche récente', (tester) async {
+      _vueHaute(tester);
+      final recents = _registerRecents();
+      await tester.pumpWidget(
+        const _Harness(
+          initialFilters: HomeSearchFilters(
+            departureCity: 'Paris',
+            arrivalCity: 'Abidjan',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DonyButton));
+      await _settleFilterChange(tester);
+
+      expect(
+        recents.all().first,
+        const SearchRecent.corridor(
+          mode: SearchMode.trips,
+          departureCity: 'Paris',
+          arrivalCity: 'Abidjan',
+        ),
+      );
+    });
+
+    testWidgets('sans ville, rien n\'est mémorisé', (tester) async {
+      _vueHaute(tester);
+      final recents = _registerRecents();
+      await tester.pumpWidget(const _Harness());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DonyButton));
+      await _settleFilterChange(tester);
+
+      expect(recents.all(), isEmpty);
+    });
+
+    testWidgets('nouvel accueil (hubStyle true) : une seule écriture, par le '
+        'champ unique', (tester) async {
+      _vueHaute(tester);
+      final direct = _registerRecents();
+      final quickBox = _MemoryBox();
+      await tester.pumpWidget(
+        _Harness(
+          quickCubit: _quick(box: quickBox),
+          initialFilters: const HomeSearchFilters(
+            departureCity: 'Paris',
+            arrivalCity: 'Abidjan',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(DonyButton));
+      await _settleFilterChange(tester);
+
+      // Le champ unique a son propre magasin : celui de GetIt reste vierge.
+      expect(direct.all(), isEmpty);
+      expect(SearchRecentsStore(quickBox).all(), hasLength(1));
+    });
+  });
 
   // Les blocs doivent tous être là : le lot est un échec si un filtre disparaît.
   testWidgets('les blocs, dans l\'ordre, « Plus de filtres » replié', (

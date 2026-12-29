@@ -153,6 +153,7 @@ import 'package:dony/features/handover_confirmation/bloc/parcel_declaration_cubi
 import 'package:dony/features/handover_confirmation/bloc/pending_confirmation_bloc.dart';
 import 'package:dony/features/handover_confirmation/data/repositories/handover_declaration_repository.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
+import 'package:dony/features/home/bloc/home_route_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/data/home_route_repository.dart';
 import 'package:dony/features/home/data/people_search_repository.dart';
@@ -2584,6 +2585,14 @@ Future<void> setupDependencies({required String apiBaseUrl}) async {
       alerts: getIt<CorridorAlertRepository>(),
       announcements: getIt<AnnouncementRepository>(),
       now: DateTime.now,
+    ),
+  );
+  getIt.registerFactory<HomeRouteCubit>(
+    () => HomeRouteCubit(
+      routes: getIt<HomeRouteRepository>(),
+      announcements: getIt<AnnouncementRepository>(),
+      requests: getIt<PackageRequestRepository>(),
+      flags: getIt<FeatureFlagsService>(),
     ),
   );
   getIt.registerFactory<CorridorAlertListBloc>(
