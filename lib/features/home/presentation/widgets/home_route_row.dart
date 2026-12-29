@@ -26,11 +26,15 @@ class HomeRouteTripRow extends StatelessWidget {
     required this.trip,
     required this.onTap,
     this.showRoute = false,
+    this.priceBelow = false,
   });
 
   final AnnouncementModel trip;
   final VoidCallback onTap;
   final bool showRoute;
+
+  /// Voir [homeRoutePriceBelow].
+  final bool priceBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,8 @@ class HomeRouteTripRow extends StatelessWidget {
           l.homeRouteRatingSemantics(formatOneDecimal(l, rating)),
         if (totalTrips != null) l.listingRouteTrips(totalTrips),
       ].join(', '),
-      price: tripPriceLabel(l, trip),
+      price: HomeRoutePrice.trip(l, trip),
+      priceBelow: priceBelow,
       onTap: onTap,
     );
   }
@@ -72,10 +77,14 @@ class HomeRouteParcelRow extends StatelessWidget {
     super.key,
     required this.parcel,
     required this.onTap,
+    this.priceBelow = false,
   });
 
   final PackageRequestSearchItem parcel;
   final VoidCallback onTap;
+
+  /// Voir [homeRoutePriceBelow].
+  final bool priceBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +95,6 @@ class HomeRouteParcelRow extends StatelessWidget {
         ? senderFallbackName(l)
         : rawName;
     final category = parcel.primaryCategory;
-    final budget = requestBudget(l, parcel);
     final reviews = reviewCountLabel(l, sender.totalRatings);
     // Sans avis, la note du serveur vaut 0 : ce n'est pas une note.
     final rating = sender.totalRatings > 0 ? sender.averageRating : null;
@@ -107,11 +115,8 @@ class HomeRouteParcelRow extends StatelessWidget {
           l.homeRouteRatingSemantics(formatOneDecimal(l, rating)),
         reviews,
       ].join(', '),
-      priceCaption: budget?.label,
-      price: budget == null
-          ? null
-          : formatPriceIn(budget.amount, parcel.currency),
-      priceFallback: l.requestBudgetFreeLabel,
+      price: HomeRoutePrice.parcel(l, parcel),
+      priceBelow: priceBelow,
       onTap: onTap,
     );
   }
@@ -119,45 +124,49 @@ class HomeRouteParcelRow extends StatelessWidget {
 
 /// Place d'une ligne pendant le chargement, à la même hauteur.
 class HomeRouteRowSkeleton extends StatelessWidget {
-  const HomeRouteRowSkeleton({super.key});
+  const HomeRouteRowSkeleton({super.key, this.priceBelow = false});
+
+  /// Voir [homeRoutePriceBelow].
+  final bool priceBelow;
+
+  static const _priceWidth = 56.0;
+
+  /// Largeur supposée du prix à venir : un prix court, le plus courant.
+  static double priceWidthOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(_priceWidth);
 
   @override
   Widget build(BuildContext context) {
     final tile = _DateTile.sizeOf(context);
+    const price = DonySkeletonBox(width: _priceWidth, height: 14);
     return Padding(
       padding: _rowPadding,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final below = _priceBelow(context, constraints);
-          const price = DonySkeletonBox(width: 56, height: 14);
-          return Row(
-            children: [
-              DonySkeletonBox(
-                width: tile.width,
-                height: tile.height,
-                radius: DonyRadius.md,
-              ),
-              const SizedBox(width: DonySpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const DonySkeletonBox(width: 110, height: 14),
-                    const SizedBox(height: DonySpacing.sm),
-                    const DonySkeletonBox(width: 90),
-                    const SizedBox(height: DonySpacing.sm),
-                    const DonySkeletonBox(width: 80, height: 11),
-                    if (below) ...[
-                      const SizedBox(height: DonySpacing.base),
-                      price,
-                    ],
-                  ],
-                ),
-              ),
-              if (!below) ...[const SizedBox(width: DonySpacing.md), price],
-            ],
-          );
-        },
+      child: Row(
+        children: [
+          DonySkeletonBox(
+            width: tile.width,
+            height: tile.height,
+            radius: DonyRadius.md,
+          ),
+          const SizedBox(width: DonySpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const DonySkeletonBox(width: 110, height: 14),
+                const SizedBox(height: DonySpacing.sm),
+                const DonySkeletonBox(width: 90),
+                const SizedBox(height: DonySpacing.sm),
+                const DonySkeletonBox(width: 80, height: 11),
+                if (priceBelow) ...[
+                  const SizedBox(height: DonySpacing.base),
+                  price,
+                ],
+              ],
+            ),
+          ),
+          if (!priceBelow) ...[const SizedBox(width: DonySpacing.md), price],
+        ],
       ),
     );
   }
@@ -167,22 +176,117 @@ const _rowPadding = EdgeInsets.all(DonySpacing.md);
 
 const _chevronSize = 18.0;
 
-/// Part de la ligne laissée à un prix posé à droite : un montant démesuré passe
-/// sur deux lignes plutôt que d'écraser le nom.
-const _priceMaxWidthFactor = 0.4;
-
-/// Largeur de ligne, ramenée à un texte à 100 %, sous laquelle le prix passe
-/// sous le texte. Un écran de 390 dp à 100 % donne 334 : prix à droite. Un
-/// écran de 375 dp ou moins, ou un texte à 110 % sur 390 dp : prix dessous,
-/// sans quoi un montant en F CFA ne laisse pas la place du nom et de la note.
+/// Place que le texte d'une ligne garde au minimum à côté du prix, à une échelle
+/// de texte de 100 %.
 ///
-/// Ne dépend pas du contenu : toutes les lignes d'une section restent alignées.
-const _priceBesideMinWidth = 320.0;
+/// Réglée sur les cas limites : à 390 dp, un prix au kilo à quatre chiffres en
+/// franc CFA laisse 132,6 (« F CFA ») ou 135,4 (« FCFA ») et passe dessous ; à
+/// 360 dp, un colis en euros laisse 136,0 et un départ en euros 153,9, le prix
+/// reste à droite.
+const _minTextWidth = 135.5;
 
-bool _priceBelow(BuildContext context, BoxConstraints constraints) {
+/// Vrai quand le prix doit passer sous le texte, pour toutes les lignes d'un
+/// même bloc : la décision est prise une fois, d'après le plus large de ses
+/// prix ([priceWidths]), pour que les lignes restent alignées.
+///
+/// [rowWidth] : largeur d'une ligne, marges comprises.
+bool homeRoutePriceBelow(
+  BuildContext context, {
+  required double rowWidth,
+  required Iterable<double> priceWidths,
+}) {
+  final textWidth =
+      rowWidth -
+      _rowPadding.horizontal -
+      _DateTile.sizeOf(context).width -
+      DonySpacing.md -
+      DonySpacing.sm -
+      priceWidths.fold(0.0, max) -
+      DonySpacing.sm -
+      _chevronSize;
   final fontSize = Theme.of(context).textTheme.titleLarge?.fontSize ?? 15;
   final scale = MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
-  return constraints.maxWidth / scale < _priceBesideMinWidth;
+  return textWidth < _minTextWidth * scale;
+}
+
+/// Prix d'une ligne, tel qu'il est affiché et mesuré.
+class HomeRoutePrice {
+  const HomeRoutePrice._({
+    required this.amount,
+    this.caption,
+    this.muted = false,
+  });
+
+  /// Prix au kilo d'un départ.
+  factory HomeRoutePrice.trip(AppLocalizations l, AnnouncementModel trip) =>
+      HomeRoutePrice._(amount: tripPriceLabel(l, trip));
+
+  /// Budget d'un colis, « Budget libre » sans montant.
+  factory HomeRoutePrice.parcel(
+    AppLocalizations l,
+    PackageRequestSearchItem parcel,
+  ) {
+    final budget = requestBudget(l, parcel);
+    return budget == null
+        ? HomeRoutePrice._(amount: l.requestBudgetFreeLabel, muted: true)
+        : HomeRoutePrice._(
+            amount: formatPriceIn(budget.amount, parcel.currency),
+            caption: budget.label,
+          );
+  }
+
+  final String amount;
+
+  /// Ce que représente [amount] (« Vous recevez », « Budget »).
+  final String? caption;
+
+  /// [amount] n'est pas un montant : écrit plus petit, en gris.
+  final bool muted;
+
+  String get semantics => [?caption, amount].join(' ');
+
+  TextStyle? _amountStyle(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return muted
+        ? tt.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          )
+        : tt.titleLarge?.copyWith(
+            color: cs.success,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          );
+  }
+
+  TextStyle? _captionStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .labelMedium
+      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+
+  /// Largeur du prix posé à droite, sur une ligne, libellé au-dessus.
+  double widthIn(BuildContext context) => max(
+    _measure(context, amount, _amountStyle(context)),
+    caption == null ? 0 : _measure(context, caption!, _captionStyle(context)),
+  );
+
+  /// Mesure comme `Text` peint : style par défaut, échelle et texte en gras du
+  /// téléphone compris.
+  static double _measure(BuildContext context, String text, TextStyle? style) {
+    var effective = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: effective),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
 }
 
 /// Mise en page commune aux départs et aux colis. Un seul bouton au lecteur
@@ -197,9 +301,8 @@ class _HomeRouteRow extends StatelessWidget {
     this.titleMaxLines = 1,
     this.rating,
     this.ratingSemantics = '',
-    this.price,
-    this.priceCaption,
-    this.priceFallback,
+    required this.price,
+    required this.priceBelow,
   });
 
   /// `null` : date flexible, le pavé montre un calendrier.
@@ -212,13 +315,8 @@ class _HomeRouteRow extends StatelessWidget {
 
   /// [rating] au lecteur d'écran (« Note 4,9 sur 5, 31 trajets »).
   final String ratingSemantics;
-  final String? price;
-
-  /// Ce que représente [price] (« Vous recevez », « Budget »).
-  final String? priceCaption;
-
-  /// Texte affiché sans [price].
-  final String? priceFallback;
+  final HomeRoutePrice price;
+  final bool priceBelow;
   final VoidCallback onTap;
 
   @override
@@ -227,12 +325,41 @@ class _HomeRouteRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = this.date;
-    final price = this.price;
     void tap() {
       HapticFeedback.selectionClick();
       onTap();
     }
 
+    final chevron = DonyIcon(
+      'chevron-right',
+      size: _chevronSize,
+      color: cs.onSurfaceVariant,
+    );
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: titleMaxLines,
+          overflow: TextOverflow.ellipsis,
+          style: tt.titleLarge?.copyWith(color: cs.onSurface),
+        ),
+        const SizedBox(height: DonySpacing.xxs),
+        Text(
+          detail,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: tt.titleSmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        if (rating != null) ...[
+          const SizedBox(height: DonySpacing.xxs),
+          _Rating(label: rating!),
+        ],
+      ],
+    );
     return Semantics(
       container: true,
       button: true,
@@ -243,94 +370,56 @@ class _HomeRouteRow extends StatelessWidget {
         titleSemantics ?? title,
         detail,
         if (ratingSemantics.isNotEmpty) ratingSemantics,
-        if (price != null) [?priceCaption, price].join(' ') else ?priceFallback,
+        price.semantics,
       ].join(', '),
       child: InkWell(
         onTap: tap,
         child: Padding(
           padding: _rowPadding,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final below = _priceBelow(context, constraints);
-              final priceLabel = _Price(
-                price: price,
-                caption: priceCaption,
-                fallback: priceFallback,
-                below: below,
-              );
-              final chevron = DonyIcon(
-                'chevron-right',
-                size: _chevronSize,
-                color: cs.onSurfaceVariant,
-              );
-              final texts = Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: titleMaxLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: tt.titleLarge?.copyWith(color: cs.onSurface),
-                  ),
-                  const SizedBox(height: DonySpacing.xxs),
-                  Text(
-                    detail,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: tt.titleSmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (rating != null) ...[
-                    const SizedBox(height: DonySpacing.xxs),
-                    _Rating(label: rating!),
-                  ],
-                ],
-              );
-              return Row(
-                children: [
-                  _DateTile(date: date),
-                  const SizedBox(width: DonySpacing.md),
-                  if (below)
-                    // Le chevron, centré, est plus haut que la ligne du prix :
-                    // elle prend toute la largeur, jusque sous lui.
-                    Expanded(
-                      child: Stack(
-                        alignment: AlignmentDirectional.centerEnd,
+          child: Row(
+            children: [
+              _DateTile(date: date),
+              const SizedBox(width: DonySpacing.md),
+              if (priceBelow)
+                // Le chevron, centré, est plus haut que la ligne du prix : elle
+                // prend toute la largeur, jusque sous lui.
+                Expanded(
+                  child: Stack(
+                    alignment: AlignmentDirectional.centerEnd,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: DonySpacing.sm + _chevronSize,
-                                ),
-                                child: texts,
-                              ),
-                              const SizedBox(height: DonySpacing.xs),
-                              priceLabel,
-                            ],
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: DonySpacing.sm + _chevronSize,
+                            ),
+                            child: texts,
                           ),
-                          chevron,
+                          const SizedBox(height: DonySpacing.xs),
+                          _Price(price: price, below: true),
                         ],
                       ),
-                    )
-                  else ...[
-                    Expanded(child: texts),
-                    const SizedBox(width: DonySpacing.sm),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * _priceMaxWidthFactor,
-                      ),
-                      child: priceLabel,
-                    ),
-                    const SizedBox(width: DonySpacing.sm),
-                    chevron,
-                  ],
-                ],
-              );
-            },
+                      chevron,
+                    ],
+                  ),
+                )
+              else ...[
+                Expanded(child: texts),
+                const SizedBox(width: DonySpacing.sm),
+                // Sa place est garantie par [homeRoutePriceBelow]. Une largeur
+                // bornée suffit pour que le texte aligné à droite soit peint
+                // au pixel près.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width,
+                  ),
+                  child: _Price(price: price, below: false),
+                ),
+                const SizedBox(width: DonySpacing.sm),
+                chevron,
+              ],
+            ],
           ),
         ),
       ),
@@ -341,47 +430,25 @@ class _HomeRouteRow extends StatelessWidget {
 /// Prix d'une ligne et son libellé : l'un sur l'autre à droite du texte, ou à
 /// la suite sous le texte ([below]).
 class _Price extends StatelessWidget {
-  const _Price({
-    required this.price,
-    required this.caption,
-    required this.fallback,
-    required this.below,
-  });
+  const _Price({required this.price, required this.below});
 
-  final String? price;
-  final String? caption;
-  final String? fallback;
+  final HomeRoutePrice price;
   final bool below;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final align = below ? TextAlign.start : TextAlign.end;
-    final price = this.price;
-    if (price == null) {
-      return Text(
-        fallback ?? '',
-        textAlign: align,
-        style: tt.bodySmall?.copyWith(
-          color: cs.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
-      );
-    }
     final amount = Text(
-      price,
+      price.amount,
       textAlign: align,
-      style: tt.titleLarge?.copyWith(
-        color: cs.success,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      style: price._amountStyle(context),
     );
+    final caption = price.caption;
     if (caption == null) return amount;
     final label = Text(
-      caption!,
+      caption,
       textAlign: align,
-      style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+      style: price._captionStyle(context),
     );
     return below
         // Le montant passe sous son libellé plutôt que d'être coupé.

@@ -788,52 +788,130 @@ void main() {
   });
 
   group('place du prix', () {
-    /// Bord gauche du prix, comparé à celui du nom.
-    Future<(Rect, Rect, Rect)> rects(
-      WidgetTester tester, {
-      required double width,
-      double textScale = 1,
-    }) async {
-      await _pump(
-        tester,
-        _trips(1),
-        size: Size(width, 800),
-        textScale: textScale,
-      );
-      return (
-        tester.getRect(find.text('Awa K.')),
-        tester.getRect(find.text('4.9 · 31 trajets')),
-        tester.getRect(find.textContaining('/kg')),
-      );
-    }
+    const beside = 'à droite';
+    const below = 'dessous';
 
-    testWidgets('390 dp : à droite du texte', (tester) async {
-      final (name, _, price) = await rects(tester, width: 390);
-      expect(price.left, greaterThan(name.right));
-    });
+    /// Place du prix de chaque ligne, dans l'ordre : comparée à la note, dont
+    /// le bas est au-dessus d'un prix posé dessous.
+    List<String> places(WidgetTester tester, Type row) => [
+      for (final element in find.byType(row).evaluate())
+        () {
+          Rect rect(Pattern text) => tester.getRect(
+            find.descendant(
+              of: find.byWidget(element.widget),
+              matching: find.textContaining(text),
+            ),
+          );
+          final price = rect(RegExp('/kg|€|CFA|Budget libre'));
+          final rating = rect(RegExp('trajets|avis'));
+          if (price.top >= rating.bottom) {
+            // Aligné sur la note, au bord gauche du texte.
+            expect(price.left, lessThan(rating.left));
+            return below;
+          }
+          expect(price.left, greaterThan(rating.left));
+          return beside;
+        }(),
+    ];
 
-    testWidgets('390 dp, texte à 130 % : sous la note, à gauche', (
+    double rowHeight(WidgetTester tester) =>
+        tester.getSize(find.byType(HomeRouteTripRow).first).height;
+
+    AnnouncementModel cfa(int i, {String currency = 'XOF'}) =>
+        _trip(i, name: 'Marie-Antoinette K.', price: 6500, currency: currency);
+
+    testWidgets('360 et 375 dp en euros : à droite, même hauteur qu\'à 390', (
       tester,
     ) async {
-      final (name, rating, price) = await rects(
-        tester,
-        width: 390,
-        textScale: 1.3,
-      );
-      expect(price.left, name.left);
-      expect(price.top, greaterThanOrEqualTo(rating.bottom));
+      await _pump(tester, _trips(3));
+      final height = rowHeight(tester);
+      expect(places(tester, HomeRouteTripRow), List.filled(3, beside));
+
+      for (final width in [360.0, 375.0]) {
+        await _pump(tester, _trips(3), size: Size(width, 800));
+        expect(
+          places(tester, HomeRouteTripRow),
+          List.filled(3, beside),
+          reason: '$width dp',
+        );
+        expect(rowHeight(tester), height, reason: '$width dp');
+        for (final p in _rowParagraphs(tester)) {
+          expect(p.didExceedMaxLines, isFalse);
+        }
+      }
     });
 
-    testWidgets('360 dp : sous la note, à gauche', (tester) async {
-      final (name, rating, price) = await rects(tester, width: 360);
-      expect(price.left, name.left);
-      expect(price.top, greaterThanOrEqualTo(rating.bottom));
+    for (final width in [360.0, 390.0]) {
+      for (final currency in ['XOF', 'XAF']) {
+        testWidgets('${width.round()} dp, un prix en $currency : dessous pour '
+            'tout le bloc', (tester) async {
+          await _pump(
+            tester,
+            HomeRouteState(
+              status: HomeRouteStatus.ready,
+              route: _parisAbidjan,
+              trips: [
+                _trip(0),
+                cfa(1, currency: currency),
+                _trip(2),
+              ],
+              total: 3,
+            ),
+            size: Size(width, 800),
+          );
+
+          expect(places(tester, HomeRouteTripRow), List.filled(3, below));
+          for (final p in _rowParagraphs(tester)) {
+            expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+          }
+        });
+      }
+    }
+
+    testWidgets('un prix en F CFA replié ne compte pas', (tester) async {
+      HomeRouteState state({required bool expanded}) => HomeRouteState(
+        status: HomeRouteStatus.ready,
+        route: _parisAbidjan,
+        trips: [_trip(0), _trip(1), _trip(2), cfa(3)],
+        total: 4,
+        expanded: expanded,
+      );
+
+      await _pump(tester, state(expanded: false));
+      expect(places(tester, HomeRouteTripRow), List.filled(3, beside));
+
+      await _pump(tester, state(expanded: true));
+      expect(places(tester, HomeRouteTripRow), List.filled(4, below));
+    });
+
+    testWidgets('texte à 130 % : dessous', (tester) async {
+      for (final width in [360.0, 390.0]) {
+        await _pump(tester, _trips(2), size: Size(width, 800), textScale: 1.3);
+        expect(places(tester, HomeRouteTripRow), List.filled(2, below));
+      }
+    });
+
+    testWidgets('colis en euros, 360 et 390 dp : à droite', (tester) async {
+      for (final width in [360.0, 390.0]) {
+        await _pump(
+          tester,
+          _parcels([
+            _parcel(0, net: 40, category: 'Documents & administratif'),
+            _parcel(1),
+          ]),
+          size: Size(width, 800),
+        );
+        expect(places(tester, HomeRouteParcelRow), List.filled(2, beside));
+        for (final p in _rowParagraphs(tester)) {
+          expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
+        }
+      }
     });
 
     testWidgets('le squelette a la hauteur de la ligne', (tester) async {
       for (final width in [360.0, 390.0]) {
         await _pump(tester, _trips(1), size: Size(width, 800));
-        final row = tester.getSize(find.byType(HomeRouteTripRow)).height;
+        final row = rowHeight(tester);
         await _pump(
           tester,
           const HomeRouteState(

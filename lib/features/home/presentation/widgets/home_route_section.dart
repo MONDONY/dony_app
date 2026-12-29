@@ -58,9 +58,12 @@ class HomeRouteSection extends StatelessWidget {
       return [
         DonyShimmer(
           child: _RowsCard(
-            rows: List.filled(
+            priceWidths: (context) => [
+              HomeRouteRowSkeleton.priceWidthOf(context),
+            ],
+            rows: (priceBelow) => List.filled(
               kHomeRouteCollapsed,
-              const HomeRouteRowSkeleton(),
+              HomeRouteRowSkeleton(priceBelow: priceBelow),
             ),
           ),
         ),
@@ -77,40 +80,55 @@ class HomeRouteSection extends StatelessWidget {
         ),
         if (isTrips && state.alternatives.isNotEmpty) ...[
           _AlternativesTitle(city: route.arrivalCity),
-          _RowsCard(
-            rows: [
-              for (final trip in state.alternatives)
-                HomeRouteTripRow(
-                  trip: trip,
-                  showRoute: true,
-                  onTap: () => onTripTap(trip),
-                ),
-            ],
-          ),
+          _tripsCard(state.alternatives, showRoute: true),
         ],
       ];
     }
     return [
-      _RowsCard(
-        rows: isTrips
-            ? [
-                for (final trip
-                    in state.expanded
-                        ? state.trips
-                        : state.trips.take(kHomeRouteCollapsed))
-                  HomeRouteTripRow(trip: trip, onTap: () => onTripTap(trip)),
-              ]
-            : [
-                for (final parcel in state.parcels.take(kHomeRouteCollapsed))
-                  HomeRouteParcelRow(
-                    parcel: parcel,
-                    onTap: () => onParcelTap(parcel),
-                  ),
-              ],
-      ),
+      isTrips
+          ? _tripsCard(
+              state.expanded
+                  ? state.trips
+                  : state.trips.take(kHomeRouteCollapsed),
+            )
+          : _parcelsCard(state.parcels.take(kHomeRouteCollapsed)),
       ?_moreButton(context.l10n),
     ];
   }
+
+  Widget _tripsCard(
+    Iterable<AnnouncementModel> trips, {
+    bool showRoute = false,
+  }) => _RowsCard(
+    priceWidths: (context) => [
+      for (final trip in trips)
+        HomeRoutePrice.trip(context.l10n, trip).widthIn(context),
+    ],
+    rows: (priceBelow) => [
+      for (final trip in trips)
+        HomeRouteTripRow(
+          trip: trip,
+          showRoute: showRoute,
+          priceBelow: priceBelow,
+          onTap: () => onTripTap(trip),
+        ),
+    ],
+  );
+
+  Widget _parcelsCard(Iterable<PackageRequestSearchItem> parcels) => _RowsCard(
+    priceWidths: (context) => [
+      for (final parcel in parcels)
+        HomeRoutePrice.parcel(context.l10n, parcel).widthIn(context),
+    ],
+    rows: (priceBelow) => [
+      for (final parcel in parcels)
+        HomeRouteParcelRow(
+          parcel: parcel,
+          priceBelow: priceBelow,
+          onTap: () => onParcelTap(parcel),
+        ),
+    ],
+  );
 
   /// Déplie les départs chargés, puis ouvre la liste complète s'il en reste au
   /// serveur. Les colis ne se déplient pas.
@@ -245,11 +263,14 @@ class _RouteTitle extends StatelessWidget {
   }
 }
 
-/// Lignes réunies dans une seule carte, séparées par un filet.
+/// Lignes réunies dans une seule carte, séparées par un filet. La place du prix
+/// est décidée ici, une fois pour toutes les lignes.
 class _RowsCard extends StatelessWidget {
-  const _RowsCard({required this.rows});
+  const _RowsCard({required this.priceWidths, required this.rows});
 
-  final List<Widget> rows;
+  /// Largeur du prix de chaque ligne.
+  final List<double> Function(BuildContext context) priceWidths;
+  final List<Widget> Function(bool priceBelow) rows;
 
   @override
   Widget build(BuildContext context) {
@@ -262,13 +283,22 @@ class _RowsCard extends StatelessWidget {
           type: MaterialType.transparency,
           borderRadius: BorderRadius.circular(DonyRadius.card),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, row) in rows.indexed) ...[
-                if (i > 0) const Divider(height: 1),
-                row,
-              ],
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final priceBelow = homeRoutePriceBelow(
+                context,
+                rowWidth: constraints.maxWidth,
+                priceWidths: priceWidths(context),
+              );
+              return Column(
+                children: [
+                  for (final (i, row) in rows(priceBelow).indexed) ...[
+                    if (i > 0) const Divider(height: 1),
+                    row,
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),
