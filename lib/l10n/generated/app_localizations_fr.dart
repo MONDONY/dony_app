@@ -4893,6 +4893,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestPickerCreateTripCta => 'Créer un nouveau trajet';
 
   @override
+  String requestPickerGapArrival(String tripCity, String requestCity) {
+    return 'Arrive à $tripCity, pas à $requestCity';
+  }
+
+  @override
+  String requestPickerGapDeparture(String tripCity, String requestCity) {
+    return 'Départ à $tripCity, pas à $requestCity';
+  }
+
+  @override
+  String negotiationTripGapSenderArrival(String tripCity, String requestCity) {
+    return 'Ce trajet arrive à $tripCity, pas à $requestCity. Votre colis sera livré à $tripCity.';
+  }
+
+  @override
+  String negotiationTripGapSenderDeparture(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'Le départ est à $tripCity, pas à $requestCity. Vous remettrez votre colis à $tripCity.';
+  }
+
+  @override
+  String negotiationTripGapTravelerArrival(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'Vous livrez ce colis à $tripCity, pas à $requestCity.';
+  }
+
+  @override
+  String negotiationTripGapTravelerDeparture(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'Vous recevez ce colis à $tripCity, pas à $requestCity.';
+  }
+
+  @override
   String get requestCarouselCardPriceFree => 'Libre';
 
   @override

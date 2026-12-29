@@ -4022,6 +4022,78 @@
   "@requestPickerCreateTripCta": {
     "description": "Bouton de création d'un nouveau trajet dédié (trip_picker_section.dart)"
   },
+  "requestPickerGapArrival": "Arrive à {tripCity}, pas à {requestCity}",
+  "@requestPickerGapArrival": {
+    "description": "Trajet proche dans le choix du trajet : la ville d'arrivée n'est pas celle de la demande (traveler/trip_tile.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
+  "requestPickerGapDeparture": "Départ à {tripCity}, pas à {requestCity}",
+  "@requestPickerGapDeparture": {
+    "description": "Trajet proche dans le choix du trajet : la ville de départ n'est pas celle de la demande (traveler/trip_tile.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
+  "negotiationTripGapSenderArrival": "Ce trajet arrive à {tripCity}, pas à {requestCity}. Votre colis sera livré à {tripCity}.",
+  "@negotiationTripGapSenderArrival": {
+    "description": "Avertissement à l'expéditeur avant d'accepter et de payer (trip_gap_notice.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
+  "negotiationTripGapSenderDeparture": "Le départ est à {tripCity}, pas à {requestCity}. Vous remettrez votre colis à {tripCity}.",
+  "@negotiationTripGapSenderDeparture": {
+    "description": "Avertissement à l'expéditeur avant d'accepter et de payer (trip_gap_notice.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
+  "negotiationTripGapTravelerArrival": "Vous livrez ce colis à {tripCity}, pas à {requestCity}.",
+  "@negotiationTripGapTravelerArrival": {
+    "description": "Rappel au voyageur dans la discussion (trip_gap_notice.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
+  "negotiationTripGapTravelerDeparture": "Vous recevez ce colis à {tripCity}, pas à {requestCity}.",
+  "@negotiationTripGapTravelerDeparture": {
+    "description": "Rappel au voyageur dans la discussion (trip_gap_notice.dart)",
+    "placeholders": {
+      "tripCity": {
+        "type": "String"
+      },
+      "requestCity": {
+        "type": "String"
+      }
+    }
+  },
   "requestCarouselCardPriceFree": "Libre",
   "@requestCarouselCardPriceFree": {
     "description": "Prix non renseigné sur la carte carousel (package_request_carousel_card.dart)"

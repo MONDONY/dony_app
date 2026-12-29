@@ -8167,6 +8167,45 @@ abstract class AppLocalizations {
   /// **'Créer un nouveau trajet'**
   String get requestPickerCreateTripCta;
 
+  /// Trajet proche dans le choix du trajet : la ville d'arrivée n'est pas celle de la demande (traveler/trip_tile.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive à {tripCity}, pas à {requestCity}'**
+  String requestPickerGapArrival(String tripCity, String requestCity);
+
+  /// Trajet proche dans le choix du trajet : la ville de départ n'est pas celle de la demande (traveler/trip_tile.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ à {tripCity}, pas à {requestCity}'**
+  String requestPickerGapDeparture(String tripCity, String requestCity);
+
+  /// Avertissement à l'expéditeur avant d'accepter et de payer (trip_gap_notice.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce trajet arrive à {tripCity}, pas à {requestCity}. Votre colis sera livré à {tripCity}.'**
+  String negotiationTripGapSenderArrival(String tripCity, String requestCity);
+
+  /// Avertissement à l'expéditeur avant d'accepter et de payer (trip_gap_notice.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Le départ est à {tripCity}, pas à {requestCity}. Vous remettrez votre colis à {tripCity}.'**
+  String negotiationTripGapSenderDeparture(String tripCity, String requestCity);
+
+  /// Rappel au voyageur dans la discussion (trip_gap_notice.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous livrez ce colis à {tripCity}, pas à {requestCity}.'**
+  String negotiationTripGapTravelerArrival(String tripCity, String requestCity);
+
+  /// Rappel au voyageur dans la discussion (trip_gap_notice.dart)
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez ce colis à {tripCity}, pas à {requestCity}.'**
+  String negotiationTripGapTravelerDeparture(
+    String tripCity,
+    String requestCity,
+  );
+
   /// Prix non renseigné sur la carte carousel (package_request_carousel_card.dart)
   ///
   /// In fr, this message translates to:

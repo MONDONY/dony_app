@@ -3,6 +3,7 @@ import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/price_estimate.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/package_request_limits.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,36 @@ extension ParcelSizeL10n on ParcelSize {
     ParcelSize.medium => l.parcelSizeMedium,
     ParcelSize.large => l.parcelSizeLarge,
   };
+}
+
+/// Libellés d'un trajet dont une ville n'est pas celle de la demande.
+extension TripCityGapL10n on TripCityGap {
+  /// Ligne courte du choix du trajet : « Arrive à Dakar, pas à Thiès ».
+  String pickerLabel(AppLocalizations l) => switch (side) {
+    TripCityGapSide.arrival => l.requestPickerGapArrival(tripCity, requestCity),
+    TripCityGapSide.departure => l.requestPickerGapDeparture(
+      tripCity,
+      requestCity,
+    ),
+  };
+
+  /// Phrase de la discussion, de l'acceptation et du paiement : où le colis
+  /// change de mains.
+  String noticeLabel(AppLocalizations l, {required bool isTraveler}) =>
+      switch ((side, isTraveler)) {
+        (TripCityGapSide.arrival, false) => l.negotiationTripGapSenderArrival(
+          tripCity,
+          requestCity,
+        ),
+        (TripCityGapSide.departure, false) =>
+          l.negotiationTripGapSenderDeparture(tripCity, requestCity),
+        (TripCityGapSide.arrival, true) => l.negotiationTripGapTravelerArrival(
+          tripCity,
+          requestCity,
+        ),
+        (TripCityGapSide.departure, true) =>
+          l.negotiationTripGapTravelerDeparture(tripCity, requestCity),
+      };
 }
 
 /// Libellé affiché du badge de confiance d'une estimation de prix

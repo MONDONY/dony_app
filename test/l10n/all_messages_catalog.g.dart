@@ -1720,6 +1720,33 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'requestPickerMatchingTitle': (l) => l.requestPickerMatchingTitle,
   'requestPickerEmptyCreateHint': (l) => l.requestPickerEmptyCreateHint,
   'requestPickerCreateTripCta': (l) => l.requestPickerCreateTripCta,
+  'requestPickerGapArrival': (l) => l.requestPickerGapArrival(
+    placeholderMarker('tripCity'),
+    placeholderMarker('requestCity'),
+  ),
+  'requestPickerGapDeparture': (l) => l.requestPickerGapDeparture(
+    placeholderMarker('tripCity'),
+    placeholderMarker('requestCity'),
+  ),
+  'negotiationTripGapSenderArrival': (l) => l.negotiationTripGapSenderArrival(
+    placeholderMarker('tripCity'),
+    placeholderMarker('requestCity'),
+  ),
+  'negotiationTripGapSenderDeparture': (l) =>
+      l.negotiationTripGapSenderDeparture(
+        placeholderMarker('tripCity'),
+        placeholderMarker('requestCity'),
+      ),
+  'negotiationTripGapTravelerArrival': (l) =>
+      l.negotiationTripGapTravelerArrival(
+        placeholderMarker('tripCity'),
+        placeholderMarker('requestCity'),
+      ),
+  'negotiationTripGapTravelerDeparture': (l) =>
+      l.negotiationTripGapTravelerDeparture(
+        placeholderMarker('tripCity'),
+        placeholderMarker('requestCity'),
+      ),
   'requestCarouselCardPriceFree': (l) => l.requestCarouselCardPriceFree,
   'requestPreviewPhotosLabel': (l) => l.requestPreviewPhotosLabel,
   'requestCreateRecapTransport': (l) => l.requestCreateRecapTransport,
@@ -3764,6 +3791,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.chatOpenGpProParticipantProfileSemantics(placeholderMarker('name')),
   'chatOpenParticipantProfileSemantics': (l) =>
       l.chatOpenParticipantProfileSemantics(placeholderMarker('name')),
+  'presenceOnline': (l) => l.presenceOnline,
+  'presenceMinutesAgo': (l) => l.presenceMinutesAgo(intPlaceholderValue),
+  'presenceHoursAgo': (l) => l.presenceHoursAgo(intPlaceholderValue),
   'chatLocationMessageLabel': (l) => l.chatLocationMessageLabel,
   'chatSendingDisabled': (l) => l.chatSendingDisabled,
   'chatMessageHint': (l) => l.chatMessageHint,
@@ -11544,6 +11574,12 @@ const textParameters = <String, List<String>>{
   'requestPreviewBudgetIndicative': ['amount'],
   'requestPreviewFixedPrice': ['amount'],
   'requestPickerKgAvailable': ['kg'],
+  'requestPickerGapArrival': ['tripCity', 'requestCity'],
+  'requestPickerGapDeparture': ['tripCity', 'requestCity'],
+  'negotiationTripGapSenderArrival': ['tripCity', 'requestCity'],
+  'negotiationTripGapSenderDeparture': ['tripCity', 'requestCity'],
+  'negotiationTripGapTravelerArrival': ['tripCity', 'requestCity'],
+  'negotiationTripGapTravelerDeparture': ['tripCity', 'requestCity'],
   'listingHandoverUntil': ['date'],
   'listingReservedKgLabel': ['kg'],
   'listingOpenKgLabel': ['kg'],
