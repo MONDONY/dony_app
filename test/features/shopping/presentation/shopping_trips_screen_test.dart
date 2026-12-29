@@ -129,16 +129,14 @@ void main() {
     });
     ShoppingTripChoiceStore.clear();
     await getIt.reset();
+    // Même « aujourd'hui » pour les deux cubits : les dates limites de
+    // [moussa] ne doivent pas être comparées à l'horloge réelle.
+    DateTime clock() => DateTime.utc(2026, 12, 15, 9);
     getIt.registerFactory<ShoppingTripCheckCubit>(
-      () => ShoppingTripCheckCubit(shopping, analytics),
+      () => ShoppingTripCheckCubit(shopping, analytics, clock: clock),
     );
     getIt.registerFactory<ShoppingTripsCubit>(
-      () => ShoppingTripsCubit(
-        shopping,
-        auth,
-        analytics,
-        clock: () => DateTime.utc(2026, 12, 15, 9),
-      ),
+      () => ShoppingTripsCubit(shopping, auth, analytics, clock: clock),
     );
   });
 
