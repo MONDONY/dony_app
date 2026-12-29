@@ -15,6 +15,7 @@ import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
 import 'package:dony/features/package_request/presentation/package_request_labels.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -197,6 +198,11 @@ class _CompleteDetailsViewState extends State<_CompleteDetailsView> {
                                 request: state.request!,
                                 thread: widget.thread,
                               ),
+                              if (widget.thread?.tripCityGap
+                                  case final gap?) ...[
+                                const SizedBox(height: DonySpacing.base),
+                                TripGapNotice(gap: gap, isTraveler: false),
+                              ],
                               const SizedBox(height: DonySpacing.xl),
                             ],
                             _section(l10n.requestCreateRecipientSection),
@@ -205,7 +211,9 @@ class _CompleteDetailsViewState extends State<_CompleteDetailsView> {
                               nameCtrl: _recipientNameCtrl,
                               phoneCtrl: _recipientPhoneCtrl,
                               cityCtrl: _recipientCityCtrl,
-                              fallbackCity: state.request?.arrivalCity,
+                              fallbackCity:
+                                  widget.thread?.linkedTrip?.arrivalCity ??
+                                  state.request?.arrivalCity,
                               children: [
                                 DonyReplayMask(
                                   child: TextFormField(
@@ -339,7 +347,9 @@ class _RecapCard extends StatelessWidget {
     final rows = <(String, String)>[
       (
         l10n.requestCreateRecapTrip,
-        '${request.departureCity} → ${request.arrivalCity}',
+        // Les villes du trajet choisi : là où le colis est remis et livré.
+        '${thread?.linkedTrip?.departureCity ?? request.departureCity} → '
+            '${thread?.linkedTrip?.arrivalCity ?? request.arrivalCity}',
       ),
       if (thread != null)
         (

@@ -25,10 +25,12 @@ AnnouncementModel _announcement({
   String currency = 'EUR',
   String? departureCountryCode,
   String? arrivalCountryCode,
+  String? capacityUnit,
 }) => AnnouncementModel(
   id: id,
   departureCountryCode: departureCountryCode,
   arrivalCountryCode: arrivalCountryCode,
+  capacityUnit: capacityUnit,
   currency: currency,
   travelerId: 'trav-1',
   departureCity: departureCity,
@@ -551,6 +553,28 @@ void main() {
       expect(order, ['exact', 'proche']);
       expect(find.textContaining('pas à'), findsOneWidget);
     });
+
+    testWidgets(
+      'trajet « Kg libre » : proposé, sa capacité n\'est pas bornée',
+      (tester) async {
+        answer([
+          _announcement(
+            id: 'a1',
+            status: 'ACTIVE',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            departureCountryCode: 'FR',
+            arrivalCountryCode: 'SN',
+            availableKg: 1,
+            capacityUnit: 'KG_FREE',
+          ),
+        ]);
+        await tester.pumpWidget(_harness(picker()));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('trip-tile-0')), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'sans pays (ancien serveur), seul le trajet exact est proposé',

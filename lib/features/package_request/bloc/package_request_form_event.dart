@@ -3,6 +3,7 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_state.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class PackageRequestFormEvent extends Equatable {
@@ -15,12 +16,14 @@ class FormStep1Submitted extends PackageRequestFormEvent {
   const FormStep1Submitted({
     required this.departureCity,
     required this.arrivalCity,
+    this.countries = kNoCityCountries,
     required this.desiredDate,
     required this.dateToleranceDays,
     required this.transportMode,
   });
   final String departureCity;
   final String arrivalCity;
+  final CityCountries countries;
 
   /// Null : demande sans date (« Date flexible »).
   final DateTime? desiredDate;
@@ -33,6 +36,7 @@ class FormStep1Submitted extends PackageRequestFormEvent {
   List<Object?> get props => [
     departureCity,
     arrivalCity,
+    countries,
     desiredDate,
     dateToleranceDays,
     transportMode,

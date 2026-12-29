@@ -11,6 +11,7 @@ import 'package:dony/features/package_request/data/models/package_request_insigh
 import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 
 class PackageRequestPage {
   const PackageRequestPage({
@@ -114,6 +115,7 @@ class PackageRequestRepository {
   Future<PackageRequest> create({
     required String departureCity,
     required String arrivalCity,
+    CityCountries countries = kNoCityCountries,
     required DateTime? desiredDate,
     required int? dateToleranceDays,
     required double weightKg,
@@ -140,6 +142,8 @@ class PackageRequestRepository {
       data: {
         'departureCity': departureCity,
         'arrivalCity': arrivalCity,
+        'departureCountryCode': ?countries.departure,
+        'arrivalCountryCode': ?countries.arrival,
         // Sans date (« Date flexible ») : les deux clés partent à null,
         // explicitement, pour qu'une édition puisse retirer une date.
         'desiredDate': desiredDate?.toIso8601String().substring(0, 10),
@@ -179,6 +183,7 @@ class PackageRequestRepository {
     String id, {
     required String departureCity,
     required String arrivalCity,
+    CityCountries countries = kNoCityCountries,
     required DateTime? desiredDate,
     required int? dateToleranceDays,
     required double weightKg,
@@ -203,6 +208,8 @@ class PackageRequestRepository {
       data: {
         'departureCity': departureCity,
         'arrivalCity': arrivalCity,
+        'departureCountryCode': ?countries.departure,
+        'arrivalCountryCode': ?countries.arrival,
         // Sans date (« Date flexible ») : les deux clés partent à null,
         // explicitement, pour qu'une édition puisse retirer une date.
         'desiredDate': desiredDate?.toIso8601String().substring(0, 10),

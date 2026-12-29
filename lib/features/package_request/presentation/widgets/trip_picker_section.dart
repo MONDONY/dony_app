@@ -137,8 +137,11 @@ class TripPickerSectionState extends State<TripPickerSection> {
         // Seuls les trajets encore ACTIFS avec assez de capacité disponible
         // peuvent porter ce colis. Un trajet COMPLETED / IN_PROGRESS / CANCELLED
         // ou sans place ne doit jamais être proposé.
+        // « Kg libre » : `availableKg` est une valeur technique (environ 1), la
+        // capacité n'est pas bornée. Même exemption que le serveur.
         final linkable =
-            ann.status == 'ACTIVE' && ann.availableKg >= widget.weightKg;
+            ann.status == 'ACTIVE' &&
+            (ann.isKgFree || ann.availableKg >= widget.weightKg);
         final currencyMatch =
             widget.currency == null ||
             ann.currency.toUpperCase() == widget.currency!.toUpperCase();

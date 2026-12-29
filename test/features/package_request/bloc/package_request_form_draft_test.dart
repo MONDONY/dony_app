@@ -22,6 +22,7 @@ PackageRequestFormState _full() => PackageRequestFormState(
   currentStep: 2,
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
+  countries: (departure: 'FR', arrival: 'SN'),
   desiredDate: DateTime(2026, 11, 2),
   dateToleranceDays: 3,
   transportMode: TransportMode.plane,

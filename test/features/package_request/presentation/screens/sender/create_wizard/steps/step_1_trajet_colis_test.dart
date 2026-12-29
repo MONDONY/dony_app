@@ -1,7 +1,9 @@
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
+import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/data/city_repository.dart';
+import 'package:dony/features/city/presentation/widgets/city_corridor_fields.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_bloc.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
@@ -97,6 +99,55 @@ void main() {
   PackageRequestFormBloc blocOf(WidgetTester tester) => tester
       .element(find.byType(Step1TrajetColis))
       .read<PackageRequestFormBloc>();
+
+  const saintDenis = CityModel(
+    name: 'Saint-Denis',
+    countryCode: 'FR',
+    countryName: 'France',
+    lat: 48.94,
+    lng: 2.36,
+  );
+  const dakar = CityModel(
+    name: 'Dakar',
+    countryCode: 'SN',
+    countryName: 'Sénégal',
+    lat: 14.69,
+    lng: -17.44,
+  );
+
+  testWidgets('le pays suit la ville choisie, l\'échange et l\'effacement', (
+    tester,
+  ) async {
+    final key = GlobalKey<Step1TrajetColisState>();
+    await tester.pumpWidget(wrap(Step1TrajetColis(key: key)));
+    CityCorridorFields fields() =>
+        tester.widget<CityCorridorFields>(find.byType(CityCorridorFields));
+
+    fields().onDepartureSelected(saintDenis);
+    fields().onArrivalSelected(dakar);
+    key.currentState!.submit();
+    await tester.pump();
+    expect(blocOf(tester).state.countries, (departure: 'FR', arrival: 'SN'));
+    expect(key.currentState!.draftInput['departureCountryCode'], 'FR');
+
+    fields().onSwap();
+    key.currentState!.submit();
+    await tester.pump();
+    expect(blocOf(tester).state.countries, (departure: 'SN', arrival: 'FR'));
+
+    fields().onDepartureCleared();
+    expect(key.currentState!.draftInput['departureCountryCode'], isNull);
+    expect(key.currentState!.draftInput['arrivalCountryCode'], 'FR');
+  });
+
+  testWidgets('modification : aucun pays renvoyé tant que la ville ne change '
+      'pas, le serveur garde le sien', (tester) async {
+    final key = GlobalKey<Step1TrajetColisState>();
+    await tester.pumpWidget(wrapEditing(editingReq(), key: key));
+    key.currentState!.submit();
+    await tester.pump();
+    expect(blocOf(tester).state.countries, (departure: null, arrival: null));
+  });
 
   final farDate = DateTime.now().add(const Duration(days: 30));
 

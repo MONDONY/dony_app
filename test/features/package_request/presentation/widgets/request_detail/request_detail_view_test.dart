@@ -3,6 +3,7 @@ import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/package_request_detail_state.dart';
+import 'package:dony/features/package_request/data/models/linked_trip_summary.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
 import 'package:dony/features/package_request/data/models/package_request_insights.dart';
@@ -41,6 +42,7 @@ NegotiationThread _t(
   bool myTurn = false,
   String? bidId,
   PaymentMethod? paymentMethod,
+  LinkedTripSummary? linkedTrip,
 }) => NegotiationThread(
   id: 't-$id',
   packageRequestId: 'pr-1',
@@ -58,6 +60,7 @@ NegotiationThread _t(
   grossPriceEur: 28,
   materializedBidId: bidId,
   paymentMethod: paymentMethod,
+  linkedTrip: linkedTrip,
 );
 
 AnnouncementModel _trip(String id) => AnnouncementModel(
@@ -344,6 +347,30 @@ void main() {
       expect(find.byType(CompatibleTravelerCard), findsNothing);
     },
   );
+
+  testWidgets('8 acceptée sur un trajet proche : la frise annonce la ville du '
+      'trajet, là où le colis arrive', (tester) async {
+    await _pump(
+      tester,
+      PackageRequestDetailLoaded(
+        request: _req(PackageRequestStatus.accepted),
+        threads: [
+          _t(
+            NegotiationThreadStatus.accepted,
+            bidId: 'bid-1',
+            linkedTrip: const LinkedTripSummary(
+              announcementId: 'x',
+              departureCity: 'Divo',
+              arrivalCity: 'Genève',
+              availableKg: 8,
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Livraison à Genève'), findsOneWidget);
+    expect(find.text('Livraison à Annemasse'), findsNothing);
+  });
 
   testWidgets('8 acceptée : talon voyageur + frise', (tester) async {
     await _pump(

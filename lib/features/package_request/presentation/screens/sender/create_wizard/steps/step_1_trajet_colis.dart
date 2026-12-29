@@ -2,6 +2,7 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/urgency/dony_urgency.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/ai_form_draft/presentation/widgets/ai_field_mark.dart';
+import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/presentation/widgets/city_corridor_fields.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/matching/presentation/trip_domain_labels.dart';
@@ -9,6 +10,7 @@ import 'package:dony/features/package_request/bloc/package_request_form_bloc.dar
 import 'package:dony/features/package_request/bloc/package_request_form_draft.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_event.dart';
 import 'package:dony/features/package_request/bloc/package_request_form_state.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,6 +36,9 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
   final _formKey = GlobalKey<FormState>();
   String? _departureCity;
   String? _arrivalCity;
+
+  /// Pays des deux villes, connus quand elles viennent de la liste.
+  CityCountries _countries = kNoCityCountries;
   DateTime? _date;
   int _tolerance = 2;
   final TransportMode _transportMode = TransportMode.plane;
@@ -75,6 +80,7 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
         .state;
     _departureCity = s.departureCity;
     _arrivalCity = s.arrivalCity;
+    _countries = s.countries;
     _date = s.desiredDate;
     if (s.dateToleranceDays != null) _tolerance = s.dateToleranceDays!;
     // Après la frame : la coque possède le notifier et est en train de builder.
@@ -101,6 +107,8 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
   Map<String, dynamic> get draftInput => {
     'departureCity': _departureCity,
     'arrivalCity': _arrivalCity,
+    'departureCountryCode': _countries.departure,
+    'arrivalCountryCode': _countries.arrival,
     'desiredDate': PackageRequestFormDraft.encodeDate(_date),
     'dateToleranceDays': _date == null ? null : _tolerance,
     'transportMode': transportModeToWire(_transportMode),
@@ -119,13 +127,15 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
     return l10n.requestCreateToleranceRangeHint(from, to);
   }
 
-  void _setDeparture(String? city) {
-    _departureCity = city;
+  void _setDeparture(CityModel? city) {
+    _departureCity = city?.name;
+    _countries = (departure: city?.countryCode, arrival: _countries.arrival);
     _sync(markTouched: true);
   }
 
-  void _setArrival(String? city) {
-    _arrivalCity = city;
+  void _setArrival(CityModel? city) {
+    _arrivalCity = city?.name;
+    _countries = (departure: _countries.departure, arrival: city?.countryCode);
     _sync(markTouched: true);
   }
 
@@ -140,6 +150,7 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
     final departure = _departureCity;
     _departureCity = _arrivalCity;
     _arrivalCity = departure;
+    _countries = (departure: _countries.arrival, arrival: _countries.departure);
     _sync(markTouched: true);
   }
 
@@ -155,6 +166,7 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
       FormStep1Submitted(
         departureCity: _departureCity!,
         arrivalCity: _arrivalCity!,
+        countries: _countries,
         desiredDate: _date,
         dateToleranceDays: _date == null ? null : _tolerance,
         transportMode: _transportMode,
@@ -218,9 +230,9 @@ class Step1TrajetColisState extends State<Step1TrajetColis> {
                 departureError: _touched ? _departureError : null,
                 arrivalError: _touched ? _arrivalError : null,
                 onSwap: _swapCities,
-                onDepartureSelected: (city) => _setDeparture(city.name),
+                onDepartureSelected: _setDeparture,
                 onDepartureCleared: () => _setDeparture(null),
-                onArrivalSelected: (city) => _setArrival(city.name),
+                onArrivalSelected: _setArrival,
                 onArrivalCleared: () => _setArrival(null),
               ),
             ),

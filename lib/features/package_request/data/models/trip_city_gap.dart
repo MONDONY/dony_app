@@ -54,6 +54,14 @@ class TripCityGap extends Equatable {
   List<Object?> get props => [side, tripCity, requestCity];
 }
 
+/// Pays ISO-2 choisis avec les deux villes d'une demande. Null quand la ville
+/// n'est pas passée par la liste (saisie par l'assistant, demande ancienne) :
+/// le serveur le déduit alors du nom, ce qui trompe pour les homonymes
+/// (Saint-Denis, Orléans).
+typedef CityCountries = ({String? departure, String? arrival});
+
+const CityCountries kNoCityCountries = (departure: null, arrival: null);
+
 String _cityName(String city) => city.split(',').first.trim();
 
 /// Clé de comparaison d'une ville, la même que le serveur : ce qui précède la
