@@ -118,18 +118,21 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   /// jetée.
   int _request = 0;
 
-  /// Une fois lu vrai, le drapeau n'est plus relu : un SDK lent ne doit pas
-  /// cacher une section affichée.
+  /// Une fois lu vrai, le drapeau n'est plus relu pour ce compte : un SDK lent
+  /// ne doit pas cacher une section affichée.
   bool _flagOn = false;
 
   /// Chargement pendant lequel [alertCreated] a été appelé : sa lecture des
-  /// alertes peut dater d'avant la création.
+  /// alertes peut dater d'avant la création. Ne vaut que s'il garde la route.
   int? _alertCreatedDuring;
 
   Future<void> load(SearchMode mode, {required String? userId}) async {
     final request = ++_request;
     final accountChanged = userId != _userId;
-    if (accountChanged) _chosenParcels = null;
+    if (accountChanged) {
+      _chosenParcels = null;
+      _flagOn = false;
+    }
     _userId = userId;
     _mode = mode;
     // Rien d'un autre mode ou d'un autre compte ne doit rester à l'écran.
@@ -212,10 +215,20 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   Future<void> _showFound(int request, SearchMode mode, String? userId) async {
     final found = await _findRoute(mode, userId);
     if (_stale(request)) return;
-    // Une route mal lue ne remplace ni ne cache une section affichée (un autre
-    // mode ou un autre compte l'a déjà cachée dans `load`).
-    if (found.failed && state.status == HomeRouteStatus.ready) return;
     final route = found.route;
+    final shown = state.route;
+    // Une route mal lue ne remplace ni ne cache une section affichée (un autre
+    // mode ou un autre compte l'a déjà cachée dans `load`). La même route est
+    // rafraîchie, avec l'origine déjà affichée.
+    if (found.failed &&
+        shown != null &&
+        state.status == HomeRouteStatus.ready) {
+      if (route == null ||
+          !shown.sameCorridor(route.departureCity, route.arrivalCity)) {
+        return;
+      }
+      return _show(request, shown);
+    }
     if (route == null) return _hide(request);
     await _show(request, route);
   }
@@ -248,7 +261,7 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
           expanded: state.expanded,
           // Sans lecture réussie, la valeur connue de la même route reste.
           alertActive:
-              _alertCreatedDuring == request ||
+              (keep && _alertCreatedDuring == request) ||
               (alert ?? (keep && state.alertActive)),
         ),
       );

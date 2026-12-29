@@ -1,6 +1,7 @@
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/home/bloc/home_hub_cubit.dart';
+import 'package:dony/features/home/domain/home_route.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -127,6 +128,95 @@ void main() {
         properties: any(named: 'properties'),
       ),
     );
+  });
+
+  group('route de l accueil', () {
+    HomeRoute route(String from, String to, HomeRouteSource source) =>
+        HomeRoute(departureCity: from, arrivalCity: to, source: source);
+
+    void verifyNoMoreShown() => verifyNever(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeRouteShown,
+        properties: any(named: 'properties'),
+      ),
+    );
+
+    test('routeShown : une fois par mode et par route, sans ville', () {
+      final paris = route('Paris', 'Abidjan', HomeRouteSource.request);
+      final cubit = build()
+        ..routeShown(paris, count: 5, alertActive: false)
+        ..routeShown(paris, count: 6, alertActive: true)
+        // Même route venue d'une autre source, écrite autrement.
+        ..routeShown(
+          route(' paris', 'ABIDJAN', HomeRouteSource.recent),
+          count: 5,
+          alertActive: false,
+        );
+      expectEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'trips',
+        'source': 'request',
+        'count': 5,
+        'alert_active': false,
+      });
+
+      cubit.routeShown(
+        route('Lyon', 'Dakar', HomeRouteSource.alert),
+        count: 0,
+        alertActive: true,
+      );
+      expectEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'trips',
+        'source': 'alert',
+        'count': 0,
+        'alert_active': true,
+      });
+
+      cubit
+        ..setMode(SearchMode.parcels)
+        ..routeShown(paris, count: 2, alertActive: false);
+      expectEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'parcels',
+        'source': 'request',
+        'count': 2,
+        'alert_active': false,
+      });
+
+      cubit
+        ..setMode(SearchMode.trips)
+        ..routeShown(paris, count: 5, alertActive: false);
+      verifyNoMoreShown();
+    });
+
+    test('routeRowOpened : position, et route ou alternative', () {
+      build()
+        ..routeRowOpened(2)
+        ..routeRowOpened(0, alternative: true);
+
+      expectEvent(AnalyticsEvents.homeRouteRowOpened, {
+        'mode': 'trips',
+        'position': 2,
+        'kind': 'route',
+      });
+      expectEvent(AnalyticsEvents.homeRouteRowOpened, {
+        'mode': 'trips',
+        'position': 0,
+        'kind': 'alternative',
+      });
+    });
+
+    test('routeExpanded, routeChanged et routeAlertCreated', () {
+      build(mode: SearchMode.parcels)
+        ..routeExpanded(5)
+        ..routeChanged(HomeRouteSource.alert)
+        ..routeAlertCreated();
+
+      expectEvent(AnalyticsEvents.homeRouteExpanded, {'count': 5});
+      expectEvent(AnalyticsEvents.homeRouteChanged, {
+        'mode': 'parcels',
+        'source': 'alert',
+      });
+      expectEvent(AnalyticsEvents.homeRouteAlertCreated, {'mode': 'parcels'});
+    });
   });
 
   test('copyWith garde le mode sans argument', () {

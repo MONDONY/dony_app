@@ -559,6 +559,26 @@ void main() {
       expect(sut.state.route, fromTrip);
     });
 
+    test('même route trouvée malgré un échec : résultats rafraîchis, route '
+        'affichée gardée', () async {
+      stubRoute(_route);
+      await trips();
+      stubTrips(() async => _page([_trip('t2')]));
+      stubRoute(
+        const HomeRoute(
+          departureCity: ' paris',
+          arrivalCity: 'ABIDJAN',
+          source: HomeRouteSource.alert,
+        ),
+        failed: true,
+      );
+
+      await trips();
+
+      expect(sut.state.trips.single.id, 't2');
+      expect(sut.state.route, _route);
+    });
+
     test('première lecture : la route trouvée malgré un échec sert', () async {
       stubRoute(_route, failed: true);
 
@@ -611,6 +631,19 @@ void main() {
       verify(
         () => flags.enabled(any(), onLate: any(named: 'onLate')),
       ).called(1);
+    });
+
+    test('changement de compte : relu pour le nouveau, éteint pour lui la '
+        'section disparaît', () async {
+      await trips();
+      expect(sut.state.status, HomeRouteStatus.ready);
+      clearInteractions(announcements);
+      stubFlag(() async => false);
+
+      await trips(userId: 'quelqu-un');
+
+      expect(sut.state.status, HomeRouteStatus.hidden);
+      verifyZeroInteractions(announcements);
     });
 
     test('choose avec drapeau éteint mémorise et reste hidden', () async {
@@ -750,6 +783,25 @@ void main() {
       await reload;
 
       expect(sut.state.alertActive, isTrue);
+    });
+
+    test('créée pendant un rechargement qui change de route : la nouvelle '
+        'n\'est pas marquée', () async {
+      await emptyWithAlert(() => false);
+      final pending = Completer<_Found>();
+      when(
+        () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+      ).thenAnswer((_) => pending.future);
+
+      final reload = trips();
+      await Future<void>.delayed(Duration.zero);
+      sut.alertCreated();
+      expect(sut.state.alertActive, isTrue);
+      pending.complete(_found(_other));
+      await reload;
+
+      expect(sut.state.route, _other);
+      expect(sut.state.alertActive, isFalse);
     });
 
     test('lecture en échec : on garde la valeur connue', () async {

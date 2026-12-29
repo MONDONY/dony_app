@@ -6,18 +6,34 @@ import 'package:dony/core/design/theme/app_theme.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/features/auth/bloc/active_role_cubit.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
+import 'package:dony/features/city/bloc/city_search_bloc.dart';
+import 'package:dony/features/city/bloc/city_search_event.dart';
+import 'package:dony/features/city/bloc/city_search_state.dart';
+import 'package:dony/features/content_categories/data/content_category_model.dart';
+import 'package:dony/features/content_categories/data/content_category_repository.dart';
+import 'package:dony/features/corridor_alerts/bloc/corridor_alert_form_cubit.dart';
+import 'package:dony/features/corridor_alerts/data/corridor_alert_repository.dart';
+import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
+import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
+import 'package:dony/features/home/bloc/home_route_cubit.dart';
+import 'package:dony/features/home/data/home_route_repository.dart';
+import 'package:dony/features/home/domain/home_route.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
+import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/home_entry_screen.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart';
 import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
+import 'package:dony/features/home/presentation/widgets/home_route_row.dart';
+import 'package:dony/features/home/presentation/widgets/home_route_section.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
 import 'package:dony/features/matching/bloc/announcement_state.dart';
@@ -29,7 +45,9 @@ import 'package:dony/features/matching/bloc/traveler_bids_bloc.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_event.dart';
 import 'package:dony/features/matching/bloc/traveler_bids_state.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
+import 'package:dony/features/matching/data/models/announcement_search_page.dart';
 import 'package:dony/features/matching/data/models/series_date_model.dart';
+import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
 import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
 import 'package:dony/features/notifications/bloc/notification_bloc.dart';
 import 'package:dony/features/notifications/bloc/notification_event.dart';
@@ -38,6 +56,7 @@ import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
 import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
+import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:dony/features/package_request/presentation/widgets/package_request_list_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
@@ -48,6 +67,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/mock_recent_city_store.dart';
 import '../../matching/presentation/widgets/trip_owner/trip_card_harness.dart'
     show loadAppFonts;
 
@@ -98,6 +118,24 @@ class _MockBidNegotiations
 class _MockExperience extends MockCubit<HomeExperience>
     implements HomeExperienceCubit {}
 
+class _MockRoutes extends Mock implements HomeRouteRepository {}
+
+class _MockTripRepo extends Mock implements AnnouncementRepository {}
+
+class _MockRequestRepo extends Mock implements PackageRequestRepository {}
+
+class _MockFlags extends Mock implements FeatureFlagsService {}
+
+class _MockAlertRepo extends Mock implements CorridorAlertRepository {}
+
+class _MockCitySearch extends MockBloc<CitySearchEvent, CitySearchState>
+    implements CitySearchBloc {}
+
+class _FakeCategories implements IContentCategoryRepository {
+  @override
+  Future<List<ContentCategory>> getCategories() async => fallbackCatalog;
+}
+
 /// Demandes reçues à traiter sans construire de vraies offres.
 class _PendingBids extends Fake implements TravelerBidsLoaded {
   _PendingBids(this.pendingCount);
@@ -122,6 +160,8 @@ const _signedIn = AuthAuthenticated(
 AnnouncementModel _trip(
   String id, {
   String travelerId = 'other',
+  String from = 'Paris',
+  String to = 'Dakar',
   int? uniqueViewerCount,
   double availableKg = 10,
   String? capacityUnit,
@@ -130,8 +170,8 @@ AnnouncementModel _trip(
   id: id,
   travelerId: travelerId,
   uniqueViewerCount: uniqueViewerCount,
-  departureCity: 'Paris',
-  arrivalCity: 'Dakar',
+  departureCity: from,
+  arrivalCity: to,
   departureDate: DateTime(2026, 12, 20),
   availableKg: availableKg,
   totalKg: 23,
@@ -141,6 +181,18 @@ AnnouncementModel _trip(
   status: 'ACTIVE',
   createdAt: DateTime(2026, 12),
   updatedAt: DateTime(2026, 12),
+);
+
+const _parisDakar = HomeRoute(
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  source: HomeRouteSource.request,
+);
+
+const _lyonBamako = HomeRoute(
+  departureCity: 'Lyon',
+  arrivalCity: 'Bamako',
+  source: HomeRouteSource.alert,
 );
 
 PackageRequestSearchItem _request(String id) => PackageRequestSearchItem(
@@ -168,11 +220,23 @@ void main() {
   late _MockTravelerBids travelerBids;
   late List<String> pushed;
   late List<Object?> pushedExtras;
+  late GoRouter router;
+  late _MockRoutes routes;
+  late _MockTripRepo tripRepo;
+  late _MockRequestRepo requestRepo;
+  late _MockFlags flags;
+  late StreamController<void> flagsReloaded;
 
   setUpAll(() {
     registerFallbackValue(_FakeAnnouncementEvent());
     registerFallbackValue(const SearchFiltersChanged());
     registerFallbackValue(const TravelerBidsRequested());
+    registerFallbackValue(SearchMode.trips);
+    registerFallbackValue(_parisDakar);
+    registerFallbackValue(
+      const CorridorAlertDraft(departureCity: 'a', arrivalCity: 'b'),
+    );
+    registerCityFallbackValues();
   });
 
   setUp(() {
@@ -209,6 +273,27 @@ void main() {
       ..registerSingleton<NegotiationListBloc>(negotiations)
       ..registerSingleton<BidNegotiationListBloc>(bidNegotiations);
 
+    // Section « route » : cachée tant qu'un test n'allume pas l'interrupteur.
+    routes = _MockRoutes();
+    tripRepo = _MockTripRepo();
+    requestRepo = _MockRequestRepo();
+    flags = _MockFlags();
+    flagsReloaded = StreamController<void>.broadcast();
+    when(() => flags.reloaded).thenAnswer((_) => flagsReloaded.stream);
+    when(
+      () => flags.enabled(any(), onLate: any(named: 'onLate')),
+    ).thenAnswer((_) async => false);
+    getIt
+      ..registerSingleton<FeatureFlagsService>(flags)
+      ..registerFactory<HomeRouteCubit>(
+        () => HomeRouteCubit(
+          routes: routes,
+          announcements: tripRepo,
+          requests: requestRepo,
+          flags: flags,
+        ),
+      );
+
     announcements = _MockAnnouncementBloc();
     pushed = [];
     pushedExtras = [];
@@ -217,6 +302,7 @@ void main() {
   tearDown(() async {
     resetShoppingFlagForTest();
     await getIt.reset();
+    await flagsReloaded.close();
   });
 
   Future<void> pump(
@@ -228,6 +314,7 @@ void main() {
     Stream<AuthState> authStates = const Stream<AuthState>.empty(),
     ValueListenable<Locale>? locale,
     double width = 400,
+    bool tabs = false,
   }) async {
     whenListen(
       announcements,
@@ -269,24 +356,43 @@ void main() {
     when(() => fav.count).thenReturn(0);
     when(() => fav.isTripFav(any())).thenReturn(false);
 
-    Widget stub(String name) => Text('route:$name');
-    final router = GoRouter(
+    Widget stub(BuildContext _, GoRouterState state) {
+      pushed.add(state.uri.toString());
+      pushedExtras.add(state.extra);
+      return Text('route:${state.uri}');
+    }
+
+    final home = GoRoute(
+      path: '/',
+      builder: (_, _) => MultiBlocProvider(
+        providers: [
+          BlocProvider<AnnouncementBloc>.value(value: announcements),
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<ActiveRoleCubit>.value(value: role),
+          BlocProvider<NotificationBloc>.value(value: notif),
+          BlocProvider<BidBloc>.value(value: bids),
+          BlocProvider<FavoriteIdsCubit>.value(value: fav),
+        ],
+        child: screen,
+      ),
+      // Sous la barre d'onglets, la liste s'ouvre dans l'onglet.
+      routes: [if (tabs) GoRoute(path: 'home/recherche', builder: stub)],
+    );
+    router = GoRouter(
       initialLocation: '/',
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => MultiBlocProvider(
-            providers: [
-              BlocProvider<AnnouncementBloc>.value(value: announcements),
-              BlocProvider<AuthBloc>.value(value: auth),
-              BlocProvider<ActiveRoleCubit>.value(value: role),
-              BlocProvider<NotificationBloc>.value(value: notif),
-              BlocProvider<BidBloc>.value(value: bids),
-              BlocProvider<FavoriteIdsCubit>.value(value: fav),
+        if (tabs)
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              StatefulShellBranch(routes: [home]),
+              StatefulShellBranch(
+                routes: [GoRoute(path: '/activites', builder: stub)],
+              ),
             ],
-            child: screen,
-          ),
-        ),
+          )
+        else
+          home,
         GoRoute(
           path: '/recherche/composer',
           builder: (context, state) {
@@ -312,22 +418,16 @@ void main() {
           },
         ),
         for (final path in [
-          '/home/recherche',
+          if (!tabs) '/home/recherche',
           '/demandes',
           '/negotiations',
           '/profile/referral',
           '/parcels/send-intro',
           '/shopping',
           '/announcements/:id/trip',
+          '/package-requests/:id/public',
         ])
-          GoRoute(
-            path: path,
-            builder: (_, state) {
-              pushed.add(state.uri.toString());
-              pushedExtras.add(state.extra);
-              return stub(state.uri.toString());
-            },
-          ),
+          GoRoute(path: path, builder: stub),
       ],
     );
     await tester.binding.setSurfaceSize(Size(width, 2200));
@@ -1101,6 +1201,552 @@ void main() {
 
     expect(find.byType(HomeHubScreen), findsOneWidget);
     verify(experience.resolve).called(1);
+  });
+
+  group('section route', () {
+    late List<AnnouncementModel> departures;
+    late List<AnnouncementModel> alternatives;
+    late List<PackageRequestSearchItem> parcels;
+    int? total;
+
+    setUp(() {
+      departures = [_trip('r1'), _trip('r2')];
+      alternatives = const [];
+      parcels = [_request('p1'), _request('p2')];
+      total = null;
+      when(
+        () => flags.enabled(any(), onLate: any(named: 'onLate')),
+      ).thenAnswer((_) async => true);
+      when(
+        () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+      ).thenAnswer((_) async => (route: _parisDakar, failed: false));
+      when(
+        () => routes.known(any(), signedIn: any(named: 'signedIn')),
+      ).thenAnswer((_) async => [_parisDakar, _lyonBamako]);
+      when(() => routes.remember(any(), any())).thenAnswer((_) async {});
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) async => false);
+      when(
+        () => tripRepo.searchAnnouncementsPage(
+          departureCity: any(named: 'departureCity'),
+          arrivalCity: any(named: 'arrivalCity'),
+          departureDateFrom: any(named: 'departureDateFrom'),
+          sortBy: any(named: 'sortBy'),
+        ),
+      ).thenAnswer((inv) async {
+        final found = inv.namedArguments[#departureCity] == null
+            ? alternatives
+            : departures;
+        return AnnouncementSearchPage(
+          content: found,
+          totalElements: total ?? found.length,
+          page: 0,
+        );
+      });
+      when(
+        () => requestRepo.search(
+          departure: any(named: 'departure'),
+          arrival: any(named: 'arrival'),
+        ),
+      ).thenAnswer(
+        (_) async => PackageRequestSearchPage(
+          content: parcels,
+          totalElements: total ?? parcels.length,
+          page: 0,
+          size: 20,
+        ),
+      );
+    });
+
+    void verifyEvent(String event, Map<String, Object> properties) => verify(
+      () => analytics.logEvent(
+        event,
+        properties: {...properties, 'experience': 'test'},
+      ),
+    ).called(1);
+
+    /// Nombre de chargements de la section depuis la dernière vérification.
+    void expectLoads(int count, {bool signedIn = true}) => count == 0
+        ? verifyNever(
+            () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+          )
+        : verify(() => routes.primary(any(), signedIn: signedIn)).called(count);
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(Key(key)));
+      await settle(tester);
+    }
+
+    double topOf(WidgetTester tester, Finder finder) =>
+        tester.getTopLeft(finder).dy;
+
+    testWidgets('interrupteur éteint : aucune section, accueil inchangé', (
+      tester,
+    ) async {
+      when(
+        () => flags.enabled(any(), onLate: any(named: 'onLate')),
+      ).thenAnswer((_) async => false);
+
+      await pump(tester);
+
+      expect(find.byType(HomeRouteSection), findsNothing);
+      expect(find.text('Voyageurs disponibles'), findsOneWidget);
+      expect(find.text('Autres voyageurs'), findsNothing);
+      expect(find.byType(TravelerCard), findsNWidgets(2));
+    });
+
+    testWidgets('services, puis la route, puis « Autres voyageurs » sans les '
+        'cartes de la route', (tester) async {
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([
+          _trip('a1', from: ' paris ', to: 'DAKAR'),
+          _trip('a2', from: 'Lyon'),
+          _trip('a3', from: 'Dakar', to: 'Paris'),
+        ], totalElements: 25),
+      );
+
+      final services = find.byKey(const Key('home-hub-services'));
+      final section = find.byType(HomeRouteSection);
+      final others = find.text('Autres voyageurs');
+      expect(topOf(tester, services), lessThan(topOf(tester, section)));
+      expect(topOf(tester, section), lessThan(topOf(tester, others)));
+      expect(find.text('Voyageurs disponibles'), findsNothing);
+      expect(
+        tester
+            .widgetList<TravelerCard>(find.byType(TravelerCard))
+            .map((c) => c.announcement.id),
+        ['a2', 'a3'],
+      );
+      expect(find.text('Voir les 25 voyageurs'), findsOneWidget);
+      verifyEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'trips',
+        'source': 'request',
+        'count': 2,
+        'alert_active': false,
+      });
+    });
+
+    testWidgets('les 5 cartes du carrousel sont prises après le retrait', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([
+          for (var i = 0; i < 4; i++) _trip('route$i'),
+          for (var i = 0; i < 6; i++) _trip('autre$i', from: 'Lyon'),
+        ]),
+      );
+
+      expect(
+        tester
+            .widgetList<TravelerCard>(find.byType(TravelerCard))
+            .map((c) => c.announcement.id),
+        ['autre0', 'autre1', 'autre2', 'autre3', 'autre4'],
+      );
+    });
+
+    testWidgets('carrousel vidé : il disparaît, son bouton reste et ouvre la '
+        'liste sans filtre', (tester) async {
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([_trip('a1')], totalElements: 25),
+      );
+
+      expect(find.byKey(const Key('home-hub-carousel')), findsNothing);
+      expect(find.text('Autres voyageurs'), findsNothing);
+      expect(find.text('Aucun voyageur pour le moment'), findsNothing);
+      expect(find.text('Voir les 25 voyageurs'), findsOneWidget);
+
+      await tapKey(tester, 'home-hub-see-all');
+
+      expect(pushed, ['/home/recherche']);
+      expect(pushedExtras, [null]);
+      verifyEvent(AnalyticsEvents.homeHubResultsSeeAll, {
+        'mode': 'trips',
+        'count': 25,
+        'source': 'button',
+      });
+    });
+
+    testWidgets('mode colis : le carrousel garde les colis de la route', (
+      tester,
+    ) async {
+      givenParcels(3);
+      await pump(tester);
+      await tester.tap(find.text('Je voyage'));
+      await settle(tester);
+
+      expect(find.byType(HomeRouteParcelRow), findsNWidgets(2));
+      expect(find.text('Colis à transporter'), findsOneWidget);
+      expect(find.byType(PackageRequestListCard), findsNWidgets(3));
+      verifyEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'parcels',
+        'source': 'request',
+        'count': 2,
+        'alert_active': false,
+      });
+    });
+
+    testWidgets('départ touché : sa fiche, sans la feuille des dates', (
+      tester,
+    ) async {
+      departures = [
+        _trip('r1'),
+        _trip(
+          'r2',
+          otherDates: [
+            SeriesDateModel(
+              announcementId: 'r3',
+              departureDate: DateTime(2026, 12, 22),
+            ),
+          ],
+        ),
+      ];
+      await pump(tester);
+
+      await tester.tap(find.byType(HomeRouteTripRow).at(1));
+      await settle(tester);
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byKey(const Key('series-departures-list')), findsNothing);
+      verifyEvent(AnalyticsEvents.homeRouteRowOpened, {
+        'mode': 'trips',
+        'position': 1,
+        'kind': 'route',
+      });
+    });
+
+    testWidgets('route vide : un départ proche touché est une alternative', (
+      tester,
+    ) async {
+      departures = const [];
+      alternatives = [_trip('x1', from: 'Lyon'), _trip('x2', from: 'Nice')];
+      await pump(tester);
+
+      await tester.tap(find.byType(HomeRouteTripRow).first);
+      await settle(tester);
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      verifyEvent(AnalyticsEvents.homeRouteRowOpened, {
+        'mode': 'trips',
+        'position': 0,
+        'kind': 'alternative',
+      });
+    });
+
+    testWidgets('colis touché : son aperçu', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Je voyage'));
+      await settle(tester);
+
+      await tester.tap(find.byType(HomeRouteParcelRow).at(1));
+      await settle(tester);
+
+      expect(pushed, ['/package-requests/p2/public']);
+      verifyEvent(AnalyticsEvents.homeRouteRowOpened, {
+        'mode': 'parcels',
+        'position': 1,
+        'kind': 'route',
+      });
+    });
+
+    void expectRouteFilters(Object? extra) {
+      final filters = extra! as HomeSearchFilters;
+      expect(filters.departureCity, 'Paris');
+      expect(filters.arrivalCity, 'Dakar');
+      expect(filters.activeCount, 1);
+    }
+
+    testWidgets('« Voir les N départs » déplie, puis « Voir tout » ouvre la '
+        'liste sur les deux villes', (tester) async {
+      departures = [for (var i = 0; i < 4; i++) _trip('r$i')];
+      total = 30;
+      await pump(tester);
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(3));
+
+      await tapKey(tester, 'home-route-more');
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(4));
+      verifyEvent(AnalyticsEvents.homeRouteExpanded, {'count': 30});
+      expect(pushed, isEmpty);
+
+      await tapKey(tester, 'home-route-more');
+      expect(pushed, ['/home/recherche']);
+      expectRouteFilters(pushedExtras.single);
+    });
+
+    testWidgets('« Voir les N colis » ouvre la liste des colis sur les deux '
+        'villes', (tester) async {
+      total = 8;
+      await pump(tester);
+      await tester.tap(find.text('Je voyage'));
+      await settle(tester);
+
+      await tapKey(tester, 'home-route-more');
+
+      expect(pushed, ['/home/recherche?mode=parcels']);
+      expectRouteFilters(pushedExtras.single);
+    });
+
+    testWidgets('« Changer » : la route choisie s affiche', (tester) async {
+      await pump(tester);
+
+      await tapKey(tester, 'home-route-change');
+      await tapKey(tester, 'home-route-pick-Lyon-Bamako');
+
+      verify(() => routes.remember(SearchMode.trips, _lyonBamako)).called(1);
+      verifyEvent(AnalyticsEvents.homeRouteChanged, {
+        'mode': 'trips',
+        'source': 'alert',
+      });
+      expect(
+        tester
+            .widget<HomeRouteSection>(find.byType(HomeRouteSection))
+            .state
+            .route,
+        _lyonBamako,
+      );
+      expect(pushed, isEmpty);
+    });
+
+    testWidgets('« Autre trajet » ouvre la recherche', (tester) async {
+      await pump(tester);
+
+      await tapKey(tester, 'home-route-change');
+      await tapKey(tester, 'home-route-other');
+
+      expect(pushed, ['/recherche/composer']);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeRouteChanged,
+          properties: any(named: 'properties'),
+        ),
+      );
+    });
+
+    testWidgets('alerte enregistrée : « Alerte active », mesurée une fois', (
+      tester,
+    ) async {
+      departures = const [];
+      final alerts = _MockAlertRepo();
+      when(() => alerts.create(any())).thenAnswer(
+        (_) async => CorridorAlertModel(
+          id: 'al1',
+          departureCity: 'Paris',
+          arrivalCity: 'Dakar',
+          active: true,
+          createdAt: DateTime(2026, 12, 29),
+          direction: AlertDirection.senderWantsTrips,
+        ),
+      );
+      final cities = _MockCitySearch();
+      when(() => cities.state).thenReturn(const CitySearchInitial());
+      getIt
+        ..registerFactory<CitySearchBloc>(() => cities)
+        ..registerFactory<IContentCategoryRepository>(_FakeCategories.new)
+        ..registerFactoryParam<
+          CorridorAlertFormCubit,
+          ({
+            CorridorAlertModel? editing,
+            AlertDirection direction,
+            CorridorAlertDraft? prefill,
+          }),
+          void
+        >(
+          (params, _) => CorridorAlertFormCubit(
+            alerts,
+            analytics,
+            initialDirection: params.direction,
+            prefill: params.prefill,
+          ),
+        );
+      registerFakeRecentCityStore();
+      await pump(tester);
+
+      // Fermé sans enregistrer : rien.
+      await tapKey(tester, 'home-route-create-alert');
+      await tester.tap(find.byTooltip(AppL10n.current.commonClose));
+      await settle(tester);
+      expect(find.text('Alerte active'), findsNothing);
+      verifyNever(
+        () => analytics.logEvent(
+          AnalyticsEvents.homeRouteAlertCreated,
+          properties: any(named: 'properties'),
+        ),
+      );
+
+      await tapKey(tester, 'home-route-create-alert');
+      await tapKey(tester, 'corridor-alert-submit');
+      await settle(tester);
+
+      expect(find.byKey(const Key('home-route-create-alert')), findsNothing);
+      expect(
+        tester
+            .widget<HomeRouteSection>(find.byType(HomeRouteSection))
+            .state
+            .alertActive,
+        isTrue,
+      );
+      verifyEvent(AnalyticsEvents.homeRouteAlertCreated, {'mode': 'trips'});
+    });
+
+    testWidgets('« Publier ma demande » ouvre la publication', (tester) async {
+      departures = const [];
+      await pump(tester);
+
+      await tapKey(tester, 'home-route-publish');
+
+      expect(pushed, ['/parcels/send-intro']);
+    });
+
+    testWidgets('recherche validée puis liste fermée : un seul rechargement, '
+        'au retour ; le carrousel n est pas relu', (tester) async {
+      await pump(tester);
+      expectLoads(1);
+
+      await tapKey(tester, 'home-hub-search');
+      await tapKey(tester, 'stub-search');
+      expect(pushed, ['/recherche/composer', '/home/recherche']);
+      expectLoads(0);
+
+      router.pop();
+      await settle(tester);
+
+      expectLoads(1);
+      verify(() => announcements.add(any())).called(1);
+      // Même route : pas de seconde mesure.
+      verifyEvent(AnalyticsEvents.homeRouteShown, {
+        'mode': 'trips',
+        'source': 'request',
+        'count': 2,
+        'alert_active': false,
+      });
+    });
+
+    testWidgets('recherche fermée sans rechercher : rechargée au retour', (
+      tester,
+    ) async {
+      await pump(tester);
+      expectLoads(1);
+
+      await tapKey(tester, 'home-hub-search');
+      expectLoads(0);
+      await tapKey(tester, 'stub-close');
+
+      expectLoads(1);
+    });
+
+    testWidgets('sous la barre d onglets : rechargée au retour de la liste et '
+        'd un autre onglet', (tester) async {
+      await pump(tester, tabs: true);
+      expectLoads(1);
+
+      await tapKey(tester, 'home-hub-see-all');
+      expect(pushed, ['/home/recherche']);
+      expectLoads(0);
+      router.pop();
+      await settle(tester);
+      expectLoads(1);
+
+      router.go('/activites');
+      await settle(tester);
+      expectLoads(0);
+      router.go('/');
+      await settle(tester);
+      expectLoads(1);
+    });
+
+    testWidgets('changement de mode : la route des colis est chargée', (
+      tester,
+    ) async {
+      await pump(tester);
+      expectLoads(1);
+
+      await tester.tap(find.text('Je voyage'));
+      await settle(tester);
+
+      verify(
+        () => routes.primary(SearchMode.parcels, signedIn: true),
+      ).called(1);
+      expectLoads(0);
+    });
+
+    testWidgets('interrupteurs rechargés : une seule relecture pour une '
+        'rafale, aucune sous un autre écran', (tester) async {
+      await pump(tester);
+      expectLoads(1);
+
+      flagsReloaded
+        ..add(null)
+        ..add(null);
+      await settle(tester);
+      expectLoads(1);
+
+      await tapKey(tester, 'home-hub-search');
+      flagsReloaded.add(null);
+      await settle(tester);
+      expectLoads(0);
+    });
+
+    testWidgets('compte connecté changé : relue pour lui ; un état de passage '
+        'ne la cache pas', (tester) async {
+      departures = [_trip('r1', travelerId: 'user2'), _trip('r2')];
+      final authStates = StreamController<AuthState>();
+      addTearDown(authStates.close);
+      await pump(tester, authStates: authStates.stream);
+      expectLoads(1);
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
+
+      authStates.add(const AuthLoading());
+      await settle(tester);
+      authStates.add(_signedIn);
+      await settle(tester);
+      expectLoads(0);
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
+
+      authStates.add(AuthAuthenticated(_signedIn.user.copyWith(id: 'user2')));
+      await settle(tester);
+
+      expectLoads(1);
+      // Son propre départ n'est pas montré.
+      expect(find.byType(HomeRouteTripRow), findsOneWidget);
+    });
+
+    testWidgets('session ouverte, compte pas encore lu : on l attend', (
+      tester,
+    ) async {
+      final authStates = StreamController<AuthState>();
+      addTearDown(authStates.close);
+      await pump(
+        tester,
+        authState: const AuthLoading(),
+        authStates: authStates.stream,
+      );
+      expectLoads(0);
+
+      authStates.add(_signedIn);
+      await settle(tester);
+
+      expectLoads(1);
+      expect(find.byType(HomeRouteSection), findsOneWidget);
+    });
+
+    testWidgets('visiteur : chargée sans compte', (tester) async {
+      getIt.unregister<FirebaseSessionProbe>();
+      getIt.registerSingleton<FirebaseSessionProbe>(const _StubProbe(false));
+
+      await pump(tester, authState: const AuthGuestSessionReady());
+
+      expectLoads(1, signedIn: false);
+      expect(find.byType(HomeRouteSection), findsOneWidget);
+    });
   });
 
   // En dernier dans le fichier : les vraies polices, sans lesquelles la carte

@@ -1165,6 +1165,28 @@ abstract final class AnalyticsEvents {
   /// écran. Propriétés `mode`, `experience`.
   static const homeHubCarouselSwiped = 'home_hub_carousel_swiped';
 
+  /// Section « route » du nouvel accueil prête, une fois par mode et par route.
+  /// Propriétés `mode`, `source` (`recent` / `request` / `alert` / `trip`),
+  /// `count` (départs ou colis de la route), `alert_active`, `experience`.
+  /// Jamais les villes.
+  static const homeRouteShown = 'home_route_shown';
+
+  /// Ligne de cette section touchée. Propriétés `mode`, `position` (à partir de
+  /// 0), `kind` (`route` / `alternative` : départ d'une autre ville vers la même
+  /// arrivée), `experience`.
+  static const homeRouteRowOpened = 'home_route_row_opened';
+
+  /// Départs de la route dépliés. Propriétés `count`, `experience`.
+  static const homeRouteExpanded = 'home_route_expanded';
+
+  /// Autre route choisie dans la feuille « Vos trajets ». Propriétés `mode`,
+  /// `source` (origine de la route choisie), `experience`.
+  static const homeRouteChanged = 'home_route_changed';
+
+  /// Alerte enregistrée depuis la section vide. Propriétés `mode`,
+  /// `experience`.
+  static const homeRouteAlertCreated = 'home_route_alert_created';
+
   /// Tap sur la ligne de bascule de l'état vide. Propriétés `from_mode`, `count`.
   static const homeCrossDiscoveryTapped = 'home_cross_discovery_tapped';
 

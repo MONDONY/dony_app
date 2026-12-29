@@ -39,6 +39,9 @@ Future<bool> createRouteAlert(
 }
 
 /// Formulaire d'alerte prérempli avec un corridor, dans la direction de [mode].
+///
+/// Ne vérifie pas la session : l'appelant doit le faire avant (un visiteur ne
+/// peut pas enregistrer d'alerte).
 Future<bool> showSearchAlertForm(
   BuildContext context, {
   required SearchMode mode,
