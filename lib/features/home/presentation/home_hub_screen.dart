@@ -592,7 +592,10 @@ class _HubResultsSection extends StatelessWidget {
                       onSeriesMoreTap: () =>
                           unawaited(_openDepartures(context, a)),
                       isOwnAnnouncement: me != null && a.travelerId == me,
-                      onTap: () => _openTrip(context, a),
+                      onTap: () {
+                        context.read<HomeHubCubit>().cardOpened(i);
+                        _openTrip(context, a);
+                      },
                     ),
                 ],
                 onSeeAll: onSeeAll,
@@ -616,11 +619,16 @@ class _HubResultsSection extends StatelessWidget {
                       index: i,
                       compact: true,
                       isOwnRequest: me != null && pr.sender.id == me,
-                      onTap: () => PackageRequestPreviewBottomSheet.show(
-                        context,
-                        item: pr,
-                        isOwnRequest: me != null && pr.sender.id == me,
-                      ),
+                      onTap: () {
+                        context.read<HomeHubCubit>().cardOpened(i);
+                        unawaited(
+                          PackageRequestPreviewBottomSheet.show(
+                            context,
+                            item: pr,
+                            isOwnRequest: me != null && pr.sender.id == me,
+                          ),
+                        );
+                      },
                     ),
                 ],
                 onSeeAll: onSeeAll,
@@ -730,14 +738,28 @@ class _ResultsBlock extends StatelessWidget {
         else ...[
           // Hauteur commune : la carte la plus haute donne la hauteur de la
           // rangée, les autres s'étirent jusqu'à elle.
-          SingleChildScrollView(
-            key: const Key('home-hub-carousel'),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
-            child: EqualHeightRow(
-              itemWidth: _kCarouselCardWidth,
-              gap: DonySpacing.md,
-              children: cards,
+          NotificationListener<ScrollUpdateNotification>(
+            onNotification: (n) {
+              // `dragDetails` : le doigt de la personne, pas un défilement
+              // lancé par le code. `outOfRange` : le rebond iOS en butée ne
+              // fait défiler aucune carte.
+              if (n.depth == 0 &&
+                  n.metrics.axis == Axis.horizontal &&
+                  n.dragDetails != null &&
+                  !n.metrics.outOfRange) {
+                context.read<HomeHubCubit>().carouselSwiped();
+              }
+              return false;
+            },
+            child: SingleChildScrollView(
+              key: const Key('home-hub-carousel'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: DonySpacing.base),
+              child: EqualHeightRow(
+                itemWidth: _kCarouselCardWidth,
+                gap: DonySpacing.md,
+                children: cards,
+              ),
             ),
           ),
           Padding(

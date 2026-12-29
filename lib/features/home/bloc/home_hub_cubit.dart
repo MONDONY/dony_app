@@ -30,6 +30,7 @@ class HomeHubCubit extends Cubit<HomeHubState> {
   final AnalyticsService _analytics;
 
   bool _actionsShownLogged = false;
+  final Set<SearchMode> _swipedModes = {};
 
   /// Change le mode. Mesuré comme sur l'accueil actuel
   /// (`home_search_mode_changed`), avec `source: hub`.
@@ -76,6 +77,18 @@ class HomeHubCubit extends Cubit<HomeHubState> {
     AnalyticsEvents.homeHubResultsSeeAll,
     {'mode': state.mode.name, 'count': count, 'source': source},
   );
+
+  /// Carte du carrousel touchée ; [position] est son rang, à partir de 0.
+  void cardOpened(int position) => _log(AnalyticsEvents.homeHubCardOpened, {
+    'mode': state.mode.name,
+    'position': position,
+  });
+
+  /// Carrousel défilé par la personne : une fois par mode et par écran.
+  void carouselSwiped() {
+    if (!_swipedModes.add(state.mode)) return;
+    _log(AnalyticsEvents.homeHubCarouselSwiped, {'mode': state.mode.name});
+  }
 
   /// Feuille des départs ouverte depuis une carte du carrousel
   /// (`home_series_dates_opened`, `source: hub_card`).
