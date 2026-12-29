@@ -14234,6 +14234,60 @@
   },
   "homeHubSeriesSheetSubtitle": "Same person, same trip. Tap a departure to open it.",
   "homeHubSeriesThisDeparture": "This departure",
+  "homeRouteChange": "Change",
+  "homeRouteDepartures": "{count, plural, =0{No departures} =1{1 departure} other{{count} departures}}",
+  "@homeRouteDepartures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteParcels": "{count, plural, =0{No parcels} =1{1 parcel} other{{count} parcels}}",
+  "@homeRouteParcels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteSourceRecent": "your last search",
+  "homeRouteSourceRequest": "your last request",
+  "homeRouteSourceAlert": "your alert",
+  "homeRouteSourceTrip": "your trip on {date}",
+  "@homeRouteSourceTrip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRouteSeeDepartures": "See all {count} departures",
+  "@homeRouteSeeDepartures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteAlertBody": "We'll tell you as soon as a traveler offers this route.",
+  "homeRouteAlertBodyParcels": "We'll tell you as soon as a parcel is requested on this route.",
+  "homeRouteEmptyBody": "New trips are posted every day.",
+  "homeRouteAlsoTo": "Also to {city}",
+  "@homeRouteAlsoTo": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRouteSheetTitle": "Your routes",
+  "homeRouteSheetSubtitle": "Choose which one to show on Home.",
+  "homeRouteOther": "Another route",
+  "homeRouteOriginRecent": "Recent search",
+  "homeRouteOriginRequest": "Parcel request",
+  "homeRouteOriginAlert": "Route alert",
+  "homeRouteOtherTravelers": "Other travelers",
   "composerQuickHintTrips": "City, traveler or parcel number",
   "composerQuickHintParcels": "City, sender or parcel number",
   "composerQuickTravelers": "Travelers",

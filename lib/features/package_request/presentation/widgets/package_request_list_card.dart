@@ -537,6 +537,32 @@ class _RouteMeta extends StatelessWidget {
 
 // ── Budget ───────────────────────────────────────────────────────────────────
 
+/// Montant à afficher pour une demande et son libellé, `null` sans budget.
+///
+/// Vue par un voyageur, elle montre ce qu'il TOUCHE, le net (targetPriceEur),
+/// frais de service Yadony exclus (payés par l'expéditeur). Repli : net déduit
+/// du brut par la grille ; à défaut (brut sous le minimum de frais), le brut
+/// sous l'ancien libellé « Budget ». Jamais net et brut ensemble : ça
+/// révélerait le taux de commission par soustraction. [ownRequest] :
+/// l'expéditeur lui-même voit le budget qu'il paie (brut).
+({String label, double amount, bool isNet})? requestBudget(
+  AppLocalizations l,
+  PackageRequestSearchItem item, {
+  bool ownRequest = false,
+}) {
+  final gross = item.grossPriceEur;
+  final net = ownRequest
+      ? null
+      : item.targetPriceEur ?? _netFromGross(gross, item.currency);
+  final amount = net ?? gross ?? item.targetPriceEur;
+  if (amount == null) return null;
+  return (
+    label: net != null ? l.requestCardTravelerReceives : l.requestPublicBudget,
+    amount: amount,
+    isNet: net != null,
+  );
+}
+
 class _Budget extends StatelessWidget {
   const _Budget({
     required this.item,
@@ -558,32 +584,8 @@ class _Budget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Carte vue par un voyageur : elle montre ce qu'il TOUCHE, le net
-    // (targetPriceEur), frais de service Yadony exclus (payés par
-    // l'expéditeur). Repli : net déduit du brut par la grille ; à défaut
-    // (brut sous le minimum de frais), le brut sous l'ancien libellé
-    // « Budget ». Jamais net et brut ensemble : ça révélerait le taux de
-    // commission par soustraction.
-    final gross = item.grossPriceEur;
-    final net = ownRequest
-        ? null
-        : item.targetPriceEur ?? _netFromGross(gross, item.currency);
-    final displayPrice = net ?? gross ?? item.targetPriceEur;
-    final label = net != null
-        ? context.l10n.requestCardTravelerReceives
-        : context.l10n.requestPublicBudget;
-    // Équivalent converti : le serveur convertit le brut ; on lui applique le
-    // même rapport net/brut que le montant d'origine.
-    final convertedGross = item.convertedDisplayPrice;
-    final double? converted;
-    if (net == null) {
-      converted = convertedGross;
-    } else if (convertedGross != null && gross != null && gross > 0) {
-      converted = convertedGross * (net / gross);
-    } else {
-      converted = null;
-    }
-    if (displayPrice == null) {
+    final budget = requestBudget(context.l10n, item, ownRequest: ownRequest);
+    if (budget == null) {
       return Text(
         context.l10n.requestBudgetFreeLabel,
         style: tt.bodySmall?.copyWith(
@@ -592,7 +594,24 @@ class _Budget extends StatelessWidget {
         ),
       );
     }
-    final amount = _amountParts(context, label, displayPrice, converted);
+    // Équivalent converti : le serveur convertit le brut ; on lui applique le
+    // même rapport net/brut que le montant d'origine.
+    final gross = item.grossPriceEur;
+    final convertedGross = item.convertedDisplayPrice;
+    final double? converted;
+    if (!budget.isNet) {
+      converted = convertedGross;
+    } else if (convertedGross != null && gross != null && gross > 0) {
+      converted = convertedGross * (budget.amount / gross);
+    } else {
+      converted = null;
+    }
+    final amount = _amountParts(
+      context,
+      budget.label,
+      budget.amount,
+      converted,
+    );
     if (compact) {
       return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
