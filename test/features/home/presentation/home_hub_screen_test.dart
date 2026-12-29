@@ -16,6 +16,7 @@ import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/city/bloc/city_search_bloc.dart';
 import 'package:dony/features/city/bloc/city_search_event.dart';
 import 'package:dony/features/city/bloc/city_search_state.dart';
+import 'package:dony/features/city/data/city_repository.dart';
 import 'package:dony/features/content_categories/data/content_category_model.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
 import 'package:dony/features/corridor_alerts/bloc/corridor_alert_form_cubit.dart';
@@ -23,14 +24,19 @@ import 'package:dony/features/corridor_alerts/data/corridor_alert_repository.dar
 import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
 import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
 import 'package:dony/features/favorites/bloc/favorite_ids_cubit.dart';
+import 'package:dony/features/home/bloc/composer_quick_search_cubit.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/bloc/home_route_cubit.dart';
+import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/data/home_route_repository.dart';
+import 'package:dony/features/home/data/people_search_repository.dart';
+import 'package:dony/features/home/data/search_recents_store.dart';
 import 'package:dony/features/home/domain/home_route.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/home_entry_screen.dart';
 import 'package:dony/features/home/presentation/home_hub_screen.dart';
+import 'package:dony/features/home/presentation/screens/search_composer_screen.dart';
 import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
 import 'package:dony/features/home/presentation/widgets/home_route_row.dart';
 import 'package:dony/features/home/presentation/widgets/home_route_section.dart';
@@ -65,6 +71,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/mock_recent_city_store.dart';
@@ -130,6 +137,10 @@ class _MockAlertRepo extends Mock implements CorridorAlertRepository {}
 
 class _MockCitySearch extends MockBloc<CitySearchEvent, CitySearchState>
     implements CitySearchBloc {}
+
+class _MockCityRepo extends Mock implements CityRepository {}
+
+class _MockPeople extends Mock implements PeopleSearchRepository {}
 
 class _FakeCategories implements IContentCategoryRepository {
   @override
@@ -227,6 +238,14 @@ void main() {
   late _MockFlags flags;
   late StreamController<void> flagsReloaded;
 
+  /// Heure de la section « route ».
+  late DateTime now;
+
+  /// Résultat de la recherche validée par « search » ; ou l'écran de recherche
+  /// à montrer à la place du faux.
+  late HomeSearchFilters searched;
+  Widget Function(SearchMode mode)? composer;
+
   setUpAll(() {
     registerFallbackValue(_FakeAnnouncementEvent());
     registerFallbackValue(const SearchFiltersChanged());
@@ -279,6 +298,9 @@ void main() {
     requestRepo = _MockRequestRepo();
     flags = _MockFlags();
     flagsReloaded = StreamController<void>.broadcast();
+    now = DateTime(2026, 12, 29, 12);
+    searched = const HomeSearchFilters().copyWith(urgentOnly: true);
+    composer = null;
     when(() => flags.reloaded).thenAnswer((_) => flagsReloaded.stream);
     when(
       () => flags.enabled(any(), onLate: any(named: 'onLate')),
@@ -291,6 +313,7 @@ void main() {
           announcements: tripRepo,
           requests: requestRepo,
           flags: flags,
+          now: () => now,
         ),
       );
 
@@ -397,14 +420,15 @@ void main() {
           path: '/recherche/composer',
           builder: (context, state) {
             pushed.add(state.uri.toString());
+            if (composer case final build?) {
+              return build((state.extra! as Map)['mode'] as SearchMode);
+            }
             return Scaffold(
               body: Column(
                 children: [
                   TextButton(
                     key: const Key('stub-search'),
-                    onPressed: () => context.pop(
-                      const HomeSearchFilters().copyWith(urgentOnly: true),
-                    ),
+                    onPressed: () => context.pop(searched),
                     child: const Text('search'),
                   ),
                   TextButton(
@@ -1233,6 +1257,7 @@ void main() {
           arrivalCity: any(named: 'arrivalCity'),
           departureDateFrom: any(named: 'departureDateFrom'),
           sortBy: any(named: 'sortBy'),
+          recordSearch: false,
         ),
       ).thenAnswer((inv) async {
         final found = inv.namedArguments[#departureCity] == null
@@ -1330,7 +1355,6 @@ void main() {
         'mode': 'trips',
         'source': 'request',
         'count': 2,
-        'alert_active': false,
       });
     });
 
@@ -1376,6 +1400,75 @@ void main() {
       });
     });
 
+    testWidgets('tout est déjà dans la section : le bloc disparaît, bouton '
+        'compris', (tester) async {
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([
+          _trip('r1'),
+          _trip('r2'),
+        ], totalElements: 2),
+      );
+
+      expect(find.byType(HomeRouteSection), findsOneWidget);
+      expect(find.byKey(const Key('home-hub-see-all')), findsNothing);
+      expect(find.byKey(const Key('home-hub-carousel')), findsNothing);
+      expect(find.text('Autres voyageurs'), findsNothing);
+    });
+
+    testWidgets('un résultat retiré absent de la section (trajet complet) : le '
+        'bouton reste', (tester) async {
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([_trip('complet')], totalElements: 1),
+      );
+
+      expect(find.byKey(const Key('home-hub-carousel')), findsNothing);
+      expect(find.byKey(const Key('home-hub-see-all')), findsOneWidget);
+    });
+
+    testWidgets(
+      'son propre trajet reste dans le carrousel, même sur la route',
+      (tester) async {
+        await pump(
+          tester,
+          trips: AnnouncementSearchLoaded([
+            _trip('mien', travelerId: 'me'),
+            _trip('r1'),
+          ]),
+        );
+
+        expect(
+          tester
+              .widgetList<TravelerCard>(find.byType(TravelerCard))
+              .map((c) => c.announcement.id),
+          ['mien'],
+        );
+        expect(find.text('Votre trajet'), findsOneWidget);
+      },
+    );
+
+    testWidgets('départs de « Aussi vers… » retirés du carrousel', (
+      tester,
+    ) async {
+      departures = const [];
+      alternatives = [_trip('x1', from: 'Lyon')];
+      await pump(
+        tester,
+        trips: AnnouncementSearchLoaded([
+          _trip('x1', from: 'Lyon'),
+          _trip('x2', from: 'Lyon'),
+        ]),
+      );
+
+      expect(
+        tester
+            .widgetList<TravelerCard>(find.byType(TravelerCard))
+            .map((c) => c.announcement.id),
+        ['x2'],
+      );
+    });
+
     testWidgets('mode colis : le carrousel garde les colis de la route', (
       tester,
     ) async {
@@ -1391,7 +1484,6 @@ void main() {
         'mode': 'parcels',
         'source': 'request',
         'count': 2,
-        'alert_active': false,
       });
     });
 
@@ -1511,7 +1603,11 @@ void main() {
             .widget<HomeRouteSection>(find.byType(HomeRouteSection))
             .state
             .route,
-        _lyonBamako,
+        const HomeRoute(
+          departureCity: 'Lyon',
+          arrivalCity: 'Bamako',
+          source: HomeRouteSource.recent,
+        ),
       );
       expect(pushed, isEmpty);
     });
@@ -1531,71 +1627,86 @@ void main() {
       );
     });
 
-    testWidgets('alerte enregistrée : « Alerte active », mesurée une fois', (
-      tester,
-    ) async {
-      departures = const [];
-      final alerts = _MockAlertRepo();
-      when(() => alerts.create(any())).thenAnswer(
-        (_) async => CorridorAlertModel(
-          id: 'al1',
-          departureCity: 'Paris',
-          arrivalCity: 'Dakar',
-          active: true,
-          createdAt: DateTime(2026, 12, 29),
-          direction: AlertDirection.senderWantsTrips,
-        ),
-      );
-      final cities = _MockCitySearch();
-      when(() => cities.state).thenReturn(const CitySearchInitial());
-      getIt
-        ..registerFactory<CitySearchBloc>(() => cities)
-        ..registerFactory<IContentCategoryRepository>(_FakeCategories.new)
-        ..registerFactoryParam<
-          CorridorAlertFormCubit,
-          ({
-            CorridorAlertModel? editing,
-            AlertDirection direction,
-            CorridorAlertDraft? prefill,
-          }),
-          void
-        >(
-          (params, _) => CorridorAlertFormCubit(
-            alerts,
-            analytics,
-            initialDirection: params.direction,
-            prefill: params.prefill,
+    testWidgets(
+      'alerte enregistrée : « Alerte active » si elle couvre la route',
+      (tester) async {
+        departures = const [];
+        final alerts = _MockAlertRepo();
+        when(() => alerts.create(any())).thenAnswer(
+          (_) async => CorridorAlertModel(
+            id: 'al1',
+            departureCity: 'Paris',
+            arrivalCity: 'Dakar',
+            active: true,
+            createdAt: DateTime(2026, 12, 29),
+            direction: AlertDirection.senderWantsTrips,
           ),
         );
-      registerFakeRecentCityStore();
-      await pump(tester);
+        final cities = _MockCitySearch();
+        when(() => cities.state).thenReturn(const CitySearchInitial());
+        getIt
+          ..registerFactory<CitySearchBloc>(() => cities)
+          ..registerFactory<IContentCategoryRepository>(_FakeCategories.new)
+          ..registerFactoryParam<
+            CorridorAlertFormCubit,
+            ({
+              CorridorAlertModel? editing,
+              AlertDirection direction,
+              CorridorAlertDraft? prefill,
+            }),
+            void
+          >(
+            (params, _) => CorridorAlertFormCubit(
+              alerts,
+              analytics,
+              initialDirection: params.direction,
+              prefill: params.prefill,
+            ),
+          );
+        registerFakeRecentCityStore();
+        await pump(tester);
 
-      // Fermé sans enregistrer : rien.
-      await tapKey(tester, 'home-route-create-alert');
-      await tester.tap(find.byTooltip(AppL10n.current.commonClose));
-      await settle(tester);
-      expect(find.text('Alerte active'), findsNothing);
-      verifyNever(
-        () => analytics.logEvent(
-          AnalyticsEvents.homeRouteAlertCreated,
-          properties: any(named: 'properties'),
-        ),
-      );
+        // Fermé sans enregistrer : rien.
+        await tapKey(tester, 'home-route-create-alert');
+        await tester.tap(find.byTooltip(AppL10n.current.commonClose));
+        await settle(tester);
+        expect(find.text('Alerte active'), findsNothing);
+        verifyNever(
+          () => analytics.logEvent(
+            AnalyticsEvents.homeRouteAlertCreated,
+            properties: any(named: 'properties'),
+          ),
+        );
 
-      await tapKey(tester, 'home-route-create-alert');
-      await tapKey(tester, 'corridor-alert-submit');
-      await settle(tester);
+        // Villes changées dans le formulaire : l'alerte ne couvre pas la route,
+        // le bouton reste, l'enregistrement est mesuré.
+        await tapKey(tester, 'home-route-create-alert');
+        await tapKey(tester, 'corridor-alert-submit');
+        await settle(tester);
+        expect(
+          find.byKey(const Key('home-route-create-alert')),
+          findsOneWidget,
+        );
+        verifyEvent(AnalyticsEvents.homeRouteAlertCreated, {'mode': 'trips'});
 
-      expect(find.byKey(const Key('home-route-create-alert')), findsNothing);
-      expect(
-        tester
-            .widget<HomeRouteSection>(find.byType(HomeRouteSection))
-            .state
-            .alertActive,
-        isTrue,
-      );
-      verifyEvent(AnalyticsEvents.homeRouteAlertCreated, {'mode': 'trips'});
-    });
+        when(
+          () => routes.hasActiveAlert(any(), any()),
+        ).thenAnswer((_) async => true);
+        await tapKey(tester, 'home-route-create-alert');
+        await tapKey(tester, 'corridor-alert-submit');
+        await settle(tester);
+
+        expect(find.byKey(const Key('home-route-create-alert')), findsNothing);
+        expect(
+          tester
+              .widget<HomeRouteSection>(find.byType(HomeRouteSection))
+              .state
+              .alertActive,
+          isTrue,
+        );
+        verifyEvent(AnalyticsEvents.homeRouteAlertCreated, {'mode': 'trips'});
+      },
+    );
 
     testWidgets('« Publier ma demande » ouvre la publication', (tester) async {
       departures = const [];
@@ -1626,21 +1737,212 @@ void main() {
         'mode': 'trips',
         'source': 'request',
         'count': 2,
-        'alert_active': false,
       });
     });
 
-    testWidgets('recherche fermée sans rechercher : rechargée au retour', (
-      tester,
-    ) async {
+    testWidgets('recherche fermée sans rechercher : relue au retour après 60 s '
+        'seulement', (tester) async {
       await pump(tester);
       expectLoads(1);
 
       await tapKey(tester, 'home-hub-search');
+      await tapKey(tester, 'stub-close');
+      expectLoads(0);
+
+      await tapKey(tester, 'home-hub-search');
+      now = now.add(const Duration(seconds: 60));
       expectLoads(0);
       await tapKey(tester, 'stub-close');
-
       expectLoads(1);
+    });
+
+    testWidgets('échec au premier chargement, réussite au retour', (
+      tester,
+    ) async {
+      var online = false;
+      when(
+        () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+      ).thenAnswer((_) async {
+        if (!online) throw Exception('réseau');
+        return (route: _parisDakar, failed: false);
+      });
+      await pump(tester);
+      expect(find.byType(HomeRouteSection), findsNothing);
+      expect(find.text('Voyageurs disponibles'), findsOneWidget);
+
+      online = true;
+      await tapKey(tester, 'home-hub-search');
+      await tapKey(tester, 'stub-close');
+
+      expect(find.byType(HomeRouteSection), findsOneWidget);
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
+    });
+
+    testWidgets('mode colis, recherche validée sur deux villes : elle devient '
+        'la route affichée, lue une seule fois', (tester) async {
+      searched = const HomeSearchFilters(
+        departureCity: 'Lyon',
+        arrivalCity: 'Bamako',
+      );
+      await pump(tester);
+      await tester.tap(find.text('Je voyage'));
+      await settle(tester);
+      clearInteractions(requestRepo);
+      expectLoads(2);
+
+      await tapKey(tester, 'home-route-change');
+      await tapKey(tester, 'home-route-other');
+      await tapKey(tester, 'stub-search');
+      expect(pushed.last, '/home/recherche?mode=parcels');
+      router.pop();
+      await settle(tester);
+
+      final shown = tester
+          .widget<HomeRouteSection>(find.byType(HomeRouteSection))
+          .state
+          .route;
+      expect(shown?.departureCity, 'Lyon');
+      expect(shown?.arrivalCity, 'Bamako');
+      expect(shown?.source, HomeRouteSource.recent);
+      verify(
+        () => requestRepo.search(departure: 'Lyon', arrival: 'Bamako'),
+      ).called(1);
+      expectLoads(0);
+    });
+
+    group('parcours réel', () {
+      late SearchRecentsStore recents;
+      late _MockCityRepo cities;
+
+      setUp(() async {
+        final box = await Hive.openBox<dynamic>(
+          'home_hub_route_test',
+          bytes: Uint8List(0),
+        );
+        addTearDown(box.close);
+        recents = SearchRecentsStore(box);
+        cities = _MockCityRepo();
+        when(() => cities.searchCities(any())).thenAnswer((_) async => []);
+        when(() => cities.getPopularCorridors()).thenAnswer((_) async => []);
+        when(
+          () => tripRepo.countAnnouncements(
+            departureCity: any(named: 'departureCity'),
+            arrivalCity: any(named: 'arrivalCity'),
+            departureDateFrom: any(named: 'departureDateFrom'),
+            departureDateTo: any(named: 'departureDateTo'),
+            minAvailableKg: any(named: 'minAvailableKg'),
+            maxAvailableKg: any(named: 'maxAvailableKg'),
+            maxPricePerKg: any(named: 'maxPricePerKg'),
+            gpProOnly: any(named: 'gpProOnly'),
+            minRating: any(named: 'minRating'),
+            weekendOnly: any(named: 'weekendOnly'),
+            transportMode: any(named: 'transportMode'),
+            kycVerifiedOnly: any(named: 'kycVerifiedOnly'),
+            contentType: any(named: 'contentType'),
+            userLat: any(named: 'userLat'),
+            userLng: any(named: 'userLng'),
+            radiusKm: any(named: 'radiusKm'),
+            urgent: any(named: 'urgent'),
+            maxStops: any(named: 'maxStops'),
+            paymentMethods: any(named: 'paymentMethods'),
+          ),
+        ).thenAnswer((_) async => 1);
+        final alerts = _MockAlertRepo();
+        when(
+          () => alerts.getMyAlerts(direction: any(named: 'direction')),
+        ).thenAnswer((_) async => []);
+        when(() => requestRepo.findMine()).thenAnswer(
+          (_) async => const PackageRequestPage(
+            content: [],
+            totalElements: 0,
+            page: 0,
+            size: 20,
+          ),
+        );
+        getIt
+          ..registerFactory<CitySearchBloc>(() => CitySearchBloc(cities))
+          ..registerFactory<IContentCategoryRepository>(_FakeCategories.new)
+          ..unregister<HomeRouteCubit>()
+          ..registerFactory<HomeRouteCubit>(
+            () => HomeRouteCubit(
+              routes: HomeRouteRepository(
+                recents: recents,
+                requests: requestRepo,
+                alerts: alerts,
+                announcements: tripRepo,
+                now: () => now,
+              ),
+              announcements: tripRepo,
+              requests: requestRepo,
+              flags: flags,
+              now: () => now,
+            ),
+          );
+        registerFakeRecentCityStore();
+      });
+
+      testWidgets('Paris → Abidjan cherché dans le vrai écran : la section '
+          's affiche au retour', (tester) async {
+        departures = [_trip('r1', to: 'Abidjan')];
+        composer = (mode) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => SearchComposerBloc(
+                tripRepo,
+                requestRepo,
+                analytics,
+                mode: mode,
+                initialFilters: const HomeSearchFilters(),
+              ),
+            ),
+            BlocProvider(
+              create: (_) => ComposerQuickSearchCubit(
+                mode: mode,
+                cities: cities,
+                people: _MockPeople(),
+                recents: recents,
+                analytics: analytics,
+              ),
+            ),
+          ],
+          child: SearchComposerScreen(
+            mode: mode,
+            initialFilters: const HomeSearchFilters(),
+            hubStyle: true,
+          ),
+        );
+        await pump(tester);
+        expect(find.byType(HomeRouteSection), findsNothing);
+
+        await tapKey(tester, 'home-hub-search');
+        for (final (key, city) in [
+          ('composer-departure-city', 'Paris'),
+          ('composer-arrival-city', 'Abidjan'),
+        ]) {
+          await tester.enterText(find.byKey(Key(key)), city);
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await settle(tester);
+        }
+        await tester.tap(find.text('Rechercher (1)'));
+        await settle(tester);
+        expect(pushed.last, '/home/recherche');
+        router.pop();
+        await settle(tester);
+
+        final section = tester.widget<HomeRouteSection>(
+          find.byType(HomeRouteSection),
+        );
+        expect(
+          section.state.route,
+          const HomeRoute(
+            departureCity: 'Paris',
+            arrivalCity: 'Abidjan',
+            source: HomeRouteSource.recent,
+          ),
+        );
+        expect(find.text('1 départ · recherche récente'), findsOneWidget);
+        expect(find.byType(HomeRouteTripRow), findsOneWidget);
+      });
     });
 
     testWidgets('sous la barre d onglets : rechargée au retour de la liste et '
@@ -1650,6 +1952,7 @@ void main() {
 
       await tapKey(tester, 'home-hub-see-all');
       expect(pushed, ['/home/recherche']);
+      now = now.add(const Duration(minutes: 2));
       expectLoads(0);
       router.pop();
       await settle(tester);
@@ -1657,6 +1960,7 @@ void main() {
 
       router.go('/activites');
       await settle(tester);
+      now = now.add(const Duration(minutes: 2));
       expectLoads(0);
       router.go('/');
       await settle(tester);
@@ -1693,6 +1997,14 @@ void main() {
       flagsReloaded.add(null);
       await settle(tester);
       expectLoads(0);
+
+      // L'interrupteur a pu s'éteindre pendant ce temps : relu au retour, même
+      // avant 60 s.
+      when(
+        () => flags.enabled(any(), onLate: any(named: 'onLate')),
+      ).thenAnswer((_) async => false);
+      await tapKey(tester, 'stub-close');
+      expect(find.byType(HomeRouteSection), findsNothing);
     });
 
     testWidgets('compte connecté changé : relue pour lui ; un état de passage '

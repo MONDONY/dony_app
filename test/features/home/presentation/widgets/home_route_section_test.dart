@@ -225,7 +225,7 @@ void main() {
       expect(find.textContaining('Abidjan'), findsOneWidget);
       expect(find.textContaining('🇫🇷'), findsOneWidget);
       expect(find.textContaining('🇨🇮'), findsOneWidget);
-      expect(find.text('5 départs · votre dernière recherche'), findsOneWidget);
+      expect(find.text('5 départs · recherche récente'), findsOneWidget);
 
       await tester.tap(find.text('Changer'));
       expect(calls, ['change']);
@@ -402,6 +402,15 @@ void main() {
 
       node.owner!.performAction(node.id, SemanticsAction.tap);
       expect(calls, ['trip:trip-0']);
+      handle.dispose();
+    });
+
+    testWidgets("la note au lecteur d'écran, en anglais", (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _trips(1), locale: AppL10n.en);
+
+      final node = tester.getSemantics(find.byType(HomeRouteTripRow));
+      expect(node.label, contains('Rated 4.9 out of 5, 31 trips'));
       handle.dispose();
     });
   });

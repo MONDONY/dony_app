@@ -1167,8 +1167,8 @@ abstract final class AnalyticsEvents {
 
   /// Section « route » du nouvel accueil prête, une fois par mode et par route.
   /// Propriétés `mode`, `source` (`recent` / `request` / `alert` / `trip`),
-  /// `count` (départs ou colis de la route), `alert_active`, `experience`.
-  /// Jamais les villes.
+  /// `count` (départs ou colis de la route), `alert_active` (seulement quand
+  /// `count` vaut 0), `experience`. Jamais les villes.
   static const homeRouteShown = 'home_route_shown';
 
   /// Ligne de cette section touchée. Propriétés `mode`, `position` (à partir de

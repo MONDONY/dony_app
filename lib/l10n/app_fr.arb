@@ -26464,7 +26464,7 @@
       }
     }
   },
-  "homeRouteSourceRecent": "votre dernière recherche",
+  "homeRouteSourceRecent": "recherche récente",
   "homeRouteSourceRequest": "votre dernière demande",
   "homeRouteSourceAlert": "votre alerte",
   "homeRouteSourceTrip": "votre départ du {date}",

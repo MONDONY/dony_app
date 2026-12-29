@@ -110,7 +110,8 @@ class HomeHubCubit extends Cubit<HomeHubState> {
       });
 
   /// Section « route » prête : une fois par mode et par route, quelle que soit
-  /// son origine. [count] est le total de l'état.
+  /// son origine. [count] est le total de l'état ; [alertActive] n'est envoyé
+  /// que sans résultat, seul cas où les alertes sont lues.
   void routeShown(
     HomeRoute route, {
     required int count,
@@ -128,7 +129,7 @@ class HomeHubCubit extends Cubit<HomeHubState> {
       'mode': mode.name,
       'source': route.source.name,
       'count': count,
-      'alert_active': alertActive,
+      if (count == 0) 'alert_active': alertActive,
     });
   }
 

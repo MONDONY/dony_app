@@ -141,7 +141,8 @@ void main() {
       ),
     );
 
-    test('routeShown : une fois par mode et par route, sans ville', () {
+    test('routeShown : une fois par mode et par route, sans ville ; '
+        'alert_active seulement sans résultat', () {
       final paris = route('Paris', 'Abidjan', HomeRouteSource.request);
       final cubit = build()
         ..routeShown(paris, count: 5, alertActive: false)
@@ -156,7 +157,6 @@ void main() {
         'mode': 'trips',
         'source': 'request',
         'count': 5,
-        'alert_active': false,
       });
 
       cubit.routeShown(
@@ -178,7 +178,6 @@ void main() {
         'mode': 'parcels',
         'source': 'request',
         'count': 2,
-        'alert_active': false,
       });
 
       cubit

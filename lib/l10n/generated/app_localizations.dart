@@ -45859,7 +45859,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeRouteSourceRecent.
   ///
   /// In fr, this message translates to:
-  /// **'votre dernière recherche'**
+  /// **'recherche récente'**
   String get homeRouteSourceRecent;
 
   /// No description provided for @homeRouteSourceRequest.

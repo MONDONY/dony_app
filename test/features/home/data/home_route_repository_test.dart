@@ -133,6 +133,26 @@ void main() {
     );
   });
 
+  test('local : la première recherche à deux villes du mode, sans appel '
+      'réseau', () async {
+    expect(sut.local(SearchMode.trips), isNull);
+    await addRecent('Paris', 'Abidjan');
+    await addRecent('Lyon', null);
+
+    expect(
+      sut.local(SearchMode.trips),
+      const HomeRoute(
+        departureCity: 'Paris',
+        arrivalCity: 'Abidjan',
+        source: HomeRouteSource.recent,
+      ),
+    );
+    expect(sut.local(SearchMode.parcels), isNull);
+    verifyZeroInteractions(requests);
+    verifyZeroInteractions(alerts);
+    verifyZeroInteractions(announcements);
+  });
+
   group('primary', () {
     test('une recherche récente gagne, sans aucun appel réseau', () async {
       await addRecent('Paris', 'Abidjan');

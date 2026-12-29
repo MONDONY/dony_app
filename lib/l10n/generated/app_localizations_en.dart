@@ -28668,7 +28668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeRouteSourceRecent => 'your last search';
+  String get homeRouteSourceRecent => 'recent search';
 
   @override
   String get homeRouteSourceRequest => 'your last request';

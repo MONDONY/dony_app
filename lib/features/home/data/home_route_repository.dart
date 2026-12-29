@@ -77,6 +77,10 @@ class HomeRouteRepository {
     return unique.take(_maxKnown).toList();
   }
 
+  /// La dernière recherche à deux villes du mode, lue sur le téléphone sans
+  /// aucun appel.
+  HomeRoute? local(SearchMode mode) => _fromRecents(mode).firstOrNull;
+
   /// Met la route en tête des recherches récentes du mode.
   Future<void> remember(SearchMode mode, HomeRoute route) => _recents.add(
     SearchRecent.corridor(

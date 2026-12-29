@@ -34,6 +34,14 @@ const _other = HomeRoute(
   source: HomeRouteSource.request,
 );
 
+/// [_other] choisie en mode trajets : mémorisée, elle est devenue une recherche
+/// récente.
+const _otherRecent = HomeRoute(
+  departureCity: 'Lyon',
+  arrivalCity: 'Dakar',
+  source: HomeRouteSource.recent,
+);
+
 AnnouncementModel _trip(
   String id, {
   String travelerId = 'autre',
@@ -92,9 +100,10 @@ _Found _found(HomeRoute? route, {bool failed = false}) =>
     (route: route, failed: failed);
 
 void main() {
-  final now = DateTime(2026, 12, 29, 15, 30);
+  final start = DateTime(2026, 12, 29, 15, 30);
   final today = DateTime(2026, 12, 29);
 
+  late DateTime now;
   late _MockRoutes routes;
   late _MockAnnouncements announcements;
   late _MockRequests requests;
@@ -114,6 +123,7 @@ void main() {
       arrivalCity: any(named: 'arrivalCity'),
       departureDateFrom: any(named: 'departureDateFrom'),
       sortBy: any(named: 'sortBy'),
+      recordSearch: false,
     ),
   ).thenAnswer((_) => answer());
 
@@ -124,6 +134,7 @@ void main() {
           arrivalCity: any(named: 'arrivalCity'),
           departureDateFrom: any(named: 'departureDateFrom'),
           sortBy: any(named: 'sortBy'),
+          recordSearch: false,
         ),
       ).thenAnswer((_) => answer());
 
@@ -135,6 +146,7 @@ void main() {
   ).thenAnswer((_) => answer());
 
   setUp(() {
+    now = start;
     routes = _MockRoutes();
     announcements = _MockAnnouncements();
     requests = _MockRequests();
@@ -201,6 +213,7 @@ void main() {
         arrivalCity: 'Abidjan',
         departureDateFrom: today,
         sortBy: 'date',
+        recordSearch: false,
       ),
     ).called(1);
     verifyNever(() => routes.hasActiveAlert(any(), any()));
@@ -276,6 +289,7 @@ void main() {
         arrivalCity: 'Abidjan',
         departureDateFrom: today,
         sortBy: 'date',
+        recordSearch: false,
       ),
     ).called(1);
     verify(() => routes.hasActiveAlert(SearchMode.trips, _route)).called(1);
@@ -307,6 +321,7 @@ void main() {
         arrivalCity: any(named: 'arrivalCity'),
         departureDateFrom: any(named: 'departureDateFrom'),
         sortBy: any(named: 'sortBy'),
+        recordSearch: false,
       ),
     );
   });
@@ -448,7 +463,7 @@ void main() {
     await sut.choose(_other);
 
     verify(() => routes.remember(SearchMode.trips, _other)).called(1);
-    expect(sut.state.route, _other);
+    expect(sut.state.route, _otherRecent);
     expect(sut.state.expanded, isFalse);
     verify(
       () => announcements.searchAnnouncementsPage(
@@ -456,6 +471,7 @@ void main() {
         arrivalCity: 'Dakar',
         departureDateFrom: today,
         sortBy: 'date',
+        recordSearch: false,
       ),
     ).called(1);
   });
@@ -487,7 +503,7 @@ void main() {
     pending.complete(_page([_trip('ancien')]));
     await first;
 
-    expect(sut.state.route, _other);
+    expect(sut.state.route, _otherRecent);
     expect(sut.state.trips.single.id, 'choisi');
   });
 
@@ -506,9 +522,12 @@ void main() {
     await trips();
     expect(sut.state.expanded, isFalse);
     expect(sut.state.alertActive, isFalse);
+    when(
+      () => routes.hasActiveAlert(any(), any()),
+    ).thenAnswer((_) async => true);
 
     sut.expand();
-    sut.alertCreated();
+    await sut.alertCreated();
 
     expect(sut.state.expanded, isTrue);
     expect(sut.state.alertActive, isTrue);
@@ -646,6 +665,51 @@ void main() {
       verifyZeroInteractions(announcements);
     });
 
+    test('interrupteurs rechargés : relu, affichage gardé pendant la lecture, '
+        'puis caché s\'il est éteint', () async {
+      await trips();
+      final flag = Completer<bool>();
+      stubFlag(() => flag.future);
+
+      sut.flagsReloaded();
+      final reload = sut.refresh(SearchMode.trips, userId: 'moi');
+      await Future<void>.delayed(Duration.zero);
+      expect(sut.state.status, HomeRouteStatus.ready);
+      flag.complete(false);
+      await reload;
+
+      expect(sut.state.status, HomeRouteStatus.hidden);
+    });
+
+    test('interrupteurs rechargés, toujours allumé : chargement normal, puis '
+        'gardé', () async {
+      await trips();
+      stubTrips(() async => _page([_trip('t2')]));
+
+      sut.flagsReloaded();
+      await sut.refresh(SearchMode.trips, userId: 'moi');
+      expect(sut.state.trips.single.id, 't2');
+      await trips();
+
+      verify(
+        () => flags.enabled(any(), onLate: any(named: 'onLate')),
+      ).called(2);
+    });
+
+    test('relecture doublée par un changement de mode : le nouveau chargement '
+        'la fait', () async {
+      await trips();
+      final answers = [Completer<bool>().future, Future.value(false)];
+      stubFlag(() => answers.removeAt(0));
+
+      sut.flagsReloaded();
+      unawaited(trips());
+      await parcels();
+
+      expect(answers, isEmpty);
+      expect(sut.state.status, HomeRouteStatus.hidden);
+    });
+
     test('choose avec drapeau éteint mémorise et reste hidden', () async {
       stubFlag(() async => false);
       await trips();
@@ -741,6 +805,7 @@ void main() {
         arrivalCity: 'Dakar',
         departureDateFrom: today,
         sortBy: 'date',
+        recordSearch: false,
       ),
     );
   });
@@ -778,11 +843,62 @@ void main() {
 
       final reload = trips();
       await Future<void>.delayed(Duration.zero);
-      sut.alertCreated();
+      // La lecture faite après la création fait foi ; celle du chargement peut
+      // dater d'avant.
+      final answers = [true, false];
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) async => answers.removeAt(0));
+      await sut.alertCreated();
       pending.complete(_page(const []));
       await reload;
 
+      expect(answers, isEmpty);
       expect(sut.state.alertActive, isTrue);
+    });
+
+    test(
+      'enregistrée pour d\'autres villes : la route reste sans alerte',
+      () async {
+        await emptyWithAlert(() => false);
+
+        await sut.alertCreated();
+
+        expect(sut.state.alertActive, isFalse);
+        verify(() => routes.hasActiveAlert(SearchMode.trips, _route)).called(2);
+      },
+    );
+
+    test(
+      'lecture en échec après l\'enregistrement : marquée d\'office',
+      () async {
+        bool? read = false;
+        await emptyWithAlert(() => read);
+        read = null;
+
+        await sut.alertCreated();
+
+        expect(sut.state.alertActive, isTrue);
+      },
+    );
+
+    test('réponse arrivée après un changement de route : jetée', () async {
+      await emptyWithAlert(() => false);
+      final answer = Completer<bool?>();
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) => answer.future);
+      final created = sut.alertCreated();
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) async => false);
+
+      await sut.choose(_other);
+      answer.complete(true);
+      await created;
+
+      expect(sut.state.route, _otherRecent);
+      expect(sut.state.alertActive, isFalse);
     });
 
     test('créée pendant un rechargement qui change de route : la nouvelle '
@@ -793,10 +909,16 @@ void main() {
         () => routes.primary(any(), signedIn: any(named: 'signedIn')),
       ).thenAnswer((_) => pending.future);
 
+      bool? read = true;
+      when(
+        () => routes.hasActiveAlert(any(), any()),
+      ).thenAnswer((_) async => read);
+
       final reload = trips();
       await Future<void>.delayed(Duration.zero);
-      sut.alertCreated();
+      await sut.alertCreated();
       expect(sut.state.alertActive, isTrue);
+      read = false;
       pending.complete(_found(_other));
       await reload;
 
@@ -832,6 +954,125 @@ void main() {
       await sut.choose(_other);
 
       expect(sut.state.alertActive, isFalse);
+    });
+  });
+
+  group('retour sur l\'accueil', () {
+    Future<void> back({SearchMode mode = SearchMode.trips}) =>
+        sut.refresh(mode, userId: 'moi');
+
+    void expectReads(int count) => count == 0
+        ? verifyNever(
+            () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+          )
+        : verify(
+            () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+          ).called(count);
+
+    void stubLocal(HomeRoute? route) =>
+        when(() => routes.local(any())).thenReturn(route);
+
+    test('moins de 60 s : pas de relecture ; ensuite, si', () async {
+      stubLocal(_route);
+      await trips();
+      expectReads(1);
+
+      now = start.add(const Duration(seconds: 59));
+      await back();
+      expectReads(0);
+
+      now = start.add(const Duration(seconds: 60));
+      await back();
+      expectReads(1);
+    });
+
+    test('route locale changée : relue', () async {
+      stubLocal(_route);
+      await trips();
+      expectReads(1);
+      stubLocal(_otherRecent);
+
+      await back();
+
+      expectReads(1);
+    });
+
+    test(
+      'recherche validée (invalidate) : relue même sans changement',
+      () async {
+        await trips();
+        expectReads(1);
+
+        sut.invalidate();
+        await back();
+
+        expectReads(1);
+      },
+    );
+
+    test('alerte créée : relue', () async {
+      stubTrips(() async => _page(const []));
+      await trips();
+      expectReads(1);
+
+      await sut.alertCreated();
+      await back();
+
+      expectReads(1);
+    });
+
+    test(
+      'route choisie : sa lecture compte, pas de seconde au retour',
+      () async {
+        await parcels();
+        await sut.choose(_other);
+        clearInteractions(requests);
+
+        await back(mode: SearchMode.parcels);
+
+        verifyZeroInteractions(requests);
+        expect(sut.state.route, _other);
+      },
+    );
+
+    test('autre mode ou autre compte : relue', () async {
+      await trips();
+      expectReads(1);
+      await back(mode: SearchMode.parcels);
+      expectReads(1);
+      await sut.refresh(SearchMode.parcels, userId: 'quelqu-un');
+      expectReads(1);
+    });
+
+    test('dernière lecture en échec, ou section cachée : relue', () async {
+      stubTrips(() async => throw Exception('réseau'));
+      await trips();
+      expectReads(1);
+      expect(sut.state.status, HomeRouteStatus.hidden);
+
+      stubTrips(() async => _page([_trip('t1')]));
+      await back();
+      expectReads(1);
+      expect(sut.state.status, HomeRouteStatus.ready);
+
+      now = start.add(const Duration(seconds: 70));
+      stubTrips(() async => throw Exception('réseau'));
+      await back();
+      expectReads(1);
+      await back();
+      expectReads(1);
+    });
+
+    test('route trouvée avec une source illisible : relue', () async {
+      when(
+        () => routes.primary(any(), signedIn: any(named: 'signedIn')),
+      ).thenAnswer((_) async => _found(_route, failed: true));
+      await trips();
+      expectReads(1);
+
+      await back();
+
+      expectReads(1);
     });
   });
 
