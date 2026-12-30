@@ -97,6 +97,38 @@ void main() {
     expectEvent(AnalyticsEvents.homeHubOfferTapped, {'offer': 'referral'});
   });
 
+  test('cardOpened porte le mode et la position', () {
+    build().cardOpened(2);
+
+    expectEvent(AnalyticsEvents.homeHubCardOpened, {
+      'mode': 'trips',
+      'position': 2,
+    });
+  });
+
+  test('carouselSwiped : une fois par mode', () {
+    final cubit = build()
+      ..carouselSwiped()
+      ..carouselSwiped();
+    expectEvent(AnalyticsEvents.homeHubCarouselSwiped, {'mode': 'trips'});
+
+    cubit
+      ..setMode(SearchMode.parcels)
+      ..carouselSwiped();
+    expectEvent(AnalyticsEvents.homeHubCarouselSwiped, {'mode': 'parcels'});
+
+    // Revenir sur un mode déjà mesuré ne remesure rien.
+    cubit
+      ..setMode(SearchMode.trips)
+      ..carouselSwiped();
+    verifyNever(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubCarouselSwiped,
+        properties: any(named: 'properties'),
+      ),
+    );
+  });
+
   test('copyWith garde le mode sans argument', () {
     const state = HomeHubState(mode: SearchMode.parcels);
 

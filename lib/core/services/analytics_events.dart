@@ -1155,6 +1155,16 @@ abstract final class AnalyticsEvents {
   /// (`referral`), `experience`.
   static const homeHubOfferTapped = 'home_hub_offer_tapped';
 
+  /// Carte du carrousel de résultats touchée (fiche, ou feuille des départs
+  /// d'un trajet à plusieurs dates). Le bandeau « Aussi les… » reste mesuré
+  /// par `home_series_dates_opened`. Propriétés `mode`, `position` (rang de la
+  /// carte, à partir de 0), `experience`.
+  static const homeHubCardOpened = 'home_hub_card_opened';
+
+  /// Carrousel de résultats défilé par la personne, une fois par mode et par
+  /// écran. Propriétés `mode`, `experience`.
+  static const homeHubCarouselSwiped = 'home_hub_carousel_swiped';
+
   /// Tap sur la ligne de bascule de l'état vide. Propriétés `from_mode`, `count`.
   static const homeCrossDiscoveryTapped = 'home_cross_discovery_tapped';
 

@@ -23,6 +23,7 @@ abstract final class FlightAlertSheet {
     double? currentLowest,
     required String currencyCode,
     required Future<bool> Function(FlightAlertDraft draft) onSubmit,
+    DateTime Function()? clock,
   }) {
     // Possédé et disposé par le `State` du formulaire : il y écrit après
     // l'appel réseau, qui peut se terminer feuille fermée.
@@ -52,6 +53,7 @@ abstract final class FlightAlertSheet {
         currentLowest: currentLowest,
         currencyCode: currencyCode,
         onSubmit: onSubmit,
+        clock: clock ?? DateTime.now,
       ),
     );
   }
@@ -78,6 +80,7 @@ class _AlertForm extends StatefulWidget {
     required this.currentLowest,
     required this.currencyCode,
     required this.onSubmit,
+    required this.clock,
   });
 
   final FlightPlace? origin;
@@ -90,6 +93,9 @@ class _AlertForm extends StatefulWidget {
   final Future<bool> Function(FlightAlertDraft draft) onSubmit;
   final ValueNotifier<_SubmitState> submitState;
   final void Function(VoidCallback submit) onSubmitReady;
+
+  /// Horloge injectable ; `DateTime.now` en usage réel.
+  final DateTime Function() clock;
 
   @override
   State<_AlertForm> createState() => _AlertFormState();
@@ -126,9 +132,9 @@ class _AlertFormState extends State<_AlertForm> {
 
   /// Une période trop longue (mois entier de 31 jours compris) est ramenée à
   /// 31 jours ; une période passée est ignorée.
-  static DateTimeRange? _clamp(DateTimeRange? r) {
+  DateTimeRange? _clamp(DateTimeRange? r) {
     if (r == null) return null;
-    final now = DateTime.now();
+    final now = widget.clock();
     final today = DateTime(now.year, now.month, now.day);
     if (r.end.isBefore(today)) return null;
     final start = r.start.isBefore(today) ? today : r.start;
@@ -198,7 +204,7 @@ class _AlertFormState extends State<_AlertForm> {
   }
 
   Future<void> _pickRange(ValueNotifier<DateTimeRange?> target) async {
-    final now = DateTime.now();
+    final now = widget.clock();
     final today = DateTime(now.year, now.month, now.day);
     final picked = await showDateRangePicker(
       context: context,

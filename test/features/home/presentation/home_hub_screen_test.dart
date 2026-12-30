@@ -36,6 +36,9 @@ import 'package:dony/features/notifications/bloc/notification_event.dart';
 import 'package:dony/features/notifications/bloc/notification_state.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
+import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
+import 'package:dony/features/package_request/data/models/parcel_size.dart';
+import 'package:dony/features/package_request/presentation/widgets/package_request_list_card.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -138,6 +141,24 @@ AnnouncementModel _trip(
   status: 'ACTIVE',
   createdAt: DateTime(2026, 12),
   updatedAt: DateTime(2026, 12),
+);
+
+PackageRequestSearchItem _request(String id) => PackageRequestSearchItem(
+  id: id,
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  desiredDate: DateTime(2026, 12, 20),
+  dateToleranceDays: 2,
+  weightKg: 5,
+  parcelSize: ParcelSize.medium,
+  categories: const ['Vêtements'],
+  sender: const SenderPublicProfile(
+    id: 'other',
+    displayName: 'Fatou',
+    averageRating: 4.8,
+    totalRatings: 3,
+    kycVerified: true,
+  ),
 );
 
 void main() {
@@ -297,6 +318,7 @@ void main() {
           '/profile/referral',
           '/parcels/send-intro',
           '/shopping',
+          '/announcements/:id/trip',
         ])
           GoRoute(
             path: path,
@@ -413,7 +435,182 @@ void main() {
         },
       ),
     ).called(1);
+    verifyNever(
+      () => analytics.logEvent(
+        AnalyticsEvents.homeHubCardOpened,
+        properties: any(named: 'properties'),
+      ),
+    );
   });
+
+  VerificationResult verifyCardOpened(String mode, int position) => verify(
+    () => analytics.logEvent(
+      AnalyticsEvents.homeHubCardOpened,
+      properties: {'mode': mode, 'position': position, 'experience': 'test'},
+    ),
+  );
+
+  /// Touche le haut d'une carte, loin de ses boutons.
+  Future<void> tapCard(WidgetTester tester, Finder card) async {
+    await tester.tapAt(tester.getTopLeft(card) + const Offset(40, 24));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('toucher la 2e carte trajet : home_hub_card_opened, position 1', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      width: 800,
+      trips: AnnouncementSearchLoaded([
+        _trip('a1'),
+        _trip('a2', travelerId: 'me'),
+      ]),
+    );
+
+    await tapCard(tester, find.byType(TravelerCard).at(1));
+
+    expect(pushed, ['/announcements/a2/trip']);
+    verifyCardOpened('trips', 1).called(1);
+  });
+
+  testWidgets('toucher une carte à plusieurs départs : mesurée aussi, la '
+      'feuille des départs s ouvre', (tester) async {
+    await pump(
+      tester,
+      width: 800,
+      trips: AnnouncementSearchLoaded([
+        _trip('a1'),
+        _trip(
+          's1',
+          otherDates: [
+            SeriesDateModel(
+              announcementId: 's2',
+              departureDate: DateTime(2026, 12, 22),
+            ),
+          ],
+        ),
+      ]),
+    );
+
+    await tapCard(tester, find.byType(TravelerCard).at(1));
+
+    expect(find.byKey(const Key('series-departures-list')), findsOneWidget);
+    verifyCardOpened('trips', 1).called(1);
+  });
+
+  void givenParcels(int count) {
+    whenListen(
+      prSearch,
+      const Stream<PackageRequestSearchState>.empty(),
+      initialState: PackageRequestSearchState(
+        status: SearchStatus.loaded,
+        results: [for (var i = 0; i < count; i++) _request('p$i')],
+      ),
+    );
+  }
+
+  testWidgets('toucher la 2e carte colis : home_hub_card_opened, position 1', (
+    tester,
+  ) async {
+    givenParcels(2);
+    await pump(tester, width: 800);
+    await tester.tap(find.text('Je voyage'));
+    await tester.pump(const Duration(seconds: 2));
+
+    await tapCard(tester, find.byType(PackageRequestListCard).at(1));
+
+    verifyCardOpened('parcels', 1).called(1);
+  });
+
+  VerificationResult verifySwiped(String mode) => verify(
+    () => analytics.logEvent(
+      AnalyticsEvents.homeHubCarouselSwiped,
+      properties: {'mode': mode, 'experience': 'test'},
+    ),
+  );
+
+  void verifyNeverSwiped() => verifyNever(
+    () => analytics.logEvent(
+      AnalyticsEvents.homeHubCarouselSwiped,
+      properties: any(named: 'properties'),
+    ),
+  );
+
+  Future<void> swipeCarousel(WidgetTester tester, double dx) async {
+    await tester.drag(
+      find.byKey(const Key('home-hub-carousel')),
+      Offset(dx, 0),
+    );
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  ScrollPosition positionOf(WidgetTester tester, String key) => tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position;
+
+  testWidgets('glisser le carrousel : un seul home_hub_carousel_swiped par '
+      'mode', (tester) async {
+    givenParcels(3);
+    await pump(tester);
+
+    await swipeCarousel(tester, -200);
+    await swipeCarousel(tester, -100);
+    verifySwiped('trips').called(1);
+
+    await tester.tap(find.text('Je voyage'));
+    await tester.pump(const Duration(seconds: 2));
+    await swipeCarousel(tester, -200);
+    verifySwiped('parcels').called(1);
+  });
+
+  testWidgets('défilement de la liste verticale ou défilement programmé du '
+      'carrousel : rien n est mesuré', (tester) async {
+    await pump(tester);
+    await tester.binding.setSurfaceSize(const Size(400, 700));
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.drag(
+      find.byKey(const Key('home-hub-carousel')),
+      const Offset(0, -200),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(positionOf(tester, 'home-hub-list').pixels, greaterThan(0));
+
+    final carousel = positionOf(tester, 'home-hub-carousel');
+    unawaited(
+      carousel.animateTo(
+        150,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.linear,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(carousel.pixels, 150);
+
+    verifyNeverSwiped();
+  });
+
+  testWidgets(
+    'rebond iOS en butée : le carrousel n a pas défilé, rien n est mesuré',
+    (tester) async {
+      await pump(tester);
+
+      await swipeCarousel(tester, 200);
+
+      verifyNeverSwiped();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('carrousel : cartes de même taille, sans objets acceptés, '
       'actions en icônes seules', (tester) async {
