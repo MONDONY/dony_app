@@ -45883,8 +45883,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeRouteSeeDepartures.
   ///
   /// In fr, this message translates to:
-  /// **'Voir les {count} départs'**
-  String homeRouteSeeDepartures(int count);
+  /// **'Voir tous les départs'**
+  String get homeRouteSeeDepartures;
 
   /// No description provided for @homeRouteAlertBody.
   ///

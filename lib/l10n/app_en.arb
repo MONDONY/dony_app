@@ -14262,14 +14262,7 @@
       }
     }
   },
-  "homeRouteSeeDepartures": "See all {count} departures",
-  "@homeRouteSeeDepartures": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "homeRouteSeeDepartures": "See all departures",
   "homeRouteAlertBody": "We'll tell you as soon as a traveler offers this route.",
   "homeRouteAlertBodyParcels": "We'll tell you as soon as a parcel is requested on this route.",
   "homeRouteEmptyBody": "New trips are posted every day.",

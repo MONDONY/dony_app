@@ -28682,9 +28682,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeRouteSeeDepartures(int count) {
-    return 'See all $count departures';
-  }
+  String get homeRouteSeeDepartures => 'See all departures';
 
   @override
   String get homeRouteAlertBody =>

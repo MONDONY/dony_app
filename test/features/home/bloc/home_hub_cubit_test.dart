@@ -203,13 +203,16 @@ void main() {
       });
     });
 
-    test('routeExpanded, routeChanged et routeAlertCreated', () {
+    test('routeSeeAll, routeChanged et routeAlertCreated', () {
       build(mode: SearchMode.parcels)
-        ..routeExpanded(5)
+        ..routeSeeAll(5)
         ..routeChanged(HomeRouteSource.alert)
         ..routeAlertCreated();
 
-      expectEvent(AnalyticsEvents.homeRouteExpanded, {'count': 5});
+      expectEvent(AnalyticsEvents.homeRouteSeeAll, {
+        'mode': 'parcels',
+        'count': 5,
+      });
       expectEvent(AnalyticsEvents.homeRouteChanged, {
         'mode': 'parcels',
         'source': 'alert',

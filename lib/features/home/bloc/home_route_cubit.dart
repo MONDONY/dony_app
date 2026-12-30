@@ -15,8 +15,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Drapeau PostHog de la section « route » de l'accueil.
 const kHomeRouteFlag = 'accueil-route-habituelle';
 
-/// Lignes montrées tant que la section n'est pas dépliée.
-const kHomeRouteCollapsed = 3;
+/// Lignes montrées au plus sur l'accueil, pour ne pas repousser les autres
+/// voyageurs hors de l'écran. La suite est dans la liste des trajets.
+const kHomeRouteMaxRows = 2;
 
 const _maxAlternatives = 2;
 
@@ -36,7 +37,6 @@ class HomeRouteState extends Equatable {
     this.total = 0,
     this.alternatives = const [],
     this.alertActive = false,
-    this.expanded = false,
   });
 
   final SearchMode mode;
@@ -57,20 +57,17 @@ class HomeRouteState extends Equatable {
 
   /// Une alerte couvre déjà cette route. Lu seulement quand la section est vide.
   final bool alertActive;
-  final bool expanded;
 
-  HomeRouteState copyWith({bool? alertActive, bool? expanded}) =>
-      HomeRouteState(
-        mode: mode,
-        status: status,
-        route: route,
-        trips: trips,
-        parcels: parcels,
-        total: total,
-        alternatives: alternatives,
-        alertActive: alertActive ?? this.alertActive,
-        expanded: expanded ?? this.expanded,
-      );
+  HomeRouteState copyWith({bool? alertActive}) => HomeRouteState(
+    mode: mode,
+    status: status,
+    route: route,
+    trips: trips,
+    parcels: parcels,
+    total: total,
+    alternatives: alternatives,
+    alertActive: alertActive ?? this.alertActive,
+  );
 
   @override
   List<Object?> get props => [
@@ -82,7 +79,6 @@ class HomeRouteState extends Equatable {
     total,
     alternatives,
     alertActive,
-    expanded,
   ];
 }
 
@@ -228,11 +224,6 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
   Future<List<HomeRoute>> knownRoutes() =>
       _routes.known(_mode, signedIn: _userId != null);
 
-  void expand() {
-    if (isClosed || state.status != HomeRouteStatus.ready) return;
-    emit(state.copyWith(expanded: true));
-  }
-
   /// Une alerte vient d'être créée depuis la section. Son formulaire permet de
   /// changer les villes : les alertes sont relues, et la route n'est marquée
   /// d'office que si elles sont illisibles.
@@ -327,7 +318,6 @@ class HomeRouteCubit extends Cubit<HomeRouteState> {
       final created = _alertAfterCreation;
       emit(
         loaded.copyWith(
-          expanded: state.expanded,
           // Sans lecture réussie, la valeur connue de la même route reste.
           alertActive: keep && created?.request == request
               ? created!.active

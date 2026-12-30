@@ -1176,8 +1176,9 @@ abstract final class AnalyticsEvents {
   /// arrivée), `experience`.
   static const homeRouteRowOpened = 'home_route_row_opened';
 
-  /// Départs de la route dépliés. Propriétés `count`, `experience`.
-  static const homeRouteExpanded = 'home_route_expanded';
+  /// Liste complète de la route ouverte depuis la section. Propriétés `mode`,
+  /// `count` (total de la route), `experience`.
+  static const homeRouteSeeAll = 'home_route_see_all';
 
   /// Autre route choisie dans la feuille « Vos trajets ». Propriétés `mode`,
   /// `source` (origine de la route choisie), `experience`.
