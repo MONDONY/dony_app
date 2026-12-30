@@ -26447,6 +26447,68 @@
   },
   "homeHubSeriesSheetSubtitle": "Même personne, même trajet. Touchez un départ pour l'ouvrir.",
   "homeHubSeriesThisDeparture": "Ce départ",
+  "homeRouteChange": "Changer",
+  "homeRouteDepartures": "{count, plural, =0{Aucun départ} =1{1 départ} other{{count} départs}}",
+  "@homeRouteDepartures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteParcels": "{count, plural, =0{Aucun colis} =1{1 colis} other{{count} colis}}",
+  "@homeRouteParcels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteSourceRecent": "recherche récente",
+  "homeRouteSourceRequest": "votre dernière demande",
+  "homeRouteSourceAlert": "votre alerte",
+  "homeRouteSourceTrip": "votre départ du {date}",
+  "@homeRouteSourceTrip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRouteSeeDepartures": "Voir les {count} départs",
+  "@homeRouteSeeDepartures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRouteAlertBody": "Vous serez prévenu dès qu'un voyageur propose ce trajet.",
+  "homeRouteAlertBodyParcels": "Vous serez prévenu dès qu'un colis est demandé sur ce trajet.",
+  "homeRouteEmptyBody": "De nouveaux trajets sont publiés chaque jour.",
+  "homeRouteAlsoTo": "Aussi vers {city}",
+  "@homeRouteAlsoTo": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRouteSheetTitle": "Vos trajets",
+  "homeRouteSheetSubtitle": "Choisissez celui à afficher sur l'accueil.",
+  "homeRouteOther": "Autre trajet",
+  "homeRouteOriginRecent": "Recherche récente",
+  "homeRouteOriginRequest": "Demande de colis",
+  "homeRouteOriginAlert": "Alerte",
+  "homeRouteOtherTravelers": "Autres voyageurs",
+  "homeRouteRatingSemantics": "Note {rating} sur 5",
+  "@homeRouteRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
   "composerQuickHintTrips": "Ville, voyageur ou n° de colis",
   "composerQuickHintParcels": "Ville, expéditeur ou n° de colis",
   "composerQuickTravelers": "Voyageurs",

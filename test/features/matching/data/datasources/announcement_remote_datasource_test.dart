@@ -771,6 +771,17 @@ void main() {
       expect(capturedQuery()['includeFull'], true);
     });
 
+    test('recordSearch : false envoyé, absent sinon', () async {
+      stubSearch({'content': <dynamic>[], 'totalElements': 0});
+
+      await datasource.searchAnnouncementsPage(recordSearch: false);
+      expect(capturedQuery()['recordSearch'], false);
+
+      clearInteractions(mockDio);
+      await datasource.searchAnnouncementsPage();
+      expect(capturedQuery().containsKey('recordSearch'), isFalse);
+    });
+
     test('tri par score par défaut, pour les deux méthodes', () async {
       stubSearch({'content': <dynamic>[], 'totalElements': 0});
 

@@ -212,6 +212,10 @@ void main() {
         expect(q['sortBy'], 'price');
         expect(q['sortDir'], 'desc');
         expect(q['page'], 2);
+        expect(q.containsKey('recordSearch'), isFalse);
+
+        await repo.searchAnnouncementsPage(recordSearch: false);
+        expect(api.last.queryParameters['recordSearch'], false);
       });
 
       test('rescheduleTrip délègue au datasource', () async {

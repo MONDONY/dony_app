@@ -28641,6 +28641,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHubSeriesThisDeparture => 'This departure';
 
   @override
+  String get homeRouteChange => 'Change';
+
+  @override
+  String homeRouteDepartures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count departures',
+      one: '1 departure',
+      zero: 'No departures',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeRouteParcels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels',
+      one: '1 parcel',
+      zero: 'No parcels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRouteSourceRecent => 'recent search';
+
+  @override
+  String get homeRouteSourceRequest => 'your last request';
+
+  @override
+  String get homeRouteSourceAlert => 'your alert';
+
+  @override
+  String homeRouteSourceTrip(String date) {
+    return 'your trip on $date';
+  }
+
+  @override
+  String homeRouteSeeDepartures(int count) {
+    return 'See all $count departures';
+  }
+
+  @override
+  String get homeRouteAlertBody =>
+      'We\'ll tell you as soon as a traveler offers this route.';
+
+  @override
+  String get homeRouteAlertBodyParcels =>
+      'We\'ll tell you as soon as a parcel is requested on this route.';
+
+  @override
+  String get homeRouteEmptyBody => 'New trips are posted every day.';
+
+  @override
+  String homeRouteAlsoTo(String city) {
+    return 'Also to $city';
+  }
+
+  @override
+  String get homeRouteSheetTitle => 'Your routes';
+
+  @override
+  String get homeRouteSheetSubtitle => 'Choose which one to show on Home.';
+
+  @override
+  String get homeRouteOther => 'Another route';
+
+  @override
+  String get homeRouteOriginRecent => 'Recent search';
+
+  @override
+  String get homeRouteOriginRequest => 'Parcel request';
+
+  @override
+  String get homeRouteOriginAlert => 'Route alert';
+
+  @override
+  String get homeRouteOtherTravelers => 'Other travelers';
+
+  @override
+  String homeRouteRatingSemantics(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
   String get composerQuickHintTrips => 'City, traveler or parcel number';
 
   @override

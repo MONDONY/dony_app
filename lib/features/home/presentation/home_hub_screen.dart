@@ -4,13 +4,17 @@ import 'package:dony/core/config/shopping_flag.dart';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/services/analytics_service.dart';
+import 'package:dony/core/services/feature_flags_service.dart';
 import 'package:dony/core/services/firebase_session_probe.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/home/bloc/home_hub_cubit.dart';
+import 'package:dony/features/home/bloc/home_route_cubit.dart';
+import 'package:dony/features/home/domain/home_route.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
+import 'package:dony/features/home/presentation/home_route_actions.dart';
 import 'package:dony/features/home/presentation/home_screen.dart';
 import 'package:dony/features/home/presentation/widgets/equal_height_row.dart';
 import 'package:dony/features/home/presentation/widgets/home_corridor_bar.dart';
@@ -18,6 +22,8 @@ import 'package:dony/features/home/presentation/widgets/home_favorites_button.da
 import 'package:dony/features/home/presentation/widgets/home_hub_services.dart';
 import 'package:dony/features/home/presentation/widgets/home_notification_bell.dart';
 import 'package:dony/features/home/presentation/widgets/home_publish_button.dart';
+import 'package:dony/features/home/presentation/widgets/home_route_section.dart';
+import 'package:dony/features/home/presentation/widgets/home_route_sheet.dart';
 import 'package:dony/features/home/presentation/widgets/search_mode_selector.dart';
 import 'package:dony/features/matching/bloc/announcement_bloc.dart';
 import 'package:dony/features/matching/bloc/announcement_event.dart';
@@ -36,9 +42,11 @@ import 'package:dony/features/matching/presentation/widgets/traveler_card.dart';
 import 'package:dony/features/messaging/presentation/widgets/negotiations_shortcut_tile.dart';
 import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/bloc/package_request_search_bloc.dart';
+import 'package:dony/features/package_request/data/models/package_request_search_item.dart';
 import 'package:dony/features/package_request/presentation/widgets/package_request_list_card.dart';
 import 'package:dony/features/package_request/presentation/widgets/package_request_preview_bottom_sheet.dart';
 import 'package:dony/features/settings/presentation/widgets/flights_visible_builder.dart';
+import 'package:dony/features/shopping/presentation/shopping_return_watcher.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -60,7 +68,8 @@ const kHomeHubCarouselSize = 5;
 ///
 /// De haut en bas : l'en-tête actuel (favoris, recherche, « + », cloche), le
 /// sélecteur « J'envoie / Je voyage », « En ce moment » seulement s'il y a
-/// une action à faire, « Nos services » sur une ligne qui défile, les
+/// une action à faire, « Nos services » sur une ligne qui défile, la route
+/// habituelle de la personne quand elle est connue ([HomeRouteCubit]), les
 /// voyageurs disponibles ou les colis à transporter, les offres et les
 /// billets d'avion.
 class HomeHubScreen extends StatelessWidget {
@@ -76,6 +85,7 @@ class HomeHubScreen extends StatelessWidget {
         BlocProvider<PackageRequestSearchBloc>(
           create: (_) => getIt<PackageRequestSearchBloc>(),
         ),
+        BlocProvider<HomeRouteCubit>(create: (_) => getIt<HomeRouteCubit>()),
       ],
       child: const _HomeHubView(),
     );
@@ -92,10 +102,34 @@ class _HomeHubView extends StatefulWidget {
 class _HomeHubViewState extends State<_HomeHubView> {
   bool get _signedIn => getIt<FirebaseSessionProbe>().hasRealSession;
 
+  /// Compte de la section « route » : identifiant du back, `null` pour un
+  /// visiteur.
+  String? _userId;
+
+  /// Faux tant qu'une session est ouverte sans que son compte soit lu : la
+  /// section l'attend, sinon elle montrerait à la personne ses propres trajets.
+  bool _accountKnown = false;
+
+  /// L'accueil est de nouveau au-dessus, d'où que l'on revienne : la recherche,
+  /// une publication ou une alerte a pu changer la route.
+  late final ShoppingReturnWatcher _returns = ShoppingReturnWatcher(
+    onReturn: _scheduleRouteLoad,
+  );
+
+  late final StreamSubscription<void> _flagsReloaded;
+  bool _routeLoadScheduled = false;
+
   @override
   void initState() {
     super.initState();
     _loadResults(SearchMode.trips);
+    _readAccount(context.read<AuthBloc>().state);
+    _loadRoute();
+    final routes = context.read<HomeRouteCubit>();
+    _flagsReloaded = getIt<FeatureFlagsService>().reloaded.listen((_) {
+      routes.flagsReloaded();
+      _scheduleRouteLoad();
+    });
     if (_signedIn) {
       getIt<TravelerBidsBloc>().add(const TravelerBidsRequested(force: true));
       getIt<NegotiationListBloc>().add(const NegotiationListFetchRequested());
@@ -103,6 +137,62 @@ class _HomeHubViewState extends State<_HomeHubView> {
         const BidNegotiationListFetchRequested(),
       );
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _returns.attach(context);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_flagsReloaded.cancel());
+    _returns.dispose();
+    super.dispose();
+  }
+
+  /// Retient le compte de [auth] ; vrai s'il a changé. Session ouverte sans
+  /// compte (`AuthLoading`, erreur) : un état de passage, sans effet.
+  bool _readAccount(AuthState auth) {
+    final id = auth.currentUserId;
+    if (id == null && _signedIn) return false;
+    if (_accountKnown && id == _userId) return false;
+    _userId = id;
+    _accountKnown = true;
+    return true;
+  }
+
+  void _loadRoute() {
+    if (!_accountKnown) return;
+    unawaited(
+      context.read<HomeRouteCubit>().load(
+        context.read<HomeHubCubit>().state.mode,
+        userId: _userId,
+      ),
+    );
+  }
+
+  /// Rafraîchit la route après l'image en cours, une fois pour toutes les
+  /// demandes arrivées d'ici là ([HomeRouteCubit.refresh] : rien si elle vient
+  /// d'être lue et que rien n'a changé). Sous un autre écran, rien : [_returns]
+  /// s'en charge au retour. La recherche validée, qui se ferme puis ouvre
+  /// aussitôt la liste, ne compte donc pas pour un retour.
+  void _scheduleRouteLoad() {
+    if (_routeLoadScheduled) return;
+    _routeLoadScheduled = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _routeLoadScheduled = false;
+        if (!mounted || !_accountKnown || !_returns.onTop) return;
+        unawaited(
+          context.read<HomeRouteCubit>().refresh(
+            context.read<HomeHubCubit>().state.mode,
+            userId: _userId,
+          ),
+        );
+      })
+      ..ensureVisualUpdate();
   }
 
   /// Premiers résultats du mode, sans filtre : les mêmes que la recherche
@@ -120,6 +210,7 @@ class _HomeHubViewState extends State<_HomeHubView> {
   void _onModeChanged(SearchMode mode) {
     context.read<HomeHubCubit>().setMode(mode);
     _loadResults(mode);
+    _loadRoute();
   }
 
   /// « Voir tout » : la liste complète du mode, sans filtre.
@@ -127,11 +218,23 @@ class _HomeHubViewState extends State<_HomeHubView> {
     unawaited(context.push<Object?>(homeHubSearchLocation(mode)));
   }
 
+  /// Liste complète du mode, sur les deux villes de [route].
+  void _openRouteSearch(SearchMode mode, HomeRoute route) => unawaited(
+    context.push<Object?>(
+      homeHubSearchLocation(mode),
+      extra: HomeSearchFilters(
+        departureCity: route.departureCity,
+        arrivalCity: route.arrivalCity,
+      ),
+    ),
+  );
+
   /// Barre de recherche : l'écran de recherche s'ouvre tout de suite ; la
   /// recherche validée ouvre la liste déjà filtrée. Fermé sans rechercher,
   /// on reste sur l'accueil.
   Future<void> _openComposer(SearchMode mode) async {
     final hub = context.read<HomeHubCubit>();
+    final routes = context.read<HomeRouteCubit>();
     final result = await context.push<HomeSearchFilters>(
       '/recherche/composer',
       extra: {
@@ -142,6 +245,24 @@ class _HomeHubViewState extends State<_HomeHubView> {
     );
     if (result == null || !mounted) return;
     hub.searchSubmitted(filterCount: result.activeCount);
+    if ((result.departureCity, result.arrivalCity) case (
+      final String from,
+      final String to,
+    ) when mode.isParcels && _accountKnown) {
+      // En mode colis, le prochain départ passe avant les recherches : sans ce
+      // choix, la route cherchée ne s'afficherait pas au retour.
+      unawaited(
+        routes.choose(
+          HomeRoute(
+            departureCity: from,
+            arrivalCity: to,
+            source: HomeRouteSource.recent,
+          ),
+        ),
+      );
+    } else {
+      routes.invalidate();
+    }
     unawaited(
       context.push<Object?>(homeHubSearchLocation(mode), extra: result),
     );
@@ -150,6 +271,27 @@ class _HomeHubViewState extends State<_HomeHubView> {
   @override
   Widget build(BuildContext context) {
     final mode = context.select((HomeHubCubit c) => c.state.mode);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listener: (_, auth) {
+            if (_readAccount(auth)) _scheduleRouteLoad();
+          },
+        ),
+        BlocListener<HomeRouteCubit, HomeRouteState>(
+          listenWhen: (_, state) => state.status == HomeRouteStatus.ready,
+          listener: (context, state) => context.read<HomeHubCubit>().routeShown(
+            state.route!,
+            count: state.total,
+            alertActive: state.alertActive,
+          ),
+        ),
+      ],
+      child: _scaffold(mode),
+    );
+  }
+
+  Widget _scaffold(SearchMode mode) {
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -190,6 +332,12 @@ class _HomeHubViewState extends State<_HomeHubView> {
                   flights: flights,
                   shopping: shoppingVisible(),
                 ),
+              ),
+              // Toujours à sa place dans la liste, vide quand la section est
+              // cachée : la faire apparaître ne reconstruit pas ce qui suit.
+              _HubRouteSection(
+                onSearch: _openComposer,
+                onSeeAll: _openRouteSearch,
               ),
               _HubResultsSection(mode: mode, onSeeAll: _openSearch),
               const _HubOffersSection(),
@@ -550,6 +698,113 @@ class _HubServicesSection extends StatelessWidget {
   }
 }
 
+// ── La route de la personne ───────────────────────────────────────────────────
+
+/// Branche [HomeRouteSection] sur [HomeRouteCubit] : gestes et mesure.
+class _HubRouteSection extends StatelessWidget {
+  const _HubRouteSection({required this.onSearch, required this.onSeeAll});
+
+  final Future<void> Function(SearchMode mode) onSearch;
+  final void Function(SearchMode mode, HomeRoute route) onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeRouteCubit, HomeRouteState>(
+      builder: (context, state) {
+        final route = state.route;
+        if (state.status == HomeRouteStatus.hidden || route == null) {
+          return const SizedBox.shrink();
+        }
+        final hub = context.read<HomeHubCubit>();
+        return HomeRouteSection(
+          state: state,
+          onChange: () => unawaited(_change(context, state.mode, route)),
+          onTripTap: (trip) => _openRouteTrip(context, state, trip),
+          onParcelTap: (parcel) => _openRouteParcel(context, state, parcel),
+          onExpand: () {
+            hub.routeExpanded(state.total);
+            context.read<HomeRouteCubit>().expand();
+          },
+          onSeeAll: () => onSeeAll(state.mode, route),
+          onCreateAlert: () =>
+              unawaited(_createAlert(context, state.mode, route)),
+          onPublish: () => unawaited(publishFromRoute(context, state.mode)),
+        );
+      },
+    );
+  }
+
+  Future<void> _change(
+    BuildContext context,
+    SearchMode mode,
+    HomeRoute current,
+  ) async {
+    final routes = context.read<HomeRouteCubit>();
+    final hub = context.read<HomeHubCubit>();
+    final pick = await showHomeRouteSheet(
+      context,
+      routes: routes.knownRoutes(),
+      current: current,
+    );
+    if (!context.mounted) return;
+    switch (pick) {
+      case HomeRoutePicked(:final route):
+        hub.routeChanged(route.source);
+        await routes.choose(route);
+      case HomeRouteOther():
+        await onSearch(mode);
+      case null:
+    }
+  }
+
+  /// Une route vide montre des départs d'autres villes à la place des siens.
+  void _openRouteTrip(
+    BuildContext context,
+    HomeRouteState state,
+    AnnouncementModel trip,
+  ) {
+    final alternative = state.trips.isEmpty;
+    final rows = alternative ? state.alternatives : state.trips;
+    context.read<HomeHubCubit>().routeRowOpened(
+      rows.indexOf(trip),
+      alternative: alternative,
+    );
+    _openDeparture(context, trip);
+  }
+
+  void _openRouteParcel(
+    BuildContext context,
+    HomeRouteState state,
+    PackageRequestSearchItem parcel,
+  ) {
+    context.read<HomeHubCubit>().routeRowOpened(state.parcels.indexOf(parcel));
+    unawaited(PackageRequestPreviewBottomSheet.show(context, item: parcel));
+  }
+
+  Future<void> _createAlert(
+    BuildContext context,
+    SearchMode mode,
+    HomeRoute route,
+  ) async {
+    final routes = context.read<HomeRouteCubit>();
+    final hub = context.read<HomeHubCubit>();
+    if (!await createRouteAlert(context, route, mode)) return;
+    unawaited(routes.alertCreated());
+    hub.routeAlertCreated();
+  }
+}
+
+/// Fiche d'un seul départ : l'écran du trajet pour le sien, sinon la fiche de
+/// l'expéditeur.
+void _openDeparture(BuildContext context, AnnouncementModel a) {
+  final me = context.read<AuthBloc>().state.currentUserId;
+  if (me != null && a.travelerId == me) {
+    unawaited(context.push<Object?>('/announcements/${a.id}/trip', extra: a));
+    return;
+  }
+  unawaited(showTravelerAnnouncementSheet(context, announcement: a));
+}
+
 // ── Voyageurs disponibles / Colis à transporter ───────────────────────────────
 
 /// Largeur d'une carte du carrousel : la suivante dépasse à droite, pour
@@ -569,19 +824,35 @@ class _HubResultsSection extends StatelessWidget {
     final me = context.select<AuthBloc, String?>(
       (auth) => auth.state.currentUserId,
     );
+    final section = context.select<HomeRouteCubit, HomeRouteState?>(
+      (c) => c.state.status == HomeRouteStatus.hidden ? null : c.state,
+    );
     return mode.isTrips
         ? BlocBuilder<AnnouncementBloc, AnnouncementState>(
             builder: (context, state) {
               final loaded = state is AnnouncementSearchLoaded ? state : null;
+              final results = loaded?.results ?? const <AnnouncementModel>[];
+              final total = loaded?.totalElements ?? results.length;
+              final others = section == null
+                  ? results
+                  : _notInSection(section, results, me);
+              final emptied = results.isNotEmpty && others.isEmpty;
+              if (emptied &&
+                  total <= results.length &&
+                  _allInSection(section!, results)) {
+                return const SizedBox.shrink();
+              }
               return _ResultsBlock(
                 mode: mode,
+                title: section == null
+                    ? context.l10n.homeHubTravelersTitle
+                    : context.l10n.homeRouteOtherTravelers,
                 loading: loaded == null && state is! AnnouncementError,
-                total: loaded?.totalElements ?? loaded?.results.length ?? 0,
+                onlyButton: emptied,
+                total: total,
                 cards: [
                   for (final (i, a)
-                      in (loaded?.results ?? const [])
-                          .take(kHomeHubCarouselSize)
-                          .indexed)
+                      in others.take(kHomeHubCarouselSize).indexed)
                     TravelerCard(
                       announcement: a,
                       index: i,
@@ -606,6 +877,7 @@ class _HubResultsSection extends StatelessWidget {
             builder: (context, state) {
               return _ResultsBlock(
                 mode: mode,
+                title: context.l10n.homeHubParcelsTitle,
                 loading:
                     state.status == SearchStatus.initial ||
                     (state.status == SearchStatus.loading &&
@@ -637,6 +909,35 @@ class _HubResultsSection extends StatelessWidget {
           );
   }
 
+  /// Le carrousel ne répète ni la route de la section ni ses départs proches.
+  /// Le trajet de la personne ([me]) reste : la section ne le montre pas.
+  static List<AnnouncementModel> _notInSection(
+    HomeRouteState section,
+    List<AnnouncementModel> results,
+    String? me,
+  ) {
+    final nearby = {for (final a in section.alternatives) a.id};
+    return [
+      for (final a in results)
+        if ((me != null && a.travelerId == me) ||
+            !(nearby.contains(a.id) ||
+                section.route!.sameCorridor(a.departureCity, a.arrivalCity)))
+          a,
+    ];
+  }
+
+  /// Un trajet complet, ou au-delà des départs chargés, n'est pas dans la
+  /// section même s'il est sur la route.
+  static bool _allInSection(
+    HomeRouteState section,
+    List<AnnouncementModel> results,
+  ) {
+    final shown = {
+      for (final a in [...section.trips, ...section.alternatives]) a.id,
+    };
+    return results.every((a) => shown.contains(a.id));
+  }
+
   /// Trajet à plusieurs départs : la feuille des départs d'abord, puis le
   /// départ choisi (celui de la carte, ou un autre, chargé au toucher).
   Future<void> _openDepartures(
@@ -653,13 +954,13 @@ class _HubResultsSection extends StatelessWidget {
     );
     if (picked == null || !context.mounted) return;
     if (picked == a.id) {
-      _openTrip(context, a, direct: true);
+      _openDeparture(context, a);
       return;
     }
     try {
       final detail = await getIt<AnnouncementRepository>()
           .getAnnouncementDetail(picked);
-      if (context.mounted) _openTrip(context, detail, direct: true);
+      if (context.mounted) _openDeparture(context, detail);
     } on Object {
       if (context.mounted) {
         DonySnackbar.show(context, message: context.l10n.seriesDateOpenError);
@@ -667,35 +968,29 @@ class _HubResultsSection extends StatelessWidget {
     }
   }
 
-  void _openTrip(
-    BuildContext context,
-    AnnouncementModel a, {
-    bool direct = false,
-  }) {
-    if (!direct && a.hasOtherDates) {
-      unawaited(_openDepartures(context, a));
-      return;
-    }
-    final me = context.read<AuthBloc>().state.currentUserId;
-    if (me != null && a.travelerId == me) {
-      unawaited(context.push<Object?>('/announcements/${a.id}/trip', extra: a));
-      return;
-    }
-    unawaited(showTravelerAnnouncementSheet(context, announcement: a));
-  }
+  void _openTrip(BuildContext context, AnnouncementModel a) => a.hasOtherDates
+      ? unawaited(_openDepartures(context, a))
+      : _openDeparture(context, a);
 }
 
 class _ResultsBlock extends StatelessWidget {
   const _ResultsBlock({
     required this.mode,
+    required this.title,
     required this.loading,
     required this.total,
     required this.cards,
     required this.onSeeAll,
+    this.onlyButton = false,
   });
 
   final SearchMode mode;
+  final String title;
   final bool loading;
+
+  /// Aucune carte à montrer sous la section « route », mais la liste complète a
+  /// d'autres trajets : il ne reste que le bouton qui l'ouvre.
+  final bool onlyButton;
   final int total;
   final List<Widget> cards;
   final ValueChanged<SearchMode> onSeeAll;
@@ -710,12 +1005,29 @@ class _ResultsBlock extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final seeAllButton = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DonySpacing.base,
+        DonySpacing.md,
+        DonySpacing.base,
+        0,
+      ),
+      child: DonyButton(
+        key: const Key('home-hub-see-all'),
+        label: mode.isTrips
+            ? l.homeHubSeeTravelers(total)
+            : l.homeHubSeeParcels(total),
+        variant: DonyButtonVariant.secondary,
+        onPressed: () => _seeAll(context, 'button'),
+      ),
+    );
+    if (onlyButton) return seeAllButton;
     return Column(
       key: const Key('home-hub-results'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionTitle(
-          title: mode.isTrips ? l.homeHubTravelersTitle : l.homeHubParcelsTitle,
+          title: title,
           action: cards.isEmpty ? null : l.homeHubSeeAllResults,
           onAction: () => _seeAll(context, 'header'),
         ),
@@ -762,22 +1074,7 @@ class _ResultsBlock extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DonySpacing.base,
-              DonySpacing.md,
-              DonySpacing.base,
-              0,
-            ),
-            child: DonyButton(
-              key: const Key('home-hub-see-all'),
-              label: mode.isTrips
-                  ? l.homeHubSeeTravelers(total)
-                  : l.homeHubSeeParcels(total),
-              variant: DonyButtonVariant.secondary,
-              onPressed: () => _seeAll(context, 'button'),
-            ),
-          ),
+          seeAllButton,
         ],
       ],
     );
