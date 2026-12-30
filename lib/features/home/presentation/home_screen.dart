@@ -16,11 +16,14 @@ import 'package:dony/features/activation/bloc/activation_cubit.dart';
 import 'package:dony/features/activation/presentation/widgets/first_action_card.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/presentation/widgets/auth_required_sheet.dart';
+import 'package:dony/features/corridor_alerts/data/models/alert_direction.dart';
+import 'package:dony/features/corridor_alerts/data/models/corridor_alert_model.dart';
+import 'package:dony/features/corridor_alerts/presentation/widgets/corridor_alert_form_sheet.dart';
 import 'package:dony/features/home/bloc/home_experience_cubit.dart';
 import 'package:dony/features/home/data/home_matching_default_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
-import 'package:dony/features/home/presentation/home_route_actions.dart';
 import 'package:dony/features/home/presentation/home_sheet_session.dart';
 import 'package:dony/features/home/presentation/sheet_controller_guard.dart';
 import 'package:dony/features/home/presentation/widgets/home_corridor_bar.dart';
@@ -1166,7 +1169,9 @@ class _MapSenderViewState extends State<_MapSenderView> {
   }
 
   /// Publie depuis l'état vide : une demande d'envoi (mode Trajets) ou un
-  /// trajet (mode Colis), par le même geste que la section « route ».
+  /// trajet (mode Colis). Même parcours que la feuille « + » : un invité tombe
+  /// sur la feuille de connexion, le modal vidéo de l'admin passe devant le
+  /// formulaire, puis l'intro (conditions et engagements) s'ouvre.
   Future<void> _onEmptyPublishTap() async {
     unawaited(
       getIt<AnalyticsService>().logEvent(
@@ -1174,7 +1179,25 @@ class _MapSenderViewState extends State<_MapSenderView> {
         properties: {'mode': _mode.name},
       ),
     );
-    await publishFromRoute(context, _mode);
+    if (!getIt<FirebaseSessionProbe>().hasRealSession) {
+      unawaited(AuthRequiredSheet.show(context));
+      return;
+    }
+    final router = GoRouter.maybeOf(context);
+    if (router == null) {
+      return;
+    }
+    final choice = _mode.isTrips
+        ? HomePublishChoice.parcel
+        : HomePublishChoice.trip;
+    final proceed = await VideoModalGate.before(
+      context,
+      choice.videoModalTrigger,
+    );
+    if (!proceed || !mounted) {
+      return;
+    }
+    unawaited(router.push<Object?>(choice.route));
   }
 
   /// Une alerte exige un corridor complet et un compte connecté : un invité
@@ -1196,13 +1219,26 @@ class _MapSenderViewState extends State<_MapSenderView> {
         properties: {'mode': _mode.name},
       ),
     );
-    await showSearchAlertForm(
+    final direction = _mode.isTrips
+        ? AlertDirection.senderWantsTrips
+        : AlertDirection.travelerWantsPackages;
+    final s = context.read<AuthBloc>().state;
+    final user = switch (s) {
+      final AuthAuthenticated a => a.user,
+      final AuthProfileUpdated a => a.user,
+      _ => null,
+    };
+    await CorridorAlertFormSheet.show(
       context,
-      mode: _mode,
-      departureCity: _filters.departureCity!,
-      arrivalCity: _filters.arrivalCity!,
-      dateFrom: _filters.dateFrom,
-      dateTo: _filters.dateTo,
+      prefill: CorridorAlertDraft(
+        departureCity: _filters.departureCity!,
+        arrivalCity: _filters.arrivalCity!,
+        dateFrom: _filters.dateFrom,
+        dateTo: _filters.dateTo,
+        direction: direction,
+      ),
+      isTraveler: user?.isTraveler ?? false,
+      isSender: user?.isSender ?? false,
     );
   }
 

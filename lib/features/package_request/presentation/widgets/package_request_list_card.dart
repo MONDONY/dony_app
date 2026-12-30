@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dony/core/currency/converted_price.dart';
 import 'package:dony/core/design/design_system.dart';
+import 'package:dony/core/pricing/commission_pricing.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/core/widgets/owner_views_label.dart';
@@ -557,8 +558,32 @@ class _Budget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final budget = requestBudget(context.l10n, item, ownRequest: ownRequest);
-    if (budget == null) {
+    // Carte vue par un voyageur : elle montre ce qu'il TOUCHE, le net
+    // (targetPriceEur), frais de service Yadony exclus (payés par
+    // l'expéditeur). Repli : net déduit du brut par la grille ; à défaut
+    // (brut sous le minimum de frais), le brut sous l'ancien libellé
+    // « Budget ». Jamais net et brut ensemble : ça révélerait le taux de
+    // commission par soustraction.
+    final gross = item.grossPriceEur;
+    final net = ownRequest
+        ? null
+        : item.targetPriceEur ?? _netFromGross(gross, item.currency);
+    final displayPrice = net ?? gross ?? item.targetPriceEur;
+    final label = net != null
+        ? context.l10n.requestCardTravelerReceives
+        : context.l10n.requestPublicBudget;
+    // Équivalent converti : le serveur convertit le brut ; on lui applique le
+    // même rapport net/brut que le montant d'origine.
+    final convertedGross = item.convertedDisplayPrice;
+    final double? converted;
+    if (net == null) {
+      converted = convertedGross;
+    } else if (convertedGross != null && gross != null && gross > 0) {
+      converted = convertedGross * (net / gross);
+    } else {
+      converted = null;
+    }
+    if (displayPrice == null) {
       return Text(
         context.l10n.requestBudgetFreeLabel,
         style: tt.bodySmall?.copyWith(
@@ -567,24 +592,7 @@ class _Budget extends StatelessWidget {
         ),
       );
     }
-    // Équivalent converti : le serveur convertit le brut ; on lui applique le
-    // même rapport net/brut que le montant d'origine.
-    final gross = item.grossPriceEur;
-    final convertedGross = item.convertedDisplayPrice;
-    final double? converted;
-    if (!budget.isNet) {
-      converted = convertedGross;
-    } else if (convertedGross != null && gross != null && gross > 0) {
-      converted = convertedGross * (budget.amount / gross);
-    } else {
-      converted = null;
-    }
-    final amount = _amountParts(
-      context,
-      budget.label,
-      budget.amount,
-      converted,
-    );
+    final amount = _amountParts(context, label, displayPrice, converted);
     if (compact) {
       return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -636,6 +644,17 @@ class _Budget extends StatelessWidget {
         suffix: '',
       ),
     ];
+  }
+}
+
+/// Net du voyageur contenu dans [gross], `null` sans brut ou quand le brut ne
+/// couvre pas le minimum de frais de la grille.
+double? _netFromGross(double? gross, String? currency) {
+  if (gross == null) return null;
+  try {
+    return netForSenderGross(gross, currency);
+  } on Object {
+    return null;
   }
 }
 

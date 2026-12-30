@@ -20,7 +20,6 @@ import 'dart:async';
 import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/error_presenter.dart';
-import 'package:dony/core/storage/hive_service.dart';
 import 'package:dony/features/city/data/city_model.dart';
 import 'package:dony/features/city/presentation/widgets/city_corridor_fields.dart';
 import 'package:dony/features/content_categories/data/content_category_repository.dart';
@@ -29,7 +28,6 @@ import 'package:dony/features/home/bloc/composer_quick_search_cubit.dart';
 import 'package:dony/features/home/bloc/search_composer_bloc.dart';
 import 'package:dony/features/home/bloc/search_composer_event.dart';
 import 'package:dony/features/home/bloc/search_composer_state.dart';
-import 'package:dony/features/home/data/search_recents_store.dart';
 import 'package:dony/features/home/domain/home_search_filters.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:dony/features/home/presentation/widgets/composer_quick_search.dart';
@@ -118,34 +116,6 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
   bool get _canFilterOnMyTrips {
     final trips = widget.activeTrips;
     return trips == null || trips > 0;
-  }
-
-  /// Toute recherche validée est mémorisée : l'accueil en tire la route
-  /// habituelle. Seul le nouvel accueil les réaffiche (« Récemment »).
-  void _rememberSearch(BuildContext context, HomeSearchFilters filters) {
-    final departure = filters.departureCity;
-    final arrival = filters.arrivalCity;
-    if (widget.hubStyle) {
-      // Le cubit du champ unique écrit et rafraîchit sa liste.
-      unawaited(
-        context.read<ComposerQuickSearchCubit>().rememberCorridor(
-          departure: departure,
-          arrival: arrival,
-        ),
-      );
-      return;
-    }
-    if (departure == null && arrival == null) return;
-    if (!getIt.isRegistered<HiveService>()) return;
-    unawaited(
-      SearchRecentsStore(getIt<HiveService>().userPrefs).add(
-        SearchRecent.corridor(
-          mode: widget.mode,
-          departureCity: departure,
-          arrivalCity: arrival,
-        ),
-      ),
-    );
   }
 
   Future<void> _showNoActiveTripSheet(BuildContext context) =>
@@ -287,7 +257,14 @@ class _SearchComposerScreenState extends State<SearchComposerScreen> {
               // filtres qui reviennent, pas une capture périmée.
               onPressed: () {
                 final latest = context.read<SearchComposerBloc>().state;
-                _rememberSearch(context, latest.filters);
+                if (widget.hubStyle) {
+                  unawaited(
+                    context.read<ComposerQuickSearchCubit>().rememberCorridor(
+                      departure: latest.filters.departureCity,
+                      arrival: latest.filters.arrivalCity,
+                    ),
+                  );
+                }
                 context.pop(latest.filters);
               },
             );

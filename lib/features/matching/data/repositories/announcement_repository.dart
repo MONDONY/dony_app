@@ -212,7 +212,6 @@ class AnnouncementRepository {
     List<String>? paymentMethods,
     int page = 0,
     bool includeFull = false,
-    bool recordSearch = true,
   }) {
     return _remoteDatasource.searchAnnouncementsPage(
       departureCity: departureCity,
@@ -238,7 +237,6 @@ class AnnouncementRepository {
       paymentMethods: paymentMethods,
       page: page,
       includeFull: includeFull,
-      recordSearch: recordSearch,
     );
   }
 
