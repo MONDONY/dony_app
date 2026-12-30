@@ -58,6 +58,9 @@ class HomeRouteSection extends StatelessWidget {
       return [
         DonyShimmer(
           child: _RowsCard(
+            minTextWidth: state.mode.isTrips
+                ? kHomeRouteTripMinText
+                : kHomeRouteParcelMinText,
             priceWidths: (context) => [
               HomeRouteRowSkeleton.priceWidthOf(context),
             ],
@@ -100,6 +103,7 @@ class HomeRouteSection extends StatelessWidget {
     Iterable<AnnouncementModel> trips, {
     bool showRoute = false,
   }) => _RowsCard(
+    minTextWidth: kHomeRouteTripMinText,
     priceWidths: (context) => [
       for (final trip in trips)
         HomeRoutePrice.trip(context.l10n, trip).widthIn(context),
@@ -116,6 +120,7 @@ class HomeRouteSection extends StatelessWidget {
   );
 
   Widget _parcelsCard(Iterable<PackageRequestSearchItem> parcels) => _RowsCard(
+    minTextWidth: kHomeRouteParcelMinText,
     priceWidths: (context) => [
       for (final parcel in parcels)
         HomeRoutePrice.parcel(context.l10n, parcel).widthIn(context),
@@ -266,7 +271,14 @@ class _RouteTitle extends StatelessWidget {
 /// Lignes réunies dans une seule carte, séparées par un filet. La place du prix
 /// est décidée ici, une fois pour toutes les lignes.
 class _RowsCard extends StatelessWidget {
-  const _RowsCard({required this.priceWidths, required this.rows});
+  const _RowsCard({
+    required this.minTextWidth,
+    required this.priceWidths,
+    required this.rows,
+  });
+
+  /// Place gardée au texte, voir [homeRoutePriceBelow].
+  final double minTextWidth;
 
   /// Largeur du prix de chaque ligne.
   final List<double> Function(BuildContext context) priceWidths;
@@ -288,6 +300,7 @@ class _RowsCard extends StatelessWidget {
               final priceBelow = homeRoutePriceBelow(
                 context,
                 rowWidth: constraints.maxWidth,
+                minTextWidth: minTextWidth,
                 priceWidths: priceWidths(context),
               );
               return Column(

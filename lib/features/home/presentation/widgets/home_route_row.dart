@@ -179,20 +179,26 @@ const _chevronSize = 18.0;
 /// Place que le texte d'une ligne garde au minimum à côté du prix, à une échelle
 /// de texte de 100 %.
 ///
-/// Réglée sur les cas limites : à 390 dp, un prix au kilo à quatre chiffres en
-/// franc CFA laisse 132,6 (« F CFA ») ou 135,4 (« FCFA ») et passe dessous ; à
-/// 360 dp, un colis en euros laisse 136,0 et un départ en euros 153,9, le prix
-/// reste à droite.
-const _minTextWidth = 135.5;
+/// Réglée loin des cas limites, car les polices ne s'arrondissent pas pareil
+/// d'un système à l'autre. Départ : un prix au kilo à quatre chiffres en franc
+/// CFA laisse 132 à 136 à 390 dp et passe dessous ; en euros, 153,9 à 360 dp
+/// et le prix reste à droite.
+const kHomeRouteTripMinText = 145.0;
+
+/// Même règle pour un colis, dont les textes sont plus courts : en euros à
+/// 360 dp, il lui reste 136,0 et le prix reste à droite.
+const kHomeRouteParcelMinText = 130.0;
 
 /// Vrai quand le prix doit passer sous le texte, pour toutes les lignes d'un
 /// même bloc : la décision est prise une fois, d'après le plus large de ses
 /// prix ([priceWidths]), pour que les lignes restent alignées.
 ///
 /// [rowWidth] : largeur d'une ligne, marges comprises.
+/// [minTextWidth] : [kHomeRouteTripMinText] ou [kHomeRouteParcelMinText].
 bool homeRoutePriceBelow(
   BuildContext context, {
   required double rowWidth,
+  required double minTextWidth,
   required Iterable<double> priceWidths,
 }) {
   final textWidth =
@@ -206,7 +212,7 @@ bool homeRoutePriceBelow(
       _chevronSize;
   final fontSize = Theme.of(context).textTheme.titleLarge?.fontSize ?? 15;
   final scale = MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
-  return textWidth < _minTextWidth * scale;
+  return textWidth < minTextWidth * scale;
 }
 
 /// Prix d'une ligne, tel qu'il est affiché et mesuré.
