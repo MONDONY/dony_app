@@ -26475,14 +26475,7 @@
       }
     }
   },
-  "homeRouteSeeDepartures": "Voir les {count} départs",
-  "@homeRouteSeeDepartures": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "homeRouteSeeDepartures": "Voir tous les départs",
   "homeRouteAlertBody": "Vous serez prévenu dès qu'un voyageur propose ce trajet.",
   "homeRouteAlertBodyParcels": "Vous serez prévenu dès qu'un colis est demandé sur ce trajet.",
   "homeRouteEmptyBody": "De nouveaux trajets sont publiés chaque jour.",

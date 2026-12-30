@@ -22,7 +22,6 @@ class HomeRouteSection extends StatelessWidget {
     required this.onChange,
     required this.onTripTap,
     required this.onParcelTap,
-    required this.onExpand,
     required this.onSeeAll,
     required this.onCreateAlert,
     required this.onPublish,
@@ -32,7 +31,6 @@ class HomeRouteSection extends StatelessWidget {
   final VoidCallback onChange;
   final ValueChanged<AnnouncementModel> onTripTap;
   final ValueChanged<PackageRequestSearchItem> onParcelTap;
-  final VoidCallback onExpand;
   final VoidCallback onSeeAll;
   final VoidCallback onCreateAlert;
   final VoidCallback onPublish;
@@ -65,7 +63,7 @@ class HomeRouteSection extends StatelessWidget {
               HomeRouteRowSkeleton.priceWidthOf(context),
             ],
             rows: (priceBelow) => List.filled(
-              kHomeRouteCollapsed,
+              kHomeRouteMaxRows,
               HomeRouteRowSkeleton(priceBelow: priceBelow),
             ),
           ),
@@ -89,12 +87,8 @@ class HomeRouteSection extends StatelessWidget {
     }
     return [
       isTrips
-          ? _tripsCard(
-              state.expanded
-                  ? state.trips
-                  : state.trips.take(kHomeRouteCollapsed),
-            )
-          : _parcelsCard(state.parcels.take(kHomeRouteCollapsed)),
+          ? _tripsCard(state.trips.take(kHomeRouteMaxRows))
+          : _parcelsCard(state.parcels.take(kHomeRouteMaxRows)),
       ?_moreButton(context.l10n),
     ];
   }
@@ -135,23 +129,10 @@ class HomeRouteSection extends StatelessWidget {
     ],
   );
 
-  /// Déplie les départs chargés, puis ouvre la liste complète s'il en reste au
-  /// serveur. Les colis ne se déplient pas.
+  /// Ouvre la liste complète, sur les deux villes de la route, quand la section
+  /// ne montre pas tout.
   Widget? _moreButton(AppLocalizations l) {
-    final (String, VoidCallback)? action;
-    if (state.mode.isParcels) {
-      action = state.total > kHomeRouteCollapsed
-          ? (l.homeHubSeeParcels(state.total), onSeeAll)
-          : null;
-    } else if (!state.expanded && state.trips.length > kHomeRouteCollapsed) {
-      action = (l.homeRouteSeeDepartures(state.total), onExpand);
-    } else {
-      action = state.total > state.trips.length
-          ? (l.homeHubSeeAllResults, onSeeAll)
-          : null;
-    }
-    if (action == null) return null;
-    final (label, onPressed) = action;
+    if (state.total <= kHomeRouteMaxRows) return null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DonySpacing.base,
@@ -161,9 +142,11 @@ class HomeRouteSection extends StatelessWidget {
       ),
       child: DonyButton(
         key: const Key('home-route-more'),
-        label: label,
+        label: state.mode.isTrips
+            ? l.homeRouteSeeDepartures
+            : l.homeHubSeeParcels(state.total),
         variant: DonyButtonVariant.secondary,
-        onPressed: onPressed,
+        onPressed: onSeeAll,
       ),
     );
   }

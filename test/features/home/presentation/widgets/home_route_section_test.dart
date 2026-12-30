@@ -95,14 +95,12 @@ PackageRequestSearchItem _parcel(
 HomeRouteState _trips(
   int loaded, {
   int? total,
-  bool expanded = false,
   HomeRoute route = _parisAbidjan,
 }) => HomeRouteState(
   status: HomeRouteStatus.ready,
   route: route,
   trips: [for (var i = 0; i < loaded; i++) _trip(i)],
   total: total ?? loaded,
-  expanded: expanded,
 );
 
 HomeRouteState _parcels(List<PackageRequestSearchItem> items, {int? total}) =>
@@ -162,7 +160,6 @@ Future<List<String>> _pump(
               onChange: () => calls.add('change'),
               onTripTap: (trip) => calls.add('trip:${trip.id}'),
               onParcelTap: (parcel) => calls.add('parcel:${parcel.id}'),
-              onExpand: () => calls.add('expand'),
               onSeeAll: () => calls.add('seeAll'),
               onCreateAlert: () => calls.add('alert'),
               onPublish: () => calls.add('publish'),
@@ -316,55 +313,36 @@ void main() {
 
     expect(find.textContaining('Abidjan'), findsOneWidget);
     expect(find.text('Changer'), findsOneWidget);
-    expect(find.byType(HomeRouteRowSkeleton), findsNWidgets(3));
+    expect(find.byType(HomeRouteRowSkeleton), findsNWidgets(2));
     expect(find.textContaining('départ'), findsNothing);
     expect(find.text('Créer une alerte'), findsNothing);
   });
 
   group('départs', () {
-    testWidgets('5 départs : 3 lignes et un bouton qui déplie', (tester) async {
-      final calls = await _pump(tester, _trips(5));
-
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(3));
-      await tester.tap(find.text('Voir les 5 départs'));
-      expect(calls, ['expand']);
-    });
-
-    testWidgets('dépliés : les 5 lignes, plus de bouton', (tester) async {
-      await _pump(tester, _trips(5, expanded: true));
-
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(5));
-      expect(find.byType(DonyButton), findsNothing);
-    });
-
-    testWidgets('3 départs : aucun bouton', (tester) async {
-      await _pump(tester, _trips(3));
-
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(3));
-      expect(find.byType(DonyButton), findsNothing);
-    });
-
-    testWidgets('24 départs dépliés, 20 chargés : « Voir tout »', (
+    testWidgets('5 départs : 2 lignes et un bouton vers la liste', (
       tester,
     ) async {
-      final calls = await _pump(
-        tester,
-        _trips(20, total: 24, expanded: true),
-        size: const Size(390, 2600),
-      );
+      final calls = await _pump(tester, _trips(5));
 
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(20));
-      await tester.tap(find.text('Voir tout'));
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
+      await tester.tap(find.text('Voir tous les départs'));
       expect(calls, ['seeAll']);
     });
 
-    testWidgets('rien à déplier mais un reste au serveur : « Voir tout »', (
+    testWidgets('2 départs : aucun bouton', (tester) async {
+      await _pump(tester, _trips(2));
+
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
+      expect(find.byType(DonyButton), findsNothing);
+    });
+
+    testWidgets('2 départs chargés, un reste au serveur : le bouton', (
       tester,
     ) async {
       final calls = await _pump(tester, _trips(2, total: 9));
 
       expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
-      await tester.tap(find.text('Voir tout'));
+      await tester.tap(find.text('Voir tous les départs'));
       expect(calls, ['seeAll']);
     });
 
@@ -494,7 +472,7 @@ void main() {
   });
 
   group('colis', () {
-    testWidgets('4 colis : 3 lignes et « Voir les 4 colis »', (tester) async {
+    testWidgets('4 colis : 2 lignes et « Voir les 4 colis »', (tester) async {
       final calls = await _pump(
         tester,
         _parcels([for (var i = 0; i < 4; i++) _parcel(i)]),
@@ -504,14 +482,14 @@ void main() {
         find.text('4 colis · votre départ du sam. 2 janv.'),
         findsOneWidget,
       );
-      expect(find.byType(HomeRouteParcelRow), findsNWidgets(3));
+      expect(find.byType(HomeRouteParcelRow), findsNWidgets(2));
       await tester.tap(find.text('Voir les 4 colis'));
       await tester.tap(find.text('4 kg · Vêtements').first);
       expect(calls, ['seeAll', 'parcel:parcel-0']);
     });
 
-    testWidgets('3 colis : aucun bouton', (tester) async {
-      await _pump(tester, _parcels([for (var i = 0; i < 3; i++) _parcel(i)]));
+    testWidgets('2 colis : aucun bouton', (tester) async {
+      await _pump(tester, _parcels([for (var i = 0; i < 2; i++) _parcel(i)]));
 
       expect(find.byType(DonyButton), findsNothing);
     });
@@ -717,7 +695,16 @@ void main() {
           net: 26500,
           currency: 'XOF',
         ),
-        _parcel(2, dated: false),
+      ]),
+      'colis au budget libre': _parcels([
+        _parcel(
+          0,
+          weightKg: 2,
+          category: 'Documents & administratif',
+          net: 26500,
+          currency: 'XOF',
+        ),
+        _parcel(1, dated: false),
       ]),
     };
 
@@ -750,7 +737,7 @@ void main() {
             }).toList();
             expect(
               single,
-              hasLength(state.mode.isTrips ? 4 : 5),
+              hasLength(name == 'colis au budget libre' ? 3 : 4),
               reason: 'une note par ligne, un prix par ligne chiffrée',
             );
             for (final p in single) {
@@ -832,15 +819,15 @@ void main() {
     testWidgets('360 et 375 dp en euros : à droite, même hauteur qu\'à 390', (
       tester,
     ) async {
-      await _pump(tester, _trips(3));
+      await _pump(tester, _trips(2));
       final height = rowHeight(tester);
-      expect(places(tester, HomeRouteTripRow), List.filled(3, beside));
+      expect(places(tester, HomeRouteTripRow), List.filled(2, beside));
 
       for (final width in [360.0, 375.0]) {
-        await _pump(tester, _trips(3), size: Size(width, 800));
+        await _pump(tester, _trips(2), size: Size(width, 800));
         expect(
           places(tester, HomeRouteTripRow),
-          List.filled(3, beside),
+          List.filled(2, beside),
           reason: '$width dp',
         );
         expect(rowHeight(tester), height, reason: '$width dp');
@@ -869,7 +856,7 @@ void main() {
             size: Size(width, 800),
           );
 
-          expect(places(tester, HomeRouteTripRow), List.filled(3, below));
+          expect(places(tester, HomeRouteTripRow), List.filled(2, below));
           for (final p in _rowParagraphs(tester)) {
             expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
           }
@@ -877,20 +864,18 @@ void main() {
       }
     }
 
-    testWidgets('un prix en F CFA replié ne compte pas', (tester) async {
-      HomeRouteState state({required bool expanded}) => HomeRouteState(
-        status: HomeRouteStatus.ready,
-        route: _parisAbidjan,
-        trips: [_trip(0), _trip(1), _trip(2), cfa(3)],
-        total: 4,
-        expanded: expanded,
+    testWidgets('un prix en F CFA non montré ne compte pas', (tester) async {
+      await _pump(
+        tester,
+        HomeRouteState(
+          status: HomeRouteStatus.ready,
+          route: _parisAbidjan,
+          trips: [_trip(0), _trip(1), cfa(2)],
+          total: 3,
+        ),
       );
 
-      await _pump(tester, state(expanded: false));
-      expect(places(tester, HomeRouteTripRow), List.filled(3, beside));
-
-      await _pump(tester, state(expanded: true));
-      expect(places(tester, HomeRouteTripRow), List.filled(4, below));
+      expect(places(tester, HomeRouteTripRow), List.filled(2, beside));
     });
 
     testWidgets('texte à 130 % : dessous', (tester) async {

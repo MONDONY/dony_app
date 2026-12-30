@@ -721,11 +721,10 @@ class _HubRouteSection extends StatelessWidget {
           onChange: () => unawaited(_change(context, state.mode, route)),
           onTripTap: (trip) => _openRouteTrip(context, state, trip),
           onParcelTap: (parcel) => _openRouteParcel(context, state, parcel),
-          onExpand: () {
-            hub.routeExpanded(state.total);
-            context.read<HomeRouteCubit>().expand();
+          onSeeAll: () {
+            hub.routeSeeAll(state.total);
+            onSeeAll(state.mode, route);
           },
-          onSeeAll: () => onSeeAll(state.mode, route),
           onCreateAlert: () =>
               unawaited(_createAlert(context, state.mode, route)),
           onPublish: () => unawaited(publishFromRoute(context, state.mode)),

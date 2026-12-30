@@ -1557,21 +1557,21 @@ void main() {
       expect(filters.activeCount, 1);
     }
 
-    testWidgets('« Voir les N départs » déplie, puis « Voir tout » ouvre la '
-        'liste sur les deux villes', (tester) async {
+    testWidgets('2 départs au plus, « Voir tous les départs » ouvre la liste '
+        'sur les deux villes', (tester) async {
       departures = [for (var i = 0; i < 4; i++) _trip('r$i')];
       total = 30;
       await pump(tester);
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(3));
+      expect(find.byType(HomeRouteTripRow), findsNWidgets(2));
 
       await tapKey(tester, 'home-route-more');
-      expect(find.byType(HomeRouteTripRow), findsNWidgets(4));
-      verifyEvent(AnalyticsEvents.homeRouteExpanded, {'count': 30});
-      expect(pushed, isEmpty);
 
-      await tapKey(tester, 'home-route-more');
       expect(pushed, ['/home/recherche']);
       expectRouteFilters(pushedExtras.single);
+      verifyEvent(AnalyticsEvents.homeRouteSeeAll, {
+        'mode': 'trips',
+        'count': 30,
+      });
     });
 
     testWidgets('« Voir les N colis » ouvre la liste des colis sur les deux '

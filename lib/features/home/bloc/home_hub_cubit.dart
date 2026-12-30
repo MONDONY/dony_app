@@ -142,8 +142,11 @@ class HomeHubCubit extends Cubit<HomeHubState> {
         'kind': alternative ? 'alternative' : 'route',
       });
 
-  void routeExpanded(int count) =>
-      _log(AnalyticsEvents.homeRouteExpanded, {'count': count});
+  /// Liste complète de la route ouverte ; [count] est le total de la section.
+  void routeSeeAll(int count) => _log(AnalyticsEvents.homeRouteSeeAll, {
+    'mode': state.mode.name,
+    'count': count,
+  });
 
   /// Autre route choisie ; [source] est son origine.
   void routeChanged(HomeRouteSource source) => _log(

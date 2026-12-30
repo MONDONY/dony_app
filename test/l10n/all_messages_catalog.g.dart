@@ -9828,8 +9828,7 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'homeRouteSourceAlert': (l) => l.homeRouteSourceAlert,
   'homeRouteSourceTrip': (l) =>
       l.homeRouteSourceTrip(placeholderMarker('date')),
-  'homeRouteSeeDepartures': (l) =>
-      l.homeRouteSeeDepartures(intPlaceholderValue),
+  'homeRouteSeeDepartures': (l) => l.homeRouteSeeDepartures,
   'homeRouteAlertBody': (l) => l.homeRouteAlertBody,
   'homeRouteAlertBodyParcels': (l) => l.homeRouteAlertBodyParcels,
   'homeRouteEmptyBody': (l) => l.homeRouteEmptyBody,

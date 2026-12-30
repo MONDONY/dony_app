@@ -415,26 +415,21 @@ void main() {
     await next;
   });
 
-  test(
-    'rechargement de la même route : affichage et expanded gardés',
-    () async {
-      await trips();
-      sut.expand();
-      final pending = Completer<AnnouncementSearchPage>();
-      stubTrips(() => pending.future);
+  test('rechargement de la même route : affichage gardé', () async {
+    await trips();
+    final pending = Completer<AnnouncementSearchPage>();
+    stubTrips(() => pending.future);
 
-      final reload = trips();
-      await Future<void>.delayed(Duration.zero);
-      expect(sut.state.status, HomeRouteStatus.ready);
-      expect(sut.state.trips.single.id, 't1');
+    final reload = trips();
+    await Future<void>.delayed(Duration.zero);
+    expect(sut.state.status, HomeRouteStatus.ready);
+    expect(sut.state.trips.single.id, 't1');
 
-      pending.complete(_page([_trip('t2')]));
-      await reload;
+    pending.complete(_page([_trip('t2')]));
+    await reload;
 
-      expect(sut.state.trips.single.id, 't2');
-      expect(sut.state.expanded, isTrue);
-    },
-  );
+    expect(sut.state.trips.single.id, 't2');
+  });
 
   test('rechargement en erreur : on garde l\'affichage', () async {
     await trips();
@@ -458,13 +453,11 @@ void main() {
 
   test('choose en trajets mémorise la route et la charge', () async {
     await trips();
-    sut.expand();
 
     await sut.choose(_other);
 
     verify(() => routes.remember(SearchMode.trips, _other)).called(1);
     expect(sut.state.route, _otherRecent);
-    expect(sut.state.expanded, isFalse);
     verify(
       () => announcements.searchAnnouncementsPage(
         departureCity: 'Lyon',
@@ -517,19 +510,16 @@ void main() {
     verify(() => routes.known(SearchMode.parcels, signedIn: false)).called(1);
   });
 
-  test('expand et alertCreated', () async {
+  test('alertCreated', () async {
     stubTrips(() async => _page(const []));
     await trips();
-    expect(sut.state.expanded, isFalse);
     expect(sut.state.alertActive, isFalse);
     when(
       () => routes.hasActiveAlert(any(), any()),
     ).thenAnswer((_) async => true);
 
-    sut.expand();
     await sut.alertCreated();
 
-    expect(sut.state.expanded, isTrue);
     expect(sut.state.alertActive, isTrue);
   });
 
@@ -545,7 +535,6 @@ void main() {
     }) async {
       stubRoute(shown);
       await load();
-      sut.expand();
       final before = sut.state;
       final seen = <HomeRouteState>[];
       final sub = sut.stream.listen(seen.add);
@@ -1086,7 +1075,6 @@ void main() {
     pending.complete(_page([_trip('t1')]));
 
     await expectLater(load, completes);
-    expect(() => sut.expand(), returnsNormally);
     expect(() => sut.alertCreated(), returnsNormally);
   });
 }
