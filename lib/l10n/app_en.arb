@@ -10439,6 +10439,8 @@
   "@tripEditCurrencyLockedHint": {
     "description": "Modification d'un trajet : explication sous l'en-tête quand le serveur fige la devise (currencyEditable false, FLUTTER-KV)"
   },
+  "errorTripCitiesLockedTitle": "Cities locked",
+  "errorTripCitiesLockedMessage": "A request or a negotiation is in progress on this trip: its cities can no longer change. You can still edit the rest.",
   "errorTripCurrencyLockedTitle": "Currency locked",
   "@errorTripCurrencyLockedTitle": {
     "description": "Erreur 409 currency-locked en modification d'un trajet : une demande est arrivée entre-temps (FLUTTER-KV)"

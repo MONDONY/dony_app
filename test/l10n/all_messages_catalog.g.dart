@@ -3764,6 +3764,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.chatOpenGpProParticipantProfileSemantics(placeholderMarker('name')),
   'chatOpenParticipantProfileSemantics': (l) =>
       l.chatOpenParticipantProfileSemantics(placeholderMarker('name')),
+  'presenceOnline': (l) => l.presenceOnline,
+  'presenceMinutesAgo': (l) => l.presenceMinutesAgo(intPlaceholderValue),
+  'presenceHoursAgo': (l) => l.presenceHoursAgo(intPlaceholderValue),
   'chatLocationMessageLabel': (l) => l.chatLocationMessageLabel,
   'chatSendingDisabled': (l) => l.chatSendingDisabled,
   'chatMessageHint': (l) => l.chatMessageHint,
@@ -7084,6 +7087,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   ),
   'ratingPendingPillLabel': (l) => l.ratingPendingPillLabel,
   'tripEditCurrencyLockedHint': (l) => l.tripEditCurrencyLockedHint,
+  'errorTripCitiesLockedTitle': (l) => l.errorTripCitiesLockedTitle,
+  'errorTripCitiesLockedMessage': (l) => l.errorTripCitiesLockedMessage,
   'errorTripCurrencyLockedTitle': (l) => l.errorTripCurrencyLockedTitle,
   'errorTripCurrencyLockedMessage': (l) => l.errorTripCurrencyLockedMessage,
   'errorCurrencyUnsupportedTitle': (l) => l.errorCurrencyUnsupportedTitle,

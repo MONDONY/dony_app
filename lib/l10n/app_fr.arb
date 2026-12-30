@@ -21479,6 +21479,14 @@
   "@tripEditCurrencyLockedHint": {
     "description": "Modification d'un trajet : explication sous l'en-tête quand le serveur fige la devise (currencyEditable false, FLUTTER-KV)"
   },
+  "errorTripCitiesLockedTitle": "Villes figées",
+  "@errorTripCitiesLockedTitle": {
+    "description": "Erreur 409 trip-cities-locked en modification d'un trajet : une demande ou une négociation est en cours"
+  },
+  "errorTripCitiesLockedMessage": "Une demande ou une négociation est en cours sur ce trajet : ses villes ne peuvent plus changer. Vous pouvez encore modifier le reste.",
+  "@errorTripCitiesLockedMessage": {
+    "description": "Message de l'erreur 409 trip-cities-locked"
+  },
   "errorTripCurrencyLockedTitle": "Devise figée",
   "@errorTripCurrencyLockedTitle": {
     "description": "Erreur 409 currency-locked en modification d'un trajet : une demande est arrivée entre-temps (FLUTTER-KV)"
