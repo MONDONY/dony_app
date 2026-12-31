@@ -348,7 +348,6 @@ class AnnouncementRemoteDatasource {
     int? maxStops,
     List<String>? paymentMethods,
     bool includeFull = false,
-    bool recordSearch = true,
   }) async {
     final params = <String, dynamic>{
       'page': page,
@@ -359,9 +358,6 @@ class AnnouncementRemoteDatasource {
       // back antérieur ignore le paramètre (réservables seuls). Jamais envoyé
       // par le compteur : « N trajets » ne compte que ce qui se réserve.
       if (includeFull) 'includeFull': true,
-      // Lecture automatique, pas une recherche de la personne : le back ne doit
-      // pas la retenir comme sa dernière recherche.
-      if (!recordSearch) 'recordSearch': false,
       ..._announcementFilterParams(
         departureCity: departureCity,
         arrivalCity: arrivalCity,

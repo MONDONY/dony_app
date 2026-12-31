@@ -20,32 +20,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 
-/// Capacité d'un trajet telle que l'écrivent la carte de recherche et les
-/// lignes de l'accueil. Valises : le restant en kilos n'est que dans le
-/// détail, la card reste légère.
-String tripCapacityLabel(AppLocalizations l, AnnouncementModel a) {
-  if (a.capacityUnit == 'KG_FREE') return l.tripKgFree;
-  final capacity = TripCapacity.fromAnnouncement(a);
-  return capacity != null
-      ? l.listingSuitcaseCapacityLabel(capacity.count, capacity.unitKg)
-      : l.listingKgAvailableLabel(a.availableKg.toStringAsFixed(0));
-}
-
-/// Prix d'un trajet tel que l'écrivent la carte de recherche et les lignes de
-/// l'accueil : celui du voyageur, sans frais de service.
-///
-/// Garde sur hasKgPrice (valeur > 0) : searchCardPricePerKg n'est en pratique
-/// jamais null (pricePerKgDisplay est toujours servi, y compris à un invité),
-/// c'est 0 la valeur trompeuse à écarter en mode MIXED. Le prix au kilo prime
-/// dès qu'il est défini, même en mode MIXED (c'est lui qui attire l'œil) ; le
-/// prix à l'article n'apparaît qu'au détail. Sans prix au kilo : grille si
-/// elle existe, sinon « indispo ».
-String tripPriceLabel(AppLocalizations l, AnnouncementModel a) => a.hasKgPrice
-    ? '${formatPriceIn(a.searchCardPricePerKg!, a.currency)}/kg'
-    : a.pricingMode == 'MIXED'
-    ? l.listingPriceGridLabel
-    : l.tripPosterPriceUnavailable;
-
 class TravelerCard extends StatelessWidget {
   const TravelerCard({
     super.key,
@@ -215,7 +189,15 @@ class TravelerCard extends StatelessWidget {
         ? const <String>[]
         : announcement.acceptedContentTypes ?? [];
     final capacity = TripCapacity.fromAnnouncement(announcement);
-    final capacityLabel = tripCapacityLabel(l, announcement);
+    // Valises : le restant en kilos n'est que dans le détail, la card reste
+    // légère.
+    final capacityLabel = announcement.capacityUnit == 'KG_FREE'
+        ? l.tripKgFree
+        : capacity != null
+        ? l.listingSuitcaseCapacityLabel(capacity.count, capacity.unitKg)
+        : l.listingKgAvailableLabel(
+            announcement.availableKg.toStringAsFixed(0),
+          );
     final hasExistingBid = existingBidStatus != null;
     final bidStyle = _bidStyle(cs, l);
     // Trajet déjà sollicité ou complet : la carte s'efface pour laisser voir
@@ -240,7 +222,20 @@ class TravelerCard extends StatelessWidget {
     final arrFlag =
         announcement.arrivalFlag ?? cityFlag(announcement.arrivalCity);
 
-    final priceLabel = tripPriceLabel(l, announcement);
+    // Garde sur hasKgPrice (valeur > 0) : senderPricePerKg n'est en pratique
+    // jamais null (pricePerKgDisplay est toujours servi, y compris à un
+    // invité), c'est 0 la valeur trompeuse à écarter en mode MIXED.
+    // Un seul prix, frais de service inclus (taux du premier palier de la
+    // grille) : pas de mention séparée des frais ni du minimum.
+    final senderPricePerKg = announcement.searchCardPricePerKg;
+    // Le prix au kilo prime sur la card dès qu'il est défini, même en mode
+    // MIXED (c'est lui qui attire l'œil) ; le prix à l'article n'apparaît
+    // qu'au détail. Sans prix au kilo : grille si elle existe, sinon « indispo ».
+    final priceLabel = announcement.hasKgPrice
+        ? '${formatPriceIn(senderPricePerKg!, announcement.currency)}/kg'
+        : announcement.pricingMode == 'MIXED'
+        ? l.listingPriceGridLabel
+        : l.tripPosterPriceUnavailable;
     // YADONY-FLUTTER-PROD-1J : la mention « + frais de service Yadony
     // (min. 650 F CFA) » élargissait la colonne du prix au point d'écraser la
     // note et le nom du voyageur, rendus un caractère par ligne. La carte

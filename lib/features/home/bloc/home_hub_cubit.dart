@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dony/core/services/analytics_events.dart';
 import 'package:dony/core/services/analytics_service.dart';
-import 'package:dony/features/home/domain/home_route.dart';
 import 'package:dony/features/home/domain/search_mode.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,7 +31,6 @@ class HomeHubCubit extends Cubit<HomeHubState> {
 
   bool _actionsShownLogged = false;
   final Set<SearchMode> _swipedModes = {};
-  final List<(SearchMode, HomeRoute)> _shownRoutes = [];
 
   /// Change le mode. Mesuré comme sur l'accueil actuel
   /// (`home_search_mode_changed`), avec `source: hub`.
@@ -108,54 +106,6 @@ class HomeHubCubit extends Cubit<HomeHubState> {
         'filter_count': filterCount,
         'source': 'home_hub',
       });
-
-  /// Section « route » prête : une fois par mode et par route, quelle que soit
-  /// son origine. [count] est le total de l'état ; [alertActive] n'est envoyé
-  /// que sans résultat, seul cas où les alertes sont lues.
-  void routeShown(
-    HomeRoute route, {
-    required int count,
-    required bool alertActive,
-  }) {
-    final mode = state.mode;
-    final known = _shownRoutes.any(
-      (s) =>
-          s.$1 == mode &&
-          s.$2.sameCorridor(route.departureCity, route.arrivalCity),
-    );
-    if (known) return;
-    _shownRoutes.add((mode, route));
-    _log(AnalyticsEvents.homeRouteShown, {
-      'mode': mode.name,
-      'source': route.source.name,
-      'count': count,
-      if (count == 0) 'alert_active': alertActive,
-    });
-  }
-
-  /// Ligne de la section touchée ; [position] est son rang, à partir de 0.
-  /// [alternative] : départ d'une autre ville vers la même arrivée.
-  void routeRowOpened(int position, {bool alternative = false}) =>
-      _log(AnalyticsEvents.homeRouteRowOpened, {
-        'mode': state.mode.name,
-        'position': position,
-        'kind': alternative ? 'alternative' : 'route',
-      });
-
-  /// Liste complète de la route ouverte ; [count] est le total de la section.
-  void routeSeeAll(int count) => _log(AnalyticsEvents.homeRouteSeeAll, {
-    'mode': state.mode.name,
-    'count': count,
-  });
-
-  /// Autre route choisie ; [source] est son origine.
-  void routeChanged(HomeRouteSource source) => _log(
-    AnalyticsEvents.homeRouteChanged,
-    {'mode': state.mode.name, 'source': source.name},
-  );
-
-  void routeAlertCreated() =>
-      _log(AnalyticsEvents.homeRouteAlertCreated, {'mode': state.mode.name});
 
   void offerTapped(String offer) =>
       _log(AnalyticsEvents.homeHubOfferTapped, {'offer': offer});

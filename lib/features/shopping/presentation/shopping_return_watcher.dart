@@ -7,8 +7,7 @@ import 'package:go_router/go_router.dart';
 /// Attendre la fin d'un `push` ne suffit pas : go_router ne la signale jamais
 /// quand l'écran ouvert est remplacé (`pushReplacement` de « Ma liste »
 /// du site, autre boutique) ou que la pile est refaite (`go`). Ce suivi
-/// regarde la pile elle-même, jusque dans l'onglet affiché : changer d'onglet
-/// compte comme ouvrir un écran.
+/// regarde la pile elle-même.
 ///
 /// Tenu par un `State` : [attach] dans `didChangeDependencies`, [dispose]
 /// dans `dispose`. Une feuille du bas n'est pas un écran : l'ouvrir ou la
@@ -54,7 +53,7 @@ class ShoppingReturnWatcher {
   bool _isOnTop() {
     final routes = _routes;
     if (routes == null) return true;
-    return routes.currentConfiguration.lastOrNull?.pageKey == _page;
+    return routes.currentConfiguration.matches.lastOrNull?.pageKey == _page;
   }
 
   void _onRouteChange() {
