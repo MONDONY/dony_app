@@ -20322,6 +20322,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The currency can no longer change: this trip already has requests.';
 
   @override
+  String get errorTripCitiesLockedTitle => 'Cities locked';
+
+  @override
+  String get errorTripCitiesLockedMessage =>
+      'A request or a negotiation is in progress on this trip: its cities can no longer change. You can still edit the rest.';
+
+  @override
   String get errorTripCurrencyLockedTitle => 'Currency locked';
 
   @override

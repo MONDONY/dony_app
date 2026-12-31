@@ -20463,6 +20463,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'La devise ne peut plus changer : ce trajet a déjà des demandes.';
 
   @override
+  String get errorTripCitiesLockedTitle => 'Villes figées';
+
+  @override
+  String get errorTripCitiesLockedMessage =>
+      'Une demande ou une négociation est en cours sur ce trajet : ses villes ne peuvent plus changer. Vous pouvez encore modifier le reste.';
+
+  @override
   String get errorTripCurrencyLockedTitle => 'Devise figée';
 
   @override

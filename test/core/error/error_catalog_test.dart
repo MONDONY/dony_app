@@ -153,6 +153,18 @@ void main() {
       expect(p.severity, ErrorSeverity.warning);
     });
 
+    test('trip-cities-locked : dit pourquoi les villes ne changent plus', () {
+      const error = ConflictException('ignored', code: 'trip-cities-locked');
+      final p = ErrorCatalog.lookup(error);
+      expect(p.title, 'Villes figées');
+      expect(
+        p.message,
+        'Une demande ou une négociation est en cours sur ce trajet : ses villes '
+        'ne peuvent plus changer. Vous pouvez encore modifier le reste.',
+      );
+      expect(p.severity, ErrorSeverity.warning);
+    });
+
     test('country-locked explique le gel plutôt qu\'un refus opaque', () {
       const error = NetworkException('ignored', code: 'country-locked');
 

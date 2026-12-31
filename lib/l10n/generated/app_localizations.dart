@@ -33106,6 +33106,18 @@ abstract class AppLocalizations {
   /// **'La devise ne peut plus changer : ce trajet a déjà des demandes.'**
   String get tripEditCurrencyLockedHint;
 
+  /// Erreur 409 trip-cities-locked en modification d'un trajet : une demande ou une négociation est en cours
+  ///
+  /// In fr, this message translates to:
+  /// **'Villes figées'**
+  String get errorTripCitiesLockedTitle;
+
+  /// Message de l'erreur 409 trip-cities-locked
+  ///
+  /// In fr, this message translates to:
+  /// **'Une demande ou une négociation est en cours sur ce trajet : ses villes ne peuvent plus changer. Vous pouvez encore modifier le reste.'**
+  String get errorTripCitiesLockedMessage;
+
   /// Erreur 409 currency-locked en modification d'un trajet : une demande est arrivée entre-temps (FLUTTER-KV)
   ///
   /// In fr, this message translates to:

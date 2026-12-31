@@ -857,6 +857,14 @@ abstract final class ErrorCatalog {
       severity: ErrorSeverity.warning,
       icon: Icons.lock_outline_rounded,
     ),
+    // Modification d'un trajet : une demande ou une négociation porte sur ces
+    // villes, l'expéditeur paierait un trajet qui ne va plus où il l'a demandé.
+    'trip-cities-locked': _Entry(
+      title: (l) => l.errorTripCitiesLockedTitle,
+      message: (l) => l.errorTripCitiesLockedMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.lock_outline_rounded,
+    ),
     // Modification d'un trajet (FLUTTER-KV, yadony-back #515) : une demande
     // ou une offre est arrivée, la devise ne peut plus changer. Le bloc
     // renomme le `currency-locked` du serveur, partagé avec le portefeuille.
