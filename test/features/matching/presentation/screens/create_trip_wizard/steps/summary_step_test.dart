@@ -490,6 +490,92 @@ void main() {
     );
   });
 
+  group('mobile money seul', () {
+    const notice = Key('mobile-money-only-notice');
+
+    testWidgets('prévient le voyageur, et le lien active les espèces', (
+      tester,
+    ) async {
+      await h.pump(
+        tester,
+        stripeState: _notConfigured,
+        data: completeWizardData().copyWith(
+          currency: 'XOF',
+          cash: false,
+          mobileMoney: true,
+        ),
+        mobileMoneyState: _mmAccount('XOF'),
+      );
+      expect(find.byKey(notice), findsOneWidget);
+
+      await h.tapKey(tester, 'mobile-money-only-accept-cash');
+      expect(h.wizard.state.data.cash, isTrue);
+      expect(h.wizard.state.data.mobileMoney, isTrue);
+      expect(find.byKey(notice), findsNothing);
+      verify(
+        () => h.analytics.logEvent(
+          'trip_cash_accepted_from_notice',
+          properties: {'flow': 'wizard'},
+        ),
+      ).called(1);
+    });
+
+    testWidgets('absent avec les espèces, ou sans mobile money', (
+      tester,
+    ) async {
+      final data = completeWizardData().copyWith(currency: 'XOF');
+      await h.pump(
+        tester,
+        stripeState: _notConfigured,
+        data: data.copyWith(cash: true, mobileMoney: true),
+        mobileMoneyState: _mmAccount('XOF'),
+      );
+      expect(find.byKey(notice), findsNothing);
+
+      await h.pump(
+        tester,
+        stripeState: _notConfigured,
+        data: data.copyWith(cash: false, mobileMoney: false),
+        mobileMoneyState: _mmAccount('XOF'),
+      );
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('absent quand le mobile money coché ne partira pas', (
+      tester,
+    ) async {
+      await h.pump(
+        tester,
+        stripeState: _notConfigured,
+        data: completeWizardData().copyWith(
+          currency: 'XOF',
+          cash: false,
+          mobileMoney: true,
+        ),
+        mobileMoneyState: const MobileMoneyAccountLoaded(
+          MobileMoneyPayoutAccounts(),
+        ),
+      );
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('360 dp en anglais : aucun débordement', (tester) async {
+      await h.pump(
+        tester,
+        locale: AppL10n.en,
+        stripeState: _notConfigured,
+        data: completeWizardData().copyWith(
+          currency: 'XOF',
+          cash: false,
+          mobileMoney: true,
+        ),
+        mobileMoneyState: _mmAccount('XOF'),
+      );
+      expect(find.text('Also accept cash'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('mobile money without account shows Activer', (tester) async {
     await h.pump(
       tester,

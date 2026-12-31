@@ -2951,6 +2951,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mobile money isn\'t activated, so you can\'t accept it on this trip yet.';
 
   @override
+  String get tripPublishMobileMoneyOnlyNotice =>
+      'With mobile money only, a sender living in Europe can pay you only if a relative has an African account. Accept cash too so you don\'t lose their request.';
+
+  @override
+  String get tripPublishMobileMoneyOnlyAcceptCash => 'Also accept cash';
+
+  @override
   String tripPublishMobileMoneyCurrencyNotice(
     String accountCurrency,
     String tripCurrency,
@@ -27753,6 +27760,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bidWizardCardLong =>
       'Held by Yadony, paid to the traveler on delivery. Refunded if the parcel doesn\'t arrive.';
+
+  @override
+  String get bidWizardMobileMoneyAccountTitle =>
+      'African mobile money account required';
+
+  @override
+  String get bidWizardMobileMoneyAccountBody =>
+      'This payment is made in CFA francs. Don\'t have an account? A relative can pay with theirs.';
 
   @override
   String get bidWizardMobileMoneyShort => 'Once the traveler agrees';

@@ -1524,6 +1524,11 @@ abstract final class AnalyticsEvents {
   /// paiement coché. Propriété `action` (`publish`/`save`/`draft`).
   static const tripPublishBlockedPayment = 'trip_publish_blocked_payment';
 
+  /// « Accepter aussi les espèces » touché dans l'encart d'un trajet qui
+  /// n'accepte que le mobile money. Propriété `flow` (`wizard`), absente dans
+  /// l'ancien formulaire.
+  static const tripCashAcceptedFromNotice = 'trip_cash_accepted_from_notice';
+
   // Négociation du prix d'un trajet. L'entonnoir se lit dans cet ordre :
   // ouverture du mode → première proposition → contre-offres → issue.
   // Bascule « J'accepte les propositions de prix » à la création du trajet.

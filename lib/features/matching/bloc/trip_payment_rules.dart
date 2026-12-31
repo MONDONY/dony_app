@@ -56,3 +56,21 @@ bool tripMobileMoneyUsable(
     currency.isMobileMoneyEligible &&
     accountActive &&
     (accountCurrencies.isEmpty || accountCurrencies.contains(currency.code));
+
+/// Le trajet n'accepterait-il que le mobile money ? Un expéditeur sans compte
+/// en francs CFA (installé en Europe, par exemple) ne peut alors payer que par
+/// un proche : l'écran prévient le voyageur. Une carte cochée dont le statut se
+/// vérifie encore compte comme acceptée, pour ne pas prévenir à tort.
+bool tripMobileMoneyOnly({
+  required bool cash,
+  required bool card,
+  required TripCardStatus cardStatus,
+  required bool mobileMoney,
+  required bool mobileMoneyUsable,
+}) {
+  final cardAccepted =
+      card &&
+      (cardStatus == TripCardStatus.active ||
+          cardStatus == TripCardStatus.checking);
+  return mobileMoney && mobileMoneyUsable && !cash && !cardAccepted;
+}

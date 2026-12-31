@@ -18,6 +18,7 @@ import 'package:dony/features/matching/bloc/trip_price_suggestion_cubit.dart';
 import 'package:dony/features/matching/presentation/widgets/cash_commission_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/_shared_widgets.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_switch_confirm_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/create_announcement/mobile_money_only_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/payment_setup_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_price_section.dart';
 import 'package:dony/features/settings/bloc/business_prefs_bloc.dart';
@@ -818,6 +819,35 @@ class PrixConditionsStep extends StatelessWidget {
           ),
           const CaRowDivider(),
           _buildMobileMoneySection(tt, cs, l, currency: currency),
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              mobileMoneyEnabledNotifier,
+              cashEnabledNotifier,
+            ]),
+            builder: (context, _) =>
+                tripMobileMoneyOnly(
+                  cash: cashLocked || cashEnabledNotifier.value,
+                  card: cardOn,
+                  cardStatus: cardStatus,
+                  mobileMoney: mobileMoneyEnabledNotifier.value,
+                  mobileMoneyUsable: tripMobileMoneyUsable(
+                    currency,
+                    accountActive: mobileMoneyAccountActive,
+                    accountCurrencies: mobileMoneyCurrencies,
+                  ),
+                )
+                ? _noticePadding(
+                    MobileMoneyOnlyNotice(
+                      onAcceptCash: () {
+                        cashEnabledNotifier.value = true;
+                        context.read<AnnouncementFormBloc>().add(
+                          const AnnouncementCashAcceptedFromNotice(),
+                        );
+                      },
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );

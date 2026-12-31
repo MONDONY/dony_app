@@ -64,6 +64,8 @@ Widget _host({
   Set<String> mobileMoneyCurrencies = const {},
   VoidCallback? onMobileMoneySetupReturned,
   bool currencyLocked = false,
+  ValueNotifier<bool>? cashEnabledNotifier,
+  bool lockCashWithoutCard = true,
 }) {
   final mockStripeBloc = _MockStripeAccountBloc();
   when(
@@ -102,7 +104,9 @@ Widget _host({
                 priceOptionNotifier: ValueNotifier<int>(0),
                 customPriceNotifier: ValueNotifier<double>(0),
                 availableKgNotifier: ValueNotifier<double>(10),
-                cashEnabledNotifier: ValueNotifier<bool>(false),
+                cashEnabledNotifier:
+                    cashEnabledNotifier ?? ValueNotifier<bool>(false),
+                lockCashWithoutCard: lockCashWithoutCard,
                 mobileMoneyEnabledNotifier:
                     mobileMoneyEnabledNotifier ?? ValueNotifier<bool>(false),
                 currencyNotifier:
@@ -155,6 +159,63 @@ Future<void> _pump(WidgetTester tester, Widget widget) async {
 }
 
 void main() {
+  group('mobile money seul', () {
+    const notice = Key('mobile-money-only-notice');
+
+    testWidgets('prévient le voyageur, et le lien active les espèces', (
+      tester,
+    ) async {
+      final cash = ValueNotifier<bool>(false);
+      await _pump(
+        tester,
+        _host(
+          initialCurrency: SupportedCurrency.xof,
+          mobileMoneyAccountActive: true,
+          mobileMoneyEnabledNotifier: ValueNotifier<bool>(true),
+          cashEnabledNotifier: cash,
+          lockCashWithoutCard: false,
+        ),
+      );
+      expect(find.byKey(notice), findsOneWidget);
+
+      final cta = find.byKey(const Key('mobile-money-only-accept-cash'));
+      await tester.ensureVisible(cta);
+      await tester.tap(cta);
+      await tester.pumpAndSettle();
+      expect(cash.value, isTrue);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('absent quand les espèces sont acceptées ou verrouillées', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _host(
+          initialCurrency: SupportedCurrency.xof,
+          mobileMoneyAccountActive: true,
+          mobileMoneyEnabledNotifier: ValueNotifier<bool>(true),
+          cashEnabledNotifier: ValueNotifier<bool>(true),
+          lockCashWithoutCard: false,
+        ),
+      );
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('absent quand le mobile money est décoché', (tester) async {
+      await _pump(
+        tester,
+        _host(
+          initialCurrency: SupportedCurrency.xof,
+          mobileMoneyAccountActive: true,
+          mobileMoneyEnabledNotifier: ValueNotifier<bool>(false),
+          lockCashWithoutCard: false,
+        ),
+      );
+      expect(find.byKey(notice), findsNothing);
+    });
+  });
+
   group('PrixConditionsStep — bascule mobile money (Stripe configuré)', () {
     testWidgets(
       'devise EUR : bascule visible mais désactivée, sous-titre XOF/XAF',

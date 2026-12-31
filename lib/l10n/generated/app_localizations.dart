@@ -5030,6 +5030,18 @@ abstract class AppLocalizations {
   /// **'Le mobile money n\'est pas activé : vous ne pouvez pas encore l\'accepter sur ce trajet.'**
   String get tripPublishMobileMoneyInactiveNotice;
 
+  /// Publication d'un trajet : encart quand seul le mobile money est accepté
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le mobile money seul, un expéditeur installé en Europe ne peut vous payer que si un proche a un compte africain. Acceptez aussi les espèces pour ne pas perdre sa demande.'**
+  String get tripPublishMobileMoneyOnlyNotice;
+
+  /// Publication d'un trajet : lien de l'encart mobile money seul, active les espèces
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter aussi les espèces'**
+  String get tripPublishMobileMoneyOnlyAcceptCash;
+
   /// Encart sous la ligne Mobile money quand le compte est activé mais que la devise du trajet ne permet pas le mobile money
   ///
   /// In fr, this message translates to:
@@ -44481,6 +44493,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.'**
   String get bidWizardCardLong;
+
+  /// Écran 4 : titre de l'avertissement sous « Mobile money » choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte mobile money africain nécessaire'**
+  String get bidWizardMobileMoneyAccountTitle;
+
+  /// Écran 4 : texte de l'avertissement sous « Mobile money » choisi
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce paiement se fait en francs CFA. Vous n\'avez pas de compte ? Un proche peut payer avec le sien.'**
+  String get bidWizardMobileMoneyAccountBody;
 
   /// Écran 4 : phrase courte de la carte « Mobile money » non choisie
   ///

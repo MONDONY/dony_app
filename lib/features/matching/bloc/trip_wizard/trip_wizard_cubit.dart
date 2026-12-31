@@ -238,6 +238,18 @@ class TripWizardCubit extends Cubit<TripWizardState> {
     );
   }
 
+  /// « Accepter aussi les espèces », dans l'encart du trajet en mobile money
+  /// seul.
+  void acceptCashFromNotice() {
+    update((d) => d.copyWith(cash: true));
+    unawaited(
+      _analytics?.logEvent(
+        AnalyticsEvents.tripCashAcceptedFromNotice,
+        properties: const {'flow': 'wizard'},
+      ),
+    );
+  }
+
   /// « Suivant ». Avance si l'écran est complet et renvoie `true`. Sinon reste
   /// sur l'écran, surligne les champs manquants, incrémente `attempt` et
   /// renvoie `false`. Sur le dernier écran, renvoie `true` sans bouger quand

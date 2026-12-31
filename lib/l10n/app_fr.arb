@@ -1544,6 +1544,14 @@
   "@tripPublishMobileMoneyInactiveNotice": {
     "description": "Encart sous la ligne Mobile money quand le trajet est en franc CFA mais le compte de versement inactif"
   },
+  "tripPublishMobileMoneyOnlyNotice": "Avec le mobile money seul, un expéditeur installé en Europe ne peut vous payer que si un proche a un compte africain. Acceptez aussi les espèces pour ne pas perdre sa demande.",
+  "@tripPublishMobileMoneyOnlyNotice": {
+    "description": "Publication d'un trajet : encart quand seul le mobile money est accepté"
+  },
+  "tripPublishMobileMoneyOnlyAcceptCash": "Accepter aussi les espèces",
+  "@tripPublishMobileMoneyOnlyAcceptCash": {
+    "description": "Publication d'un trajet : lien de l'encart mobile money seul, active les espèces"
+  },
   "tripPublishMobileMoneyCurrencyNotice": "Votre mobile money reçoit des {accountCurrency}. Ce trajet est en {tripCurrency} : publiez-le en {accountCurrency} pour accepter le mobile money.",
   "@tripPublishMobileMoneyCurrencyNotice": {
     "description": "Encart sous la ligne Mobile money quand le compte est activé mais que la devise du trajet ne permet pas le mobile money",
@@ -25886,6 +25894,14 @@
   "bidWizardCardLong": "Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n'arrive pas.",
   "@bidWizardCardLong": {
     "description": "Écran 4 : explication complète de la carte « Carte » choisie"
+  },
+  "bidWizardMobileMoneyAccountTitle": "Compte mobile money africain nécessaire",
+  "@bidWizardMobileMoneyAccountTitle": {
+    "description": "Écran 4 : titre de l'avertissement sous « Mobile money » choisi"
+  },
+  "bidWizardMobileMoneyAccountBody": "Ce paiement se fait en francs CFA. Vous n'avez pas de compte ? Un proche peut payer avec le sien.",
+  "@bidWizardMobileMoneyAccountBody": {
+    "description": "Écran 4 : texte de l'avertissement sous « Mobile money » choisi"
   },
   "bidWizardMobileMoneyShort": "Après l'accord du voyageur",
   "@bidWizardMobileMoneyShort": {
