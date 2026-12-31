@@ -204,8 +204,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
     _pendingPhoneNumber = event.phoneNumber;
     try {
-      await _authRepository.sendPhoneOtp(event.phoneNumber);
-      emit(AuthOtpSent(verificationId: '', phoneNumber: event.phoneNumber));
+      final channel = await _authRepository.sendPhoneOtp(event.phoneNumber);
+      emit(
+        AuthOtpSent(
+          verificationId: '',
+          phoneNumber: event.phoneNumber,
+          channel: channel,
+        ),
+      );
       _otpTimer?.cancel();
       _otpTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!isClosed) add(const AuthOtpTimerTicked());

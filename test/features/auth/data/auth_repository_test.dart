@@ -1,4 +1,5 @@
 import 'package:dony/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,9 +101,11 @@ void main() {
   });
 
   test('sendPhoneOtp delegates to datasource', () async {
-    when(() => mockDs.sendPhoneOtp('+221701234567')).thenAnswer((_) async {});
+    when(
+      () => mockDs.sendPhoneOtp('+221701234567'),
+    ).thenAnswer((_) async => PhoneCodeChannel.whatsapp);
 
-    await expectLater(repo.sendPhoneOtp('+221701234567'), completes);
+    expect(await repo.sendPhoneOtp('+221701234567'), PhoneCodeChannel.whatsapp);
     verify(() => mockDs.sendPhoneOtp('+221701234567')).called(1);
   });
 

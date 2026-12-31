@@ -305,11 +305,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorSmsOtpDisabledTitle => 'SMS unavailable';
+  String get errorSmsOtpDisabledTitle => 'Code unavailable';
 
   @override
   String get errorSmsOtpDisabledMessage =>
       'SMS sign-in isn\'t available for this number. Sign in with your email address, Google or Apple.';
+
+  @override
+  String get errorPhoneNotOnWhatsAppTitle => 'This number isn\'t on WhatsApp';
+
+  @override
+  String get errorPhoneNotOnWhatsAppMessage =>
+      'In this country, the code arrives on WhatsApp. Choose another way to sign in.';
 
   @override
   String get errorInvalidPhoneNumberTitle => 'Number unreachable';
@@ -1450,7 +1457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPhoneBody =>
-      'We\'ll text you a 6-digit code to check that it\'s really you.';
+      'We\'ll send you a 6-digit code by SMS or WhatsApp to check that it\'s really you.';
 
   @override
   String get authPhoneFootnote =>
@@ -1466,7 +1473,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPhoneNumberTooShort => 'Number too short';
 
   @override
-  String get authPhoneGetSmsCode => 'Get SMS code';
+  String get authPhoneGetCode => 'Get the code';
 
   @override
   String get authPhoneContinueWithEmail => 'Continue with an email address';
@@ -1493,6 +1500,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOtpStepSms => 'SMS code';
 
   @override
+  String get authOtpStepWhatsApp => 'WhatsApp code';
+
+  @override
   String get authOtpEmailTitle => 'Got the code?';
 
   @override
@@ -1509,6 +1519,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String authOtpCodeSentToWhatsApp(String contact) {
+    return 'Code sent on WhatsApp to $contact';
+  }
+
+  @override
   String get authOtpFootnote =>
       'The code expires quickly to keep your Yadony account protected.';
 
@@ -1522,6 +1537,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authOtpVerify => 'Verify';
+
+  @override
+  String get authOtpPaste => 'Paste code';
+
+  @override
+  String get authOtpPasteEmpty =>
+      'No code to paste. Copy it from WhatsApp first.';
+
+  @override
+  String get authOtpNoWhatsApp => 'I don\'t have WhatsApp';
 
   @override
   String get authDialCodeSearchHint => 'Search for a country or code';
@@ -11622,7 +11647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactPhoneOtpNotice =>
-      'A verification code will be sent by SMS.';
+      'A verification code will be sent by SMS or WhatsApp.';
 
   @override
   String get contactDialCodeTitle => 'Country code';
@@ -24741,6 +24766,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactPhoneDeclareAction => 'Save without verifying';
+
+  @override
+  String get contactPhoneNoWhatsAppTitle => 'No WhatsApp?';
+
+  @override
+  String get contactPhoneNoWhatsAppMessage =>
+      'You can save this number without verifying it: it will be used to call you and to find you, never to sign in or to pay.';
 
   @override
   String get contactPhoneDeclaredSuccess => 'Number saved.';

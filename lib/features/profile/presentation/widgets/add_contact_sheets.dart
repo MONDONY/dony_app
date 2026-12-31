@@ -7,8 +7,13 @@ import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
+import 'package:dony/features/auth/presentation/screens/phone_auth_screen.dart'
+    show phoneNotOnWhatsAppCode;
 import 'package:dony/features/auth/presentation/widgets/dial_code_picker.dart';
+import 'package:dony/features/auth/presentation/widgets/no_whatsapp_button.dart';
 import 'package:dony/features/auth/presentation/widgets/otp_code_field.dart';
+import 'package:dony/features/auth/presentation/widgets/paste_code_button.dart';
 import 'package:dony/features/support/data/support_models.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:dony/l10n/rich_text.dart';
@@ -22,6 +27,9 @@ import 'package:go_router/go_router.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 enum _ContactStep { input, otp }
+
+/// Pourquoi l'app propose d'enregistrer le numéro sans le vérifier.
+enum _DeclareReason { smsBlocked, noWhatsApp }
 
 /// Vrai dès qu'un `declare` a répondu 404 ou 405 : le back déployé n'a pas
 /// encore la route (il renvoie déjà `country-blocked`, mais pas `declare`).
@@ -262,10 +270,13 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
   /// listener du BLoC y écrit, et il est disposé avec lui.
   final _conflict = ValueNotifier<AppException?>(null);
 
-  /// Refus « pas de SMS vers ce pays » reçu à l'envoi du code : le bandeau
-  /// propose alors d'enregistrer le numéro sans le vérifier. Possédé par le
-  /// [State] (seul le listener du BLoC y écrit), disposé avec lui.
-  final _declareOffer = ValueNotifier<AppException?>(null);
+  /// Le code ne peut pas arriver (pas de SMS vers ce pays, ou pas de WhatsApp
+  /// sur ce numéro) : le bandeau propose alors d'enregistrer le numéro sans le
+  /// vérifier. Possédé par le [State], disposé avec lui.
+  final _declareOffer = ValueNotifier<_DeclareReason?>(null);
+
+  /// Canal du dernier code envoyé.
+  PhoneCodeChannel _channel = PhoneCodeChannel.sms;
 
   /// Vrai entre la demande « Enregistrer sans vérifier » et sa réponse.
   bool _declareSubmitted = false;
@@ -318,8 +329,8 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
     context.read<AuthBloc>().add(AuthSendOtpRequested(_pendingPhone));
   }
 
-  /// Enregistre le numéro sans code SMS. Aucun SMS ne part : la voie n'est
-  /// offerte qu'après un refus `country-blocked` du back.
+  /// Enregistre le numéro sans code : la voie n'est offerte qu'après un refus
+  /// `country-blocked` du back, ou à qui n'a pas WhatsApp.
   void _declare() {
     if (_pendingPhone.isEmpty) return;
     _declareSubmitted = true;
@@ -360,6 +371,7 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthOtpSent) {
+          _channel = state.channel;
           widget.stepNotifier.value = _ContactStep.otp;
           widget.onSubmitReady(_handleSubmit);
         } else if (state is AuthProfileUpdated) {
@@ -389,7 +401,11 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
             // Le bandeau explique et offre « Enregistrer sans vérifier » :
             // pas de snackbar en double.
             _blockedError = state.error;
-            _declareOffer.value = state.error;
+            _declareOffer.value = _DeclareReason.smsBlocked;
+          } else if (state.error.code == phoneNotOnWhatsAppCode &&
+              !_declareRouteMissing) {
+            _blockedError = state.error;
+            _declareOffer.value = _DeclareReason.noWhatsApp;
           } else if (phoneConflictCodes.contains(state.error.code)) {
             // Le bandeau ci-dessous explique quoi faire et propose le
             // support : pas de snackbar en double (YADONY-FLUTTER-PROD-Y).
@@ -409,11 +425,11 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
                 ? const SizedBox.shrink()
                 : _PhoneConflictBanner(error: error, phone: _pendingPhone),
           ),
-          ValueListenableBuilder<AppException?>(
+          ValueListenableBuilder<_DeclareReason?>(
             valueListenable: _declareOffer,
-            builder: (_, error, _) => error == null
+            builder: (_, reason, _) => reason == null
                 ? const SizedBox.shrink()
-                : _PhoneDeclareOffer(onDeclare: _declare),
+                : _PhoneDeclareOffer(reason: reason, onDeclare: _declare),
           ),
           ValueListenableBuilder<_ContactStep>(
             valueListenable: widget.stepNotifier,
@@ -430,13 +446,33 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
                   cs: cs,
                 );
               }
-              return _OtpStep(
-                controller: _otpCtrl,
-                onCompleted: (_) => _verifyOtp(),
-                readSms: true,
-                contact: _pendingPhone,
-                tt: tt,
-                cs: cs,
+              final viaWhatsApp = _channel == PhoneCodeChannel.whatsapp;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _OtpStep(
+                    controller: _otpCtrl,
+                    onCompleted: (_) => _verifyOtp(),
+                    readSms: !viaWhatsApp,
+                    viaWhatsApp: viaWhatsApp,
+                    contact: _pendingPhone,
+                    tt: tt,
+                    cs: cs,
+                  ),
+                  if (viaWhatsApp)
+                    // Le lien laisse sa place au bandeau, et disparaît si le
+                    // serveur ne sait pas enregistrer un numéro non vérifié.
+                    ValueListenableBuilder<_DeclareReason?>(
+                      valueListenable: _declareOffer,
+                      builder: (_, reason, _) =>
+                          reason != null || _declareRouteMissing
+                          ? const SizedBox.shrink()
+                          : NoWhatsAppButton(
+                              onPressed: () => _declareOffer.value =
+                                  _DeclareReason.noWhatsApp,
+                            ),
+                    ),
+                ],
               );
             },
           ),
@@ -446,13 +482,14 @@ class _AddPhoneContentState extends State<_AddPhoneContent> {
   }
 }
 
-/// Bandeau proposé quand le code SMS ne peut pas partir vers le pays du
-/// numéro (`country-blocked`) : explique, puis « Enregistrer sans vérifier ».
+/// Bandeau proposé quand le code ne peut pas arriver (pays sans SMS, ou numéro
+/// sans WhatsApp) : explique, puis « Enregistrer sans vérifier ».
 /// Un bouton texte (pas un `DonyButton`) : ce contenu vit aussi dans une
 /// bottom sheet, où les `DonyButton` appartiennent au `stickyBottom`.
 class _PhoneDeclareOffer extends StatelessWidget {
-  const _PhoneDeclareOffer({required this.onDeclare});
+  const _PhoneDeclareOffer({required this.reason, required this.onDeclare});
 
+  final _DeclareReason reason;
   final VoidCallback onDeclare;
 
   @override
@@ -469,8 +506,14 @@ class _PhoneDeclareOffer extends StatelessWidget {
         child: DonyStatusBanner(
           key: const Key('phone-declare-offer'),
           type: DonyStatusBannerType.info,
-          title: l.contactPhoneDeclareTitle,
-          message: l.contactPhoneDeclareMessage,
+          title: switch (reason) {
+            _DeclareReason.smsBlocked => l.contactPhoneDeclareTitle,
+            _DeclareReason.noWhatsApp => l.contactPhoneNoWhatsAppTitle,
+          },
+          message: switch (reason) {
+            _DeclareReason.smsBlocked => l.contactPhoneDeclareMessage,
+            _DeclareReason.noWhatsApp => l.contactPhoneNoWhatsAppMessage,
+          },
           // Pleine largeur du bandeau : le libellé n'est jamais coupé ni
           // rétréci, il a toute la place du bandeau.
           action: SizedBox(
@@ -903,6 +946,7 @@ class _OtpStep extends StatelessWidget {
     required this.onCompleted,
     required this.contact,
     this.readSms = false,
+    this.viaWhatsApp = false,
     required this.tt,
     required this.cs,
   });
@@ -913,12 +957,18 @@ class _OtpStep extends StatelessWidget {
 
   /// Vrai pour un code reçu par SMS (numéro), faux par e-mail.
   final bool readSms;
+
+  /// Vrai pour un code parti par WhatsApp : le texte le dit, et un bouton colle
+  /// le code copié depuis le message.
+  final bool viaWhatsApp;
   final TextTheme tt;
   final ColorScheme cs;
 
   @override
   Widget build(BuildContext context) {
-    final message = context.l10n.contactCodeSentTo(contact);
+    final message = viaWhatsApp
+        ? context.l10n.authOtpCodeSentToWhatsApp(contact)
+        : context.l10n.contactCodeSentTo(contact);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         DonySpacing.lg,
@@ -955,6 +1005,10 @@ class _OtpStep extends StatelessWidget {
               boxHeight: 52,
             ),
           ),
+          if (viaWhatsApp) ...[
+            const SizedBox(height: DonySpacing.sm),
+            Center(child: PasteCodeButton(controller: controller)),
+          ],
         ],
       ),
     );

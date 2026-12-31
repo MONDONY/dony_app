@@ -750,6 +750,14 @@ abstract final class ErrorCatalog {
       icon: Icons.phone_disabled_rounded,
     ),
 
+    // Pays servi par WhatsApp, mais ce numéro ne l'a pas : aucun SMS de secours.
+    'phone-not-on-whatsapp': _Entry(
+      title: (l) => l.errorPhoneNotOnWhatsAppTitle,
+      message: (l) => l.errorPhoneNotOnWhatsAppMessage,
+      severity: ErrorSeverity.warning,
+      icon: Icons.phone_disabled_rounded,
+    ),
+
     // Le transporteur SMS (Twilio 21211/21614) refuse le numéro lui-même : le
     // back répond désormais 422 au lieu d'un « code envoyé » qui n'arrivait
     // jamais (Sentry YADONY-BACK-STAGING-2, +225 à neuf chiffres).

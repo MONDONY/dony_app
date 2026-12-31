@@ -434,7 +434,7 @@ void main() {
 
       final p = ErrorCatalog.lookup(error);
 
-      expect(p.title, 'SMS indisponible');
+      expect(p.title, 'Code indisponible');
       expect(p.message, detail);
       expect(p.severity, ErrorSeverity.warning);
       expect(p.icon, Icons.phone_disabled_rounded);
@@ -461,7 +461,7 @@ void main() {
 
       final p = ErrorCatalog.lookup(error);
 
-      expect(p.title, 'SMS unavailable');
+      expect(p.title, 'Code unavailable');
       expect(p.message, detail);
     });
 
@@ -470,7 +470,7 @@ void main() {
 
       final p = ErrorCatalog.lookup(error);
 
-      expect(p.title, 'SMS indisponible');
+      expect(p.title, 'Code indisponible');
       expect(p.message, fallbackFr);
       expect(p.severity, ErrorSeverity.warning);
     });
@@ -494,7 +494,7 @@ void main() {
 
       final p = ErrorCatalog.lookup(error);
 
-      expect(p.title, 'SMS unavailable');
+      expect(p.title, 'Code unavailable');
       expect(
         p.message,
         "SMS sign-in isn't available for this number. "

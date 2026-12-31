@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 
 /// En-tête du jeton de reconnexion renvoyé par `/auth/{email,sms}-otp/attach`.
@@ -122,11 +123,14 @@ class AuthRemoteDatasource {
     return UserModel.fromJson(response.data!);
   }
 
-  Future<void> sendPhoneOtp(String phoneNumber) async {
-    await _apiClient.dio.post<void>(
+  /// Demande un code et rend le canal choisi par le serveur (SMS ou WhatsApp).
+  Future<PhoneCodeChannel> sendPhoneOtp(String phoneNumber) async {
+    final response = await _apiClient.dio.post<Object?>(
       '/auth/sms-otp/send',
       data: {'phoneNumber': phoneNumber},
     );
+    final body = response.data;
+    return PhoneCodeChannel.fromJson(body is Map ? body['channel'] : null);
   }
 
   Future<String> verifyPhoneOtp(String phoneNumber, String code) async {

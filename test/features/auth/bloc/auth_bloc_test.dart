@@ -10,6 +10,7 @@ import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
 import 'package:dony/features/auth/data/apple_token_revoker.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/auth/data/repositories/auth_repository.dart';
 import 'package:dony/features/auth/data/services/local_auth_service.dart';
@@ -1901,7 +1902,7 @@ void main() {
       build: () {
         when(
           () => mockRepo.sendPhoneOtp('+33612345678'),
-        ).thenAnswer((_) async {});
+        ).thenAnswer((_) async => PhoneCodeChannel.sms);
         return buildBloc();
       },
       act: (bloc) => bloc.add(const AuthSendOtpRequested('+33612345678')),
@@ -1914,6 +1915,35 @@ void main() {
       verify: (_) {
         verify(() => mockRepo.sendPhoneOtp('+33612345678')).called(1);
       },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'code parti par WhatsApp → le canal suit, compte à rebours compris',
+      build: () {
+        when(
+          () => mockRepo.sendPhoneOtp(any()),
+        ).thenAnswer((_) async => PhoneCodeChannel.whatsapp);
+        return buildBloc();
+      },
+      act: (bloc) async {
+        bloc.add(const AuthSendOtpRequested('+2250700000000'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const AuthOtpTimerTicked());
+      },
+      expect: () => [
+        const AuthLoading(),
+        const AuthOtpSent(
+          verificationId: '',
+          phoneNumber: '+2250700000000',
+          channel: PhoneCodeChannel.whatsapp,
+        ),
+        const AuthOtpSent(
+          verificationId: '',
+          phoneNumber: '+2250700000000',
+          secondsLeft: 59,
+          channel: PhoneCodeChannel.whatsapp,
+        ),
+      ],
     );
 
     blocTest<AuthBloc, AuthState>(
@@ -2348,7 +2378,7 @@ void main() {
       build: () {
         when(
           () => mockRepo.sendPhoneOtp('+33612345678'),
-        ).thenAnswer((_) async {});
+        ).thenAnswer((_) async => PhoneCodeChannel.sms);
         return buildBloc();
       },
       act: (bloc) => bloc.add(const AuthSendOtpRequested('+33612345678')),

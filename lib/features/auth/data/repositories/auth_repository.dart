@@ -1,4 +1,5 @@
 import 'package:dony/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 
 class AuthRepository {
@@ -51,7 +52,7 @@ class AuthRepository {
   Future<UserModel> registerWithEmail({required String email}) =>
       _datasource.registerWithEmail(email: email);
 
-  Future<void> sendPhoneOtp(String phoneNumber) =>
+  Future<PhoneCodeChannel> sendPhoneOtp(String phoneNumber) =>
       _datasource.sendPhoneOtp(phoneNumber);
 
   Future<String> verifyPhoneOtp(String phoneNumber, String code) =>
