@@ -1,6 +1,7 @@
 import 'package:dony/features/package_request/data/models/linked_trip_summary.dart';
 import 'package:dony/features/package_request/data/models/negotiation_message.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:equatable/equatable.dart';
 
 enum NegotiationThreadStatus {
@@ -129,6 +130,14 @@ class NegotiationThread extends Equatable {
 
   // Trajet lié — inclus quand le back-end embed le résumé du trajet voyageur
   final LinkedTripSummary? linkedTrip;
+
+  /// Ville du trajet lié qui n'est pas celle de la demande, ou null.
+  TripCityGap? get tripCityGap => TripCityGap.between(
+    tripDeparture: linkedTrip?.departureCity,
+    tripArrival: linkedTrip?.arrivalCity,
+    requestDeparture: departureCity,
+    requestArrival: arrivalCity,
+  );
 
   // Id du bid matérialisé — présent quand la négociation est acceptée (back V10).
   // Sert d'entrée vers le détail de l'envoi (/bids/{id}).

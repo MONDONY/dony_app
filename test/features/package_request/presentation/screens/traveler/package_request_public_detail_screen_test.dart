@@ -92,11 +92,14 @@ PackageRequest _makeRequest({
   double? grossPriceEur,
   Set<PaymentMethod> acceptedPaymentMethods = const {},
   PackageRequestStatus status = PackageRequestStatus.open,
+  String arrivalCity = 'Dakar',
 }) => PackageRequest(
   id: 'pr-owner-test',
   senderId: _senderId,
   departureCity: 'Paris',
-  arrivalCity: 'Dakar',
+  arrivalCity: arrivalCity,
+  departureCountryCode: 'FR',
+  arrivalCountryCode: 'SN',
   desiredDate: DateTime(2026, 8),
   dateToleranceDays: 3,
   weightKg: 5,
@@ -653,6 +656,69 @@ void main() {
         getIt.unregister<AnnouncementRepository>();
       }
     });
+
+    for (final (name, negotiable) in [
+      ('prix négociable', true),
+      ('prix ferme', false),
+    ]) {
+      testWidgets('$name : la feuille propose un trajet proche', (
+        tester,
+      ) async {
+        const visitor = UserModel(
+          id: 'visitor-042',
+          roles: [],
+          kycStatus: 'VERIFIED',
+          status: 'ACTIVE',
+        );
+        when(() => authBloc.state).thenReturn(const AuthAuthenticated(visitor));
+        whenListen(
+          authBloc,
+          const Stream<AuthState>.empty(),
+          initialState: const AuthAuthenticated(visitor),
+        );
+        when(() => repo.getById(any())).thenAnswer(
+          (_) async => _makeRequest(
+            arrivalCity: 'Thiès',
+            negotiable: negotiable,
+            targetPriceEur: 30,
+            grossPriceEur: 33.6,
+          ),
+        );
+        when(() => announcementRepo.getMyAnnouncements()).thenAnswer(
+          (_) async => (
+            announcements: [
+              AnnouncementModel(
+                id: 'a-1',
+                travelerId: 'visitor-042',
+                departureCity: 'Paris',
+                arrivalCity: 'Dakar',
+                departureCountryCode: 'FR',
+                arrivalCountryCode: 'SN',
+                departureDate: DateTime(2026, 8),
+                availableKg: 20,
+                totalKg: 23,
+                pricePerKg: 7,
+                status: 'ACTIVE',
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ],
+            totalElements: 1,
+          ),
+        );
+
+        await _pumpRouted(tester, authBloc: authBloc);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          negotiable
+              ? find.text('Proposer mon trajet')
+              : find.byKey(const Key('take-firm-price')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Arrive à Dakar, pas à Thiès'), findsOneWidget);
+      });
+    }
 
     testWidgets(
       'sheet fermée → détail rechargé, CTA « Voir ma négociation », sans spinner',

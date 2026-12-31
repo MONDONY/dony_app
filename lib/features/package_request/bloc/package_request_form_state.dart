@@ -3,6 +3,7 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:equatable/equatable.dart';
 
 enum FormSubmissionStatus { idle, submitting, success, error }
@@ -27,6 +28,7 @@ class PackageRequestFormState extends Equatable {
     this.currentStep = 0,
     this.departureCity,
     this.arrivalCity,
+    this.countries = kNoCityCountries,
     this.desiredDate,
     this.dateToleranceDays,
     this.transportMode,
@@ -60,6 +62,9 @@ class PackageRequestFormState extends Equatable {
   final int currentStep;
   final String? departureCity;
   final String? arrivalCity;
+
+  /// Pays choisis avec les deux villes, remplacés ensemble à l'étape 1.
+  final CityCountries countries;
   final DateTime? desiredDate;
   final int? dateToleranceDays;
   final TransportMode? transportMode;
@@ -129,10 +134,14 @@ class PackageRequestFormState extends Equatable {
 
   bool get isEditing => editingRequestId != null;
 
+  static bool _keeps(String? next, String? current) =>
+      next == null || next == current;
+
   PackageRequestFormState copyWith({
     int? currentStep,
     String? departureCity,
     String? arrivalCity,
+    CityCountries? countries,
     DateTime? desiredDate,
     int? dateToleranceDays,
     // Même pattern que clearTotalBudgetEur : la date est facultative et doit
@@ -184,6 +193,18 @@ class PackageRequestFormState extends Equatable {
     currentStep: currentStep ?? this.currentStep,
     departureCity: departureCity ?? this.departureCity,
     arrivalCity: arrivalCity ?? this.arrivalCity,
+    // Un pays va avec sa ville : une ville changée sans lui (assistant IA)
+    // l'efface, le serveur le déduira.
+    countries:
+        countries ??
+        (
+          departure: _keeps(departureCity, this.departureCity)
+              ? this.countries.departure
+              : null,
+          arrival: _keeps(arrivalCity, this.arrivalCity)
+              ? this.countries.arrival
+              : null,
+        ),
     desiredDate: clearDesiredDate ? null : desiredDate ?? this.desiredDate,
     dateToleranceDays: clearDesiredDate
         ? null
@@ -227,6 +248,7 @@ class PackageRequestFormState extends Equatable {
     currentStep,
     departureCity,
     arrivalCity,
+    countries,
     desiredDate,
     dateToleranceDays,
     transportMode,

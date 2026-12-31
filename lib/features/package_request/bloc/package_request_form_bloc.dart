@@ -142,6 +142,10 @@ class PackageRequestFormBloc
     return PackageRequestFormState(
       departureCity: base.departureCity,
       arrivalCity: base.arrivalCity,
+      countries: (
+        departure: d.source.departureCountryCode,
+        arrival: d.source.arrivalCountryCode,
+      ),
       desiredDate: d.clearDate ? null : base.desiredDate,
       dateToleranceDays: base.dateToleranceDays,
       transportMode: base.transportMode,
@@ -175,6 +179,7 @@ class PackageRequestFormBloc
         currentStep: 1,
         departureCity: e.departureCity,
         arrivalCity: e.arrivalCity,
+        countries: e.countries,
         desiredDate: e.desiredDate,
         dateToleranceDays: hasDate ? e.dateToleranceDays : null,
         clearDesiredDate: !hasDate,
@@ -268,6 +273,7 @@ class PackageRequestFormBloc
           editingId,
           departureCity: state.departureCity!,
           arrivalCity: state.arrivalCity!,
+          countries: state.countries,
           desiredDate: state.desiredDate,
           dateToleranceDays: state.desiredDate == null
               ? null
@@ -293,6 +299,7 @@ class PackageRequestFormBloc
         saved = await _repository.create(
           departureCity: state.departureCity!,
           arrivalCity: state.arrivalCity!,
+          countries: state.countries,
           desiredDate: state.desiredDate,
           dateToleranceDays: state.desiredDate == null
               ? null

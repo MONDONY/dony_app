@@ -374,6 +374,8 @@ class _LinkTripScreenState extends State<LinkTripScreen> {
                 key: _tripPickerKey,
                 departureCity: r.departureCity,
                 arrivalCity: r.arrivalCity,
+                departureCountryCode: r.departureCountryCode,
+                arrivalCountryCode: r.arrivalCountryCode,
                 desiredDate: r.desiredDate,
                 dateToleranceDays: r.dateToleranceDays,
                 weightKg: r.weightKg,

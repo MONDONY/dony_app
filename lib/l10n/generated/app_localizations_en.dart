@@ -4866,6 +4866,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestPickerCreateTripCta => 'Create a new trip';
 
   @override
+  String requestPickerGapArrival(String tripCity, String requestCity) {
+    return 'Arrives in $tripCity, not $requestCity';
+  }
+
+  @override
+  String requestPickerGapDeparture(String tripCity, String requestCity) {
+    return 'Leaves from $tripCity, not $requestCity';
+  }
+
+  @override
+  String negotiationTripGapSenderArrival(String tripCity, String requestCity) {
+    return 'This trip arrives in $tripCity, not $requestCity. Your parcel will be delivered in $tripCity.';
+  }
+
+  @override
+  String negotiationTripGapSenderDeparture(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'This trip leaves from $tripCity, not $requestCity. You will hand over your parcel in $tripCity.';
+  }
+
+  @override
+  String negotiationTripGapTravelerArrival(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'You deliver this parcel in $tripCity, not $requestCity.';
+  }
+
+  @override
+  String negotiationTripGapTravelerDeparture(
+    String tripCity,
+    String requestCity,
+  ) {
+    return 'You receive this parcel in $tripCity, not $requestCity.';
+  }
+
+  @override
   String get requestCarouselCardPriceFree => 'Open price';
 
   @override

@@ -35,6 +35,8 @@ abstract final class PackageRequestFormDraft {
     'step': state.currentStep,
     'departureCity': state.departureCity,
     'arrivalCity': state.arrivalCity,
+    'departureCountryCode': state.countries.departure,
+    'arrivalCountryCode': state.countries.arrival,
     'desiredDate': encodeDate(state.desiredDate),
     'dateToleranceDays': state.dateToleranceDays,
     'transportMode': state.transportMode == null
@@ -103,6 +105,10 @@ abstract final class PackageRequestFormDraft {
       currentStep: step,
       departureCity: json['departureCity'] as String?,
       arrivalCity: json['arrivalCity'] as String?,
+      countries: (
+        departure: json['departureCountryCode'] as String?,
+        arrival: json['arrivalCountryCode'] as String?,
+      ),
       desiredDate: date,
       dateToleranceDays: tolerance,
       transportMode: transportModeFromWire(json['transportMode'] as String?),

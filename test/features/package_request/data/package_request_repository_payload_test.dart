@@ -5,6 +5,7 @@ import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +48,57 @@ void main() {
   });
 
   group('create / update : champs optionnels', () {
+    test(
+      'create et update envoient les pays choisis, rien sans pays',
+      () async {
+        api
+          ..on('POST', '/package-requests', _prJson)
+          ..on('PUT', '/package-requests/pr-1', _prJson);
+        Future<List<Map<String, dynamic>>> bodies(
+          CityCountries countries,
+        ) async {
+          await repo.create(
+            departureCity: 'Saint-Denis',
+            arrivalCity: 'Dakar',
+            countries: countries,
+            desiredDate: null,
+            dateToleranceDays: null,
+            weightKg: 5,
+            parcelSize: ParcelSize.medium,
+            transportMode: TransportMode.plane,
+            categories: const ['CLOTHING'],
+            negotiable: true,
+            acceptedPaymentMethods: {PaymentMethod.cash},
+          );
+          final created = api.last.data as Map<String, dynamic>;
+          await repo.update(
+            'pr-1',
+            departureCity: 'Saint-Denis',
+            arrivalCity: 'Dakar',
+            countries: countries,
+            desiredDate: null,
+            dateToleranceDays: null,
+            weightKg: 5,
+            parcelSize: ParcelSize.medium,
+            transportMode: TransportMode.plane,
+            categories: const ['CLOTHING'],
+            negotiable: true,
+            acceptedPaymentMethods: {PaymentMethod.cash},
+          );
+          return [created, api.last.data as Map<String, dynamic>];
+        }
+
+        for (final b in await bodies((departure: 'FR', arrival: 'SN'))) {
+          expect(b['departureCountryCode'], 'FR');
+          expect(b['arrivalCountryCode'], 'SN');
+        }
+        for (final b in await bodies((departure: 'FR', arrival: null))) {
+          expect(b['departureCountryCode'], 'FR');
+          expect(b.containsKey('arrivalCountryCode'), isFalse);
+        }
+      },
+    );
+
     test('create envoie tous les optionnels renseignés', () async {
       api.on('POST', '/package-requests', _prJson);
 

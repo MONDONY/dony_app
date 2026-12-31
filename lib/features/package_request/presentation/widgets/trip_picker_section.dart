@@ -4,6 +4,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/repositories/announcement_repository.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/presentation/_theme.dart';
 import 'package:dony/features/package_request/presentation/widgets/traveler/trip_tile.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -17,6 +18,8 @@ class TripPickerSection extends StatefulWidget {
   const TripPickerSection({
     required this.departureCity,
     required this.arrivalCity,
+    this.departureCountryCode,
+    this.arrivalCountryCode,
     required this.desiredDate,
     required this.dateToleranceDays,
     required this.weightKg,
@@ -32,6 +35,12 @@ class TripPickerSection extends StatefulWidget {
 
   final String departureCity;
   final String arrivalCity;
+
+  /// Pays des deux villes de la demande : avec eux, un trajet qui n'a qu'une
+  /// ville en commun est aussi proposé si l'autre est dans le même pays. Null
+  /// (ancien serveur) : seulement les trajets aux deux villes identiques.
+  final String? departureCountryCode;
+  final String? arrivalCountryCode;
 
   /// Null : demande « Date flexible », aucun filtre de dates.
   final DateTime? desiredDate;
@@ -91,6 +100,8 @@ class TripPickerSectionState extends State<TripPickerSection> {
         oldWidget.dateToleranceDays != widget.dateToleranceDays ||
         oldWidget.departureCity != widget.departureCity ||
         oldWidget.arrivalCity != widget.arrivalCity ||
+        oldWidget.departureCountryCode != widget.departureCountryCode ||
+        oldWidget.arrivalCountryCode != widget.arrivalCountryCode ||
         oldWidget.weightKg != widget.weightKg) {
       _load();
     }
@@ -108,13 +119,16 @@ class TripPickerSectionState extends State<TripPickerSection> {
   /// created/modified elsewhere, to refresh the matching list.
   Future<void> reload() => _load();
 
+  bool _sameCities(AnnouncementModel trip) =>
+      cityKey(trip.departureCity) == cityKey(widget.departureCity) &&
+      cityKey(trip.arrivalCity) == cityKey(widget.arrivalCity);
+
   Future<void> _load() async {
     _loadingNotifier.value = true;
     _errorNotifier.value = null;
     try {
       final myTrips = await getIt<AnnouncementRepository>()
           .getMyAnnouncements();
-      String cityKey(String city) => city.split(',').first.toLowerCase().trim();
       final desired = widget.desiredDate;
       final tolerance = Duration(days: widget.dateToleranceDays);
       final dateFrom = desired?.subtract(tolerance);
@@ -123,14 +137,23 @@ class TripPickerSectionState extends State<TripPickerSection> {
         // Seuls les trajets encore ACTIFS avec assez de capacité disponible
         // peuvent porter ce colis. Un trajet COMPLETED / IN_PROGRESS / CANCELLED
         // ou sans place ne doit jamais être proposé.
+        // « Kg libre » : `availableKg` est une valeur technique (environ 1), la
+        // capacité n'est pas bornée. Même exemption que le serveur.
         final linkable =
-            ann.status == 'ACTIVE' && ann.availableKg >= widget.weightKg;
+            ann.status == 'ACTIVE' &&
+            (ann.isKgFree || ann.availableKg >= widget.weightKg);
         final currencyMatch =
             widget.currency == null ||
             ann.currency.toUpperCase() == widget.currency!.toUpperCase();
         final corridorMatch =
-            cityKey(ann.departureCity) == cityKey(widget.departureCity) &&
-            cityKey(ann.arrivalCity) == cityKey(widget.arrivalCity);
+            _sameCities(ann) ||
+            isNearbyTrip(
+              ann,
+              departureCity: widget.departureCity,
+              arrivalCity: widget.arrivalCity,
+              departureCountryCode: widget.departureCountryCode,
+              arrivalCountryCode: widget.arrivalCountryCode,
+            );
         final d = ann.departureDate;
         // Demande sans date : tout trajet actif du corridor convient.
         final dateMatch =
@@ -147,7 +170,12 @@ class TripPickerSectionState extends State<TripPickerSection> {
         return linkable && currencyMatch && corridorMatch && dateMatch;
       }).toList();
       if (mounted) {
-        _matchingTripsNotifier.value = matching;
+        // Les trajets aux deux villes identiques d'abord, l'ordre du serveur
+        // gardé dans chaque groupe.
+        _matchingTripsNotifier.value = [
+          ...matching.where(_sameCities),
+          ...matching.where((a) => !_sameCities(a)),
+        ];
         _loadingNotifier.value = false;
       }
     } catch (e) {
@@ -258,6 +286,12 @@ class TripPickerSectionState extends State<TripPickerSection> {
                 announcement: e.value,
                 index: e.key,
                 isSelected: widget.selected?.id == e.value.id,
+                gap: TripCityGap.between(
+                  tripDeparture: e.value.departureCity,
+                  tripArrival: e.value.arrivalCity,
+                  requestDeparture: widget.departureCity,
+                  requestArrival: widget.arrivalCity,
+                ),
                 onTap: () => widget.onSelected(e.value),
                 onModify:
                     widget.onModify != null &&

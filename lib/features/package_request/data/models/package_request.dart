@@ -55,6 +55,8 @@ class PackageRequest extends Equatable {
     this.parcelValue,
     this.parcelValueCurrency,
     this.highValueParcel = false,
+    this.departureCountryCode,
+    this.arrivalCountryCode,
   });
 
   final String id;
@@ -155,6 +157,12 @@ class PackageRequest extends Equatable {
   /// pour un visiteur ou sur un back antérieur.
   final bool highValueParcel;
 
+  /// Pays ISO-2 des deux villes, servis par le détail seulement. `null` dans
+  /// les listes, chez un ancien back ou pour une ville inconnue : seuls les
+  /// trajets aux deux villes identiques sont alors proposés.
+  final String? departureCountryCode;
+  final String? arrivalCountryCode;
+
   /// Parse le tableau `photos` du wire en deux listes alignées (URLs
   /// présignées + clés S3) en un seul passage.
   static (List<String>, List<String>) _photosFromJson(List<dynamic>? raw) {
@@ -215,6 +223,8 @@ class PackageRequest extends Equatable {
       parcelValue: (json['parcelValue'] as num?)?.toDouble(),
       parcelValueCurrency: json['parcelValueCurrency'] as String?,
       highValueParcel: json['highValueParcel'] as bool? ?? false,
+      departureCountryCode: json['departureCountryCode'] as String?,
+      arrivalCountryCode: json['arrivalCountryCode'] as String?,
     );
   }
 
@@ -252,5 +262,7 @@ class PackageRequest extends Equatable {
     parcelValue,
     parcelValueCurrency,
     highValueParcel,
+    departureCountryCode,
+    arrivalCountryCode,
   ];
 }

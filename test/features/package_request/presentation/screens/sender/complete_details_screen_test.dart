@@ -6,13 +6,16 @@ import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/matching/data/models/transport_mode.dart';
 import 'package:dony/features/package_request/bloc/complete_details_bloc.dart';
+import 'package:dony/features/package_request/data/models/linked_trip_summary.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/data/models/package_request.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/presentation/package_request_labels.dart';
 import 'package:dony/features/package_request/presentation/screens/sender/complete_details_screen.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/recipients/bloc/recipient_bloc.dart';
+import 'package:dony/features/recipients/presentation/widgets/recipient_section.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +95,7 @@ Widget _buildApp() {
 NegotiationThread _fakeThread({
   Set<PaymentMethod>? availablePaymentMethods,
   bool cashCommissionAvailable = true,
+  LinkedTripSummary? linkedTrip,
 }) => NegotiationThread(
   id: 'thread-1',
   packageRequestId: 'pr-1',
@@ -106,6 +110,9 @@ NegotiationThread _fakeThread({
   messages: const [],
   availablePaymentMethods: availablePaymentMethods,
   cashCommissionAvailable: cashCommissionAvailable,
+  departureCity: 'Paris',
+  arrivalCity: 'Dakar',
+  linkedTrip: linkedTrip,
 );
 
 void main() {
@@ -145,7 +152,10 @@ void main() {
     }
   });
 
-  Future<void> pumpLoaded(WidgetTester tester) async {
+  Future<void> pumpLoaded(
+    WidgetTester tester, {
+    NegotiationThread? thread,
+  }) async {
     final loadedState = CompleteDetailsState(
       loaded: true,
       request: _fakeRequest(),
@@ -162,9 +172,45 @@ void main() {
     // Navigate to the screen under test (initial route is a plain home stub
     // so a successful pop() has somewhere to land).
     final context = tester.element(find.text('HOME'));
-    unawaited(GoRouter.of(context).push('/complete/pr-1'));
+    unawaited(GoRouter.of(context).push('/complete/pr-1', extra: thread));
     await tester.pumpAndSettle();
   }
+
+  LinkedTripSummary tripTo(String arrival) => LinkedTripSummary(
+    announcementId: 'ann-1',
+    departureCity: 'Paris',
+    arrivalCity: arrival,
+    availableKg: 20,
+  );
+
+  testWidgets('trajet proche : le récap et la ville du destinataire suivent le '
+      'trajet, avec l\'avertissement', (tester) async {
+    await pumpLoaded(tester, thread: _fakeThread(linkedTrip: tripTo('Thiès')));
+
+    expect(find.text('Paris → Thiès'), findsOneWidget);
+    expect(find.text('Paris → Dakar'), findsNothing);
+    expect(
+      find.text(
+        'Ce trajet arrive à Thiès, pas à Dakar. '
+        'Votre colis sera livré à Thiès.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<RecipientSection>(find.byType(RecipientSection))
+          .fallbackCity,
+      'Thiès',
+    );
+  });
+
+  testWidgets('trajet aux deux villes identiques : récap inchangé, sans '
+      'avertissement', (tester) async {
+    await pumpLoaded(tester, thread: _fakeThread(linkedTrip: tripTo('Dakar')));
+
+    expect(find.text('Paris → Dakar'), findsOneWidget);
+    expect(find.byType(TripGapNotice), findsNothing);
+  });
 
   testWidgets('renders the recipient picker button on the loaded form', (
     tester,

@@ -15,6 +15,7 @@ import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/locked_trip_context.dart';
 import 'package:dony/features/package_request/data/models/price_display.dart';
 import 'package:dony/features/package_request/data/models/price_estimate.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/price_estimation_repository.dart';
 import 'package:dony/features/package_request/presentation/package_request_labels.dart';
 import 'package:dony/features/package_request/presentation/widgets/request_corridor.dart';
@@ -44,6 +45,8 @@ class MakeOfferBottomSheet {
     required double weightKg,
     required String departureCity,
     required String arrivalCity,
+    String? departureCountryCode,
+    String? arrivalCountryCode,
     required DateTime? desiredDate,
     required int dateToleranceDays,
     required TransportMode transportMode,
@@ -100,6 +103,8 @@ class MakeOfferBottomSheet {
           weightKg: weightKg,
           departureCity: departureCity,
           arrivalCity: arrivalCity,
+          departureCountryCode: departureCountryCode,
+          arrivalCountryCode: arrivalCountryCode,
           requestDesiredDate: desiredDate,
           requestDateToleranceDays: dateToleranceDays,
           transportMode: transportMode,
@@ -273,6 +278,8 @@ class _MakeOfferContent extends StatefulWidget {
     required this.weightKg,
     required this.departureCity,
     required this.arrivalCity,
+    required this.departureCountryCode,
+    required this.arrivalCountryCode,
     required this.requestDesiredDate,
     required this.requestDateToleranceDays,
     required this.transportMode,
@@ -290,6 +297,8 @@ class _MakeOfferContent extends StatefulWidget {
   final double weightKg;
   final String departureCity;
   final String arrivalCity;
+  final String? departureCountryCode;
+  final String? arrivalCountryCode;
 
   /// Fenêtre de dates de la demande — sert à filtrer `TripPickerSection` et à
   /// borner la création d'un trajet dédié. Distincte de [initialDate] (date
@@ -784,6 +793,8 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
           inset: true,
           departureCity: widget.departureCity,
           arrivalCity: widget.arrivalCity,
+          departureCountryCode: widget.departureCountryCode,
+          arrivalCountryCode: widget.arrivalCountryCode,
           // Fenêtre de la DEMANDE (pas de la date que le voyageur vient de
           // choisir) : c'est elle que le backend valide
           // (validateAndFetchExistingTrip / date-mismatch) — filtrer sur autre
@@ -1026,6 +1037,12 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
     final date = trip?.departureDate ?? _dateNotifier.value;
     final price = _price;
     final kg = _kg;
+    final gap = TripCityGap.between(
+      tripDeparture: trip?.departureCity,
+      tripArrival: trip?.arrivalCity,
+      requestDeparture: widget.departureCity,
+      requestArrival: widget.arrivalCity,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1039,6 +1056,16 @@ class _MakeOfferContentState extends State<_MakeOfferContent> {
                 departureCity: widget.departureCity,
                 arrivalCity: widget.arrivalCity,
               ),
+              if (gap != null) ...[
+                const SizedBox(height: DonySpacing.xs),
+                Text(
+                  gap.pickerLabel(l),
+                  style: tt.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.warning,
+                  ),
+                ),
+              ],
               const SizedBox(height: DonySpacing.sm),
               Divider(height: 1, color: cs.outline),
               if (date != null)

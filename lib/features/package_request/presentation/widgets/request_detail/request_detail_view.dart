@@ -290,7 +290,9 @@ class RequestDetailView extends StatelessWidget {
           RequestProgressTimeline(
             travelerName:
                 focus?.travelerName ?? l.requestDetailYourTravelerFallback,
-            arrivalCity: r.arrivalCity,
+            // Le colis suit le trajet : sur un trajet proche, il arrive dans la
+            // ville du trajet, pas dans celle de la demande.
+            arrivalCity: focus?.linkedTrip?.arrivalCity ?? r.arrivalCity,
             currentStep: progressStepForBid(s.materializedBid?.status),
           ),
         ];

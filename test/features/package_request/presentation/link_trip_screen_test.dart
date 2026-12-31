@@ -38,11 +38,14 @@ class MockAnnouncementRepository extends Mock
 
 PackageRequest _packageRequest({
   Set<PaymentMethod> methods = const {PaymentMethod.stripe, PaymentMethod.cash},
+  String arrivalCity = 'Dakar',
 }) => PackageRequest(
   id: 'pr-1',
   senderId: 'sender-1',
   departureCity: 'Paris',
-  arrivalCity: 'Dakar',
+  arrivalCity: arrivalCity,
+  departureCountryCode: 'FR',
+  arrivalCountryCode: 'SN',
   desiredDate: DateTime(2026, 8, 15),
   dateToleranceDays: 3,
   weightKg: 5,
@@ -77,6 +80,8 @@ AnnouncementModel _trip({String id = 'ann-1'}) => AnnouncementModel(
   travelerId: 'trav-1',
   departureCity: 'Paris',
   arrivalCity: 'Dakar',
+  departureCountryCode: 'FR',
+  arrivalCountryCode: 'SN',
   departureDate: DateTime(2026, 8, 15),
   availableKg: 10,
   totalKg: 23,
@@ -227,6 +232,22 @@ void main() {
   });
 
   // ── Aperçu lecture seule des modes de paiement ────────────────────────────
+
+  testWidgets('un trajet proche est proposé, avec la ville qui diffère', (
+    tester,
+  ) async {
+    when(
+      () => packageRequestRepo.getById(any()),
+    ).thenAnswer((_) async => _packageRequest(arrivalCity: 'Thiès'));
+    when(
+      () => announcementRepo.getMyAnnouncements(),
+    ).thenAnswer((_) async => (announcements: [_trip()], totalElements: 1));
+
+    await tester.pumpWidget(_harness(_fakeThread()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Arrive à Dakar, pas à Thiès'), findsOneWidget);
+  });
 
   group('LinkTripScreen — aperçu lecture seule', () {
     testWidgets(

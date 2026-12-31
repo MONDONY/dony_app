@@ -5,11 +5,13 @@ import 'package:dony/core/design/design_system.dart';
 import 'package:dony/core/di/injection.dart';
 import 'package:dony/core/pricing/dony_pricing.dart';
 import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
+import 'package:dony/features/package_request/bloc/negotiation_list_bloc.dart';
 import 'package:dony/features/package_request/data/models/linked_trip_summary.dart';
 import 'package:dony/features/package_request/data/models/negotiation_message.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/presentation/screens/shared/negotiation_thread_screen.dart';
 import 'package:dony/features/package_request/presentation/widgets/thread/linked_trip_card.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/profile/bloc/help_center_bloc.dart';
 import 'package:dony/features/profile/data/datasources/help_center_remote_config_datasource.dart';
 import 'package:dony/features/profile/data/repositories/help_center_repository.dart';
@@ -20,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/app_fonts.dart';
 import '../../../../../helpers/l10n_test_helpers.dart';
 import '../../../../../helpers/mock_analytics_backend.dart';
 
@@ -46,6 +49,10 @@ class _StaticHelpCenterSource implements HelpCenterConfigSource {
 class _MockNegotiationBloc extends MockBloc<NegotiationEvent, NegotiationState>
     implements NegotiationBloc {}
 
+class _MockNegotiationListBloc
+    extends MockBloc<NegotiationListEvent, NegotiationListState>
+    implements NegotiationListBloc {}
+
 NegotiationThread _thread({
   String? travelerName = 'Fatou Ndiaye',
   double? travelerRating = 4.9,
@@ -58,6 +65,7 @@ NegotiationThread _thread({
   String? senderId,
   bool travelerGpPro = false,
   bool senderGpPro = false,
+  String? arrivalCity,
 }) => NegotiationThread(
   id: 't-1',
   packageRequestId: 'pr-1',
@@ -79,6 +87,8 @@ NegotiationThread _thread({
   senderId: senderId,
   travelerGpPro: travelerGpPro,
   senderGpPro: senderGpPro,
+  departureCity: arrivalCity == null ? null : 'Paris',
+  arrivalCity: arrivalCity,
 );
 
 const _sampleLinkedTrip = LinkedTripSummary(
@@ -349,6 +359,107 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
       expect(find.byType(DonyAvatar), findsOneWidget);
+    });
+
+    testWidgets('trajet proche : l\'expéditeur lit où son colis sera livré, '
+        'au-dessus de la carte du trajet', (tester) async {
+      when(() => bloc.state).thenReturn(
+        NegotiationLoaded(
+          _thread(linkedTrip: _sampleLinkedTrip, arrivalCity: 'Thiès'),
+        ),
+      );
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      final notice = find.text(
+        'Ce trajet arrive à Dakar, pas à Thiès. '
+        'Votre colis sera livré à Dakar.',
+      );
+      expect(notice, findsOneWidget);
+      expect(
+        tester.getTopLeft(notice).dy,
+        lessThan(tester.getTopLeft(find.byType(LinkedTripCard)).dy),
+      );
+    });
+
+    testWidgets('trajet proche : rappel au voyageur', (tester) async {
+      when(() => bloc.state).thenReturn(
+        NegotiationLoaded(
+          _thread(linkedTrip: _sampleLinkedTrip, arrivalCity: 'Thiès'),
+        ),
+      );
+      await tester.pumpWidget(wrap(viewerUserId: 'tr-1'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Vous livrez ce colis à Dakar, pas à Thiès.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('l\'avertissement disparaît quand le voyageur change pour un '
+        'trajet aux deux villes identiques', (tester) async {
+      final states = StreamController<NegotiationState>();
+      // Un fil rechargé rafraîchit aussi la liste des discussions.
+      final list = _MockNegotiationListBloc();
+      when(() => list.state).thenReturn(NegotiationListState());
+      getIt.registerSingleton<NegotiationListBloc>(list);
+      addTearDown(() {
+        getIt.unregister<NegotiationListBloc>();
+      });
+      whenListen(
+        bloc,
+        states.stream,
+        initialState: NegotiationLoaded(
+          _thread(linkedTrip: _sampleLinkedTrip, arrivalCity: 'Thiès'),
+        ),
+      );
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+      expect(find.byType(TripGapNotice), findsOneWidget);
+
+      states.add(
+        NegotiationLoaded(
+          _thread(
+            linkedTrip: const LinkedTripSummary(
+              announcementId: 'ann-2',
+              departureCity: 'Paris',
+              arrivalCity: 'Thiès',
+              departureDate: '2026-06-15',
+              availableKg: 10,
+            ),
+            arrivalCity: 'Thiès',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LinkedTripCard), findsOneWidget);
+      expect(find.byType(TripGapNotice), findsNothing);
+      unawaited(states.close());
+    });
+
+    testWidgets('trajet proche, anglais, 360 dp, texte à 130 % : rien ne '
+        'déborde', (tester) async {
+      await loadAppFonts();
+      useEnglish();
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      when(() => bloc.state).thenReturn(
+        NegotiationLoaded(
+          _thread(
+            linkedTrip: _sampleLinkedTrip,
+            arrivalCity: 'Saint-Louis-du-Sénégal',
+          ),
+        ),
+      );
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TripGapNotice), findsOneWidget);
     });
 
     testWidgets('affiche la carte du trajet lié dès que le thread est OPEN '

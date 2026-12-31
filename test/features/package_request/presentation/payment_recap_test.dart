@@ -5,7 +5,9 @@ import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/negotiation_message.dart';
 import 'package:dony/features/package_request/data/models/negotiation_thread.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/presentation/widgets/payment_recap_bottom_sheet.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +70,7 @@ Widget _wrapContent({
   required double fee,
   required bool isCash,
   bool isMobileMoney = false,
+  TripCityGap? gap,
   _MockNegotiationBloc? bloc,
 }) {
   final mockBloc = bloc ?? _MockNegotiationBloc();
@@ -90,6 +93,7 @@ Widget _wrapContent({
               fee: fee,
               isCash: isCash,
               isMobileMoney: isMobileMoney,
+              gap: gap,
             ),
           ),
         ),
@@ -103,6 +107,50 @@ Widget _wrapContent({
 // ──────────────────────────────────────────────────────────────────────────────
 
 void main() {
+  group('trajet proche', () {
+    const gap = TripCityGap(
+      side: TripCityGapSide.departure,
+      tripCity: 'Paris',
+      requestCity: 'Lyon',
+    );
+    for (final (name, cash, momo) in [
+      ('carte', false, false),
+      ('espèces', true, false),
+      ('mobile money', false, true),
+    ]) {
+      testWidgets('$name : dit où remettre le colis, au-dessus du prix', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _wrapContent(
+            net: 35,
+            gross: 39.20,
+            fee: 4.20,
+            isCash: cash,
+            isMobileMoney: momo,
+            gap: gap,
+          ),
+        );
+        final notice = find.text(
+          'Le départ est à Paris, pas à Lyon. '
+          'Vous remettrez votre colis à Paris.',
+        );
+        expect(notice, findsOneWidget);
+        expect(
+          tester.getTopLeft(notice).dy,
+          lessThan(tester.getTopLeft(find.text('Prix du voyageur')).dy),
+        );
+      });
+    }
+
+    testWidgets('villes identiques : aucun avertissement', (tester) async {
+      await tester.pumpWidget(
+        _wrapContent(net: 35, gross: 39.20, fee: 4.20, isCash: false),
+      );
+      expect(find.byType(TripGapNotice), findsNothing);
+    });
+  });
+
   group('PaymentRecapContent — STRIPE payment', () {
     testWidgets('shows traveler net amount, service fee, and total to pay', (
       tester,

@@ -12,9 +12,11 @@ import 'package:dony/features/package_request/data/models/package_request.dart';
 import 'package:dony/features/package_request/data/models/package_request_duplicate.dart';
 import 'package:dony/features/package_request/data/models/parcel_size.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/package_request_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
 import '../../../helpers/commission_grid_test_doubles.dart';
 import '../../../helpers/mock_analytics_backend.dart';
 
@@ -46,6 +48,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(ParcelSize.small);
+    registerFallbackValue(kNoCityCountries);
     registerFallbackValue(TransportMode.plane);
   });
 
@@ -80,6 +83,23 @@ void main() {
     status: PackageRequestStatus.draft,
     createdAt: DateTime(2026, 5, 10),
   );
+
+  test('copyWith : une ville changée sans pays efface l\'ancien pays', () {
+    const state = PackageRequestFormState(
+      departureCity: 'Saint-Denis',
+      arrivalCity: 'Dakar',
+      countries: (departure: 'FR', arrival: 'SN'),
+    );
+    // L'assistant IA pose des noms de ville, sans pays.
+    expect(state.copyWith(departureCity: 'Montréal').countries, (
+      departure: null,
+      arrival: 'SN',
+    ));
+    expect(
+      state.copyWith(departureCity: 'Saint-Denis', weightKg: 3).countries,
+      state.countries,
+    );
+  });
 
   blocTest<PackageRequestFormBloc, PackageRequestFormState>(
     'step 1 → step 2 transitions update currentStep',
@@ -125,6 +145,7 @@ void main() {
         () => repo.create(
           departureCity: any(named: 'departureCity'),
           arrivalCity: any(named: 'arrivalCity'),
+          countries: any(named: 'countries'),
           desiredDate: any(named: 'desiredDate'),
           dateToleranceDays: any(named: 'dateToleranceDays'),
           weightKg: any(named: 'weightKg'),
@@ -150,6 +171,7 @@ void main() {
         FormStep1Submitted(
           departureCity: 'Paris',
           arrivalCity: 'Dakar',
+          countries: (departure: 'FR', arrival: 'SN'),
           desiredDate: DateTime(2026, 6, 15),
           dateToleranceDays: 2,
           transportMode: TransportMode.plane,
@@ -189,6 +211,7 @@ void main() {
         () => repo.create(
           departureCity: 'Paris',
           arrivalCity: 'Dakar',
+          countries: (departure: 'FR', arrival: 'SN'),
           desiredDate: DateTime(2026, 6, 15),
           dateToleranceDays: 2,
           weightKg: 5,

@@ -10,8 +10,10 @@ import 'package:dony/features/package_request/bloc/negotiation_bloc.dart';
 import 'package:dony/features/package_request/data/models/negotiation_quote.dart';
 import 'package:dony/features/package_request/data/models/payment_method.dart';
 import 'package:dony/features/package_request/data/models/thread_pricing.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/data/negotiation_repository.dart';
 import 'package:dony/features/package_request/presentation/widgets/accept_offer_bottom_sheet.dart';
+import 'package:dony/features/package_request/presentation/widgets/trip_gap_notice.dart';
 import 'package:dony/features/payments/data/payment_gateway.dart';
 import 'package:dony/features/payments/data/repositories/payment_repository.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +60,7 @@ Widget _buildApp({
   double priceEur = 35.0,
   String? gridId,
   PaymentMethod? paymentMethod,
+  TripCityGap? gap,
 }) {
   return MaterialApp(
     theme: AppTheme.light(),
@@ -78,6 +81,7 @@ Widget _buildApp({
               hasLinkedTrip: hasLinkedTrip,
               pricer: ThreadPricer(gridId: gridId),
               paymentMethod: paymentMethod,
+              gap: gap,
             ),
             child: const Text('Ouvrir'),
           ),
@@ -110,6 +114,42 @@ void main() {
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.text('Accepter l\'offre'), findsOneWidget);
+  });
+
+  testWidgets('trajet proche : dit où le colis sera livré, au-dessus du prix', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildApp(
+        bloc: bloc,
+        gap: const TripCityGap(
+          side: TripCityGapSide.arrival,
+          tripCity: 'Dakar',
+          requestCity: 'Thiès',
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open')));
+    await tester.pumpAndSettle();
+
+    final notice = find.text(
+      'Ce trajet arrive à Dakar, pas à Thiès. '
+      'Votre colis sera livré à Dakar.',
+    );
+    expect(notice, findsOneWidget);
+    expect(
+      tester.getTopLeft(notice).dy,
+      lessThan(tester.getTopLeft(find.text('Total à régler')).dy),
+    );
+  });
+
+  testWidgets('trajet aux deux villes identiques : aucun avertissement', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildApp(bloc: bloc));
+    await tester.tap(find.byKey(const Key('open')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TripGapNotice), findsNothing);
   });
 
   testWidgets('shows "Payer en escrow" title when isCheckout', (tester) async {

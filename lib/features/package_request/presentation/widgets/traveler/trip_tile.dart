@@ -4,7 +4,9 @@ import 'package:dony/core/widgets/dony_emoji.dart';
 import 'package:dony/core/widgets/dony_icon.dart';
 import 'package:dony/features/matching/data/models/announcement_model.dart';
 import 'package:dony/features/matching/data/models/bid_model.dart';
+import 'package:dony/features/package_request/data/models/trip_city_gap.dart';
 import 'package:dony/features/package_request/presentation/_theme.dart';
+import 'package:dony/features/package_request/presentation/package_request_labels.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -18,6 +20,7 @@ class TripTile extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.onModify,
+    this.gap,
     super.key,
   });
 
@@ -29,6 +32,9 @@ class TripTile extends StatelessWidget {
   /// `null` quand le trajet ne peut pas être modifié en sécurité
   /// (adresses incomplètes) — le bouton « Modifier » est alors désactivé.
   final VoidCallback? onModify;
+
+  /// Ville du trajet qui n'est pas celle de la demande (trajet proche).
+  final TripCityGap? gap;
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +113,18 @@ class TripTile extends StatelessWidget {
                                         color: cs.onSurfaceVariant,
                                       ),
                                 ),
+                                if (gap case final gap?)
+                                  Text(
+                                    gap.pickerLabel(l),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: cs.warning,
+                                        ),
+                                  ),
                               ],
                             ),
                           ),

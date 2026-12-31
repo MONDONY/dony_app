@@ -38,20 +38,23 @@ class _MockAnnouncementRepository extends Mock
 /// (Paris → Dakar, poids 5 kg, date 12 juin 2026 — alignée sur l'`initialDate`
 /// utilisée par les tests qui sélectionnent un trajet, pour rester dans la
 /// fenêtre de tolérance de `TripPickerSection`).
-AnnouncementModel _sampleAnnouncement() => AnnouncementModel(
-  id: 'ann-1',
-  travelerId: 'trav-1',
-  departureCity: 'Paris',
-  arrivalCity: 'Dakar',
-  departureDate: DateTime(2026, 6, 12),
-  availableKg: 20.0,
-  totalKg: 20.0,
-  pricePerKg: 8.0,
-  status: 'ACTIVE',
-  bidsCount: 0,
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
+AnnouncementModel _sampleAnnouncement({String arrivalCity = 'Dakar'}) =>
+    AnnouncementModel(
+      id: 'ann-1',
+      travelerId: 'trav-1',
+      departureCity: 'Paris',
+      arrivalCity: arrivalCity,
+      departureCountryCode: 'FR',
+      arrivalCountryCode: 'SN',
+      departureDate: DateTime(2026, 6, 12),
+      availableKg: 20.0,
+      totalKg: 20.0,
+      pricePerKg: 8.0,
+      status: 'ACTIVE',
+      bidsCount: 0,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
 
 /// Minimal `NegotiationThread` fixture for `NegotiationLoaded` state pushes —
 /// mirrors `_fakeThread` in create_trip_screen_test.dart.
@@ -167,6 +170,8 @@ void main() {
                 weightKg: 5,
                 departureCity: 'Paris',
                 arrivalCity: 'Dakar',
+                departureCountryCode: 'FR',
+                arrivalCountryCode: 'SN',
                 // Aligné sur `_sampleAnnouncement().departureDate` (12 juin
                 // 2026) pour que le trajet reste dans la fenêtre de tolérance
                 // de TripPickerSection.
@@ -602,6 +607,28 @@ void main() {
 
   group('MakeOfferBottomSheet — étape 3 : récapitulatif et envoi', () {
     testWidgets(
+      'trajet proche : proposé, et le récap dit la ville qui diffère',
+      (tester) async {
+        when(() => announcementRepo.getMyAnnouncements()).thenAnswer(
+          (_) async => (
+            announcements: [_sampleAnnouncement(arrivalCity: 'Thiès')],
+            totalElements: 1,
+          ),
+        );
+        await open(tester);
+        await toRecapStep(tester, price: '25');
+
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('make-offer-recap')),
+            matching: find.text('Arrive à Thiès, pas à Dakar'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       'récap : corridor, départ, capacité, prix, message facultatif',
       (tester) async {
         await open(tester);
@@ -609,6 +636,7 @@ void main() {
 
         expect(find.text('Étape 3 sur 3 · Récap et message'), findsOneWidget);
         final recap = find.byKey(const Key('make-offer-recap'));
+        expect(find.textContaining('pas à'), findsNothing);
         expect(
           find.descendant(of: recap, matching: find.text('Paris')),
           findsOneWidget,

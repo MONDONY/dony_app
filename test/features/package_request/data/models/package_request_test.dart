@@ -36,6 +36,34 @@ void main() {
     expect(pr.primaryCategory, 'Vêtements');
   });
 
+  test(
+    'fromJson lit les pays des deux villes, absents chez un ancien back',
+    () {
+      final json = <String, dynamic>{
+        'id': '1',
+        'senderId': 's',
+        'departureCity': 'Paris',
+        'arrivalCity': 'Thiès',
+        'weightKg': 5,
+        'parcelSize': 'SMALL',
+        'status': 'OPEN',
+        'createdAt': '2026-06-04T10:00:00',
+      };
+      final old = PackageRequest.fromJson(json);
+      expect(old.departureCountryCode, isNull);
+      expect(old.arrivalCountryCode, isNull);
+
+      final recent = PackageRequest.fromJson({
+        ...json,
+        'departureCountryCode': 'FR',
+        'arrivalCountryCode': 'SN',
+      });
+      expect(recent.departureCountryCode, 'FR');
+      expect(recent.arrivalCountryCode, 'SN');
+      expect(recent, isNot(old));
+    },
+  );
+
   test('fromJson parses negotiable + acceptedPaymentMethods', () {
     final json = {
       'id': '1',
