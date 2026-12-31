@@ -70,6 +70,8 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           return current is AuthError;
         },
         listener: (context, state) {
+          // Voir PhoneAuthScreen : jamais un deuxième écran du code.
+          if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
           if (state is AuthEmailOtpSent) {
             context.push(
               '/auth/email-otp',

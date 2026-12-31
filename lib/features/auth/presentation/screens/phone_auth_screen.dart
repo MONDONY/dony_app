@@ -106,6 +106,9 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
             return true;
           },
           listener: (context, state) {
+            // Sous l'écran du code, celui-ci reste monté : un renvoi ou une
+            // reprise après un code faux ouvrirait un deuxième écran du code.
+            if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
             if (state is AuthOtpSent) {
               context.push(
                 '/auth/otp',

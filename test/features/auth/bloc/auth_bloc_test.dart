@@ -1894,6 +1894,107 @@ void main() {
     );
   });
 
+  // ─── Reprise après une erreur de code ────────────────────────────────────────
+
+  group('après une erreur, le code en cours reste saisissable', () {
+    const sent = AuthOtpSent(
+      verificationId: '',
+      phoneNumber: '+2250700000000',
+      secondsLeft: 42,
+      channel: PhoneCodeChannel.whatsapp,
+    );
+    const emailSent = AuthEmailOtpSent('a@b.com', secondsLeft: 42);
+    DioException refused(int status, String code) => DioException(
+      requestOptions: RequestOptions(path: '/auth/otp'),
+      response: Response(
+        requestOptions: RequestOptions(path: '/auth/otp'),
+        statusCode: status,
+        data: {'code': code, 'detail': 'x'},
+      ),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'code faux par téléphone → erreur, puis retour à la saisie et au décompte',
+      build: () {
+        when(
+          () => mockRepo.verifyPhoneOtp(any(), any()),
+        ).thenThrow(refused(400, 'phone-otp-invalid'));
+        return buildBloc();
+      },
+      seed: () => sent,
+      act: (bloc) async {
+        bloc.add(
+          const AuthPhoneVerified(verificationId: '', smsCode: '000000'),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        bloc.add(const AuthOtpTimerTicked());
+      },
+      expect: () => [
+        const AuthLoading(),
+        isA<AuthError>(),
+        sent,
+        sent.copyWith(secondsLeft: 41),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'code faux par e-mail → même reprise',
+      build: () {
+        when(
+          () => mockRepo.verifyEmailOtp(any(), any()),
+        ).thenThrow(refused(400, 'email-otp-invalid'));
+        return buildBloc();
+      },
+      seed: () => emailSent,
+      act: (bloc) => bloc.add(
+        const AuthEmailOtpVerifyRequested(email: 'a@b.com', code: '000000'),
+      ),
+      expect: () => [const AuthLoading(), isA<AuthError>(), emailSent],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'renvoi refusé (429) → l ancien code reste saisissable',
+      build: () {
+        when(
+          () => mockRepo.sendPhoneOtp(any()),
+        ).thenThrow(refused(429, 'phone-otp-rate-limit'));
+        return buildBloc();
+      },
+      seed: () => sent,
+      act: (bloc) => bloc.add(
+        const AuthSendOtpRequested('+2250700000000', isResend: true),
+      ),
+      expect: () => [const AuthLoading(), isA<AuthError>(), sent],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'renvoi refusé par e-mail → même reprise',
+      build: () {
+        when(
+          () => mockRepo.sendEmailOtp(any()),
+        ).thenThrow(refused(429, 'email-otp-rate-limit'));
+        return buildBloc();
+      },
+      seed: () => emailSent,
+      act: (bloc) =>
+          bloc.add(const AuthEmailOtpSendRequested('a@b.com', isResend: true)),
+      expect: () => [const AuthLoading(), isA<AuthError>(), emailSent],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'nouvelle demande refusée (écran du numéro) → pas de retour à l ancien code',
+      build: () {
+        when(
+          () => mockRepo.sendPhoneOtp(any()),
+        ).thenThrow(refused(503, 'sms-otp-disabled'));
+        return buildBloc();
+      },
+      seed: () => sent,
+      act: (bloc) => bloc.add(const AuthSendOtpRequested('+33612345678')),
+      expect: () => [const AuthLoading(), isA<AuthError>()],
+    );
+  });
+
   // ─── AuthSendOtpRequested — envoi backend (Twilio/Africa's Talking) ──────────
 
   group('AuthSendOtpRequested', () {

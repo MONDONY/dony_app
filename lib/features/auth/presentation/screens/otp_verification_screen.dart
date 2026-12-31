@@ -143,11 +143,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   void _resend() {
     _codeController.clear();
     if (widget.mode == OtpMode.email) {
-      context.read<AuthBloc>().add(AuthEmailOtpSendRequested(widget.contact));
+      context.read<AuthBloc>().add(
+        AuthEmailOtpSendRequested(widget.contact, isResend: true),
+      );
     } else {
       final state = context.read<AuthBloc>().state;
-      final phoneNumber = state is AuthOtpSent ? state.phoneNumber : '';
-      context.read<AuthBloc>().add(AuthSendOtpRequested(phoneNumber));
+      final phoneNumber = state is AuthOtpSent
+          ? state.phoneNumber
+          : widget.contact;
+      context.read<AuthBloc>().add(
+        AuthSendOtpRequested(phoneNumber, isResend: true),
+      );
     }
   }
 

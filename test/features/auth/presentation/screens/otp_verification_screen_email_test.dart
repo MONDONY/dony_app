@@ -242,7 +242,9 @@ void main() {
       await tester.pump();
 
       verify(
-        () => mockBloc.add(const AuthEmailOtpSendRequested('user@example.com')),
+        () => mockBloc.add(
+          const AuthEmailOtpSendRequested('user@example.com', isResend: true),
+        ),
       ).called(1);
     },
   );
