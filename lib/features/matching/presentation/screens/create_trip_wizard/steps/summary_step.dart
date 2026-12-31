@@ -24,6 +24,7 @@ import 'package:dony/features/matching/data/models/trip_leg_draft.dart';
 import 'package:dony/features/matching/presentation/screens/create_trip_wizard/trip_wizard_publisher.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_selection_banner.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/currency_switch_confirm_sheet.dart';
+import 'package:dony/features/matching/presentation/widgets/create_announcement/mobile_money_only_notice.dart';
 import 'package:dony/features/matching/presentation/widgets/create_announcement/trip_legs_section.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_active.dart';
 import 'package:dony/features/payments/bloc/mobile_money_account_bloc.dart';
@@ -626,8 +627,10 @@ class _PaymentCard extends StatelessWidget {
               ),
             ),
             _CardRow(data: data, currency: currency),
-            if (currency.isMobileMoneyEligible)
+            if (currency.isMobileMoneyEligible) ...[
               _MobileMoneyRow(data: data, currency: currency),
+              _MobileMoneyOnlyNotice(data: data, currency: currency),
+            ],
           ],
         ),
       ),
@@ -827,6 +830,43 @@ class _MobileMoneyRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Encart sous les moyens de paiement quand seul le mobile money partirait
+/// avec le trajet ([tripMobileMoneyOnly]).
+class _MobileMoneyOnlyNotice extends StatelessWidget {
+  const _MobileMoneyOnlyNotice({required this.data, required this.currency});
+
+  final TripWizardData data;
+  final SupportedCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final accounts = context.watch<MobileMoneyAccountBloc?>()?.state;
+    final stripe = context.watch<StripeAccountBloc?>()?.state;
+    if (accounts == null) return const SizedBox.shrink();
+    final only = tripMobileMoneyOnly(
+      cash: data.cash,
+      card: data.card,
+      cardStatus: tripCardStatusFor(
+        stripe ?? const StripeAccountInitial(),
+        currency,
+      ),
+      mobileMoney: data.mobileMoney,
+      mobileMoneyUsable: tripMobileMoneyUsable(
+        currency,
+        accountActive: mobileMoneyAccountActiveFrom(accounts),
+        accountCurrencies: mobileMoneyAccountCurrenciesFrom(accounts),
+      ),
+    );
+    if (!only) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: DonySpacing.sm),
+      child: MobileMoneyOnlyNotice(
+        onAcceptCash: context.read<TripWizardCubit>().acceptCashFromNotice,
+      ),
     );
   }
 }

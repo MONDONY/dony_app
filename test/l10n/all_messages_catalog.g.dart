@@ -1033,6 +1033,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.tripPublishCardCurrencyUnavailableNotice(placeholderMarker('currency')),
   'tripPublishMobileMoneyInactiveNotice': (l) =>
       l.tripPublishMobileMoneyInactiveNotice,
+  'tripPublishMobileMoneyOnlyNotice': (l) => l.tripPublishMobileMoneyOnlyNotice,
+  'tripPublishMobileMoneyOnlyAcceptCash': (l) =>
+      l.tripPublishMobileMoneyOnlyAcceptCash,
   'tripPublishMobileMoneyCurrencyNotice': (l) =>
       l.tripPublishMobileMoneyCurrencyNotice(
         placeholderMarker('accountCurrency'),
@@ -3764,6 +3767,9 @@ final allMessages = <String, String Function(AppLocalizations)>{
       l.chatOpenGpProParticipantProfileSemantics(placeholderMarker('name')),
   'chatOpenParticipantProfileSemantics': (l) =>
       l.chatOpenParticipantProfileSemantics(placeholderMarker('name')),
+  'presenceOnline': (l) => l.presenceOnline,
+  'presenceMinutesAgo': (l) => l.presenceMinutesAgo(intPlaceholderValue),
+  'presenceHoursAgo': (l) => l.presenceHoursAgo(intPlaceholderValue),
   'chatLocationMessageLabel': (l) => l.chatLocationMessageLabel,
   'chatSendingDisabled': (l) => l.chatSendingDisabled,
   'chatMessageHint': (l) => l.chatMessageHint,
@@ -9534,6 +9540,8 @@ final allMessages = <String, String Function(AppLocalizations)>{
   'bidWizardPayQuestion': (l) => l.bidWizardPayQuestion,
   'bidWizardCardShort': (l) => l.bidWizardCardShort,
   'bidWizardCardLong': (l) => l.bidWizardCardLong,
+  'bidWizardMobileMoneyAccountTitle': (l) => l.bidWizardMobileMoneyAccountTitle,
+  'bidWizardMobileMoneyAccountBody': (l) => l.bidWizardMobileMoneyAccountBody,
   'bidWizardMobileMoneyShort': (l) => l.bidWizardMobileMoneyShort,
   'bidWizardMobileMoneyLong': (l) => l.bidWizardMobileMoneyLong,
   'bidWizardCashShort': (l) => l.bidWizardCashShort,

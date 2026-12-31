@@ -887,6 +887,21 @@ void main() {
       await b.close();
     });
 
+    test('espèces acceptées depuis l\'encart mobile money seul : '
+        'analytics', () async {
+      final backend = MockAnalyticsBackend();
+      final analytics = makeEnabledAnalytics(backend);
+      await analytics.onConfigured();
+      final b = _makeBloc(analytics: analytics);
+      b.add(const AnnouncementCashAcceptedFromNotice());
+      await Future<void>.delayed(Duration.zero);
+      verify(
+        () =>
+            backend.capture(AnalyticsEvents.tripCashAcceptedFromNotice, any()),
+      ).called(1);
+      await b.close();
+    });
+
     test('publication arrêtée sans moyen de paiement : analytics', () async {
       final backend = MockAnalyticsBackend();
       final analytics = makeEnabledAnalytics(backend);

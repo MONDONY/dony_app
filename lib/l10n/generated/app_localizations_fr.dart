@@ -2969,6 +2969,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le mobile money n\'est pas activé : vous ne pouvez pas encore l\'accepter sur ce trajet.';
 
   @override
+  String get tripPublishMobileMoneyOnlyNotice =>
+      'Avec le mobile money seul, un expéditeur installé en Europe ne peut vous payer que si un proche a un compte africain. Acceptez aussi les espèces pour ne pas perdre sa demande.';
+
+  @override
+  String get tripPublishMobileMoneyOnlyAcceptCash =>
+      'Accepter aussi les espèces';
+
+  @override
   String tripPublishMobileMoneyCurrencyNotice(
     String accountCurrency,
     String tripCurrency,
@@ -27937,6 +27945,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bidWizardCardLong =>
       'Bloqué par Yadony, versé au voyageur à la livraison. Remboursé si le colis n\'arrive pas.';
+
+  @override
+  String get bidWizardMobileMoneyAccountTitle =>
+      'Compte mobile money africain nécessaire';
+
+  @override
+  String get bidWizardMobileMoneyAccountBody =>
+      'Ce paiement se fait en francs CFA. Vous n\'avez pas de compte ? Un proche peut payer avec le sien.';
 
   @override
   String get bidWizardMobileMoneyShort => 'Après l\'accord du voyageur';

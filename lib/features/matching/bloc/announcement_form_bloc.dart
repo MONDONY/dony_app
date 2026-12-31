@@ -41,6 +41,11 @@ class AnnouncementFormBloc
     on<AnnouncementItemPricesToggled>(_onItemPricesToggled);
     on<AnnouncementPricePerKgClearedRequested>(_onPricePerKgCleared);
     on<AnnouncementPublishBlockedPaymentRequested>(_onPublishBlockedPayment);
+    on<AnnouncementCashAcceptedFromNotice>(
+      (_, _) => unawaited(
+        _analytics.logEvent(AnalyticsEvents.tripCashAcceptedFromNotice),
+      ),
+    );
   }
 
   void _onDepartureCityChanged(

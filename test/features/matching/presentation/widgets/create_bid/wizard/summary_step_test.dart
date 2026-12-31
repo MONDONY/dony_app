@@ -266,6 +266,41 @@ void main() {
     expect(find.text('Envoyer ma demande'), findsOneWidget);
   });
 
+  group('mobile money : compte africain nécessaire', () {
+    const notice = Key('summary-mobile-money-account-notice');
+
+    testWidgets('trajet en mobile money seul : avertissement affiché '
+        'd\'office, avant l\'envoi', (tester) async {
+      method.value = BidPaymentMethod.mobileMoney;
+      await pump(tester, screen(methods: [BidPaymentMethod.mobileMoney]));
+
+      expect(find.byKey(notice), findsOneWidget);
+      expect(
+        find.textContaining('Compte mobile money africain nécessaire'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Un proche peut payer avec le sien.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('suit le moyen choisi : absent par carte et en espèces', (
+      tester,
+    ) async {
+      await pump(tester, screen());
+      expect(find.byKey(notice), findsNothing);
+
+      await tester.tap(card(BidPaymentMethod.mobileMoney));
+      await tester.pumpAndSettle();
+      expect(find.byKey(notice), findsOneWidget);
+
+      await tester.tap(card(BidPaymentMethod.cash));
+      await tester.pumpAndSettle();
+      expect(find.byKey(notice), findsNothing);
+    });
+  });
+
   testWidgets('trajet espèces seules → une seule carte, déjà choisie', (
     tester,
   ) async {
@@ -761,4 +796,26 @@ void main() {
     expect(find.byKey(const Key('summary-notice-individual')), findsNothing);
     expect(find.byType(CashEscrowWarning), findsNothing);
   });
+
+  // En dernier : les vraies polices, une fois chargées, changent les mesures
+  // des tests qui suivent.
+  for (final (locale, title) in [
+    (AppL10n.fr, 'Compte mobile money africain nécessaire'),
+    (AppL10n.en, 'African mobile money account required'),
+  ]) {
+    testWidgets('360 dp, texte à 200 %, ${locale.languageCode} : avertissement '
+        'mobile money lisible '
+        'sans débordement', (tester) async {
+      if (locale == AppL10n.en) enableEnglish();
+      await loadAppFonts();
+      method.value = BidPaymentMethod.mobileMoney;
+      await pump(
+        tester,
+        screen(locale: locale, textScale: 2),
+        size: const Size(360, 3200),
+      );
+      expect(find.textContaining(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

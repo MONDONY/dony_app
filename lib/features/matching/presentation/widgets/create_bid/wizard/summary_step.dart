@@ -238,6 +238,10 @@ class _SummaryStepState extends State<SummaryStep> {
                     onTap: () => widget.method.value = m,
                   ),
                 ],
+                if (selected == BidPaymentMethod.mobileMoney) ...[
+                  const SizedBox(height: DonySpacing.sm),
+                  const MobileMoneyAccountNotice(),
+                ],
               ],
             );
           },
@@ -1045,6 +1049,49 @@ class CashEscrowWarning extends StatelessWidget {
           child: Text(
             context.l10n.bidCreateCashEscrowWarning,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Mobile money choisi : dit, avant l'envoi de la demande, qu'il faut un compte
+/// en francs CFA, et qu'un proche peut payer. Sans lui, un expéditeur installé
+/// en Europe ne l'apprenait qu'au moment de payer.
+class MobileMoneyAccountNotice extends StatelessWidget {
+  const MobileMoneyAccountNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Row(
+      key: const Key('summary-mobile-money-account-notice'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: DonyIcon('triangle-alert', size: 16, color: cs.warning),
+        ),
+        const SizedBox(width: DonySpacing.sm),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${l.bidWizardMobileMoneyAccountTitle}\n',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: l.bidWizardMobileMoneyAccountBody),
+              ],
+            ),
+            style: tt.bodySmall?.copyWith(
+              fontSize: 13,
+              height: 1.4,
+              color: cs.onSurface,
+            ),
           ),
         ),
       ],

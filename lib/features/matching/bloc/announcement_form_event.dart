@@ -190,6 +190,12 @@ class AnnouncementPricePerKgClearedRequested extends AnnouncementFormEvent {
 
 /// Publication arrêtée faute de moyen de paiement coché. [action] :
 /// `publish` (création), `save` (modification) ou `draft` (brouillon serveur).
+/// « Accepter aussi les espèces » touché dans l'encart du trajet en mobile
+/// money seul. Mesure seulement : la bascule vit dans l'écran.
+class AnnouncementCashAcceptedFromNotice extends AnnouncementFormEvent {
+  const AnnouncementCashAcceptedFromNotice();
+}
+
 class AnnouncementPublishBlockedPaymentRequested extends AnnouncementFormEvent {
   final String action;
   const AnnouncementPublishBlockedPaymentRequested(this.action);

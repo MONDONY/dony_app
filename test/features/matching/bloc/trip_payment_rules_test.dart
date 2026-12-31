@@ -94,4 +94,37 @@ void main() {
       );
     });
   });
+
+  group('tripMobileMoneyOnly', () {
+    bool only({
+      bool cash = false,
+      bool card = false,
+      TripCardStatus cardStatus = TripCardStatus.currencyUnavailable,
+      bool mobileMoney = true,
+      bool usable = true,
+    }) => tripMobileMoneyOnly(
+      cash: cash,
+      card: card,
+      cardStatus: cardStatus,
+      mobileMoney: mobileMoney,
+      mobileMoneyUsable: usable,
+    );
+
+    test('vrai quand seul le mobile money partirait avec le trajet', () {
+      expect(only(), isTrue);
+      // Carte cochée mais impossible dans cette devise : elle ne part pas.
+      expect(only(card: true), isTrue);
+    });
+
+    test('faux avec les espèces, une carte active ou en vérification', () {
+      expect(only(cash: true), isFalse);
+      expect(only(card: true, cardStatus: TripCardStatus.active), isFalse);
+      expect(only(card: true, cardStatus: TripCardStatus.checking), isFalse);
+    });
+
+    test('faux sans mobile money, ou quand il n\'est pas utilisable', () {
+      expect(only(mobileMoney: false), isFalse);
+      expect(only(usable: false), isFalse);
+    });
+  });
 }
