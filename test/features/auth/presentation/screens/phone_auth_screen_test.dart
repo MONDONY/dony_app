@@ -96,9 +96,14 @@ void main() {
       expect(find.textContaining('code à 6 chiffres'), findsOneWidget);
     });
 
-    testWidgets('affiche le bouton Recevoir le code SMS', (tester) async {
+    testWidgets('annonce un code par SMS ou WhatsApp', (tester) async {
       await _pump(tester, mockAuthBloc);
-      expect(find.text('Recevoir le code SMS'), findsOneWidget);
+      expect(find.textContaining('par SMS ou WhatsApp'), findsOneWidget);
+    });
+
+    testWidgets('affiche le bouton Recevoir le code', (tester) async {
+      await _pump(tester, mockAuthBloc);
+      expect(find.text('Recevoir le code'), findsOneWidget);
     });
 
     testWidgets('affiche le champ téléphone avec hint', (tester) async {
@@ -176,7 +181,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField), '612345678');
       await tester.pump();
       // Taper sur le bouton "Recevoir le code"
-      await tester.tap(find.text('Recevoir le code SMS'));
+      await tester.tap(find.text('Recevoir le code'));
       await tester.pump();
       verify(
         () => mockAuthBloc.add(const AuthSendOtpRequested('+33612345678')),
@@ -188,7 +193,7 @@ void main() {
       (tester) async {
         await _pump(tester, mockAuthBloc);
         // Ne rien saisir — taper directement sur le bouton
-        await tester.tap(find.text('Recevoir le code SMS'));
+        await tester.tap(find.text('Recevoir le code'));
         await tester.pump();
         expect(find.text('Entrez votre numéro'), findsOneWidget);
       },
@@ -200,7 +205,7 @@ void main() {
       await _pump(tester, mockAuthBloc);
       await tester.enterText(find.byType(TextFormField), '123');
       await tester.pump();
-      await tester.tap(find.text('Recevoir le code SMS'));
+      await tester.tap(find.text('Recevoir le code'));
       await tester.pump();
       expect(find.text('Numéro trop court'), findsOneWidget);
     });
@@ -212,7 +217,7 @@ void main() {
         // Numéro commençant par 0 → doit envoyer +33612345678
         await tester.enterText(find.byType(TextFormField), '0612345678');
         await tester.pump();
-        await tester.tap(find.text('Recevoir le code SMS'));
+        await tester.tap(find.text('Recevoir le code'));
         await tester.pump();
         verify(
           () => mockAuthBloc.add(const AuthSendOtpRequested('+33612345678')),
@@ -292,7 +297,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), '0712345678');
         await tester.pump();
-        await tester.tap(find.text('Recevoir le code SMS'));
+        await tester.tap(find.text('Recevoir le code'));
         await tester.pump();
         verify(
           () => mockAuthBloc.add(const AuthSendOtpRequested('+2250712345678')),
@@ -373,7 +378,7 @@ void main() {
     useEnglish();
     await _pump(tester, mockAuthBloc);
 
-    expect(find.text('Get SMS code'), findsOneWidget);
+    expect(find.text('Get the code'), findsOneWidget);
     expect(find.text('Your number'), findsOneWidget);
     expect(find.text('Continue with an email address'), findsOneWidget);
   });
@@ -400,7 +405,7 @@ void main() {
       final banner = find.byKey(const Key('sms-otp-disabled-banner'));
       expect(banner, findsOneWidget);
       expect(
-        find.descendant(of: banner, matching: find.text('SMS indisponible')),
+        find.descendant(of: banner, matching: find.text('Code indisponible')),
         findsOneWidget,
       );
       // Une seule occurrence : le bandeau, pas de snackbar en double.
@@ -435,6 +440,21 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('numéro sans WhatsApp : même bandeau, avec les autres moyens', (
+      tester,
+    ) async {
+      when(() => mockAuthBloc.state).thenReturn(
+        const AuthError(
+          ValidationException('x', code: 'phone-not-on-whatsapp'),
+        ),
+      );
+      await _pump(tester, mockAuthBloc);
+
+      expect(find.byKey(const Key('sms-otp-disabled-banner')), findsOneWidget);
+      expect(find.text('Pas de WhatsApp sur ce numéro'), findsOneWidget);
+      expect(find.text('Voir les options'), findsOneWidget);
     });
 
     testWidgets('depuis le profil : bandeau sans lien (déjà connecté)', (

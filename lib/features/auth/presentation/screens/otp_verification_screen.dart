@@ -8,10 +8,13 @@ import 'package:dony/core/services/analytics_service.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/auth/presentation/post_signup_route.dart';
 import 'package:dony/features/auth/presentation/widgets/auth_flow_chrome.dart';
+import 'package:dony/features/auth/presentation/widgets/no_whatsapp_button.dart';
 import 'package:dony/features/auth/presentation/widgets/otp_code_field.dart';
+import 'package:dony/features/auth/presentation/widgets/paste_code_button.dart';
 import 'package:dony/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,6 +48,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   /// moitié sous la zone du bouton).
   final _codeFieldKey = GlobalKey();
   int _attemptCount = 0;
+
+  /// Dernier canal annoncé par le serveur. Gardé pendant une vérification ou
+  /// après un code faux, quand l'état n'est plus [AuthOtpSent] : sans lui,
+  /// l'écran repasserait aux textes du SMS.
+  PhoneCodeChannel _channel = PhoneCodeChannel.sms;
 
   @override
   void initState() {
@@ -135,11 +143,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   void _resend() {
     _codeController.clear();
     if (widget.mode == OtpMode.email) {
-      context.read<AuthBloc>().add(AuthEmailOtpSendRequested(widget.contact));
+      context.read<AuthBloc>().add(
+        AuthEmailOtpSendRequested(widget.contact, isResend: true),
+      );
     } else {
       final state = context.read<AuthBloc>().state;
-      final phoneNumber = state is AuthOtpSent ? state.phoneNumber : '';
-      context.read<AuthBloc>().add(AuthSendOtpRequested(phoneNumber));
+      final phoneNumber = state is AuthOtpSent
+          ? state.phoneNumber
+          : widget.contact;
+      context.read<AuthBloc>().add(
+        AuthSendOtpRequested(phoneNumber, isResend: true),
+      );
     }
   }
 
@@ -224,7 +238,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
               : (state is AuthEmailOtpSent ? state.secondsLeft : 60);
           final contact = widget.mode == OtpMode.email
               ? widget.contact
-              : (state is AuthOtpSent ? state.phoneNumber : '');
+              : (state is AuthOtpSent ? state.phoneNumber : widget.contact);
+          if (state is AuthOtpSent) _channel = state.channel;
+          final viaWhatsApp =
+              widget.mode == OtpMode.phone &&
+              _channel == PhoneCodeChannel.whatsapp;
           final cs = Theme.of(context).colorScheme;
           final tt = Theme.of(context).textTheme;
           final h = DonyLayout.hPadding(context);
@@ -246,6 +264,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                         total: 3,
                         label: widget.mode == OtpMode.email
                             ? context.l10n.authOtpStepEmail
+                            : viaWhatsApp
+                            ? context.l10n.authOtpStepWhatsApp
                             : context.l10n.authOtpStepSms,
                       ),
                     ),
@@ -276,6 +296,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                                     : context.l10n.authOtpPhoneTitle,
                                 body: widget.mode == OtpMode.email
                                     ? context.l10n.authOtpCodeSentTo(contact)
+                                    : viaWhatsApp
+                                    ? context.l10n.authOtpCodeSentToWhatsApp(
+                                        contact,
+                                      )
                                     : context.l10n.authOtpCodeSentToPhone(
                                         contact,
                                       ),
@@ -283,19 +307,38 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                               ),
                               const SizedBox(height: DonySpacing.lg),
 
-                              // OTP 6-digit input
+                              // OTP 6-digit input. Pour WhatsApp, « Coller »
+                              // et « Je n'ai pas WhatsApp » font partie du
+                              // bloc ramené au-dessus du clavier.
                               Center(
                                 key: _codeFieldKey,
-                                child: OtpCodeField(
-                                  controller: _codeController,
-                                  onCompleted: _onCodeCompleted,
-                                  readSms: widget.mode == OtpMode.phone,
-                                  boxWidth:
-                                      ((DonyLayout.screenWidth(context) -
-                                                  h * 2 -
-                                                  DonySpacing.sm * 5) /
-                                              6)
-                                          .clamp(36.0, 56.0),
+                                child: Column(
+                                  children: [
+                                    OtpCodeField(
+                                      controller: _codeController,
+                                      onCompleted: _onCodeCompleted,
+                                      readSms:
+                                          widget.mode == OtpMode.phone &&
+                                          !viaWhatsApp,
+                                      boxWidth:
+                                          ((DonyLayout.screenWidth(context) -
+                                                      h * 2 -
+                                                      DonySpacing.sm * 5) /
+                                                  6)
+                                              .clamp(36.0, 56.0),
+                                    ),
+                                    if (viaWhatsApp) ...[
+                                      const SizedBox(height: DonySpacing.sm),
+                                      PasteCodeButton(
+                                        controller: _codeController,
+                                      ),
+                                      if (!widget.fromProfile)
+                                        NoWhatsAppButton(
+                                          onPressed: () =>
+                                              context.go('/auth/method'),
+                                        ),
+                                    ],
+                                  ],
                                 ),
                               ),
 

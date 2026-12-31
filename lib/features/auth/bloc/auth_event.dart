@@ -11,10 +11,14 @@ abstract class AuthEvent extends Equatable {
 class AuthSendOtpRequested extends AuthEvent {
   final String phoneNumber;
 
-  const AuthSendOtpRequested(this.phoneNumber);
+  /// Vrai depuis l'écran du code (« Renvoyer le code ») : si l'envoi échoue, le
+  /// code précédent reste saisissable.
+  final bool isResend;
+
+  const AuthSendOtpRequested(this.phoneNumber, {this.isResend = false});
 
   @override
-  List<Object?> get props => [phoneNumber];
+  List<Object?> get props => [phoneNumber, isResend];
 }
 
 class AuthPhoneVerified extends AuthEvent {
@@ -119,9 +123,12 @@ class AuthAppleSignInRequested extends AuthEvent {
 
 class AuthEmailOtpSendRequested extends AuthEvent {
   final String email;
-  const AuthEmailOtpSendRequested(this.email);
+
+  /// Voir [AuthSendOtpRequested.isResend].
+  final bool isResend;
+  const AuthEmailOtpSendRequested(this.email, {this.isResend = false});
   @override
-  List<Object?> get props => [email];
+  List<Object?> get props => [email, isResend];
 }
 
 class AuthEmailOtpVerifyRequested extends AuthEvent {

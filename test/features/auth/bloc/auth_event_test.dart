@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AuthSendOtpRequested', () {
-    test('props contains phoneNumber', () {
+    test('props contains phoneNumber and isResend', () {
       final e = AuthSendOtpRequested('+33612345678');
-      expect(e.props, ['+33612345678']);
+      expect(e.props, ['+33612345678', false]);
     });
 
     test('equality', () {

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:dony/core/network/api_client.dart';
 import 'package:dony/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -237,25 +238,45 @@ void main() {
   });
 
   group('sendPhoneOtp', () {
-    test('calls POST /auth/sms-otp/send and completes', () async {
-      when(
-        () =>
-            mockDio.post<void>('/auth/sms-otp/send', data: any(named: 'data')),
-      ).thenAnswer(
-        (_) async => Response(
-          statusCode: 204,
-          requestOptions: RequestOptions(path: '/auth/sms-otp/send'),
-        ),
-      );
+    for (final (name, body, expected) in <(String, Object?, PhoneCodeChannel)>[
+      (
+        'WHATSAPP',
+        {'expiresAt': '2026-12-31T10:00:00Z', 'channel': 'WHATSAPP'},
+        PhoneCodeChannel.whatsapp,
+      ),
+      ('SMS', {'channel': 'SMS'}, PhoneCodeChannel.sms),
+      (
+        'canal absent (serveur d avant WhatsApp)',
+        {'expiresAt': '2026-12-31T10:00:00Z'},
+        PhoneCodeChannel.sms,
+      ),
+      ('canal inconnu', {'channel': 'TELEGRAM'}, PhoneCodeChannel.sms),
+      ('corps vide', null, PhoneCodeChannel.sms),
+      ('corps illisible', 'ok', PhoneCodeChannel.sms),
+    ]) {
+      test('POST /auth/sms-otp/send : $name', () async {
+        when(
+          () => mockDio.post<Object?>(
+            '/auth/sms-otp/send',
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            data: body,
+            statusCode: 200,
+            requestOptions: RequestOptions(path: '/auth/sms-otp/send'),
+          ),
+        );
 
-      await expectLater(datasource.sendPhoneOtp('+221701234567'), completes);
-      verify(
-        () => mockDio.post<void>(
-          '/auth/sms-otp/send',
-          data: {'phoneNumber': '+221701234567'},
-        ),
-      ).called(1);
-    });
+        expect(await datasource.sendPhoneOtp('+221701234567'), expected);
+        verify(
+          () => mockDio.post<Object?>(
+            '/auth/sms-otp/send',
+            data: {'phoneNumber': '+221701234567'},
+          ),
+        ).called(1);
+      });
+    }
   });
 
   group('verifyPhoneOtp', () {

@@ -25,11 +25,17 @@ import 'package:go_router/go_router.dart';
 /// depuis l'admin parce que les SMS n'arrivent pas dans ce pays).
 const smsOtpDisabledCode = 'sms-otp-disabled';
 
-/// Vrai quand [state] est le refus d'envoi du code SMS : l'écran l'affiche
-/// alors en bandeau persistant, avec un accès aux autres moyens de connexion,
-/// plutôt qu'en snackbar éphémère.
+/// Code ProblemDetail du 422 : le numéro n'a pas WhatsApp, alors que son pays
+/// reçoit les codes par là. Aucun SMS de secours : il faut un autre moyen.
+const phoneNotOnWhatsAppCode = 'phone-not-on-whatsapp';
+
+/// Vrai quand [state] est le refus d'envoi du code (SMS ou WhatsApp) : l'écran
+/// l'affiche alors en bandeau persistant, avec un accès aux autres moyens de
+/// connexion, plutôt qu'en snackbar éphémère.
 bool isSmsOtpDisabled(AuthState state) =>
-    state is AuthError && state.error.code == smsOtpDisabledCode;
+    state is AuthError &&
+    (state.error.code == smsOtpDisabledCode ||
+        state.error.code == phoneNotOnWhatsAppCode);
 
 class PhoneAuthScreen extends StatefulWidget {
   const PhoneAuthScreen({super.key, this.fromProfile = false});
@@ -100,6 +106,9 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
             return true;
           },
           listener: (context, state) {
+            // Sous l'écran du code, celui-ci reste monté : un renvoi ou une
+            // reprise après un code faux ouvrirait un deuxième écran du code.
+            if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
             if (state is AuthOtpSent) {
               context.push(
                 '/auth/otp',
@@ -333,7 +342,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               DonyButton(
-                                label: context.l10n.authPhoneGetSmsCode,
+                                label: context.l10n.authPhoneGetCode,
                                 onPressed: isLoading ? null : _submit,
                                 isLoading: isLoading,
                               ),

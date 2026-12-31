@@ -1,4 +1,5 @@
 import 'package:dony/core/error/app_exception.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -28,20 +29,30 @@ class AuthOtpSent extends AuthState {
   final String phoneNumber;
   final int secondsLeft;
 
+  /// Où l'utilisateur doit chercher son code.
+  final PhoneCodeChannel channel;
+
   const AuthOtpSent({
     required this.verificationId,
     required this.phoneNumber,
     this.secondsLeft = 60,
+    this.channel = PhoneCodeChannel.sms,
   });
 
   AuthOtpSent copyWith({int? secondsLeft}) => AuthOtpSent(
     verificationId: verificationId,
     phoneNumber: phoneNumber,
     secondsLeft: secondsLeft ?? this.secondsLeft,
+    channel: channel,
   );
 
   @override
-  List<Object?> get props => [verificationId, phoneNumber, secondsLeft];
+  List<Object?> get props => [
+    verificationId,
+    phoneNumber,
+    secondsLeft,
+    channel,
+  ];
 }
 
 class AuthOtpVerified extends AuthState {

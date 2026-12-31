@@ -195,23 +195,49 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  /// Erreur pendant la saisie d'un code : après elle, [codeState] (l'état
+  /// « code envoyé » d'avant l'action) revient. Sans lui, l'écran perdait le
+  /// numéro et le compte à rebours : impossible de réessayer ou de renvoyer
+  /// après une simple faute de frappe.
+  void _emitCodeError(
+    AppException error,
+    AuthState codeState,
+    Emitter<AuthState> emit,
+  ) {
+    emit(AuthError(error));
+    if (codeState is AuthOtpSent || codeState is AuthEmailOtpSent) {
+      emit(codeState);
+    }
+  }
+
   // ─── Envoi OTP ───────────────────────────────────────────────────────────
 
   Future<void> _onSendOtpRequested(
     AuthSendOtpRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final codeState = state;
     emit(const AuthLoading());
     _pendingPhoneNumber = event.phoneNumber;
     try {
-      await _authRepository.sendPhoneOtp(event.phoneNumber);
-      emit(AuthOtpSent(verificationId: '', phoneNumber: event.phoneNumber));
+      final channel = await _authRepository.sendPhoneOtp(event.phoneNumber);
+      emit(
+        AuthOtpSent(
+          verificationId: '',
+          phoneNumber: event.phoneNumber,
+          channel: channel,
+        ),
+      );
       _otpTimer?.cancel();
       _otpTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!isClosed) add(const AuthOtpTimerTicked());
       });
     } catch (e) {
-      emit(AuthError(_friendlyError(e)));
+      if (event.isResend) {
+        _emitCodeError(_friendlyError(e), codeState, emit);
+      } else {
+        emit(AuthError(_friendlyError(e)));
+      }
     }
   }
 
@@ -227,6 +253,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthPhoneVerified event,
     Emitter<AuthState> emit,
   ) async {
+    final codeState = state;
     emit(const AuthLoading());
     try {
       // 1. Vérification backend du code + échange contre un ID token Firebase
@@ -260,16 +287,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // Nouveau numéro → flux de création de compte
           emit(AuthOtpVerified(phoneNumber: _pendingPhoneNumber ?? ''));
         } else {
-          emit(AuthError(unwrapDioError(e)));
+          _emitCodeError(unwrapDioError(e), codeState, emit);
         }
       } catch (_) {
         // En cas d'erreur inattendue → traiter comme nouveau compte
         emit(AuthOtpVerified(phoneNumber: _pendingPhoneNumber ?? ''));
       }
     } on DioException catch (e) {
-      emit(AuthError(unwrapDioError(e)));
+      _emitCodeError(unwrapDioError(e), codeState, emit);
     } catch (e) {
-      emit(AuthError(_friendlyError(e)));
+      _emitCodeError(_friendlyError(e), codeState, emit);
     }
   }
 
@@ -448,6 +475,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthEmailOtpSendRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final codeState = state;
     emit(const AuthLoading());
     try {
       await _authRepository.sendEmailOtp(event.email);
@@ -457,7 +485,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         if (!isClosed) add(const AuthOtpTimerTicked());
       });
     } catch (e) {
-      emit(AuthError(_friendlyError(e)));
+      if (event.isResend) {
+        _emitCodeError(_friendlyError(e), codeState, emit);
+      } else {
+        emit(AuthError(_friendlyError(e)));
+      }
     }
   }
 
@@ -467,6 +499,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthEmailOtpVerifyRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final codeState = state;
     emit(const AuthLoading());
     try {
       final customToken = await _authRepository.verifyEmailOtp(
@@ -492,10 +525,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (e.response?.statusCode == 404) {
         emit(AuthEmailOtpVerified(event.email));
       } else {
-        emit(AuthError(unwrapDioError(e)));
+        _emitCodeError(unwrapDioError(e), codeState, emit);
       }
     } catch (e) {
-      emit(AuthError(_friendlyError(e)));
+      _emitCodeError(_friendlyError(e), codeState, emit);
     }
   }
 

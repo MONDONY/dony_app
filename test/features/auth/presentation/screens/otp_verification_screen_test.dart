@@ -340,7 +340,9 @@ void main() {
       await tester.pump();
 
       verify(
-        () => mockBloc.add(const AuthSendOtpRequested('+33600000000')),
+        () => mockBloc.add(
+          const AuthSendOtpRequested('+33600000000', isResend: true),
+        ),
       ).called(1);
     },
   );

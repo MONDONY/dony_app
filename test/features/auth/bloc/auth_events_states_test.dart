@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AuthEmailOtpSendRequested', () {
-    test('props contient email', () {
+    test('props contient email et isResend', () {
       const e = AuthEmailOtpSendRequested('a@b.com');
-      expect(e.props, ['a@b.com']);
+      expect(e.props, ['a@b.com', false]);
     });
   });
 

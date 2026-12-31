@@ -8,6 +8,7 @@ import 'package:dony/core/error/app_exception.dart';
 import 'package:dony/features/auth/bloc/auth_bloc.dart';
 import 'package:dony/features/auth/bloc/auth_event.dart';
 import 'package:dony/features/auth/bloc/auth_state.dart';
+import 'package:dony/features/auth/data/models/phone_code_channel.dart';
 import 'package:dony/features/auth/data/models/user_model.dart';
 import 'package:dony/features/profile/presentation/widgets/add_contact_sheets.dart';
 import 'package:dony/l10n/l10n.dart';
@@ -154,6 +155,103 @@ void main() {
     await tester.pump();
     return results;
   }
+
+  group('code parti par WhatsApp', () {
+    const sent = AuthOtpSent(
+      verificationId: '',
+      phoneNumber: '+33612345678',
+      channel: PhoneCodeChannel.whatsapp,
+    );
+
+    testWidgets('le dit, et propose de coller le code ou de s en passer', (
+      tester,
+    ) async {
+      await open(tester);
+      states.add(sent);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('sur WhatsApp'), findsOneWidget);
+      expect(find.text('Coller le code'), findsOneWidget);
+      expect(find.text("Je n'ai pas WhatsApp"), findsOneWidget);
+      expect(find.text('Enregistrer sans vérifier'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('« Je n ai pas WhatsApp » → numéro enregistré sans vérifier', (
+      tester,
+    ) async {
+      final results = await open(tester);
+      states.add(sent);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Je n'ai pas WhatsApp"));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pas de WhatsApp ?'), findsOneWidget);
+      expect(find.text('Pas de SMS dans ce pays'), findsNothing);
+      // Le compte à rebours réémet l'état chaque seconde : l'offre reste.
+      states.add(sent.copyWith(secondsLeft: 59));
+      await tester.pump();
+      await tester.tap(find.text('Enregistrer sans vérifier'));
+      await tester.pump();
+      expect(
+        verify(() => bloc.add(captureAny())).captured.last,
+        const AuthPhoneDeclared('+33612345678'),
+      );
+
+      states.add(const AuthProfileUpdated(_declared));
+      await tester.pumpAndSettle();
+      expect(results, [true]);
+    });
+
+    testWidgets('serveur sans la route declare : erreur, et plus de lien', (
+      tester,
+    ) async {
+      await open(tester);
+      states.add(sent);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Je n'ai pas WhatsApp"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enregistrer sans vérifier'));
+      await tester.pump();
+
+      states.add(const AuthError(NotFoundException()));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Enregistrer sans vérifier'), findsNothing);
+      expect(find.text("Je n'ai pas WhatsApp"), findsNothing);
+      await _letSnackbarGo(tester);
+    });
+
+    testWidgets('numéro refusé car sans WhatsApp : l offre s affiche', (
+      tester,
+    ) async {
+      await open(tester);
+      states.add(
+        const AuthError(
+          ValidationException('x', code: 'phone-not-on-whatsapp'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Pas de WhatsApp ?'), findsOneWidget);
+      expect(find.text('Enregistrer sans vérifier'), findsOneWidget);
+    });
+
+    testWidgets('code parti par SMS : ni collage, ni lien WhatsApp', (
+      tester,
+    ) async {
+      await open(tester);
+      states.add(
+        const AuthOtpSent(verificationId: '', phoneNumber: '+33612345678'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Coller le code'), findsNothing);
+      expect(find.text("Je n'ai pas WhatsApp"), findsNothing);
+    });
+  });
 
   group('pays sans SMS (country-blocked)', () {
     testWidgets(

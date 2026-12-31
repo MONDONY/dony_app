@@ -100,8 +100,16 @@
   "@contactEmailChangeSupportSubject": {"description": "Sujet prérempli du ticket support ouvert depuis l'écran Email quand une adresse est déjà associée au compte."},
   "contactEmailChangeSupportMessage": "Bonjour, je souhaite remplacer l'adresse e-mail de mon compte ({email}) par une nouvelle adresse.",
   "@contactEmailChangeSupportMessage": {"description": "Message d'amorce prérempli, modifiable, du ticket support ouvert depuis l'écran Email d'un compte qui a déjà une adresse.", "placeholders": {"email": {"type": "String", "example": "awa@exemple.com"}}},
-  "errorSmsOtpDisabledTitle": "SMS indisponible",
+  "errorSmsOtpDisabledTitle": "Code indisponible",
   "errorSmsOtpDisabledMessage": "La connexion par SMS n'est pas disponible pour ce numéro. Connectez-vous avec votre adresse e-mail, Google ou Apple.",
+  "errorPhoneNotOnWhatsAppTitle": "Pas de WhatsApp sur ce numéro",
+  "@errorPhoneNotOnWhatsAppTitle": {
+    "description": "Titre de l'erreur 422 phone-not-on-whatsapp (error_catalog.dart)."
+  },
+  "errorPhoneNotOnWhatsAppMessage": "Dans ce pays, le code arrive par WhatsApp. Choisissez un autre moyen de connexion.",
+  "@errorPhoneNotOnWhatsAppMessage": {
+    "description": "Message de l'erreur 422 phone-not-on-whatsapp (error_catalog.dart)."
+  },
   "errorInvalidPhoneNumberTitle": "Numéro injoignable",
   "errorInvalidPhoneNumberMessage": "Ce numéro ne peut pas recevoir de SMS. Vérifiez l'indicatif et le nombre de chiffres, puis réessayez.",
   "errorAnnouncementNotFoundTitle": "Trajet introuvable",
@@ -496,12 +504,12 @@
   "authPhoneDialCodeTitle": "Indicatif pays",
   "authPhoneStepLabel": "Téléphone",
   "authPhoneTitle": "Votre numéro",
-  "authPhoneBody": "On vous envoie un code à 6 chiffres par SMS pour vérifier que c’est bien vous.",
+  "authPhoneBody": "On vous envoie un code à 6 chiffres par SMS ou WhatsApp pour vérifier que c’est bien vous.",
   "authPhoneFootnote": "Votre numéro sert uniquement à sécuriser votre compte et vos échanges Yadony.",
   "authPhoneNumberLabel": "Numéro de téléphone",
   "authPhoneEnterNumber": "Entrez votre numéro",
   "authPhoneNumberTooShort": "Numéro trop court",
-  "authPhoneGetSmsCode": "Recevoir le code SMS",
+  "authPhoneGetCode": "Recevoir le code",
   "authPhoneContinueWithEmail": "Continuer avec une adresse email",
   "authPhoneSmsBlockedOtherMethod": "Voir les options",
   "authOtpEnterSixDigits": "Entrez le code à 6 chiffres",
@@ -510,6 +518,10 @@
   "authOtpPhoneAdded": "Numéro ajouté avec succès !",
   "authOtpStepEmail": "Code email",
   "authOtpStepSms": "Code SMS",
+  "authOtpStepWhatsApp": "Code WhatsApp",
+  "@authOtpStepWhatsApp": {
+    "description": "Étape 2 de la connexion quand le code est parti par WhatsApp (otp_verification_screen.dart)."
+  },
   "authOtpEmailTitle": "Code reçu ?",
   "authOtpPhoneTitle": "Entrez le code",
   "authOtpCodeSentTo": "Code envoyé à {contact}",
@@ -528,6 +540,15 @@
       }
     }
   },
+  "authOtpCodeSentToWhatsApp": "Code envoyé sur WhatsApp au {contact}",
+  "@authOtpCodeSentToWhatsApp": {
+    "description": "Phrase de l'écran du code parti par WhatsApp.",
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
   "authOtpFootnote": "Le code expire rapidement pour garder votre compte Yadony protégé.",
   "authOtpResendIn": "Renvoyer le code ({seconds} s)",
   "@authOtpResendIn": {
@@ -539,6 +560,18 @@
   },
   "authOtpResend": "Renvoyer le code",
   "authOtpVerify": "Vérifier",
+  "authOtpPaste": "Coller le code",
+  "@authOtpPaste": {
+    "description": "Bouton qui remplit le code copié depuis WhatsApp (paste_code_button.dart). Une seule ligne."
+  },
+  "authOtpPasteEmpty": "Aucun code à coller. Copiez-le d'abord depuis WhatsApp.",
+  "@authOtpPasteEmpty": {
+    "description": "Message quand le presse-papiers n'a pas un code à 6 chiffres (paste_code_button.dart)."
+  },
+  "authOtpNoWhatsApp": "Je n'ai pas WhatsApp",
+  "@authOtpNoWhatsApp": {
+    "description": "Lien vers un autre moyen quand le code est parti par WhatsApp (no_whatsapp_button.dart). Une seule ligne."
+  },
   "authDialCodeSearchHint": "Rechercher un pays ou un indicatif",
   "authDialCodeNoMatch": "Aucun pays ne correspond",
   "authFlowIllustrationLabel": "Connexion sécurisée Yadony",
@@ -12636,7 +12669,7 @@
   "@contactPhoneNumberLabel": {
     "description": "Libellé du champ numéro (add_contact_sheets.dart, _PhoneInputStep)."
   },
-  "contactPhoneOtpNotice": "Un code de vérification sera envoyé par SMS.",
+  "contactPhoneOtpNotice": "Un code de vérification sera envoyé par SMS ou WhatsApp.",
   "@contactPhoneOtpNotice": {
     "description": "Note sous le champ numéro (add_contact_sheets.dart, _PhoneInputStep)."
   },
@@ -23854,6 +23887,14 @@
   "contactPhoneDeclareAction": "Enregistrer sans vérifier",
   "@contactPhoneDeclareAction": {
     "description": "Bouton du bandeau : enregistre le numéro sans code SMS (add_contact_sheets.dart). Une seule ligne."
+  },
+  "contactPhoneNoWhatsAppTitle": "Pas de WhatsApp ?",
+  "@contactPhoneNoWhatsAppTitle": {
+    "description": "Titre du bandeau proposé à qui n'a pas WhatsApp (add_contact_sheets.dart)."
+  },
+  "contactPhoneNoWhatsAppMessage": "Vous pouvez enregistrer ce numéro sans le vérifier : il servira à vous appeler et à vous retrouver, jamais à vous connecter ni à payer.",
+  "@contactPhoneNoWhatsAppMessage": {
+    "description": "Explication du bandeau « Enregistrer sans vérifier » sans WhatsApp (add_contact_sheets.dart)."
   },
   "contactPhoneDeclaredSuccess": "Numéro enregistré.",
   "@contactPhoneDeclaredSuccess": {

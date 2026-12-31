@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorSmsOtpDisabledTitle.
   ///
   /// In fr, this message translates to:
-  /// **'SMS indisponible'**
+  /// **'Code indisponible'**
   String get errorSmsOtpDisabledTitle;
 
   /// No description provided for @errorSmsOtpDisabledMessage.
@@ -613,6 +613,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La connexion par SMS n\'est pas disponible pour ce numéro. Connectez-vous avec votre adresse e-mail, Google ou Apple.'**
   String get errorSmsOtpDisabledMessage;
+
+  /// Titre de l'erreur 422 phone-not-on-whatsapp (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de WhatsApp sur ce numéro'**
+  String get errorPhoneNotOnWhatsAppTitle;
+
+  /// Message de l'erreur 422 phone-not-on-whatsapp (error_catalog.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans ce pays, le code arrive par WhatsApp. Choisissez un autre moyen de connexion.'**
+  String get errorPhoneNotOnWhatsAppMessage;
 
   /// No description provided for @errorInvalidPhoneNumberTitle.
   ///
@@ -2615,7 +2627,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPhoneBody.
   ///
   /// In fr, this message translates to:
-  /// **'On vous envoie un code à 6 chiffres par SMS pour vérifier que c’est bien vous.'**
+  /// **'On vous envoie un code à 6 chiffres par SMS ou WhatsApp pour vérifier que c’est bien vous.'**
   String get authPhoneBody;
 
   /// No description provided for @authPhoneFootnote.
@@ -2642,11 +2654,11 @@ abstract class AppLocalizations {
   /// **'Numéro trop court'**
   String get authPhoneNumberTooShort;
 
-  /// No description provided for @authPhoneGetSmsCode.
+  /// No description provided for @authPhoneGetCode.
   ///
   /// In fr, this message translates to:
-  /// **'Recevoir le code SMS'**
-  String get authPhoneGetSmsCode;
+  /// **'Recevoir le code'**
+  String get authPhoneGetCode;
 
   /// No description provided for @authPhoneContinueWithEmail.
   ///
@@ -2696,6 +2708,12 @@ abstract class AppLocalizations {
   /// **'Code SMS'**
   String get authOtpStepSms;
 
+  /// Étape 2 de la connexion quand le code est parti par WhatsApp (otp_verification_screen.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Code WhatsApp'**
+  String get authOtpStepWhatsApp;
+
   /// No description provided for @authOtpEmailTitle.
   ///
   /// In fr, this message translates to:
@@ -2720,6 +2738,12 @@ abstract class AppLocalizations {
   /// **'Code envoyé au {contact}'**
   String authOtpCodeSentToPhone(String contact);
 
+  /// Phrase de l'écran du code parti par WhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé sur WhatsApp au {contact}'**
+  String authOtpCodeSentToWhatsApp(String contact);
+
   /// No description provided for @authOtpFootnote.
   ///
   /// In fr, this message translates to:
@@ -2743,6 +2767,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vérifier'**
   String get authOtpVerify;
+
+  /// Bouton qui remplit le code copié depuis WhatsApp (paste_code_button.dart). Une seule ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coller le code'**
+  String get authOtpPaste;
+
+  /// Message quand le presse-papiers n'a pas un code à 6 chiffres (paste_code_button.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun code à coller. Copiez-le d\'abord depuis WhatsApp.'**
+  String get authOtpPasteEmpty;
+
+  /// Lien vers un autre moyen quand le code est parti par WhatsApp (no_whatsapp_button.dart). Une seule ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai pas WhatsApp'**
+  String get authOtpNoWhatsApp;
 
   /// No description provided for @authDialCodeSearchHint.
   ///
@@ -19220,7 +19262,7 @@ abstract class AppLocalizations {
   /// Note sous le champ numéro (add_contact_sheets.dart, _PhoneInputStep).
   ///
   /// In fr, this message translates to:
-  /// **'Un code de vérification sera envoyé par SMS.'**
+  /// **'Un code de vérification sera envoyé par SMS ou WhatsApp.'**
   String get contactPhoneOtpNotice;
 
   /// Titre de la feuille de sélection d'indicatif (add_contact_sheets.dart, _PhoneInputStep).
@@ -39825,6 +39867,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer sans vérifier'**
   String get contactPhoneDeclareAction;
+
+  /// Titre du bandeau proposé à qui n'a pas WhatsApp (add_contact_sheets.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de WhatsApp ?'**
+  String get contactPhoneNoWhatsAppTitle;
+
+  /// Explication du bandeau « Enregistrer sans vérifier » sans WhatsApp (add_contact_sheets.dart).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez enregistrer ce numéro sans le vérifier : il servira à vous appeler et à vous retrouver, jamais à vous connecter ni à payer.'**
+  String get contactPhoneNoWhatsAppMessage;
 
   /// Confirmation après l'enregistrement d'un numéro sans vérification (add_contact_sheets.dart).
   ///
